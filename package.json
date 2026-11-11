@@ -3,8 +3,7 @@
     "version": "0.11.0",
     "description": "Common types and functions for perfective development in TypeScript",
     "keywords": [
-        "es6",
-        "es2015",
+        "es2017",
         "typescript",
         "exception",
         "error chaining",

@@ -143,16 +143,16 @@ a|
 
 | `link:{mdn-js-globals}/Array/Symbol.iterator[[@@iterator\]()]`
 | `link:{ecma-es6}/#sec-array.prototype-@@iterator[ES6]`
-| *TBD*
+| Use `values()` as a callback.
 
 | `link:{mdn-js-globals}/Array/at[at()]`
 | `link:{ecma-es2022}/#sec-array.prototype.at[ES2022]`
-| *TBD*
+| Use `element()` for non-negative indexes (*TBD* for negative indexes like `at()`).
 
 | `link:{mdn-js-globals}/Array/concat[concat()]`
 | `link:{ecma-es6}/#sec-array.prototype.concat[ES6]`
 | Use `concat()` to create a callback.
-Use `conactenated()` to concatenate arrays.
+Use `concatenated()` to concatenate arrays.
 
 | `link:{mdn-js-globals}/Array/copyWithin[copyWithin()]`
 | `link:{ecma-es6}/#sec-array.prototype.copywithin[ES6]`
@@ -293,7 +293,7 @@ a|
 
 | `link:{mdn-js-globals}/Array/splice[splice()]`
 | `link:{ecma-es6}/#sec-array.prototype.splice[ES6]`
-| Use `slice()`/`spliceWith()` to create a callback.
+| Use `splice()`/`spliceWith()` to create a callback.
 
 | `link:{mdn-js-globals}/Array/toLocaleString[toLocaleString()]`
 | `link:{ecma-es6}/#sec-array.prototype.tolocalestring[ES6]`
@@ -327,7 +327,7 @@ a|
 
 | `link:{mdn-js-globals}/Array/with[with()]`
 | `link:{ecma-es2023}/#sec-array.prototype.with[ES2023]`
-| *TBD*
+| Use `replace()` to create a shallow copy with an element replaced.
 
 |===
 
@@ -880,7 +880,7 @@ as it relies on the `Date.now` function that can be mocked in the tests.
 
 | `link:{mdn-js-globals}/Date/getTime[getTime()]`
 | `link:{ecma-es6}/#sec-date.prototype.gettime[ES6]`
-| *TBD*
+| Use `timestamp()` (returns `null` for an invalid `Date`).
 
 | `link:{mdn-js-globals}/Date/getTimezoneOffset[getTimezoneOffset()]`
 | `link:{ecma-es6}/#sec-date.prototype.gettimezoneoffset[ES6]`
@@ -1196,7 +1196,7 @@ a|
 
 | `link:{mdn-js-globals}/Error/isError[isError()]`
 | `link:{ecma-es2026}/#sec-error.iserror[ES2026]`
-| *TBD*
+| Use `isError()`/`isNotError()` (`instanceof Error`; native brand-check is ES2026).
 
 | `link:{mdn-js-globals}/Error/toString[toString()]`
 | `link:{ecma-es6}/#sec-error.prototype.tostring[ES6]`
@@ -2090,7 +2090,7 @@ The `link:{perfective-common}/number/index.adoc[@perfective/common/number]` pack
 
 | `link:{mdn-js-globals}/Math/cosh[cosh()]`
 | `link:{ecma-es6}/#sec-math.cosh[ES6]`
-| Use `arccosh()` to assert correct input and avoid `NaN` output.
+| Use `cosh()` to assert correct input and avoid `NaN` output.
 
 | `link:{mdn-js-globals}/Math/exp[exp()]`
 | `link:{ecma-es6}/#sec-math.exp[ES6]`
@@ -2410,7 +2410,7 @@ The `link:{perfective-common}/object/index.adoc[@perfective/common/object]` pack
 | `link:{ecma-es2019}/#sec-object.fromentries[ES2019]`
 a|
 * Use `Object.fromEntries()` directly for ES2019+
-* Use `recordFromEntries` for versions before ES2019.
+* Use `recordFromEntries()` for versions before ES2019.
 
 
 | `link:{mdn-js-globals}/Object/getOwnPropertyDescriptor[getOwnPropertyDescriptor()]`
@@ -2518,7 +2518,7 @@ a|
 
 
 | `link:{mdn-js-globals}/Object/values[values()]`
-| `link:{ecma-es2018}/#sec-object.values[ES2018]`
+| `link:{ecma-es2017}/#sec-object.values[ES2017]`
 | Use directly
 
 |===
@@ -3091,7 +3091,7 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 | `link:{mdn-js-globals}/String/at[at()]`
 | `link:{ecma-es2022}/#sec-string.prototype.at[ES2022]`
-| *TBD*
+| Use `charAt()` for non-negative indexes (*TBD* for negative indexes like `at()`).
 
 | `link:{mdn-js-globals}/String/big[big()]`
 | `link:{ecma-es6}/#sec-string.prototype.big[ES6]`
@@ -3207,7 +3207,7 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 | `link:{mdn-js-globals}/String/replaceAll[replaceAll()]`
 | `link:{ecma-es2021}/#sec-string.prototype.replaceall[ES2021]`
-| Use `replaceAll()` to create a callback.
+| *TBD*
 
 | `link:{mdn-js-globals}/String/search[search()]`
 | `link:{ecma-es6}/#sec-string.prototype.search[ES6]`
@@ -3650,7 +3650,7 @@ The `link:{perfective-common}/error/index.adoc[@perfective/common/error]` packag
 
 | `link:{mdn-js-globals}/TypeError/TypeError[TypeError()]`
 | `link:{ecma-es6}/#sec-native-error-types-used-in-this-standard-typeerror[ES6]`
-| Use `TypeError()` to create a `TypeError`.
+| Use `typeError()` to create a `TypeError`.
 
 |===
 

@@ -10,7 +10,10 @@
 :ecma-es2023: https://262.ecma-international.org/14.0
 :ecma-es2024: https://262.ecma-international.org/15.0
 :ecma-es2025: https://262.ecma-international.org/16.0
+:ecma-es2026: https://262.ecma-international.org/17.0
+:ecma-es2027: https://tc39.es/ecma262
 :ecma-esnext: https://tc39.es/ecma262
+:ecma-temporal: https://tc39.es/proposal-temporal
 :ecma-intl-2015: https://402.ecma-international.org/2.0
 :ecma-intl-2016: https://402.ecma-international.org/3.0
 :ecma-intl-2017: https://402.ecma-international.org/4.0
@@ -22,6 +25,7 @@
 :ecma-intl-2023: https://402.ecma-international.org/10.0
 :ecma-intl-2024: https://402.ecma-international.org/11.0
 :ecma-intl-2025: https://402.ecma-international.org/12.0
+:ecma-intl-2026: https://402.ecma-international.org/13.0
 :ecma-intl-next: https://tc39.es/ecma402
 :eslint-rules: https://eslint.org/docs/latest/rules
 :mdn-js-globals: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects
@@ -121,12 +125,12 @@ The `link:{perfective-common}/array/index.adoc[@perfective/common/array]` packag
 
 3+| *Properties*
 
-| `link:{mdn-js-globals}/Array/@@species[[@@species\]]`
+| `link:{mdn-js-globals}/Array/Symbol.species[[@@species\]]`
 | `link:{ecma-es6}/#sec-get-array-@@species[ES6]`
 | *TBD*
 
-| `link:{mdn-js-globals}/Array/@@unscopables[[@@unscopables\]]`
-| `link:{ecma-es2016}/#sec-array.prototype-@@unscopables[ES2016]`
+| `link:{mdn-js-globals}/Array/Symbol.unscopables[[@@unscopables\]]`
+| `link:{ecma-es6}/#sec-array.prototype-@@unscopables[ES6]`
 | *TBD*
 
 | `link:{mdn-js-globals}/Array/length[length]`
@@ -137,8 +141,8 @@ a|
 
 3+| *Methods*
 
-| `link:{mdn-js-globals}/Array/@@iterator[[@@iterator\]()]`
-| `link:{ecma-es2016}/#sec-array.prototype-@@iterator[ES2016]`
+| `link:{mdn-js-globals}/Array/Symbol.iterator[[@@iterator\]()]`
+| `link:{ecma-es6}/#sec-array.prototype-@@iterator[ES6]`
 | *TBD*
 
 | `link:{mdn-js-globals}/Array/at[at()]`
@@ -205,7 +209,7 @@ a|
 * Use `copy()` to copy an array.
 
 | `link:{mdn-js-globals}/Array/fromAsync[fromAsync()]`
-| `link:https://tc39.es/proposal-array-from-async/#sec-array.fromAsync[Draft]`
+| `link:{ecma-es2026}/#sec-array.fromasync[ES2026]`
 | *TBD*
 
 | `link:{mdn-js-globals}/Array/includes[includes()]`
@@ -343,7 +347,7 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 3+| *Properties*
 
-| `link:{mdn-js-globals}/ArrayBuffer/@@species[[@@species\]]`
+| `link:{mdn-js-globals}/ArrayBuffer/Symbol.species[[@@species\]]`
 | `link:{ecma-es6}/#sec-get-arraybuffer-@@species[ES6]`
 | N/A
 
@@ -352,15 +356,15 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 | N/A
 
 | `link:{mdn-js-globals}/ArrayBuffer/detached[detached]`
-| `link:https://tc39.es/proposal-arraybuffer-transfer/#sec-get-arraybuffer.prototype.detached[Stage 3]`
+| `link:{ecma-es2024}/#sec-get-arraybuffer.prototype.detached[ES2024]`
 | N/A
 
 | `link:{mdn-js-globals}/ArrayBuffer/maxByteLength[maxByteLength]`
-| `link:https://tc39.es/proposal-resizablearraybuffer/#sec-get-arraybuffer.prototype.maxbytelength[Stage 4]`
+| `link:{ecma-es2024}/#sec-get-arraybuffer.prototype.maxbytelength[ES2024]`
 | N/A
 
 | `link:{mdn-js-globals}/ArrayBuffer/resizable[resizable]`
-| `link:https://tc39.es/proposal-resizablearraybuffer/#sec-get-arraybuffer.prototype.resizable[Stage 4]`
+| `link:{ecma-es2024}/#sec-get-arraybuffer.prototype.resizable[ES2024]`
 | N/A
 
 3+| *Methods*
@@ -370,7 +374,7 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 | N/A
 
 | `link:{mdn-js-globals}/ArrayBuffer/resize[resize()]`
-| `link:https://tc39.es/proposal-resizablearraybuffer/#sec-arraybuffer.prototype.resize[Stage 4]`
+| `link:{ecma-es2024}/#sec-arraybuffer.prototype.resize[ES2024]`
 | N/A
 
 | `link:{mdn-js-globals}/ArrayBuffer/slice[slice()]`
@@ -378,11 +382,59 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 | N/A
 
 | `link:{mdn-js-globals}/ArrayBuffer/transfer[transfer()]`
-| `link:https://tc39.es/proposal-arraybuffer-transfer/#sec-arraybuffer.prototype.transfer[Stage 3]`
+| `link:{ecma-es2024}/#sec-arraybuffer.prototype.transfer[ES2024]`
 | N/A
 
 | `link:{mdn-js-globals}/ArrayBuffer/transferToFixedLength[transferToFixedLength()]`
-| `link:https://tc39.es/proposal-arraybuffer-transfer/#sec-arraybuffer.prototype.transfertofixedlength[Stage 3]`
+| `link:{ecma-es2024}/#sec-arraybuffer.prototype.transfertofixedlength[ES2024]`
+| N/A
+
+|===
+
+=== `link:{mdn-js-globals}/AsyncDisposableStack[AsyncDisposableStack]`
+
+Not planned for the v1.0 as it is a low-level resource-management API.
+
+[cols="~,1,~"]
+|===
+| JavaScript | ECMA | Perfective
+
+3+| *Constructor*
+
+| `link:{mdn-js-globals}/AsyncDisposableStack/AsyncDisposableStack[AsyncDisposableStack()]`
+| `link:{ecma-es2027}/#sec-asyncdisposablestack-constructor[ES2027]`
+| N/A
+
+3+| *Properties*
+
+| `link:{mdn-js-globals}/AsyncDisposableStack/disposed[disposed]`
+| `link:{ecma-es2027}/#sec-get-asyncdisposablestack.prototype.disposed[ES2027]`
+| N/A
+
+3+| *Methods*
+
+| `link:{mdn-js-globals}/AsyncDisposableStack/Symbol.asyncDispose[[@@asyncDispose\]()]`
+| `link:{ecma-es2027}/#sec-asyncdisposablestack.prototype-%symbol.asyncdispose%[ES2027]`
+| N/A
+
+| `link:{mdn-js-globals}/AsyncDisposableStack/adopt[adopt()]`
+| `link:{ecma-es2027}/#sec-asyncdisposablestack.prototype.adopt[ES2027]`
+| N/A
+
+| `link:{mdn-js-globals}/AsyncDisposableStack/defer[defer()]`
+| `link:{ecma-es2027}/#sec-asyncdisposablestack.prototype.defer[ES2027]`
+| N/A
+
+| `link:{mdn-js-globals}/AsyncDisposableStack/disposeAsync[disposeAsync()]`
+| `link:{ecma-es2027}/#sec-asyncdisposablestack.prototype.disposeAsync[ES2027]`
+| N/A
+
+| `link:{mdn-js-globals}/AsyncDisposableStack/move[move()]`
+| `link:{ecma-es2027}/#sec-asyncdisposablestack.prototype.move[ES2027]`
+| N/A
+
+| `link:{mdn-js-globals}/AsyncDisposableStack/use[use()]`
+| `link:{ecma-es2027}/#sec-asyncdisposablestack.prototype.use[ES2027]`
 | N/A
 
 |===
@@ -445,7 +497,7 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 3+| *Methods*
 
-| `link:{mdn-js-globals}/AsyncIterator/@@asyncIterator[[@@asyncIterator\]()]`
+| `link:{mdn-js-globals}/AsyncIterator/Symbol.asyncIterator[[@@asyncIterator\]()]`
 | `link:{ecma-es2018}/#sec-asynciteratorprototype-asynciterator[ES2018]`
 | *TBD*
 
@@ -486,11 +538,15 @@ Not planned for the v1.0 as it is not part of the ES6 standard.
 | N/A
 
 | `link:{mdn-js-globals}/Atomics/notify[notify()]`
-| `link:{ecma-es2017}/#sec-atomics.load[ES2017]`
+| `link:{ecma-es2019}/#sec-atomics.notify[ES2019]`
 | N/A
 
 | `link:{mdn-js-globals}/Atomics/or[or()]`
 | `link:{ecma-es2017}/#sec-atomics.or[ES2017]`
+| N/A
+
+| `link:{mdn-js-globals}/Atomics/pause[pause()]`
+| `link:{ecma-es2027}/#sec-atomics.pause[ES2027]`
 | N/A
 
 | `link:{mdn-js-globals}/Atomics/store[store()]`
@@ -506,11 +562,11 @@ Not planned for the v1.0 as it is not part of the ES6 standard.
 | N/A
 
 | `link:{mdn-js-globals}/Atomics/waitAsync[waitAsync()]`
-| `link:{ecma-esnext}/#sec-atomics.waitasync[ESNext]`
+| `link:{ecma-es2024}/#sec-atomics.waitasync[ES2024]`
 | N/A
 
 | `wake()`
-| `link:{ecma-es2018}/#sec-atomics.wake[ES2017]`-`ES2018`
+| `link:{ecma-es2017}/#sec-atomics.wake[ES2017]` (renamed to `notify()` in `link:{ecma-es2019}/#sec-atomics.notify[ES2019]`)
 | N/A
 
 | `link:{mdn-js-globals}/Atomics/xor[xor()]`
@@ -664,6 +720,10 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 | `link:{ecma-es2020}/#sec-dataview.prototype.getbiguint64[ES2020]`
 | N/A
 
+| `link:{mdn-js-globals}/DataView/getFloat16[getFloat16()]`
+| `link:{ecma-es2025}/#sec-dataview.prototype.getfloat16[ES2025]`
+| N/A
+
 | `link:{mdn-js-globals}/DataView/getFloat32[getFloat32()]`
 | `link:{ecma-es6}/#sec-dataview.prototype.getfloat32[ES6]`
 | N/A
@@ -702,6 +762,10 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 | `link:{mdn-js-globals}/DataView/setBigUint64[setBigUint64()]`
 | `link:{ecma-es2020}/#sec-dataview.prototype.setbiguint64[ES2020]`
+| N/A
+
+| `link:{mdn-js-globals}/DataView/setFloat16[setFloat16()]`
+| `link:{ecma-es2025}/#sec-dataview.prototype.setfloat16[ES2025]`
 | N/A
 
 | `link:{mdn-js-globals}/DataView/setFloat32[setFloat32()]`
@@ -778,7 +842,7 @@ as it relies on the `Date.now` function that can be mocked in the tests.
 
 3+| *Methods*
 
-| `link:{mdn-js-globals}/Date/@@toPrimitive[@@toPrimitive()]`
+| `link:{mdn-js-globals}/Date/Symbol.toPrimitive[@@toPrimitive()]`
 | `link:{ecma-es6}/#sec-date.prototype.[ES6]`
 | *Discouraged*. Use explicit conversions instead.
 
@@ -1010,6 +1074,54 @@ a| *Discouraged*. Use the `timestamp()` function to get the timestamp.
 
 |===
 
+=== `link:{mdn-js-globals}/DisposableStack[DisposableStack]`
+
+Not planned for the v1.0 as it is a low-level resource-management API.
+
+[cols="~,1,~"]
+|===
+| JavaScript | ECMA | Perfective
+
+3+| *Constructor*
+
+| `link:{mdn-js-globals}/DisposableStack/DisposableStack[DisposableStack()]`
+| `link:{ecma-es2027}/#sec-disposablestack-constructor[ES2027]`
+| N/A
+
+3+| *Properties*
+
+| `link:{mdn-js-globals}/DisposableStack/disposed[disposed]`
+| `link:{ecma-es2027}/#sec-get-disposablestack.prototype.disposed[ES2027]`
+| N/A
+
+3+| *Methods*
+
+| `link:{mdn-js-globals}/DisposableStack/Symbol.dispose[[@@dispose\]()]`
+| `link:{ecma-es2027}/#sec-disposablestack.prototype-%symbol.dispose%[ES2027]`
+| N/A
+
+| `link:{mdn-js-globals}/DisposableStack/adopt[adopt()]`
+| `link:{ecma-es2027}/#sec-disposablestack.prototype.adopt[ES2027]`
+| N/A
+
+| `link:{mdn-js-globals}/DisposableStack/defer[defer()]`
+| `link:{ecma-es2027}/#sec-disposablestack.prototype.defer[ES2027]`
+| N/A
+
+| `link:{mdn-js-globals}/DisposableStack/dispose[dispose()]`
+| `link:{ecma-es2027}/#sec-disposablestack.prototype.dispose[ES2027]`
+| N/A
+
+| `link:{mdn-js-globals}/DisposableStack/move[move()]`
+| `link:{ecma-es2027}/#sec-disposablestack.prototype.move[ES2027]`
+| N/A
+
+| `link:{mdn-js-globals}/DisposableStack/use[use()]`
+| `link:{ecma-es2027}/#sec-disposablestack.prototype.use[ES2027]`
+| N/A
+
+|===
+
 === `link:{mdn-js-globals}/encodeURI[encodeURI()]`
 
 [cols="~,1,~"]
@@ -1082,6 +1194,10 @@ a|
 
 3+| *Methods*
 
+| `link:{mdn-js-globals}/Error/isError[isError()]`
+| `link:{ecma-es2026}/#sec-error.iserror[ES2026]`
+| *TBD*
+
 | `link:{mdn-js-globals}/Error/toString[toString()]`
 | `link:{ecma-es6}/#sec-error.prototype.tostring[ES6]`
 a|
@@ -1152,6 +1268,22 @@ Not planned for the v1.0 as it is not part of the ES6 standard.
 
 | `link:{mdn-js-globals}/FinalizationRegistry/unregister[unregister()]`
 | `link:{ecma-es2021}/#sec-finalization-registry.prototype.unregister[ES2021]`
+| N/A
+
+|===
+
+=== `link:{mdn-js-globals}/Float16Array[Float16Array]`
+
+Not planned for the v1.0 as it is a low-level (binary data) functionality.
+
+[cols="~,1,~"]
+|===
+| JavaScript | ECMA | Perfective
+
+3+| *Constructor*
+
+| `link:{mdn-js-globals}/Float16Array/Float16Array[Float16Array()]`
+| `link:{ecma-es2025}/#sec-float16array[ES2025]`
 | N/A
 
 |===
@@ -1236,7 +1368,7 @@ a|
 
 3+| *Methods*
 
-| `link:{mdn-js-globals}/Function/@@hasInstance[@@hasInstance]`
+| `link:{mdn-js-globals}/Function/Symbol.hasInstance[@@hasInstance]`
 | `link:{ecma-es6}/#sec-function.prototype-@@hasinstance[ES6]`
 | *Supported* via the `instanceof` operator.
 
@@ -1394,7 +1526,7 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 | *TBD*
 
 | `link:{mdn-js-globals}/Intl/supportedValuesOf[supportedValuesOf()]`
-| `link:{ecma-es6}/#sec-intl.supportedvaluesof[Draft]`
+| `link:{ecma-intl-2023}/#sec-intl.supportedvaluesof[ES2023]`
 | *TBD*
 
 |===
@@ -1450,7 +1582,7 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 | *TBD*
 
 | `link:{mdn-js-globals}/Intl/DateTimeFormat/formatRangeToParts[formatRangeToParts()]`
-| `link:{ecma-intl-2015}/#sec-Intl.DateTimeFormat.prototype.formatRangeToParts[ES2015]`
+| `link:{ecma-intl-2021}/#sec-Intl.DateTimeFormat.prototype.formatRangeToParts[ES2021]`
 | *TBD*
 
 | `link:{mdn-js-globals}/Intl/DateTimeFormat/formatToParts[formatToParts()]`
@@ -1518,11 +1650,11 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 | *TBD*
 
 | `link:{mdn-js-globals}/Intl/NumberFormat/formatRange[formatRange()]`
-| `link:{ecma-intl-next}/#sec-intl.numberformat.prototype.formatrange[Draft]`
+| `link:{ecma-intl-2023}/#sec-intl.numberformat.prototype.formatrange[ES2023]`
 | *TBD*
 
 | `link:{mdn-js-globals}/Intl/NumberFormat/formatRangeToParts[formatRangeToParts()]`
-| `link:{ecma-intl-next}/#sec-intl.numberformat.prototype.formatrangetoparts[Draft]`
+| `link:{ecma-intl-2023}/#sec-intl.numberformat.prototype.formatrangetoparts[ES2023]`
 | *TBD*
 
 | `link:{mdn-js-globals}/Intl/NumberFormat/formatToParts[formatToParts()]`
@@ -1562,7 +1694,7 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 | *TBD*
 
 | `link:{mdn-js-globals}/Intl/PluralRules/selectRange[selectRange()]`
-| `link:{ecma-intl-next}/#sec-intl.pluralrules.prototype.selectrange[Draft]`
+| `link:{ecma-intl-2023}/#sec-intl.pluralrules.prototype.selectrange[ES2023]`
 | *TBD*
 
 | `link:{mdn-js-globals}/Intl/PluralRules/supportedLocalesOf[supportedLocalesOf()]`
@@ -1659,14 +1791,103 @@ Use `unicorn/prefer-number-properties` ESLint rule to enforce.
 
 === `link:{mdn-js-globals}/Iterator[Iterator]`
 
+The `Iterator` constructor and helper methods were added in ES2025.
+Additional helpers landed in ES2026 and ES2027.
+
 [cols="~,1,~"]
 |===
 | JavaScript | ECMA | Perfective
 
+3+| *Constructor*
+
+| `link:{mdn-js-globals}/Iterator/Iterator[Iterator()]`
+| `link:{ecma-es2025}/#sec-iterator-constructor[ES2025]`
+| *TBD*
+
 3+| *Methods*
 
-| `link:{mdn-js-globals}/Iterator/@@iterator[[@@iterator\]()]`
-| `link:{ecma-es6}/#sec-@@iterator[ES6]`
+| `link:{mdn-js-globals}/Iterator/Symbol.dispose[[@@dispose\]()]`
+| `link:{ecma-es2027}/#sec-iterator.prototype-%symbol.dispose%[ES2027]`
+| *TBD*
+
+| `link:{mdn-js-globals}/Iterator/Symbol.iterator[[@@iterator\]()]`
+| `link:{ecma-es2025}/#sec-iterator.prototype-%symbol.iterator%[ES2025]`
+| *TBD*
+
+| `link:{mdn-js-globals}/Iterator/chunks[chunks()]`
+| `link:{ecma-es2027}/#sec-iterator.prototype.chunks[ES2027]`
+| *TBD*
+
+| `link:{mdn-js-globals}/Iterator/concat[concat()]`
+| `link:{ecma-es2026}/#sec-iterator.concat[ES2026]`
+| *TBD*
+
+| `link:{mdn-js-globals}/Iterator/drop[drop()]`
+| `link:{ecma-es2025}/#sec-iterator.prototype.drop[ES2025]`
+| *TBD*
+
+| `link:{mdn-js-globals}/Iterator/every[every()]`
+| `link:{ecma-es2025}/#sec-iterator.prototype.every[ES2025]`
+| *TBD*
+
+| `link:{mdn-js-globals}/Iterator/filter[filter()]`
+| `link:{ecma-es2025}/#sec-iterator.prototype.filter[ES2025]`
+| *TBD*
+
+| `link:{mdn-js-globals}/Iterator/find[find()]`
+| `link:{ecma-es2025}/#sec-iterator.prototype.find[ES2025]`
+| *TBD*
+
+| `link:{mdn-js-globals}/Iterator/flatMap[flatMap()]`
+| `link:{ecma-es2025}/#sec-iterator.prototype.flatmap[ES2025]`
+| *TBD*
+
+| `link:{mdn-js-globals}/Iterator/forEach[forEach()]`
+| `link:{ecma-es2025}/#sec-iterator.prototype.foreach[ES2025]`
+| *TBD*
+
+| `link:{mdn-js-globals}/Iterator/from[from()]`
+| `link:{ecma-es2025}/#sec-iterator.from[ES2025]`
+| *TBD*
+
+| `link:{mdn-js-globals}/Iterator/includes[includes()]`
+| `link:{ecma-es2027}/#sec-iterator.prototype.includes[ES2027]`
+| *TBD*
+
+| `link:{mdn-js-globals}/Iterator/join[join()]`
+| `link:{ecma-es2027}/#sec-iterator.prototype.join[ES2027]`
+| *TBD*
+
+| `link:{mdn-js-globals}/Iterator/map[map()]`
+| `link:{ecma-es2025}/#sec-iterator.prototype.map[ES2025]`
+| *TBD*
+
+| `link:{mdn-js-globals}/Iterator/reduce[reduce()]`
+| `link:{ecma-es2025}/#sec-iterator.prototype.reduce[ES2025]`
+| *TBD*
+
+| `link:{mdn-js-globals}/Iterator/some[some()]`
+| `link:{ecma-es2025}/#sec-iterator.prototype.some[ES2025]`
+| *TBD*
+
+| `link:{mdn-js-globals}/Iterator/take[take()]`
+| `link:{ecma-es2025}/#sec-iterator.prototype.take[ES2025]`
+| *TBD*
+
+| `link:{mdn-js-globals}/Iterator/toArray[toArray()]`
+| `link:{ecma-es2025}/#sec-iterator.prototype.toarray[ES2025]`
+| *TBD*
+
+| `link:{mdn-js-globals}/Iterator/windows[windows()]`
+| `link:{ecma-es2027}/#sec-iterator.prototype.windows[ES2027]`
+| *TBD*
+
+| `link:{mdn-js-globals}/Iterator/zip[zip()]`
+| `link:{ecma-es2027}/#sec-iterator.zip[ES2027]`
+| *TBD*
+
+| `link:{mdn-js-globals}/Iterator/zipKeyed[zipKeyed()]`
+| `link:{ecma-es2027}/#sec-iterator.zipkeyed[ES2027]`
 | *TBD*
 
 |===
@@ -1679,8 +1900,16 @@ Use `unicorn/prefer-number-properties` ESLint rule to enforce.
 
 3+| *Methods*
 
+| `link:{mdn-js-globals}/JSON/isRawJSON[isRawJSON()]`
+| `link:{ecma-es2026}/#sec-json.israwjson[ES2026]`
+| *TBD*
+
 | `link:{mdn-js-globals}/JSON/parse[parse()]`
 | `link:{ecma-es6}/#sec-json.parse[ES6]`
+| *TBD* (ES2026 adds reviver context source text access).
+
+| `link:{mdn-js-globals}/JSON/rawJSON[rawJSON()]`
+| `link:{ecma-es2026}/#sec-json.rawjson[ES2026]`
 | *TBD*
 
 | `link:{mdn-js-globals}/JSON/stringify[stringify()]`
@@ -1703,7 +1932,7 @@ Use `unicorn/prefer-number-properties` ESLint rule to enforce.
 
 3+| *Properties*
 
-| `link:{mdn-js-globals}/Map/@@species[[@@species\]]`
+| `link:{mdn-js-globals}/Map/Symbol.species[[@@species\]]`
 | `link:{ecma-es6}/#sec-get-map-@@species[ES6]`
 | *TBD*
 
@@ -1713,7 +1942,7 @@ Use `unicorn/prefer-number-properties` ESLint rule to enforce.
 
 3+| *Methods*
 
-| `link:{mdn-js-globals}/Map/@@iterator[[@@iterator\]()]`
+| `link:{mdn-js-globals}/Map/Symbol.iterator[[@@iterator\]()]`
 | `link:{ecma-es6}/#sec-map.prototype-@@iterator[ES6]`
 | *TBD*
 
@@ -1737,8 +1966,16 @@ Use `unicorn/prefer-number-properties` ESLint rule to enforce.
 | `link:{ecma-es6}/#sec-map.prototype.get[ES6]`
 | *TBD*
 
+| `link:{mdn-js-globals}/Map/getOrInsert[getOrInsert()]`
+| `link:{ecma-es2026}/#sec-map.prototype.getorinsert[ES2026]`
+| *TBD*
+
+| `link:{mdn-js-globals}/Map/getOrInsertComputed[getOrInsertComputed()]`
+| `link:{ecma-es2026}/#sec-map.prototype.getorinsertcomputed[ES2026]`
+| *TBD*
+
 | `link:{mdn-js-globals}/Map/groupBy[groupBy()]`
-| `link:https://tc39.es/proposal-array-grouping/#sec-map.groupby[Stage 2]`
+| `link:{ecma-es2024}/#sec-map.groupby[ES2024]`
 | *TBD*
 
 | `link:{mdn-js-globals}/Map/has[has()]`
@@ -1863,6 +2100,10 @@ The `link:{perfective-common}/number/index.adoc[@perfective/common/number]` pack
 | `link:{ecma-es6}/#sec-math.expm1[ES6]`
 | Use `expm1()` to assert correct input and avoid `NaN` output.
 
+| `link:{mdn-js-globals}/Math/f16round[f16round()]`
+| `link:{ecma-es2025}/#sec-math.f16round[ES2025]`
+| *TBD*
+
 | `link:{mdn-js-globals}/Math/floor[floor()]`
 | `link:{ecma-es6}/#sec-math.floor[ES6]`
 | Use `roundedDown()` to assert correct input and avoid `NaN` output.
@@ -1932,6 +2173,10 @@ Use `powerOf(exponent)` for curried input of the second argument.
 | `link:{mdn-js-globals}/Math/sqrt[sqrt()]`
 | `link:{ecma-es6}/#sec-math.sqrt[ES6]`
 | Use `squareRoot()` to assert correct input and avoid `NaN` output.
+
+| `link:{mdn-js-globals}/Math/sumPrecise[sumPrecise()]`
+| `link:{ecma-es2026}/#sec-math.sumprecise[ES2026]`
+| *TBD*
 
 | `link:{mdn-js-globals}/Math/tan[tan()]`
 | `link:{ecma-es6}/#sec-math.tan[ES6]`
@@ -2111,22 +2356,22 @@ The `link:{perfective-common}/object/index.adoc[@perfective/common/object]` pack
 
 3+| *Methods*
 
-| `link:{mdn-js-globals}/Object/defineGetter[&#95;&#95;defineGetter&#95;&#95;()]`
+| `link:{mdn-js-globals}/Object/__defineGetter__[&#95;&#95;defineGetter&#95;&#95;()]`
 | `link:{ecma-esnext}/#sec-object.prototype.&#95;&#95;defineGetter&#95;&#95;[Legacy]`
 | *Deprecated*
 
 
-| `link:{mdn-js-globals}/Object/defineSetter[&#95;&#95;defineSetter&#95;&#95;()]`
+| `link:{mdn-js-globals}/Object/__defineSetter__[&#95;&#95;defineSetter&#95;&#95;()]`
 | `link:{ecma-esnext}/#sec-object.prototype.&#95;&#95;defineSetter&#95;&#95;[Legacy]`
 | *Deprecated*
 
 
-| `link:{mdn-js-globals}/Object/lookupGetter[&#95;&#95;lookupGetter&#95;&#95;()]`
+| `link:{mdn-js-globals}/Object/__lookupGetter__[&#95;&#95;lookupGetter&#95;&#95;()]`
 | `link:{ecma-esnext}/#sec-object.prototype.&#95;&#95;lookupGetter&#95;&#95;[Legacy]`
 | *Deprecated*
 
 
-| `link:{mdn-js-globals}/Object/lookupSetter[&#95;&#95;lookupSetter&#95;&#95;()]`
+| `link:{mdn-js-globals}/Object/__lookupSetter__[&#95;&#95;lookupSetter&#95;&#95;()]`
 | `link:{ecma-esnext}/#sec-object.prototype.&#95;&#95;lookupSetter&#95;&#95;[Legacy]`
 | *Deprecated*
 
@@ -2194,7 +2439,7 @@ a|
 
 
 | `link:{mdn-js-globals}/Object/groupBy[groupBy()]`
-| `https://tc39.es/proposal-array-grouping/#sec-object.groupby[Stage 2]`
+| `link:{ecma-es2024}/#sec-object.groupby[ES2024]`
 | *TBD*
 
 | `link:{mdn-js-globals}/Object/hasOwn[hasOwn()]`
@@ -2324,7 +2569,7 @@ a|
 
 3+| *Properties*
 
-| `link:{mdn-js-globals}/Promise/@@species[[@@species\]]`
+| `link:{mdn-js-globals}/Promise/Symbol.species[[@@species\]]`
 | `link:{ecma-es6}/#sec-get-promise-@@species[ES6]`
 | No custom support.
 
@@ -2365,6 +2610,14 @@ a|
 | `link:{mdn-js-globals}/Promise/then[then()]`
 | `link:{ecma-es6}/#sec-promise.prototype.then[ES6]`
 | Use `OnFulfilled` and `OnRejected` types to define callbacks.
+
+| `link:{mdn-js-globals}/Promise/try[try()]`
+| `link:{ecma-es2025}/#sec-promise.try[ES2025]`
+| *TBD*
+
+| `link:{mdn-js-globals}/Promise/withResolvers[withResolvers()]`
+| `link:{ecma-es2024}/#sec-promise.withResolvers[ES2024]`
+| *TBD*
 
 |===
 
@@ -2554,7 +2807,7 @@ The `link:{perfective-common}/error/index.adoc[@perfective/common/error]` packag
 
 3+| *Properties*
 
-| `link:{mdn-js-globals}/RegExp/@@species[[@@species\]]`
+| `link:{mdn-js-globals}/RegExp/Symbol.species[[@@species\]]`
 | `link:{ecma-es6}/#sec-get-regexp-@@species[ES6]`
 | *TBD*
 
@@ -2623,28 +2876,32 @@ The `link:{perfective-common}/error/index.adoc[@perfective/common/error]` packag
 | *TBD*
 
 | `link:{mdn-js-globals}/RegExp/unicodeSets[unicodeSets]`
-| `link:{ecma-esnext}/#sec-get-regexp.prototype.unicodesets[ES2024]`
+| `link:{ecma-es2024}/#sec-get-regexp.prototype.unicodesets[ES2024]`
 | *TBD*
 
 3+| *Methods*
 
-| `link:{mdn-js-globals}/RegExp/@@match[@@match()]`
+| `link:{mdn-js-globals}/RegExp/escape[escape()]`
+| `link:{ecma-es2025}/#sec-regexp.escape[ES2025]`
+| *TBD*
+
+| `link:{mdn-js-globals}/RegExp/Symbol.match[@@match()]`
 | `link:{ecma-es6}/#sec-regexp.prototype-@@match[ES6]`
 | *TBD*
 
-| `link:{mdn-js-globals}/RegExp/@@matchAll[@@matchAll()]`
+| `link:{mdn-js-globals}/RegExp/Symbol.matchAll[@@matchAll()]`
 | `link:{ecma-es2020}/#sec-regexp-prototype-matchall[ES2020]`
 | *TBD*
 
-| `link:{mdn-js-globals}/RegExp/@@replace[@@replace()]`
+| `link:{mdn-js-globals}/RegExp/Symbol.replace[@@replace()]`
 | `link:{ecma-es6}/#sec-regexp.prototype-@@replace[ES6]`
 | *TBD*
 
-| `link:{mdn-js-globals}/RegExp/@@search[@@search()]`
+| `link:{mdn-js-globals}/RegExp/Symbol.search[@@search()]`
 | `link:{ecma-es6}/#sec-regexp.prototype-@@search[ES6]`
 | *TBD*
 
-| `link:{mdn-js-globals}/RegExp/@@split[@@split()]`
+| `link:{mdn-js-globals}/RegExp/Symbol.split[@@split()]`
 | `link:{ecma-es6}/#sec-regexp.prototype-@@split[ES6]`
 | *TBD*
 
@@ -2680,7 +2937,7 @@ The `link:{perfective-common}/error/index.adoc[@perfective/common/error]` packag
 
 3+| *Properties*
 
-| `link:{mdn-js-globals}/Set/@@species[[@@species\]]`
+| `link:{mdn-js-globals}/Set/Symbol.species[[@@species\]]`
 | `link:{ecma-es6}/#sec-get-set-@@species[ES6]`
 | *TBD*
 
@@ -2690,7 +2947,7 @@ The `link:{perfective-common}/error/index.adoc[@perfective/common/error]` packag
 
 3+| *Methods*
 
-| `link:{mdn-js-globals}/Set/@@iterator[[@@iterator\]()]`
+| `link:{mdn-js-globals}/Set/Symbol.iterator[[@@iterator\]()]`
 | `link:{ecma-es6}/#sec-set.prototype-@@iterator[ES6]`
 | *TBD*
 
@@ -2706,6 +2963,10 @@ The `link:{perfective-common}/error/index.adoc[@perfective/common/error]` packag
 | `link:{ecma-es6}/#sec-set.prototype.delete[ES6]`
 | *TBD*
 
+| `link:{mdn-js-globals}/Set/difference[difference()]`
+| `link:{ecma-es2025}/#sec-set.prototype.difference[ES2025]`
+| *TBD*
+
 | `link:{mdn-js-globals}/Set/entries[entries()]`
 | `link:{ecma-es6}/#sec-set.prototype.entries[ES6]`
 | *TBD*
@@ -2718,8 +2979,32 @@ The `link:{perfective-common}/error/index.adoc[@perfective/common/error]` packag
 | `link:{ecma-es6}/#sec-set.prototype.has[ES6]`
 | *TBD*
 
+| `link:{mdn-js-globals}/Set/intersection[intersection()]`
+| `link:{ecma-es2025}/#sec-set.prototype.intersection[ES2025]`
+| *TBD*
+
+| `link:{mdn-js-globals}/Set/isDisjointFrom[isDisjointFrom()]`
+| `link:{ecma-es2025}/#sec-set.prototype.isdisjointfrom[ES2025]`
+| *TBD*
+
+| `link:{mdn-js-globals}/Set/isSubsetOf[isSubsetOf()]`
+| `link:{ecma-es2025}/#sec-set.prototype.issubsetof[ES2025]`
+| *TBD*
+
+| `link:{mdn-js-globals}/Set/isSupersetOf[isSupersetOf()]`
+| `link:{ecma-es2025}/#sec-set.prototype.issupersetof[ES2025]`
+| *TBD*
+
 | `link:{mdn-js-globals}/Set/keys[keys()]`
 | `link:{ecma-es6}/#sec-set.prototype.keys[ES6]`
+| *TBD*
+
+| `link:{mdn-js-globals}/Set/symmetricDifference[symmetricDifference()]`
+| `link:{ecma-es2025}/#sec-set.prototype.symmetricdifference[ES2025]`
+| *TBD*
+
+| `link:{mdn-js-globals}/Set/union[union()]`
+| `link:{ecma-es2025}/#sec-set.prototype.union[ES2025]`
 | *TBD*
 
 | `link:{mdn-js-globals}/Set/values[values()]`
@@ -2744,7 +3029,7 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 3+| *Properties*
 
-| `link:{mdn-js-globals}/SharedArrayBuffer/@@species[[@@species\]()]`
+| `link:{mdn-js-globals}/SharedArrayBuffer/Symbol.species[[@@species\]()]`
 | `link:{ecma-es2017}/#sec-sharedarraybuffer-@@species[ES2017]`
 | N/A
 
@@ -2753,17 +3038,17 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 | N/A
 
 | `link:{mdn-js-globals}/SharedArrayBuffer/growable[growable]`
-| `link:https://tc39.es/proposal-resizablearraybuffer/#sec-get-sharedarraybuffer.prototype.growable[Stage 4]`
+| `link:{ecma-es2024}/#sec-get-sharedarraybuffer.prototype.growable[ES2024]`
 | N/A
 
 | `link:{mdn-js-globals}/SharedArrayBuffer/maxByteLength[maxByteLength]`
-| `link:https://tc39.es/proposal-resizablearraybuffer/#sec-get-sharedarraybuffer.prototype.maxbytelength[Stage 4]`
+| `link:{ecma-es2024}/#sec-get-sharedarraybuffer.prototype.maxbytelength[ES2024]`
 | N/A
 
 3+| *Methods*
 
 | `link:{mdn-js-globals}/SharedArrayBuffer/grow[grow()]`
-| `link:https://tc39.es/proposal-resizablearraybuffer/#sec-sharedarraybuffer.prototype.grow[Stage 4]`
+| `link:{ecma-es2024}/#sec-sharedarraybuffer.prototype.grow[ES2024]`
 | N/A
 
 | `link:{mdn-js-globals}/SharedArrayBuffer/slice[slice()]`
@@ -2796,7 +3081,7 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 3+| *Methods*
 
-| `link:{mdn-js-globals}/String/@@iterator[[@@iterator\]()]`
+| `link:{mdn-js-globals}/String/Symbol.iterator[[@@iterator\]()]`
 | `link:{ecma-es6}/#sec-string.prototype-@@iterator[ES6]`
 | No custom support
 
@@ -2869,7 +3154,7 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 | Use `indexOf()` to create a callback.
 
 | `link:{mdn-js-globals}/String/isWellFormed[isWellFormed()]`
-| `link:{ecma-esnext}/#sec-string.prototype.iswellformed[ESNext]`
+| `link:{ecma-es2024}/#sec-string.prototype.iswellformed[ES2024]`
 | *TBD*
 
 | `link:{mdn-js-globals}/String/italics[italics()]`
@@ -2901,11 +3186,11 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 | Use `normalize()` to create a callback.
 
 | `link:{mdn-js-globals}/String/padEnd[padEnd()]`
-| `link:{ecma-es6}/#sec-string.prototype.padend[ES]`
+| `link:{ecma-es2017}/#sec-string.prototype.padend[ES2017]`
 | Use `padEnd()` to create a callback.
 
 | `link:{mdn-js-globals}/String/padStart[padStart()]`
-| `link:{ecma-es6}/#sec-string.prototype.padstart[ES]`
+| `link:{ecma-es2017}/#sec-string.prototype.padstart[ES2017]`
 | Use `padStart()` to create a callback.
 
 | `link:{mdn-js-globals}/String/raw[raw()]`
@@ -2986,7 +3271,7 @@ Use the `unicorn/prefer-string-slice` ESLint rule to enforce.
 | Use `upperCase()` as a callback.
 
 | `link:{mdn-js-globals}/String/toWellFormed[toWellFormed()]`
-| `link:{ecma-esnext}/#sec-string.prototype.towellformed[ESNext]`
+| `link:{ecma-es2024}/#sec-string.prototype.towellformed[ES2024]`
 | *TBD*
 
 | `link:{mdn-js-globals}/String/trim[trim()]`
@@ -3021,12 +3306,20 @@ Use the `unicorn/prefer-string-slice` ESLint rule to enforce.
 
 3+| *Properties*
 
+| `link:{mdn-js-globals}/Symbol/asyncDispose[asyncDispose]`
+| `link:{ecma-es2027}/#sec-symbol.asyncdispose[ES2027]`
+| *TBD*
+
 | `link:{mdn-js-globals}/Symbol/asyncIterator[asyncIterator]`
 | `link:{ecma-es2018}/#sec-symbol.asynciterator[ES2018]`
 | *TBD*
 
 | `link:{mdn-js-globals}/Symbol/description[description]`
-| `link:{ecma-es6}/#sec-symbol-description[ES6]`
+| `link:{ecma-es2019}/#sec-symbol.prototype.description[ES2019]`
+| *TBD*
+
+| `link:{mdn-js-globals}/Symbol/dispose[dispose]`
+| `link:{ecma-es2027}/#sec-symbol.dispose[ES2027]`
 | *TBD*
 
 | `link:{mdn-js-globals}/Symbol/hasInstance[hasInstance]`
@@ -3079,7 +3372,7 @@ Use the `unicorn/prefer-string-slice` ESLint rule to enforce.
 
 3+| *Methods*
 
-| `link:{mdn-js-globals}/Symbol/@@toPrimitive[[@@toPrimitive\]()]`
+| `link:{mdn-js-globals}/Symbol/Symbol.toPrimitive[[@@toPrimitive\]()]`
 | `link:{ecma-es6}/#sec-symbol.prototype-@@toprimitive[ES6]`
 | *TBD*
 
@@ -3117,6 +3410,60 @@ The `link:{perfective-common}/error/index.adoc[@perfective/common/error]` packag
 
 |===
 
+=== `link:{mdn-js-globals}/Temporal[Temporal]`
+
+Not planned for the v1.0 as it is a large calendar/date API.
+Stage 4 for ECMAScript 2027; currently specified in `link:{ecma-temporal}[proposal-temporal]`
+and not yet folded into `link:{ecma-es2027}[ECMA-262]`.
+
+[cols="~,1,~"]
+|===
+| JavaScript | ECMA | Perfective
+
+3+| *Namespace*
+
+| `link:{mdn-js-globals}/Temporal[Temporal]`
+| `link:{ecma-temporal}/#sec-temporal-objects[ES2027]`
+| N/A
+
+| `link:{mdn-js-globals}/Temporal/Now[Now]`
+| `link:{ecma-temporal}/#sec-temporal-now-object[ES2027]`
+| N/A
+
+| `link:{mdn-js-globals}/Temporal/Duration[Duration]`
+| `link:{ecma-temporal}/#sec-temporal-duration-objects[ES2027]`
+| N/A
+
+| `link:{mdn-js-globals}/Temporal/Instant[Instant]`
+| `link:{ecma-temporal}/#sec-temporal-instant-objects[ES2027]`
+| N/A
+
+| `link:{mdn-js-globals}/Temporal/PlainDate[PlainDate]`
+| `link:{ecma-temporal}/#sec-temporal-plaindate-objects[ES2027]`
+| N/A
+
+| `link:{mdn-js-globals}/Temporal/PlainDateTime[PlainDateTime]`
+| `link:{ecma-temporal}/#sec-temporal-plaindatetime-objects[ES2027]`
+| N/A
+
+| `link:{mdn-js-globals}/Temporal/PlainMonthDay[PlainMonthDay]`
+| `link:{ecma-temporal}/#sec-temporal-plainmonthday-objects[ES2027]`
+| N/A
+
+| `link:{mdn-js-globals}/Temporal/PlainTime[PlainTime]`
+| `link:{ecma-temporal}/#sec-temporal-plaintime-objects[ES2027]`
+| N/A
+
+| `link:{mdn-js-globals}/Temporal/PlainYearMonth[PlainYearMonth]`
+| `link:{ecma-temporal}/#sec-temporal-plainyearmonth-objects[ES2027]`
+| N/A
+
+| `link:{mdn-js-globals}/Temporal/ZonedDateTime[ZonedDateTime]`
+| `link:{ecma-temporal}/#sec-temporal-zoneddatetime-objects[ES2027]`
+| N/A
+
+|===
+
 === `link:{mdn-js-globals}/TypedArray[TypedArray]`
 
 Not planned for the v1.0 as it is a low-level (binary data) functionality.
@@ -3127,7 +3474,7 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 3+| *Properties*
 
-| `link:{mdn-js-globals}/TypedArray/@@species[[@@species\]]`
+| `link:{mdn-js-globals}/TypedArray/Symbol.species[[@@species\]]`
 | `link:{ecma-es6}/#sec-get-%25typedarray%25-@@species[ES6]`
 | N/A
 
@@ -3153,7 +3500,7 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 3+| *Methods*
 
-| `link:{mdn-js-globals}/TypedArray/@@iterator[[@@iterator\]()]`
+| `link:{mdn-js-globals}/TypedArray/Symbol.iterator[[@@iterator\]()]`
 | `link:{ecma-es6}/#sec-%25typedarray%25.prototype-@@iterator[ES6]`
 | N/A
 
@@ -3187,6 +3534,10 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 | `link:{mdn-js-globals}/TypedArray/findIndex[findIndex()]`
 | `link:{ecma-es6}/#sec-%25typedarray%25.prototype.findindex[ES6]`
+| N/A
+
+| `link:{mdn-js-globals}/TypedArray/findLast[findLast()]`
+| `link:{ecma-es2023}/#sec-%25typedarray%25.prototype.findlast[ES2023]`
 | N/A
 
 | `link:{mdn-js-globals}/TypedArray/findLastIndex[findLastIndex()]`
@@ -3349,6 +3700,32 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 | `link:{ecma-es6}/#sec-typedarray-objects[ES6]`
 | N/A
 
+3+| *Methods*
+
+| `link:{mdn-js-globals}/Uint8Array/fromBase64[fromBase64()]`
+| `link:{ecma-es2026}/#sec-uint8array.frombase64[ES2026]`
+| N/A
+
+| `link:{mdn-js-globals}/Uint8Array/fromHex[fromHex()]`
+| `link:{ecma-es2026}/#sec-uint8array.fromhex[ES2026]`
+| N/A
+
+| `link:{mdn-js-globals}/Uint8Array/setFromBase64[setFromBase64()]`
+| `link:{ecma-es2026}/#sec-uint8array.prototype.setfrombase64[ES2026]`
+| N/A
+
+| `link:{mdn-js-globals}/Uint8Array/setFromHex[setFromHex()]`
+| `link:{ecma-es2026}/#sec-uint8array.prototype.setfromhex[ES2026]`
+| N/A
+
+| `link:{mdn-js-globals}/Uint8Array/toBase64[toBase64()]`
+| `link:{ecma-es2026}/#sec-uint8array.prototype.tobase64[ES2026]`
+| N/A
+
+| `link:{mdn-js-globals}/Uint8Array/toHex[toHex()]`
+| `link:{ecma-es2026}/#sec-uint8array.prototype.tohex[ES2026]`
+| N/A
+
 |===
 
 === `link:{mdn-js-globals}/Uint8ClampedArray[Uint8ClampedArray]`
@@ -3430,6 +3807,14 @@ or `isPresent()`/`isAbsent()` to check for `undefined \| null` values.
 
 | `link:{mdn-js-globals}/WeakMap/get[get()]`
 | `link:{ecma-es6}/#sec-weakmap.prototype.get[ES6]`
+| *TBD*
+
+| `link:{mdn-js-globals}/WeakMap/getOrInsert[getOrInsert()]`
+| `link:{ecma-es2026}/#sec-weakmap.prototype.getorinsert[ES2026]`
+| *TBD*
+
+| `link:{mdn-js-globals}/WeakMap/getOrInsertComputed[getOrInsertComputed()]`
+| `link:{ecma-es2026}/#sec-weakmap.prototype.getorinsertcomputed[ES2026]`
 | *TBD*
 
 | `link:{mdn-js-globals}/WeakMap/has[has()]`
@@ -3595,11 +3980,11 @@ return b;
 | `link:{ecma-es6}/#sec-delete-operator[ES6]`
 | *Discouraged* as it mutates the value.
 
-| link:{mdn-js-operators}/Destructuring_assignment[Destructuring assignment]
+| link:{mdn-js-operators}/Destructuring[Destructuring assignment]
 | `link:{ecma-es6}/#sec-destructuring-assignment[ES6]`
 | Use directly
 
-| link:{mdn-js-operators}/Destructuring_assignment[Destructuring binding patterns]
+| link:{mdn-js-operators}/Destructuring[Destructuring binding patterns]
 | `link:{ecma-es6}/#sec-destructuring-binding-patterns[ES6]`
 | Use directly
 
@@ -3887,7 +4272,10 @@ Use `voidable()` from `link:{perfective-common}/value/index.adoc#handling-void[@
 ** link:{ecma-es2021}[ECMA Script 2021 (ES12) Specification]
 ** link:{ecma-es2022}[ECMA Script 2022 (ES13) Specification]
 ** link:{ecma-es2023}[ECMA Script 2023 (ES14) Specification]
-** link:{ecma-esnext}[ECMA Script 2024 (ESNext) Specification]
+** link:{ecma-es2024}[ECMA Script 2024 (ES15) Specification]
+** link:{ecma-es2025}[ECMA Script 2025 (ES16) Specification]
+** link:{ecma-es2026}[ECMA Script 2026 (ES17) Specification]
+** link:{ecma-es2027}[ECMA Script 2027 (ESNext) Specification]
 +
 * ECMAScript Internationalization API Specification
 ** link:{ecma-intl-2015}[ECMAScript 2015 Internationalization API Specification]
@@ -3898,4 +4286,8 @@ Use `voidable()` from `link:{perfective-common}/value/index.adoc#handling-void[@
 ** link:{ecma-intl-2020}[ECMAScript 2020 Internationalization API Specification]
 ** link:{ecma-intl-2021}[ECMAScript 2021 Internationalization API Specification]
 ** link:{ecma-intl-2022}[ECMAScript 2022 Internationalization API Specification]
+** link:{ecma-intl-2023}[ECMAScript 2023 Internationalization API Specification]
+** link:{ecma-intl-2024}[ECMAScript 2024 Internationalization API Specification]
+** link:{ecma-intl-2025}[ECMAScript 2025 Internationalization API Specification]
+** link:{ecma-intl-2026}[ECMAScript 2026 Internationalization API Specification]
 ** link:{ecma-intl-next}[ECMAScript Next Internationalization API Specification]

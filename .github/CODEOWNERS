@@ -1,0 +1,3 @@
+# The maintainer owns all files.
+# With "Require review from Code Owners" on, an approval from a bot or an App does not satisfy branch protection.
+* @amikheychik

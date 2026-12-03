@@ -1,0 +1,34 @@
+name: Dependency Review
+# Thin caller of the shared workflow.
+# Keep this file name: Cursor Fix finds the runs of `dependency-review.yaml`.
+on:
+    pull_request:
+        types: [opened, reopened, synchronize, labeled]
+
+jobs:
+    review:
+        # `pull_request` runs this file from the PR.
+        # A `./` call runs the reusable file from the PR commit, and a pinned call runs the pinned commit.
+        # A `renovate/github-actions-*` branch changes the action pins or the pin of this call.
+        # Skip it here, before the reusable workflow receives the write token and the Claude secret.
+        if: ${{ !startsWith(github.event.pull_request.head.ref, 'renovate/github-actions-') }}
+        permissions:
+            actions: write
+            contents: write
+            pull-requests: write
+            issues: write
+            id-token: write
+        uses: perfective/ts.build/.github/workflows/reusable-dependency-review.yaml@0ffff8c6fac0a7a383e4b01e51ed1d17e5afd713 # v0.24.0
+        with:
+            package-name: '@perfective/common'
+            verify-scripts: 'lint lint:build test test:build dist'
+            extra-allowed-tools: |
+                "Bash(npm test)"
+                "Bash(npm test:*)"
+            webfetch-domains: >-
+                github.com raw.githubusercontent.com www.npmjs.com www.typescriptlang.org
+                babeljs.io gulpjs.com prettier.io jestjs.io
+                eslint.org typescript-eslint.io
+                tc39.es developer.mozilla.org
+        secrets:
+            CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}

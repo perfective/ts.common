@@ -1,0 +1,28 @@
+---
+description: When you make code changes, create a commit
+alwaysApply: true
+---
+
+# Commit code changes
+
+When you change files in this repository, commit those changes before finishing the task.
+
+- Commit on a feature branch for new work,
+  or on the existing branch of the PR that you follow up (for example, `renovate/...`).
+  Follow "Branches" (under "Git and releases") in `AGENTS.md`.
+  A local agent works in a separate worktree (see "Start work" in `AGENTS.md`).
+  Never commit to `main` or to a `vX.Y.x` branch.
+- Stage the changes from the task.
+  Leave unrelated files and secrets unstaged.
+  Do not commit generated `dist/` or `*.tsbuildinfo` files.
+- Use a short imperative commit title with no trailing period.
+  Wrap rule and package names in backticks,
+  except in a dependency update subject, which has no backticks.
+  Put each rule change in its own list item in the body.
+- Do not push, force-push, tag, release, or publish unless the user asks.
+- If a hook fails, fix the problem and create a new commit.
+- If there is nothing to commit, do not create an empty commit.
+
+```text
+Enable the `jest/no-error-equal` rule
+```

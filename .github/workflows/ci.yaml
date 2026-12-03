@@ -8,32 +8,12 @@ on:
         branches:
             - '**'
 
+# The build only reads the repository. Do not depend on the default permissions of the repository.
+permissions:
+    contents: read
+
 jobs:
     build:
-        name: Build
-        runs-on: ubuntu-latest
-
-        strategy:
-            matrix:
-                node-version: [20.x, 22.x, 24.x]
-
-        steps:
-            - name: Checkout repository
-              uses: actions/checkout@v4
-
-            - name: Setup Node.js ${{ matrix.node-version }}
-              uses: actions/setup-node@v4
-              with:
-                  node-version: ${{ matrix.node-version }}
-
-            - name: Install dependencies
-              run: npm ci
-
-            - name: Run linters
-              run: npm run lint:build
-
-            - name: Run tests
-              run: npm run test:build
-
-            - name: Build package
-              run: npm run dist
+        uses: perfective/ts.build/.github/workflows/reusable-ci.yaml@0ffff8c6fac0a7a383e4b01e51ed1d17e5afd713 # v0.24.0
+        with:
+            run-tests: true

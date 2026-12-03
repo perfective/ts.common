@@ -13,7 +13,6 @@ on:
 # The general `Claude` workflow skips the release issue and the Publish PR.
 # The caller grants the union of the permissions of `prepare` and `publish-pr`.
 # The called jobs keep the narrower permissions.
-# The caller does not set `environment` or a concurrency group, and it does not use `secrets: inherit`.
 permissions: {}
 
 jobs:

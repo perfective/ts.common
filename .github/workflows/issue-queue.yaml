@@ -6,8 +6,6 @@ on:
     issues:
         types: [labeled, closed]
 
-# The caller does not set `environment` or a concurrency group, and it does not use `secrets: inherit`.
-# The called job keeps `environment: issue-queue`.
 permissions: {}
 
 jobs:

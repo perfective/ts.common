@@ -10,6 +10,10 @@
     "prHourlyLimit": 2,
     "rebaseLabel": "renovate-regenerate",
     "osvVulnerabilityAlerts": true,
+    "lockFileMaintenance": {
+        "enabled": true,
+        "commitMessageAction": "Refresh the lockfile"
+    },
     "vulnerabilityAlerts": {
         "labels": ["dependencies", "vulnerability"]
     },

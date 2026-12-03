@@ -1,0 +1,21 @@
+name: Workflow Change
+on:
+    # `pull_request_target` runs this file from the default branch,
+    # also when the pull request targets a feature or backport branch,
+    # so a PR cannot change what this job does.
+    # The called job never checks out or runs PR code: it only reads the file and commit lists through the API.
+    # The caller has no `paths` filter. `watched_path` in the reusable workflow is the only list.
+    # The job runs on each PR and passes when the head changes no watched file.
+    # A later push that drops a watched change gets a passing run, and the `workflow-change` label stays.
+    pull_request_target:
+        types: [opened, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+    flag:
+        permissions:
+            contents: read # Read the commits through the API (no checkout)
+            pull-requests: write # Label the PR
+            issues: write # Create the label when it is missing
+        uses: perfective/ts.build/.github/workflows/reusable-workflow-change.yaml@0ffff8c6fac0a7a383e4b01e51ed1d17e5afd713 # v0.24.0

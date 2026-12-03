@@ -1,0 +1,37 @@
+name: Publish PR
+on:
+    issues:
+        types: [labeled]
+    # A request on a Publish PR comes only as a PR comment (`issue_comment`), which runs this file
+    # from the default branch.
+    # No `pull_request_review` or `pull_request_review_comment` trigger: those events run the workflow file
+    # of the PR's merge ref, so a Publish branch that changes this file would run its own version.
+    issue_comment:
+        types: [created]
+
+# The `claude` label on a release issue approves the release: the called workflow opens the Publish PR.
+# The general `Claude` workflow skips the release issue and the Publish PR.
+# The caller grants the union of the permissions of `prepare` and `publish-pr`.
+# The called jobs keep the narrower permissions.
+# The caller does not set `environment` or a concurrency group, and it does not use `secrets: inherit`.
+permissions: {}
+
+jobs:
+    publish-pr:
+        permissions:
+            contents: write # Push the Publish branch; covers the read of `prepare`
+            pull-requests: write # Open, update, and comment; covers the read of `prepare`
+            issues: write # Report a failure; covers the read of `prepare`
+            id-token: write # Claude GitHub App token (its PRs trigger CI, unlike GITHUB_TOKEN)
+            actions: read # Read the CI results of the Publish PR
+            checks: read # Read check runs for `gh pr checks`
+        uses: perfective/ts.build/.github/workflows/reusable-publish-pr.yaml@0ffff8c6fac0a7a383e4b01e51ed1d17e5afd713 # v0.24.0
+        with:
+            package-name: '@perfective/common'
+            # The same verification inputs as `claude.yaml`. Publish PR has no WebFetch rules.
+            verify-scripts: 'lint lint:build test test:build dist'
+            extra-allowed-tools: |
+                "Bash(npm test)"
+                "Bash(npm test:*)"
+        secrets:
+            CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}

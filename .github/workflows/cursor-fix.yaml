@@ -1,0 +1,29 @@
+name: Cursor Fix
+# Thin caller of the shared workflow.
+# `issue_comment` runs this file from the default branch.
+on:
+    issue_comment:
+        types: [created, edited]
+
+jobs:
+    fix:
+        permissions:
+            actions: read
+            contents: write
+            pull-requests: write
+            issues: write
+            id-token: write
+        uses: perfective/ts.build/.github/workflows/reusable-cursor-fix.yaml@0ffff8c6fac0a7a383e4b01e51ed1d17e5afd713 # v0.24.0
+        with:
+            package-name: '@perfective/common'
+            verify-scripts: 'lint lint:build test test:build dist'
+            extra-allowed-tools: |
+                "Bash(npm test)"
+                "Bash(npm test:*)"
+            webfetch-domains: >-
+                github.com raw.githubusercontent.com www.npmjs.com www.typescriptlang.org
+                babeljs.io gulpjs.com prettier.io jestjs.io
+                eslint.org typescript-eslint.io
+                tc39.es developer.mozilla.org
+        secrets:
+            CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}

@@ -14,8 +14,14 @@ export default perfectiveEslintConfig([
             // @perfective/eslint-config v0.35.0: disabled until the source is migrated.
             // Unresolved imports: @perfective/build v0.22 exports its tsconfig only under `require`,
             // so eslint-import-resolver-typescript v4 cannot read it (fixed in @perfective/build v0.23.1).
-            'import-x/extensions': 'off',
             'import-x/no-unresolved': 'off',
+            // Reads `.mock` as the file extension of the `*.mock.ts` test helpers (for example, `./maybe.mock`)
+            'import-x/extensions': 'off',
+            // The fix changes the public API or the behavior of an export
+            'unicorn/consistent-boolean-name': 'off',
+            'unicorn/no-unsafe-string-replacement': 'off',
+            'unicorn/prefer-number-is-safe-integer': 'off',
+            'unicorn/prefer-options-parameter': 'off',
             // Existing rules that report more problems
             '@stylistic/no-extra-parens': 'off',
             '@typescript-eslint/no-unnecessary-type-assertion': 'off',
@@ -26,22 +32,18 @@ export default perfectiveEslintConfig([
             '@typescript-eslint/no-unsafe-class-instance-assignment': 'off',
             '@typescript-eslint/strict-void-return': 'off',
             'jsdoc/normalize-see-links': 'off',
-            'unicorn/consistent-boolean-name': 'off',
             'unicorn/max-nested-calls': 'off',
             'unicorn/no-array-front-mutation': 'off',
             'unicorn/no-return-array-push': 'off',
             'unicorn/no-unnecessary-default-arguments': 'off',
             'unicorn/no-unnecessary-parameters': 'off',
             'unicorn/no-unreadable-for-of-expression': 'off',
-            'unicorn/no-unsafe-string-replacement': 'off',
             'unicorn/prefer-early-return': 'off',
             'unicorn/prefer-includes-over-repeated-comparisons': 'off',
             'unicorn/prefer-literal-ascii': 'off',
             'unicorn/prefer-math-abs': 'off',
             'unicorn/prefer-math-constants': 'off',
             'unicorn/prefer-number-coercion': 'off',
-            'unicorn/prefer-number-is-safe-integer': 'off',
-            'unicorn/prefer-options-parameter': 'off',
             'unicorn/prefer-unicode-code-point-escapes': 'off',
             'unicorn/require-spread-parentheses': 'off',
         },

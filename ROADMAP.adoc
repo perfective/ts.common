@@ -62,7 +62,21 @@ For example, `new Date()` has a corresponding `now()` function.
 * Built-in binary and ternary functions and methods may have one or more corresponding functions
 to create callbacks with partial application of the arguments.
 
+== Lint
 
+The update to `@perfective/eslint-config` v0.35.0 turned off the rules that report problems in `src/`
+(see `eslint.config.js`).
+Turn them on one at a time, and fix the source:
+
+* Turn on `import-x/no-unresolved` and `import-x/extensions` after the update to `@perfective/build` v0.23.1 or later.
+`@perfective/build` v0.22 exports its `tsconfig.strict.json` only under `require`,
+so `eslint-import-resolver-typescript` v4 cannot resolve the imports.
+* Turn on the existing rules that report more problems:
+`@stylistic/no-extra-parens`, `@typescript-eslint/no-unnecessary-type-assertion`,
+`jest/no-conditional-in-test`, and `unicorn/explicit-length-check`.
+* Turn on the new rules.
+Some of them can need a change of the public API
+(for example, `unicorn/prefer-options-parameter` and `unicorn/consistent-boolean-name`).
 
 == Version 1.0
 

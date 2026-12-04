@@ -27,7 +27,6 @@ export default perfectiveEslintConfig([
             'unicorn/prefer-bigint-literals': 'off',
             // Reports nothing on ESLint v10 and prints a warning on each run
             'import-x/no-unused-modules': 'off',
-            // @perfective/eslint-config v0.35.0: disabled until the source is migrated.
             // The fix changes the public API or the behavior of an export
             'unicorn/consistent-boolean-name': 'off',
             'unicorn/no-unsafe-string-replacement': 'off',

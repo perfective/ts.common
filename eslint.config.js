@@ -1,9 +1,25 @@
-import { perfectiveEslintConfig } from '@perfective/eslint-config';
+import { createRequire } from 'node:module';
+
+import { perfectiveEslintConfig, typescriptFiles } from '@perfective/eslint-config';
 import { jestConfig, jestTypescriptConfig } from '@perfective/eslint-config/jest';
 
 export default perfectiveEslintConfig([
     jestConfig,
     jestTypescriptConfig,
+    {
+        files: typescriptFiles,
+        settings: {
+            'import-x/resolver': {
+                typescript: {
+                    alwaysTryTypes: true,
+                    // @perfective/build v0.22 exports its tsconfig only under `require`,
+                    // so eslint-import-resolver-typescript v4 cannot resolve the `extends` of `./tsconfig.json`
+                    // (fixed in @perfective/build v0.23.1).
+                    project: createRequire(import.meta.url).resolve('@perfective/build/tsconfig.strict.json'),
+                },
+            },
+        },
+    },
     {
         rules: {
             'jsdoc/no-undefined-types': 'off',
@@ -12,11 +28,6 @@ export default perfectiveEslintConfig([
             // Reports nothing on ESLint v10 and prints a warning on each run
             'import-x/no-unused-modules': 'off',
             // @perfective/eslint-config v0.35.0: disabled until the source is migrated.
-            // Unresolved imports: @perfective/build v0.22 exports its tsconfig only under `require`,
-            // so eslint-import-resolver-typescript v4 cannot read it (fixed in @perfective/build v0.23.1).
-            'import-x/no-unresolved': 'off',
-            // Reads `.mock` as the file extension of the `*.mock.ts` test helpers (for example, `./maybe.mock`)
-            'import-x/extensions': 'off',
             // The fix changes the public API or the behavior of an export
             'unicorn/consistent-boolean-name': 'off',
             'unicorn/no-unsafe-string-replacement': 'off',

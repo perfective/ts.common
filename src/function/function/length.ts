@@ -1,5 +1,5 @@
 /**
- * A type of object that have the `length` property.
+ * A type of objects that have the `length` property.
  *
  * @since v0.6.0
  */

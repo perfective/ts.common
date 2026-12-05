@@ -111,9 +111,15 @@ Missing notes do not mean "no changes".
 - With Renovate: make sure that the range and the lockfile have the new version.
   If only the lockfile changed and the range has the old version, the PR has a defect.
   Fix it in a follow-up commit.
-- Do not use `--save-exact`, `--force`, or `--legacy-peer-deps`.
-  If npm fails with `ERESOLVE` because of a peer range of `@perfective/build` or `@perfective/eslint-config`,
-  stop and report it as **NEEDS HUMAN** (refer to "Dependency updates" in `AGENTS.md`).
+- Do not use `--save-exact` or `--legacy-peer-deps`.
+- A `@perfective/build` update also raises the ranges of the peers that the new release needs
+  (`typescript`, `prettier`, Jest, ...), in the same commit.
+  When `npm install` fails with `ERESOLVE` on these peers, run `npm install --force`,
+  then follow the steps in "Dependency updates" in `AGENTS.md`:
+  `npm ls --all` reports no `invalid` package, and a clean `npm ci --ignore-scripts` passes.
+- If an update of another package fails with `ERESOLVE`
+  because of a peer range of `@perfective/build` or `@perfective/eslint-config`,
+  stop and report it as **NEEDS HUMAN**: name the Perfective release that must be updated with it.
 
 ## 5. Make the source and configuration changes
 
@@ -220,8 +226,10 @@ In this case, do these steps:
 2.  Report the error as **NEEDS HUMAN**.
     Name the update that must be merged first.
     The sequence check in step 1 finds this update.
+    For a `@perfective/build` update, list the peer ranges that the same change must raise,
+    and give the maintainer the steps of "Dependency updates" in `AGENTS.md` (`npm install --force` included):
+    the CI allow-list has only a plain `npm install`.
 3.  Do not commit.
-    Do not use `--force` or `--legacy-peer-deps` to avoid the error.
 4.  Skip the steps that commit or verify.
     In the report, write which checks did not run.
 

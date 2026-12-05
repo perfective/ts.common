@@ -28,8 +28,11 @@ Do not make up a rule audit, a metadata snapshot, or a migration guide.
 - Do not add a dependency, remove a dependency, or change the `package.json` scripts,
   unless the maintainer asks.
   These changes are **NEEDS HUMAN**.
-- Do not use `npm install --save-exact`, `--force`, or `--legacy-peer-deps`.
+- Do not use `npm install --save-exact` or `--legacy-peer-deps`.
   Edit the ranges, and then run `npm install` to make the lockfile agree.
+- `npm install --force` is for a `@perfective/build` update that raises its peer ranges
+  (refer to "Dependency updates" in `AGENTS.md`).
+  The committed lockfile must install with a plain `npm ci`.
 
 ## Peer ranges of the Perfective packages
 
@@ -37,11 +40,14 @@ Do not make up a rule audit, a metadata snapshot, or a migration guide.
 `@perfective/eslint-config` sets the peer ranges of ESLint and its plugins, `eslint-plugin-jest` included.
 
 - An update must stay in these peer ranges.
-- An update that needs a version outside a peer range is **NEEDS HUMAN**.
-  Name the Perfective package that must be updated first.
+- An update of another package that needs a version outside a peer range is **NEEDS HUMAN**.
+  Name the Perfective release that must be updated with it.
 - `@perfective/build` is updated last (see "Dependency updates" in `AGENTS.md`).
-  Its update can need a new version of `typescript` or of a preset peer:
-  update that tool in its own commit first, when the current peer range allows it.
+  Its update can need a new version of `typescript` or of a preset peer.
+  When the current peer range allows that version, update the tool in its own commit first.
+  Otherwise, raise the range of the tool in the `@perfective/build` commit,
+  and make the lockfile with `npm install --force`.
+  For example, `@perfective/build` v0.23.1 raised `typescript` to `~6.0.3` and `prettier` to `~3.10.1` (#69).
 
 ## TypeScript
 

@@ -33,6 +33,9 @@ export function date(timestamp: Timestamp): Date | null;
  */
 export function date(input: string): Date | null;
 
+/**
+ * Returns a {@link Date} or null if the date is invalid.
+ */
 export function date(value: Date | Timestamp | string): Date | null {
     const date = new Date(value);
     if (isInvalid(date)) {
@@ -67,7 +70,7 @@ export function epoch(): Date {
 }
 
 /**
- * Returns `true` if a given {@link Date} is a valid (not an "Invalid Date").
+ * Returns `true` if a given {@link Date} is valid (not an "Invalid Date").
  *
  * @see https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date#the_epoch_timestamps_and_invalid_date
  *

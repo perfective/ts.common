@@ -3,7 +3,7 @@
 The `@perfective/common/date` package provides functions to work with the
 `link:https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date[Date]` type.
 
-There are a couple important differences in how `@perfective` handles the `Date` values.
+There are a couple of important differences in how `@perfective` handles the `Date` values.
 
 * `@perfective` treats `Date` objects as immutable, so setter methods are not supported.
 +
@@ -13,8 +13,8 @@ Using `null` allows to combine the results of the functions using `Maybe`:
 +
 [source,typescript]
 ----
-import { date, Timestamp, timestamp } from '@perfective/common/date`;
-import { Maybe, just } from '@perfective/common/maybe';
+import { date, Timestamp, timestamp } from '@perfective/common/date';
+import { Maybe, just, nothing } from '@perfective/common/maybe';
 
 function parseTime(input: string): Maybe<number> { // <.>
     const time = Date.parse(input);
@@ -36,7 +36,7 @@ function maybeTime(input: string): Maybe<Timestamp> { // <.>
 
 * Constructors:
 +
-** `date(date: Date): Date | null;`
+** `date(date: Date): Date | null`
 — creates a copy of a given `date`.
 If the given `date` is `Invalid Date`, returns `null`.
 ** `date(timestamp: Timestamp): Date | null`
@@ -58,15 +58,15 @@ Uses `Date.now()`, so it can be mocked in the tests
 * Predicates:
 +
 ** `isValid(date: Date): boolean`
-— returns `true` if a given `Date` is a valid (not an `Invalid Date`).
+— returns `true` if a given `Date` is valid (not an `Invalid Date`).
 ** `isInvalid(date: Date): boolean`
 — returns `true` if a given `Date` is an `Invalid Date`.
 
 
 == `Timestamp`
 
-* `Timestamp = number`
-— an alias type for `number` and is specified in milliseconds since the Unix epoch.
+* `type Timestamp = number`
+— an integer number of milliseconds since the Unix epoch.
 +
 * `timestamp(date: Date): Timestamp | null`
 — returns a `Timestamp` for a given date.

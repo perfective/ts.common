@@ -38,7 +38,7 @@ function apiRequest(method: string): Unary<string, Request> {
     });
 }
 
-async function apiResponse(request: Request): string {
+async function apiResponse(request: Request): Promise<string> {
     if (request.method === 'HEAD') {
         return '501 Not Implemented';
     }
@@ -52,14 +52,14 @@ async function entityById(inputId: Promise<string>): Promise<string> {
         .then(apiResponse);
 }
 
-async function entityById(inputId: Promise<string>): Promise<string> {
+async function entityByIdResult(inputId: Promise<string>): Promise<string> {
     return promisedResult(inputId) // <.>
         .then(headApiRequest) // <.>
         .then(settledResult) // <.>
         .then(apiResponse);
 }
 
-async function headApiRequest(inputId: Result<string>): Result<Request> {
+function headApiRequest(inputId: Result<string>): Result<Request> {
     return inputId.onto(validId).to(apiRequest('HEAD'));
 }
 
@@ -88,8 +88,11 @@ then a `Promise` is rejected.
 * `BiMapResult<T, U> = BiMap<T, U, Error, Error>`
 — a pair of callbacks for the `Result.to()` bifunctor.
 +
-* `BiFoldResult<T, U> = Bifold<T, Error, U>`
+* `BiFoldResult<T, U> = BiFold<T, Error, U>`
 — a pair of callbacks for the `Result.into()` method argument.
++
+* `BiVoidResult<T> = [UnaryVoid<T>, UnaryVoid<Error>]`
+— a pair of procedures for the `Result.through()` method argument.
 
 
 === Functions
@@ -124,6 +127,8 @@ and return the result as a `Failure`.
 Pass `rejection` into `Promise.catch()` or `Promise.then()` as an `onRejected` callback
 to wrap a `reason` into a `Failure`.
 +
+* `result<T>(value: Error): Failure<T>`
+* `result<T>(value: T): Success<T>`
 * `result<T>(value: T | Error): Result<T>`
 — creates a `Failure` if a given value is an `Error`,
 otherwise creates a `Success`.
@@ -171,17 +176,17 @@ and an identity function as the first element.
 
 === Type guards
 
-* `isResult<T, U>(value: Result<T> | U): value is Result<T>`
+* `isResult<T>(value: unknown): value is Result<T>`
 — returns `true` if a given `value` is a `Result`.
 ** `isNotResult<T, U>(value: Result<T> | U): value is U`
 — returns `true` if a given `value` is not a `Result`.
 +
-* `isSuccess<T, U>(value: Success<T> | U): value is Success<T>`
+* `isSuccess<T>(value: unknown): value is Success<T>`
 — returns `true` if a given `value` is a `Success`.
 ** `isNotSuccess<T, U>(value: Success<T> | U): value is U`
 — returns `true` if a given `value` is not a `Success`.
 +
-* `isFailure<T, U>(value: Failure<T> | U): value is Failure<T>`
+* `isFailure<T>(value: unknown): value is Failure<T>`
 — returns `true` if a given `value` is a `Failure`.
 ** `isNotFailure<T, U>(value: Failure<T> | U): value is U`
 — returns `true` if a given `value` is not a `Failure`.
@@ -269,15 +274,15 @@ it would fail with the earliest error in the chain
 
 === `Result.to()`
 
-* `Result.to<U>(map: Unary<T, U>): Result<U>`:
-** For a `Success`, applies a given `map` callback to the `Success.value` and returns the result;
-** For a `Failure`, ignores the `map` callback and returns the same `Failure`.
+* `Result.to<U>(mapValue: Unary<T, U>): Result<U>`:
+** For a `Success`, applies a given `mapValue` callback to the `Success.value` and returns the result;
+** For a `Failure`, ignores the `mapValue` callback and returns the same `Failure`.
 +
 * `Result.to<U>(mapValue: Unary<T, U>, mapError: Unary<Error, Error>): Result<U>`
 ** For a `Success`, applies a given `mapValue` callback to the `Success.value` and returns the result as a `Success`;
-** For a `Failure`, applies a given `mapError` callback to the `Failure.value` and returns the result as s `Failure`.
+** For a `Failure`, applies a given `mapError` callback to the `Failure.value` and returns the result as a `Failure`.
 +
-This method can be used to track occurred failures occurred in a previous step
+This method can be used to track failures that occurred in a previous step
 by chaining them together using the `mapError`.
 +
 * `Result.to<U>(maps: BiMapResult<T, U>): Result<U>`:
@@ -285,13 +290,12 @@ by chaining them together using the `mapError`.
 applies the first callback of a given `maps` pair to the `Success.value`
 and returns its result wrapped as a `Success`.
 ** For a `Failure`,
-applied the second callback of a given `maps` pair to the `Failure.value`
+applies the second callback of a given `maps` pair to the `Failure.value`
 and returns its result wrapped as a `Failure`.
 +
 This method allows to use a pair of `mapValue` and `mapError` functions created dynamically.
 +
 You can also use it with the `failureWith` function to only transform a `Failure.value`.
-
 +
 * Lifts:
 ** `to<T, U>(value: Unary<T, U>, error?: Unary<Error, Error>): Unary<Result<T>, Result<U>>`
@@ -343,7 +347,7 @@ function apiResponse(request: Request): Response {
 validInput('abc')
     .to(apiRequest('GET'))
     .to(apiResponse) // <.>
-    .value == { status: '200 OK' }; // <.>
+    .value == { status: '200 OK', url: '/entity/abc' }; // <.>
 
 validInput('')
     .to(apiRequest('GET'))
@@ -372,15 +376,18 @@ function validInput(id: string): Result<string> {
     return success(id);
 }
 
-function entityByIdRequest(id: string): Result<Request> {
+function entityByIdRequest(id: string): Result<Request> { // <.>
     return validInput(id)
-        .to(failureWith(chained('Entity ID {{id}} is invalid' { // <.>
+        .to(failureWith<string>(chained('Entity ID {{id}} is invalid', { // <.>
             id,
         })))
         .to(apiRequest('GET'));
 }
 ----
-<.> You can also combine both callbacks into one `Result.to(apiRequest(...), chained(...))` call.
+<.> The `Request` type and the `apiRequest()` function are the same as in the previous example.
+<.> The `failureWith()` function cannot infer the type of the `Success.value`,
+so it requires a type parameter.
+You can also combine both callbacks into one `Result.to(apiRequest(...), chained(...))` call.
 
 [NOTE]
 ====
@@ -402,7 +409,6 @@ Result.to(failureWith(mapError)) === Result.to(same, mapError);
 * `Result.into<U>(fold: BiFoldResult<T, U>): U`:
 ** For a `Success`, applies the first callback of the `fold` pair to the `Success.value` and returns the result.
 ** For a `Failure`, applies the second callback of the `fold` pair to the `Failure.value` and returns the result.
-
 +
 `Result.into(fold)` allows to pass a pair of reduce callbacks dynamically as one argument.
 
@@ -410,7 +416,6 @@ Result.to(failureWith(mapError)) === Result.to(same, mapError);
 * `Result.into<U>(reduceValue: Unary<T, U>, reduceError: Unary<Error, U>): U`:
 ** For a `Success` applies a given `reduceValue` to the `Success.value`,
 ** For a `Failure` applies a given `reduceError` to the `Failure.value` (`Error`).
-
 +
 `Result.into(reduceValue, reduceError)` separates handling of the `Success.value` and `Failure.value`.
 It is especially useful when the `Success.value` is an `Error`.
@@ -432,7 +437,6 @@ to the `Result.into()` method and return the result.
 ----
 import { typeError } from '@perfective/common/error';
 import { Unary } from '@perfective/common/function';
-import { rejected } from '@perfective/common/promise';
 import { failure, Result, success } from '@perfective/common/result';
 import { isEmpty } from '@perfective/common/string';
 
@@ -463,14 +467,14 @@ async function apiResponse(request: Request): Promise<string> {
 }
 
 async function entityById(id: string): Promise<string> {
-    return validInput('') // <.>
-        .otherwise('abc') // <.>
+    return validInput(id) // <.>
+        .otherwise(() => 'abc') // <.>
         .to(apiRequest('HEAD')) // <.>
         .into(apiResponse) // <.>
         .catch(() => '503 Service Unavailable'); // <.>
 }
 ----
-<.> The `id` input is not valid.
+<.> The `id` input may not be valid.
 <.> Fallback to `abc` as a valid id.
 <.> The `Result.otherwise()` always returns a `Success`,
 so the whole chain now is strictly a `Success`.
@@ -521,8 +525,8 @@ function validId(id: string): Result<number> { // <.>
 the function returns `Success` with a parsed number `value`.
 <.> For an empty string, the function returns a `Failure` with a `TypeError` message `Input id is empty`.
 <.> For an input that cannot be parsed as a number, like `Zero`,
-the function returns a `Failure` with an `Exception` an a tokenized message
-(e.g. `Failed to parse input 'Zero' as a number`)
+the function returns a `Failure` with an `Exception` with a tokenized message
+(e.g. `+Failed to parse input `Zero` as a number+`).
 <.> For an input that is not greater than 0,
 the function returns a `Failure` with an `Exception` with message `Input id must be greater than 0`.
 
@@ -618,9 +622,9 @@ class BooksService {
     }
 }
 ----
-<.> The `booksByIsbn()` method composes `UserService` and `BookService` to load books
+<.> The `bookByIsbn()` method composes `UserService` and `BookStore` to load books
 only when an active user has permissions to read them.
-<.> If the `hasPermissions()` method returns `false`,
+<.> If the `hasPermission()` method returns `false`,
 then the `bookByIsbn()` method returns a `Failure` with "Access denied" `Exception`.
 
 
@@ -777,7 +781,7 @@ and return the given `Result`.
 [source,typescript]
 ----
 import { typeError } from '@perfective/common/error';
-import { empty } from '@perfective/common/function';
+import { naught } from '@perfective/common/function';
 import { failure, Result, success } from '@perfective/common/result';
 import { isEmpty } from '@perfective/common/string';
 
@@ -788,13 +792,14 @@ function validInput(id: string): Result<string> {
     return success(id);
 }
 
-function entityByIdRequest(id: string): Result<Request> {
+function entityByIdRequest(id: string): Result<Request> { // <.>
     return validInput(id)
         .to(apiRequest('GET'))
-        .through(empty, console.error); // <.>
+        .through(naught, console.error); // <.>
 }
 ----
-<.> When we have a `Success`, we only pass a no-op `empty` function.
+<.> The `Request` type and the `apiRequest()` function are the same as in the `Result.to()` examples.
+<.> When we have a `Success`, we only pass a no-op `naught` function.
 But if we have a `Failure`, we log an error.
 Either way, the `Result` is the same.
 
@@ -805,8 +810,8 @@ Either way, the `Result` is the same.
 
 The `Result<T>` type is a monad that provides:
 
-*  the `Result.onto()` method as a _bind_ (`>>=`) operator;
-*  the `success()` constructor as a _unit_ (`return`) function.
+* the `Result.onto()` method as a _bind_ (`>>=`) operator;
+* the `success()` constructor as a _unit_ (`return`) function.
 
 It satisfies the https://wiki.haskell.org/Monad_laws[monad laws]:
 
@@ -815,7 +820,7 @@ It satisfies the https://wiki.haskell.org/Monad_laws[monad laws]:
 [source,typescript]
 ----
 let x: T;
-let f: (value: T) => Result<T>;
+let f: (value: T) => Result<U>;
 
 success(x).onto(f) === f(x);
 ----
@@ -834,8 +839,8 @@ ma.onto(success) === ma;
 [source,typescript]
 ----
 let ma: Result<T>;
-let f: (value: T) => Success<U>;
-let g: (value: U) => Success<V>;
+let f: (value: T) => Result<U>;
+let g: (value: U) => Result<V>;
 
 ma.onto(a => f(a).onto(g)) === ma.onto(f).onto(g);
 ----
@@ -882,7 +887,7 @@ The `Result<T>` type is a bifunctor that provides:
 
 * the `Result.to(maps)` method as the _bimap_ function.
 * the `successWith()` function as the _second_ function.
-* the `failureWIth()` function as the _first_ function.
+* the `failureWith()` function as the _first_ function.
 
 Which ensures that:
 
@@ -902,7 +907,6 @@ failure(error).to([id, id]) === failure(id(error));
 +
 3. `Result.to(failureWith(mapError))` preserves identity morphisms
 +
-+
 4. Applying the `bimap` function is the same as applying the `first` and `second` functions.
 +
 [source,typescript]
@@ -912,6 +916,6 @@ let s: (value: T) => U;
 let value: T;
 let error: Error;
 
-success(value).to([s, f]) === success(value).to(successWith(s)).(failureWith(f));
-failure(error).to([s, f]) === failure(error).to(successWith(s)).(failureWith(f));
+success(value).to([s, f]) === success(value).to(successWith(s)).to(failureWith(f));
+failure(error).to([s, f]) === failure(error).to(successWith(s)).to(failureWith(f));
 ----

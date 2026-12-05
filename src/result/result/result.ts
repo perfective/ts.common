@@ -212,6 +212,11 @@ export abstract class Result<T> {
  * @since v0.9.0
  */
 export class Success<T> extends Result<T> {
+    /**
+     * Constructs a {@linkcode Success} instance with a given `value`.
+     *
+     * @since v0.9.0
+     */
     public constructor(
         public readonly value: T,
     ) {
@@ -455,7 +460,7 @@ export class Failure<T> extends Result<T> {
     /**
      * Constructs a {@linkcode Failure} instance.
      *
-     * @throws {TypeError} - If a passed {@linkcode Failure.value|value} is not an instance of an {Error}.
+     * @throws {TypeError} - If a passed {@linkcode Failure.value|value} is not an instance of an {@linkcode Error}.
      *
      * @since v0.9.0
      */

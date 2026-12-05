@@ -10,7 +10,7 @@ import { Failure, failure, Result, success } from './result';
 /**
  * Creates a {@linkcode Failure} from an `unknown` `reason`.
  *
- * Pass this function into {@linkcode Promise.catch} or {@linkcode Promise.then} as an `onRejection` callback
+ * Pass this function into {@linkcode Promise.catch} or {@linkcode Promise.then} as an `onRejected` callback
  * to wrap a `reason` into a {@linkcode Failure}.
  *
  * @since v0.9.0

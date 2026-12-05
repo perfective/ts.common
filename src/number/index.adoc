@@ -12,19 +12,18 @@ including the JavaScript
 ** `PositiveNumber`
 — a number that is greater than 0.
 ** `NonNegativeNumber`
-– a number that is greater than or equal to 0.
+— a number that is greater than or equal to 0.
 ** `NegativeNumber`
 — a number that is less than 0.
-** `NonPositiveNumber`
+** `NonPositiveNumer`
 — a number that is less than or equal to 0.
-** `Sign`
-— indicator of the sign of the number.
--1 for negative numbers.
-1 for positive numbers.
+** `type Sign = -1 | 1`
+— indicator of the sign of the number:
+`-1` for negative numbers, and `1` for positive numbers.
 +
 * Type guards:
 +
-** `isNumber<T>(value: number | T): value is number`
+** `isNumber(value: unknown): value is number`
 — returns `true` if a given `value` is a number and not a `NaN`.
 ** `isNotNumber<T>(value: number | T): value is T`
 — returns `true` if a given `value` is not a number or is a `NaN`.
@@ -38,15 +37,15 @@ Returns `false` if the value is less than 0 or is `NaN`.
 +
 `assertIsNotNaN(value: number, expected: string): asserts value is number`
 +
-`assertIsNotNaN(argument: string, value: number): asserts value is number`
+`assertIsNotNaN(name: string, value: number): asserts value is number`
 +
-`assertIsNotNaN(argument: string, value: number, expected: string): asserts value is number`
+`assertIsNotNaN(name: string, value: number, expected: string): asserts value is number`
 — asserts that the given number value is not `NaN`.
 Throws `Exception` if the given number value is `NaN`.
 +
 ** `assertIsNonNegativeNumber(value: number): asserts value is NonNegativeNumber`
 +
-`assertIsNonNegativeNumber(argument: string, value: number): asserts value is NonNegativeNumber`
+`assertIsNonNegativeNumber(name: string, value: number): asserts value is NonNegativeNumber`
 — asserts that a given `value` is a number and is greater than or equal to 0.
 +
 Throws an `Exception` if the value is less than 0 or `NaN`.
@@ -76,7 +75,7 @@ rounded to a given `precision`.
 [WARNING]
 ====
 In JavaScript, a `Number` only keeps 17 decimal places of precision,
-while `Digit` is an integer from `0` to `20`,
+while `Digits` is an integer from `0` to `20`,
 and `Precision` is an integer from `1` to `21`.
 So passing digits or precision over 15 requires careful consideration and thorough testing.
 ====
@@ -109,7 +108,7 @@ Throws `Exception` if the base or exponent is `NaN`.
 — returns a function that raises a given base to the specified exponent.
 Throws `Exception` if the exponent is `NaN`.
 +
-** `squareRoot(value: PositiveNumber): number`
+** `squareRoot(value: NonNegativeNumber): number`
 — returns the square root of a given non-negative number.
 Throws `Exception` if the given value is `NaN` or a negative number.
 +
@@ -123,7 +122,7 @@ Throws `Exception` if the given value is `NaN` or a negative number.
 — returns the result of multiplication of given numbers.
 ** `quotient(dividend: number, divisor: number): number`
 — returns the result of division of a given `dividend` by a given `divisor`.
-** `remainder(dividend: number, divisor: number): number`.
+** `remainder(dividend: number, divisor: number): number`
 — returns the remainder of division of a given `dividend` by a given `divisor`.
 ** `absolute(value: number): number`
 — returns the absolute value of a given number.
@@ -142,11 +141,11 @@ Throws `Exception` if the given value is `NaN`.
 +
 * Logarithmic functions:
 +
-** `log(value: number): number`
+** `log(value: NonNegativeNumber): number`
 — returns the natural logarithm (base e) of a given non-negative number.
 Throws `Exception` if the given value is `NaN` or less than zero.
 +
-** `log10(value: number): number`
+** `log10(value: NonNegativeNumber): number`
 — returns the common (base 10) logarithm of a given non-negative number.
 Throws `Exception` if the given value is `NaN` or less than zero.
 +
@@ -154,13 +153,13 @@ Throws `Exception` if the given value is `NaN` or less than zero.
 — returns the natural logarithm (base e) of 1 plus a given number.
 Throws `Exception` if the given value is `NaN` or less than `-1`.
 +
-** `log2(value: number): number`
+** `log2(value: NonNegativeNumber): number`
 — returns the binary (base 2) logarithm of a given non-negative number.
 Throws `Exception` if the given value is `NaN` or less than zero.
 +
 * Rounding functions:
 +
-** `round(value: number): number`
+** `rounded(value: number): number`
 — rounds a floating-point number to the nearest integer.
 Returns `Infinity` if the given value is `Infinity`.
 Returns `-Infinity` if the given value is `-Infinity`.
@@ -188,7 +187,8 @@ Throws `Exception` if the given value is `NaN`.
 +
 * Trigonometry types and functions:
 +
-** `Radians` is a nominal type for a radians value (`number`).
+** `type Radians = number`
+— a nominal type for a radians value.
 +
 ** `arccos(cosine: number): Radians | null`
 — returns the inverse cosine [0, π] of the given cosine value [-1, 1].
@@ -211,7 +211,7 @@ Throws `Exception` if the given value is `NaN`.
 Throws `Exception` if the given value is `NaN`.
 ** `arctan2(y: number, x: number): Radians`
 +
-`arctan2([y, x]: [number, number]): Radians`
+`arctan2(point: [number, number]): Radians`
 — returns the angle in radians [-π, π] between the positive x-axis and the ray from (0, 0) to the point (x, y).
 +
 Throws `Exception` if either `y` or `x` is `NaN`.
@@ -276,12 +276,12 @@ Use this function instead of `Math.min`, as it returns `Infinity` or `NaN` for e
 ** `SafeInteger`
 — integers from `-(2^53 - 1)` to `2^53 - 1`, inclusive.
 ** `PositiveInteger`
-— an integer that is greater than or equal to 0.
-** `NonNegativeInteger`
 — an integer that is greater than 0.
+** `NonNegativeInteger`
+— an integer that is greater than or equal to 0.
 ** `NonPositiveInteger`
 — an integer that is less than or equal to 0.
-** `NegativeInteger`.
+** `NegativeInteger`
 — an integer that is less than 0.
 +
 * Predicates:
@@ -308,7 +308,7 @@ Use this function instead of `Math.min`, as it returns `Infinity` or `NaN` for e
 +
 * Type Guards:
 +
-** `isNatural<T>(value: number | T): value is Natural`.
+** `isNatural(value: unknown): value is Natural`
 — returns `true` if a given number is a non-negative integer.
 
 
@@ -357,7 +357,7 @@ If the string cannot be parsed, returns `null`.
 * `binary(value: Integer): string`
 — returns a string representing a specified integer in binary notation (base 2).
 * `binary(value: string): Integer | null`
-— Returns an integer `number` parsed from a given string in binary notation (base 2).
+— returns an integer `number` parsed from a given string in binary notation (base 2).
 If the string cannot be parsed, returns `null`.
 +
 * `octal(value: Integer): string`
@@ -375,8 +375,8 @@ If the string cannot be parsed, returns `null`.
 [NOTE]
 ====
 When any of these functions is passed as a parameter to a generic function or method,
-TypeScript does not recognize the polymorphic `(string): number` signature.
-It requires to pass the `number` as a type parameter explicitly.
+TypeScript infers only the last overload signature, `(string): number | null`.
+To use the `(number): string` signature, pass the `string` as a type parameter explicitly.
 
 [source,typescript]
 ----
@@ -386,10 +386,10 @@ import { decimal } from '@perfective/common/number';
 just('3.14').to(decimal) === just(3.14); // <.>
 just(3.14).to<string>(decimal) === just('3.14'); // <.>
 ----
-<1> The `(number): string` signature is recognized,
-and `to()` method does not require a type parameter.
-<2> The `(string): number` signature is not picked by the compiler
-and `to()` method requires a type parameter to compile.
+<1> The `(string): number | null` signature is recognized,
+and the `to()` method does not require a type parameter.
+<2> The `(number): string` signature is not picked by the compiler,
+and the `to()` method requires a type parameter to compile.
 ====
 
 
@@ -416,7 +416,7 @@ and `to()` method requires a type parameter to compile.
 Can be used as a callback for the `Array.prototype.sort()` method to sort numbers in ascending order.
 +
 ** `descending(a: number, b: number): number`
-— Returns a positive number if the first argument is greater than the second argument.
+— returns a positive number if the first argument is greater than the second argument.
 +
 Can be used as a callback for the `Array.prototype.sort()` method to sort numbers in descending order.
 
@@ -425,7 +425,8 @@ Can be used as a callback for the `Array.prototype.sort()` method to sort number
 
 * Type:
 +
-** `Interval` represents a https://en.wikipedia.org/wiki/Interval_(mathematics)[real interval] range.
+** `Interval` represents a https://en.wikipedia.org/wiki/Interval_(mathematics)[real interval] range
+with the `min: number` and `max: number` properties.
 +
 * Constructors:
 +
@@ -446,24 +447,24 @@ If the `max` is `null`, the interval will have a maximum of +∞.
 * Predicates:
 +
 ** `isInInterval(interval: Interval): Predicate<number>`
-— creates a predicate that checks returns `true`
+— creates a predicate that returns `true`
 if the input number is greater than or equal to the given `interval` minimum,
-or is less than or equal the given `interval` maximum.
+and is less than or equal to the given `interval` maximum.
 +
 ** `isInOpenInterval(interval: Interval): Predicate<number>`
-— creates a predicate that checks returns `true`
+— creates a predicate that returns `true`
 if the input number is greater than the given `interval` minimum,
-or is less than the given `interval` maximum.
+and is less than the given `interval` maximum.
 +
 ** `isInLeftOpenInterval(interval: Interval): Predicate<number>`
-— creates a predicate that checks returns `true`
+— creates a predicate that returns `true`
 if the input number is greater than the given `interval` minimum,
-or is less than or equal the given `interval` maximum.
+and is less than or equal to the given `interval` maximum.
 +
 ** `isInRightOpenInterval(interval: Interval): Predicate<number>`
-— creates a predicate that checks returns `true`
+— creates a predicate that returns `true`
 if the input number is greater than or equal to the given `interval` minimum,
-or is less than the given `interval` maximum.
+and is less than the given `interval` maximum.
 
 
 == Bitmasks

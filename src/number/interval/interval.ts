@@ -76,9 +76,9 @@ export function intervalFromNullable(min: number | null, max: number | null): In
 }
 
 /**
- * Creates a predicate that checks returns `true`
+ * Creates a predicate that returns `true`
  * if the input number is greater than or equal to the given `interval` minimum,
- * or is less than or equal the given `interval` maximum.
+ * and is less than or equal to the given `interval` maximum.
  *
  * @since v0.2.0
  */
@@ -87,9 +87,9 @@ export function isInInterval(interval: Interval): Predicate<number> {
 }
 
 /**
- * Creates a predicate that checks returns `true`
+ * Creates a predicate that returns `true`
  * if the input number is greater than the given `interval` minimum,
- * or is less than the given `interval` maximum.
+ * and is less than the given `interval` maximum.
  *
  * @since v0.2.0
  */
@@ -98,9 +98,9 @@ export function isInOpenInterval(interval: Interval): Predicate<number> {
 }
 
 /**
- * Creates a predicate that checks returns `true`
+ * Creates a predicate that returns `true`
  * if the input number is greater than the given `interval` minimum,
- * or is less than or equal the given `interval` maximum.
+ * and is less than or equal to the given `interval` maximum.
  *
  * @since v0.3.0
  */
@@ -109,9 +109,9 @@ export function isInLeftOpenInterval(interval: Interval): Predicate<number> {
 }
 
 /**
- * Creates a predicate that checks returns `true`
+ * Creates a predicate that returns `true`
  * if the input number is greater than or equal to the given `interval` minimum,
- * or is less than the given `interval` maximum.
+ * and is less than the given `interval` maximum.
  *
  * @since v0.2.0
  */

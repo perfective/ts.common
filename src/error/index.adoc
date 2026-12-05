@@ -22,6 +22,8 @@ class Exception extends Error {
     public readonly context: ExceptionContext; // <.>
     public readonly previous: Error | null; // <.>
 
+    public constructor(message: ExceptionMessage, context: ExceptionContext, previous: Error | null);
+
     public toString(): string; // <.>
 }
 ----
@@ -34,6 +36,20 @@ Context is not rendered by default,
 but may be useful in applications.
 <5> Provide a previous error, if exists.
 <6> Human-readable output of all the errors.
+
+* `ExceptionMessage`
+— a tokenized exception message with the `template: string` and `tokens: ExceptionTokens` properties.
+** `exceptionMessage(template: string, tokens: ExceptionTokens = {}): ExceptionMessage`
+— creates an `ExceptionMessage` with a given `template` and optional `tokens`.
+** `exceptionMessageOutput(message: ExceptionMessage): string`
+— inlines the tokens into the template of a given `ExceptionMessage` and returns the final string.
+Each token value is wrapped in backticks.
++
+* `ExceptionTokens extends Record<string, string>`
+— a map of `Exception` tokens and their (string) values.
++
+* `ExceptionContext extends Record<string, unknown>`
+— additional arbitrary data for an `Exception` that may be useful for logging or debugging.
 
 
 === Constructors
@@ -50,26 +66,43 @@ The `Exception.message` starts with `Caught` and contains the caught `value` coe
 +
 If given an `Error`, returns it as is.
 
+=== Type guards
+
+* `isException(value: unknown): value is Exception`
+— returns `true` if a given `value` is an `Exception`.
+* `isNotException<T>(value: Exception | T): value is T`
+— returns `true` if a given `value` is not an `Exception`.
+
+=== Chain of errors
+
+* `chainStack(error: Error): string`
+— unwraps all chained errors and returns a user-readable stack of errors.
+* `fault(error: Error): Error`
+— returns the original cause `Error` in the chain of errors.
+* `unchained(error: Error): Error[]`
+— unwraps a chain of previous errors and returns them as a list
+(sorted from the most recent error to the original cause).
+
 === Custom exceptions
 
-* `invalidArgumentException(argument: string, expected: string, actual: string): Exception`
-— creates an exception with the message about an invalid argument.
+* `typeException(name: string, expected: string, actual: string): Exception`
+— creates an exception with the message about a type mismatch.
 
 
 === Usage
 
 [source,typescript]
 ----
-import { causedBy, chainStack, exception, rethrows, throws } from '@perfective/common/error';
+import { causedBy, caughtError, chainStack, exception, rethrows, throws } from '@perfective/common/error';
 import { decimal } from '@perfective/common/number';
 
 function positive(input: number): string {
     if (input <= 0) {
         return throws(exception('Invalid input {{input}}', { // <.>
-            input: decimal(input);
+            input: decimal(input),
         }));
     }
-    return decimal(10);
+    return decimal(input);
 }
 
 function field(name: string, value: number): string {
@@ -77,7 +110,7 @@ function field(name: string, value: number): string {
         return `${name} = ${positive(value)}`;
     }
     catch (error) {
-        return throws(causedBy(error, 'Failed to output field {{field}}', { // <.>
+        return throws(causedBy(caughtError(error), 'Failed to output field {{field}}', { // <.>
             field: name,
         }));
     }
@@ -87,10 +120,10 @@ function record(): Record<string, string> {
     try {
         return {
             username: field('username', -42),
-        }
+        };
     }
     catch (error) {
-        return rethrows(error, 'Failed to build a record'); // <.>
+        return rethrows(caughtError(error), 'Failed to build a record'); // <.>
     }
 }
 
@@ -98,13 +131,13 @@ try {
     record();
 }
 catch (error) {
-    console.error(error.toString()); // <.>
+    console.error(caughtError(error).toString()); // <.>
     // Outputs:
     //  Exception: Failed to build a record
     //      - Exception: Failed to output field `username`
     //      - Exception: Invalid input `-42`
 
-    console.error(chainStack(error)); // <.>
+    console.error(chainStack(caughtError(error))); // <.>
     // Outputs:
     //  Exception: Failed to build a record
     //      at Object.rethrows (...)
@@ -128,7 +161,7 @@ which can be convenient for localization or logging purposes.
 <2> `causedBy` is a function to create an `Exception` with a present `Exception.previous` property.
 <3> `rethrows` is a shortcut for the `throws(causedBy())` call.
 It supports message context as well.
-<4> `error.toString()` is explicitly re-defined on `Exception` to output all error messages.
+<4> `toString()` is explicitly re-defined on `Exception` to output all error messages.
 <5> `chainStack()` allows to output all errors with their stack information
 ({mdn-js-globals}/Error/stack[platform dependent]).
 
@@ -143,11 +176,11 @@ It supports message context as well.
 and additional `context` data.
 If the `cause` is defined, sets the `cause` as a `previous` error.
 +
-Useful working with `Promise.catch()` and RxJS `catchError()`.
+Useful when working with `Promise.catch()` and RxJS `catchError()`.
 +
 * `panic<E extends Error>(error: Value<E>): Panic`
 — creates a function that throws a given `Error`.
-Ignores the `cause`, even when if is defined.
+Ignores the `cause`, even when it is defined.
 +
 .Use `panic` to create a callback for lazy evaluation.
 [source,typescript]
@@ -190,12 +223,15 @@ Similar to `throws`, but requires to provide a previous error.
 The default JS `Error` class does not have `toJSON` method
 and is serialized as an empty object by `JSON.stringify`.
 This creates a problem for any attempt to transfer error information.
-Type `Failure` solved this problem by providing a record type to "serialize" `Error` and `Exception`.
+Type `Failure` solves this problem by providing a record type to "serialize" `Error` and `Exception`.
 It omits stack information, but keeps the list of previous errors.
 
 * `Failure`
-** `failure<E extends Error>(error: E): Failure`
-— convert and `Error` or an `Exception` into a `Failure` record.
+— a record with the `name: string`, `message: ExceptionMessage`, and `chain: string[]` properties.
+** `failure(error: Error): Failure`
+— converts an `Error` or an `Exception` into a `Failure` record.
+When given an `Exception`, unpacks its chain of previous errors.
+Otherwise, the `chain` has only the given `error`.
 
 
 == Standard built-in JS Error types
@@ -203,7 +239,7 @@ It omits stack information, but keeps the list of previous errors.
 * `link:{mdn-js-globals}/Error[Error]`:
 ** `error(message: string): Error`
 — instantiates a new `Error`.
-** `isError<T>(value: Error | T): value is Error`
+** `isError(value: unknown): value is Error`
 — returns `true` when the value is an instance of `Error`.
 ** `isNotError<T>(value: Error | T): value is T`
 — returns `true` when the value is not an instance of `Error`.
@@ -211,7 +247,7 @@ It omits stack information, but keeps the list of previous errors.
 * `link:{mdn-js-globals}/EvalError[EvalError]`:
 ** `evalError(message: string): EvalError`
 — instantiates a new `EvalError`.
-** `isEvalError<T>(value: EvalError | T): value is EvalError`
+** `isEvalError(value: unknown): value is EvalError`
 — returns `true` when the value is an instance of `EvalError`.
 ** `isNotEvalError<T>(value: EvalError | T): value is T`
 — returns `true` when the value is not an instance of `EvalError`.
@@ -219,7 +255,7 @@ It omits stack information, but keeps the list of previous errors.
 * `link:{mdn-js-globals}/RangeError[RangeError]`:
 ** `rangeError(message: string): RangeError`
 — instantiates a new `RangeError`.
-** `isRangeError<T>(value: RangeError | T): value is RangeError`
+** `isRangeError(value: unknown): value is RangeError`
 — returns `true` when the value is an instance of `RangeError`.
 ** `isNotRangeError<T>(value: RangeError | T): value is T`
 — returns `true` when the value is not an instance of `RangeError`.
@@ -227,7 +263,7 @@ It omits stack information, but keeps the list of previous errors.
 * `link:{mdn-js-globals}/ReferenceError[ReferenceError]`:
 ** `referenceError(message: string): ReferenceError`
 — instantiates a new `ReferenceError`.
-** `isReferenceError<T>(value: ReferenceError | T): value is ReferenceError`
+** `isReferenceError(value: unknown): value is ReferenceError`
 — returns `true` when the value is an instance of `ReferenceError`.
 ** `isNotReferenceError<T>(value: ReferenceError | T): value is T`
 — returns `true` when the value is not an instance of `ReferenceError`.
@@ -235,7 +271,7 @@ It omits stack information, but keeps the list of previous errors.
 * `link:{mdn-js-globals}/SyntaxError[SyntaxError]`:
 ** `syntaxError(message: string): SyntaxError`
 — instantiates a new `SyntaxError`.
-** `isSyntaxError<T>(value: SyntaxError | T): value is SyntaxError`
+** `isSyntaxError(value: unknown): value is SyntaxError`
 — returns `true` when the value is an instance of `SyntaxError`.
 ** `isNotSyntaxError<T>(value: SyntaxError | T): value is T`
 — returns `true` when the value is not an instance of `SyntaxError`.
@@ -243,10 +279,28 @@ It omits stack information, but keeps the list of previous errors.
 * `link:{mdn-js-globals}/TypeError[TypeError]`:
 ** `typeError(message: string): TypeError`
 — instantiates a new `TypeError`.
-** `isTypeError<T>(value: TypeError | T): value is TypeError`
+** `isTypeError(value: unknown): value is TypeError`
 — returns `true` when the value is an instance of `TypeError`.
 ** `isNotTypeError<T>(value: TypeError | T): value is T`
 — returns `true` when the value is not an instance of `TypeError`.
+
+=== Output and stack trace
+
+* `errorOutput(error: Error): string`
+— returns the same string as `Error.toString()` in Node.js.
++
+* `stack(error: Error): string`
+— returns the `Error.stack` value if it is defined.
+Otherwise, creates a similar stack line from the `Error.message` and the `at <unknown>` prefix.
++
+* `Trace`
+— one line of a stack trace,
+with the optional `class`, `method`, `filename`, `line`, and `column` properties.
+** `trace(line: string): Trace`
+— creates a `Trace` by parsing a given `line` with a function, object, file, or promise tracer.
+If the `line` cannot be parsed, returns the same `line` as the `Trace.method`.
+** `stackTrace(error: Error): Trace[]`
+— parses the stack trace of a given `Error` into a list of `Trace` lines.
 
 [NOTE]
 ====

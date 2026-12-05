@@ -45,6 +45,9 @@ export class Exception
      */
     public readonly previous: Error | null;
 
+    /**
+     * Creates an {@linkcode Exception} with a given tokenized `message`, `context`, and a `previous` error.
+     */
     public constructor(message: ExceptionMessage, context: ExceptionContext, previous: Error | null) {
         super(exceptionMessageOutput(message));
         // See https://www.typescriptlang.org/docs/handbook/2/classes.html#inheriting-built-in-types
@@ -161,7 +164,7 @@ export function isNotException<T>(value: Exception | T): value is T {
  * Creates an exception with the message about a type mismatch.
  *
  * @param name - Name of the value.
- * @param expected - Excepted value.
+ * @param expected - Expected value.
  * @param actual - Actual value.
  *
  * @since v0.11.0

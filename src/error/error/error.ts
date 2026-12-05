@@ -39,7 +39,7 @@ export function errorOutput(error: Error): string {
 }
 
 /**
- * Returns the {@linkcode Error.stack} value if its defined.
+ * Returns the {@linkcode Error.stack} value if it is defined.
  * Otherwise, creates a similar stack line from a {@linkcode Error.message} and the "at <unknown>" prefix.
  *
  * @since v0.2.0

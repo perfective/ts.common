@@ -62,7 +62,7 @@ export function panic(message: string, tokens?: ExceptionTokens, context?: Excep
 
 /**
  * Creates a function that throws a given {@linkcode Error}.
- * Ignores the `cause`, even when if is defined.
+ * Ignores the `cause`, even when it is defined.
  *
  * @since v0.1.0
  */

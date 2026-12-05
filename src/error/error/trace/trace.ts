@@ -34,7 +34,7 @@ export interface Trace {
 }
 
 /**
- * Parses an {@linkcode Error} input and returns its stack trace as a list of single parsed {@linkcode Trace} line.
+ * Parses an {@linkcode Error} input and returns its stack trace as a list of parsed {@linkcode Trace} lines.
  *
  * @since v0.2.0
  */

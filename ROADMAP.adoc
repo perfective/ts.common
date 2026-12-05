@@ -68,10 +68,6 @@ The update to `@perfective/eslint-config` v0.35.0 turned off the rules that repo
 (see `eslint.config.js`).
 Turn them on one at a time, and fix the source:
 
-* After the update to `@perfective/build` v0.23.1 or later,
-remove the `import-x/resolver` setting from `eslint.config.js`.
-`@perfective/build` v0.22 exports its `tsconfig.strict.json` only under `require`,
-so the setting points `eslint-import-resolver-typescript` v4 to that file.
 * Turn on the existing rules that report more problems:
 `@stylistic/no-extra-parens`, `@typescript-eslint/no-unnecessary-type-assertion`,
 `jest/no-conditional-in-test`, and `unicorn/explicit-length-check`.

@@ -72,7 +72,7 @@ export function notNull<T>(value: T | null): T {
 /**
  * A type guard that returns `true` if a given value is not `null`.
  *
- * Returns `false`, if a given value is `undefined`.
+ * Returns `true`, if a given value is `undefined`.
  *
  * @since v0.1.0
  */
@@ -141,7 +141,7 @@ export function isPresent<T>(value: T | null | undefined): value is Present<T> {
 export type Absent<T> = T extends null | undefined ? T : never;
 
 /**
- * A type guard that return `true` if a given `value` is `null` or `undefined`.
+ * A type guard that returns `true` if a given `value` is `null` or `undefined`.
  *
  * @since v0.1.0
  */

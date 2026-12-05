@@ -1,8 +1,12 @@
 import { isNull } from '../value';
 
 /**
+ * A name of an ECMAScript type that the `typeof` operator returns.
+ *
  * @see https://262.ecma-international.org/7.0/#sec-typeof-operator
  * @see https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/typeof
+ *
+ * @since v0.6.0
  */
 export type EcmaType = 'undefined' | 'boolean' | 'number' | 'bigint' | 'string' | 'symbol' | 'function' | 'object';
 
@@ -47,6 +51,8 @@ export function isEcmaType(input: string): input is EcmaType {
  * Does not include "any", or "never", as these types cannot be checked in runtime.
  *
  * @see https://www.typescriptlang.org/docs/handbook/2/everyday-types.html
+ *
+ * @since v0.6.0
  */
 export type TsType = EcmaType | 'null' | 'array' | 'unknown';
 

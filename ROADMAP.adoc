@@ -89,6 +89,27 @@ Change them in `perfective/ts.build` to allow `npm install --force` for a `@perf
 that raises its peer ranges (see "Dependency updates" in `AGENTS.md`).
 Until then, CI reports such an update as *NEEDS HUMAN*, and the lockfile is made locally.
 
+== Roadmap verification
+
+The tables below must give the first ECMAScript edition of each symbol, with a working anchor in that edition,
+and a working MDN link (link:{github-issues}/73[#73]).
+The Claude workflow cannot read `262.ecma-international.org` or the raw HTML of MDN,
+so it has not verified all rows.
+Verify the remaining rows with a script that reads the HTML of each edition and of each MDN page:
+
+* For each ECMA link, find the first edition that has the anchor,
+and the first edition that describes the symbol (an anchor can change between editions).
+* For each MDN link, check that the page returns 200 without a redirect,
+and that the fragment exists on the page.
+* Check these rows first:
+** `Intl.NumberFormat.prototype.formatToParts()` is in ES2021,
+but it can be in an earlier edition of ECMA-402.
+** The rows in ES2026 and ES2027 can move to another edition,
+because the editions of the proposals that reached stage 4 recently are not final.
+Remove the rows for proposals that are not in the draft.
+Check `Iterator.prototype.chunks()`, `windows()`, `includes()`, and `join()` first.
+** The `Temporal` rows link to the proposal, not to the ECMAScript draft.
+
 == Version 1.0
 
 * Must target https://262.ecma-international.org/6.0/[ECMAScript 6].
@@ -4116,7 +4137,7 @@ from `@perfective/common/number` to create a callback.
 Use `all()`/`neither()` for lazy evaluation and callbacks.
 
 | link:{mdn-js-operators}/Logical_AND_assignment[Logical AND assignment] (`&&=`)
-| `link:{ecma-es6}/#sec-assignment-operators[ES6]`
+| `link:{ecma-es2021}/#sec-assignment-operators[ES2021]`
 | *Discouraged* as it mutates the value.
 
 | link:{mdn-js-operators}/Logical_NOT[Logical NOT] (`!`)
@@ -4125,7 +4146,7 @@ Use `all()`/`neither()` for lazy evaluation and callbacks.
 Use `not()` for lazy evaluation and callbacks.
 
 | link:{mdn-js-operators}/Logical_NOT#double_not_!![Double NOT] (`!!`)
-| `link:{ecma-es6}/#sec-binary-logical-operators[ES6]`
+| `link:{ecma-es6}/#sec-logical-not-operator[ES6]`
 | *Disallowed*. Use the `isTruthy()` /`isFalsy()` predicates.
 
 | link:{mdn-js-operators}/Logical_OR[Logical OR] (`\|\|`)
@@ -4134,7 +4155,7 @@ Use `not()` for lazy evaluation and callbacks.
 Use `either()` for lazy evaluation and callbacks.
 
 | link:{mdn-js-operators}/Logical_OR_assignment[Logical OR assignment] (`\|\|=`)
-| `link:{ecma-es6}/#sec-assignment-operators[ES6]`
+| `link:{ecma-es2021}/#sec-assignment-operators[ES2021]`
 | *Discouraged* as it mutates the value.
 
 | link:{mdn-js-operators}/Multiplication[Multiplication] (`*`)
@@ -4150,7 +4171,7 @@ Use `either()` for lazy evaluation and callbacks.
 | Use directly.
 
 | link:{mdn-js-operators}/new.target[new.target]
-| `link:{ecma-es6}/#sec-built-in-function-objects[ES6]`
+| `link:{ecma-es6}/#sec-meta-properties[ES6]`
 | Use directly.
 
 | link:{mdn-js-operators}/null[null]
@@ -4158,7 +4179,7 @@ Use `either()` for lazy evaluation and callbacks.
 | Use directly.
 
 | link:{mdn-js-operators}/Nullish_coalescing_assignment[Nullish coalescing assignment] (`??=`)
-| `link:{ecma-es2020}/#sec-assignment-operators[ES2020]`
+| `link:{ecma-es2021}/#sec-assignment-operators[ES2021]`
 | *Discouraged* as it mutates the value.
 
 | link:{mdn-js-operators}/Nullish_coalescing[Nullish coalescing operator] (`??`)

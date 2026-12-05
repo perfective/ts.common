@@ -48,7 +48,7 @@ export function input<T>(value: unknown): Input<T> {
 }
 
 /**
- * If a given `value` is a string, returns the `value`.
+ * If a given `input` is a string, returns the `input`.
  * Otherwise, returns `undefined`.
  *
  * @since v0.4.0
@@ -61,7 +61,7 @@ export function stringInput(input: unknown): string | undefined {
 }
 
 /**
- * If a given `value` is a number, returns the `value`.
+ * If a given `input` is a number, returns the `input`.
  * Otherwise, returns `undefined`.
  *
  * @since v0.4.0
@@ -74,7 +74,7 @@ export function numberInput(input: unknown): number | undefined {
 }
 
 /**
- * If a given `value` is a boolean, returns the `value`.
+ * If a given `input` is a boolean, returns the `input`.
  * Otherwise, returns `undefined`.
  *
  * @since v0.4.0
@@ -87,7 +87,7 @@ export function booleanInput(input: unknown): boolean | undefined {
 }
 
 /**
- * If a given `value` is an array, returns the `value`.
+ * If a given `input` is an array, returns the `input`.
  * Otherwise, returns `undefined`.
  *
  * @since v0.4.0
@@ -100,7 +100,7 @@ export function arrayInput<T>(input: unknown): Input<T>[] | undefined {
 }
 
 /**
- * If a given `value` is a non-array object, returns the `value`.
+ * If a given `input` is a non-array object, returns the `input`.
  * Otherwise, returns `undefined`.
  *
  * @since v0.4.0
@@ -113,7 +113,7 @@ export function objectInput<T>(input: unknown): InputObject<T> | undefined {
 }
 
 /**
- * If a given `value` is null, returns the `value`.
+ * If a given `input` is null, returns the `input`.
  * Otherwise, returns `undefined`.
  *
  * @since v0.4.0

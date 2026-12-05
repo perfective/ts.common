@@ -2,7 +2,7 @@ import { isFalsy } from '../../boolean/predicate/predicate';
 import { isPresent } from '../../value/value';
 
 /**
- * Returns true when the value is not null and is not a primitive.
+ * Returns true when the value is not null and is not a primitive (or a function).
  *
  * @since v0.3.0
  */
@@ -19,7 +19,7 @@ export function isObject<T>(value: T | null): value is T & object {
  *  - when isRecord() returns true, it is possible to assign the checked value to non-Object value (e.g. Date);
  *  - when isRecord() returns false, it is possible to assign the value to a Record value.
  *
- *  @since v0.3.0
+ * @since v0.3.0
  */
 export function isRecord<T>(value: T): value is T & Record<string, unknown> {
     return isObject(value)

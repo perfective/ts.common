@@ -45,8 +45,19 @@ The `@perfective/common/object` package provides functions to work with the stan
 +
 ** `assigned<T, V = Partial<T>>(value: T, ...overrides: (V | Partial<T>)[]): T & V`
 — creates a shallow copy of the given value with the given overrides.
-** `function recordWithAssigned<T, V = Partial<T>>(...overrides: (V | Partial<T>)[]): (value: T) => T & V`
+** `recordWithAssigned<T, V = Partial<T>>(...overrides: (V | Partial<T>)[]): (value: T) => T & V`
 — creates a function to assign given `overrides` to its argument.
++
+** `copy<T>(value: T): T`
+— creates a shallow copy of a given value.
+** `clone<T>(value: T): T`
+— creates a clone (deep copy) of a given value.
++
+[WARNING]
+====
+The `copy()` and `clone()` functions may not work as intended.
+Do not use them until they are reimplemented.
+====
 +
 * Type guards:
 ** `hasDefinedProperty<T, K extends keyof T>(property: K, ...properties: readonly K[]): (value: T) => value is ObjectWithDefined<T, K>`
@@ -63,16 +74,16 @@ The `@perfective/common/object` package provides functions to work with the stan
 — returns a type guard that returns `true` if its argument has an absent `property` and all given `properties`.
 +
 * Predicates:
-** `isObject<T>(value: T | null): boolean`
-— returns `true` when the value is not null and is not a primitive.
-** `isRecord<T>(value: T): boolean`
+** `isObject<T>(value: T | null): value is T & object`
+— returns `true` when the value is not null and is not a primitive (or a function).
+** `isRecord<T>(value: T): value is T & Record<string, unknown>`
 — returns `true` when the value is an object created from the `Object` class (not an `Array`, `Date`, etc.).
-** `isEmpty<T>(value: T): boolean`
+** `isEmpty(value: unknown): boolean`
 — returns `true` when the value is falsy, an empty array or a `Record` without properties.
 ** `hasMethod(value: unknown, method: string): boolean`
 — returns `true` when a given value implements a given `method`.
 ** `hasNoMethod(value: unknown, method: string): boolean`
-— returns `true` when a given value implements a given `method`.
+— returns `true` when a given value does not implement a given `method`.
 +
 * Reducers:
 ** `toRecordFromEntries(record: Record<string, unknown>, value: Entry): Record<string, unknown>`
@@ -92,7 +103,7 @@ The `@perfective/common/object` package provides functions to work with the stan
 One of the challenges in API development is declaring type of requests (inputs).
 On the client side these types need to be as strict as possible
 (e.g., all fields that are required must be marked as required).
-On the server side the same type need to be treated as completely unknown, unvalidated data.
+On the server side the same type needs to be treated as completely unknown, unvalidated data.
 If the type is written for the client side, compiler will not be able to enforce any checks on the server side.
 At the same time, server side cannot just use the plain `unknown` type,
 as any access to properties will be prohibited (with strict compiler settings).
@@ -100,30 +111,39 @@ as any access to properties will be prohibited (with strict compiler settings).
 To resolve this issue, the `Input<T>` type is introduced.
 It recursively adds `unknown`, `null`, and `undefined` to the type of every field or value.
 That allows to enforce validation of input data,
-while declaring the original type `T` can be declared in strict mode for the client side.
+while the original type `T` can be declared in strict mode for the client side.
 
 Validation functions and additional input types cover default https://www.json.org/json-en.html[JSON] types:
 `object`, `array`, `string`, `number`, `boolean`, and `null`.
 
 * Types:
 ** `Input<T>`
-** `InputArray<T>`
+— an unvalidated input of type `T`
+(`InputArray`, `InputObject`, or `InputPrimitive`, or `null`, or `undefined`).
+** `InputArray<T> = Input<T>[]`
+— an array of unvalidated elements.
 ** `InputObject<T>`
+— an object with optional unvalidated properties.
 ** `InputPrimitive<T>`
+— an unvalidated primitive (JSON) value.
 +
 * Unit function:
-** `input<T>(input: unknown): Input<T>`
+** `input<T>(value: unknown): Input<T>`
 — type cast to `Input<T>`.
 +
 * Basic validation functions:
-** `stringInput(input: Input<string>): string | undefined`
-** `numberInput(input: Input<number>): number | undefined`
-** `booleanInput(input: Input<boolean>): boolean | undefined`
-** `arrayInput<T>(input: Input<T[]>): Input<T>[] | undefined`
+** `stringInput(input: unknown): string | undefined`
+— returns a given `input` if it is a string. Otherwise, returns `undefined`.
+** `numberInput(input: unknown): number | undefined`
+— returns a given `input` if it is a number. Otherwise, returns `undefined`.
+** `booleanInput(input: unknown): boolean | undefined`
+— returns a given `input` if it is a boolean. Otherwise, returns `undefined`.
+** `arrayInput<T>(input: unknown): Input<T>[] | undefined`
 — checks that the `input` is an array and returns it as an array of _unvalidated_ elements.
-** `objectInput<T>(input: Input<T>): InputObject<T> | undefined`
+** `objectInput<T>(input: unknown): InputObject<T> | undefined`
 — checks that the `input` is a non-null, non-array object, and returns it as an object with _unvalidated_ properties.
-** `nullInput(input: Input<null>): null | undefined`.
+** `nullInput(input: unknown): null | undefined`
+— returns `null` if a given `input` is `null`. Otherwise, returns `undefined`.
 
 .Use `Maybe` chain to validate inputs
 [source,typescript]
@@ -155,7 +175,7 @@ function userId(request: Input<Example>): Natural {
 ----
 <1> `request` may be `undefined`.
 <2> At the moment type transformations are not inferred correctly,
-so explicit type need to provided for `objectInput`.
+so an explicit type needs to be provided for `objectInput`.
 <3> Last validation of the input structure.
 <4> Final validation of the input, specific for the function.
 
@@ -168,12 +188,12 @@ A custom validation monad may be added later to allow "collecting" all validatio
 == Enum
 
 * Types:
-** `Enum<T extends number | string>`
-— An `Object` with string keys and string or number values
+** `Enum<T extends number | string> = Record<string, T>`
+— an `Object` with string keys and string or number values
 as generated by the TypeScript for an `enum` definition.
-** `Member<T extends number | string>` — key of an `enum`.
-— Defines a type of the keys of an `Enum`.
+** `Member<T extends number | string> = keyof Enum<T>`
+— a type of the keys of an `Enum`.
 +
 * Functions:
-** `members<T extends number | string, E extends Enum<T>>(value: E): Member<T>[]`
+** `members<T extends number | string>(value: Enum<T>): Member<T>[]`
 — returns a list of an `enum` keys.

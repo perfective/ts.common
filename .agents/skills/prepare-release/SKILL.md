@@ -135,7 +135,8 @@ Use the same format as the existing sections:
 
 ## 5. Update the READMEs
 
-Apply the README gaps in `ROADMAP.adoc` that the commits since the last tag address,
+Apply the pending README changes from the open GitHub issues that the commits since the last tag address
+(`gh issue list --state open --search 'README in:title,body'`),
 and describe the new features that the README covers (for example, a new sub-package).
 Update both `README.adoc` and `README.md`.
 
@@ -143,14 +144,13 @@ Update both `README.adoc` and `README.md`.
   `README.md` is the Markdown version for npm: it has the same sections, with Markdown links.
 - Use semantic line breaks.
 - When nothing applies, leave a README as it is.
+- Report the README issues that the release delivers, so the maintainer can close them.
 
 ## 6. Update the roadmap
 
-Update the `ROADMAP.adoc` items that this release delivers, when the feature commits did not update them:
-
-- In the tables, set the Perfective column of each JavaScript feature that the release covers
-  to the new function (for example, replace `*TBD*`).
-- Remove the other delivered items, for example a README gap that step 5 applied.
+Update the `ROADMAP.adoc` features that this release delivers, when the feature commits did not update them:
+in the tables, set the Perfective column of each JavaScript feature that the release covers
+to the new function (for example, replace `*TBD*`).
 
 ## 7. Verify and commit
 

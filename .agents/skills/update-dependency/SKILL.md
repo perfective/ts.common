@@ -132,7 +132,6 @@ Change only these files:
 - `package-lock.json`
 - `src/**`
 - `tsconfig.json`, `tsconfig.build.json`, `eslint.config.js`, `jest.config.js`, `babel.config.js`, and `gulpfile.js`
-- `ROADMAP.adoc`
 - `AGENTS.md`
 - `renovate.json`
 
@@ -151,6 +150,8 @@ Some changes are **NEEDS HUMAN**:
 - A change that the notes and the history do not decide.
 
 For these changes, keep the current behavior and report the change.
+Deferred work (for example, a lint rule to turn on later) goes into a GitHub issue, not into `ROADMAP.adoc`
+(see "Start work" in `AGENTS.md`).
 
 ## 6. Verify
 

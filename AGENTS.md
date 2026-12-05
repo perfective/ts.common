@@ -28,8 +28,14 @@ npm gets the package from `./dist` (`npm publish ./dist`), not from the reposito
 - Run all commands from the repository root.
 - On a new checkout, run `npm ci`.
 - Before you change the source, read [DEVELOPMENT.adoc](DEVELOPMENT.adoc).
-- Record all deferred work, known gaps, and proposed follow-up work in [ROADMAP.adoc](ROADMAP.adoc).
-  Its proposals do not change the current policy.
+- [ROADMAP.adoc](ROADMAP.adoc) is only the index of the ECMAScript features that this package plans to support.
+  Do not add other content to it.
+- Create a GitHub issue for each deferred work, known gap, and proposed follow-up work.
+  Create it in the repository of the work (for example, `perfective/ts.build` for a reusable workflow).
+  Before you create an issue, search the open issues for one that covers the work.
+  When you cannot create an issue (for example, in a GitHub Actions job),
+  report the proposed issue (its repository, title, and body) as **NEEDS HUMAN**.
+  An issue proposal does not change the current policy.
 - The build generates `dist/` and `*.tsbuildinfo` from `src/`, the root build configuration, and `package.json`.
   Do not edit the generated files: change their inputs and build again.
 
@@ -103,7 +109,7 @@ In short:
   `main` on GitHub must agree with the latest published package.
   For this reason, README changes go only into the Publish commit,
   together with the version change and `CHANGELOG.adoc`.
-  Write pending README changes in [ROADMAP.adoc](ROADMAP.adoc).
+  Create a GitHub issue for each pending README change.
 - Update the API docs in `src/**/index.adoc` in the same commit as the code.
 - `AGENTS.md` documents the development process.
   Update it in the same work that changes the process.
@@ -546,7 +552,7 @@ Release procedure:
           When the release issue is open, the PR body has `Closes #N`.
         - It writes the `CHANGELOG.adoc` section.
           It keeps `README.adoc` and `README.md` in sync with each other.
-          It removes the delivered `ROADMAP.adoc` items.
+          It updates the Perfective column of the delivered features in `ROADMAP.adoc`.
         - The `claude` label approves the release only when its sender has write access.
           An `@claude` follow-up also needs write access, and it writes only to the PR where it was posted.
           The follow-up is a PR comment.

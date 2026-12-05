@@ -103,7 +103,7 @@ The rows that link to a shared section
 were checked by the text of each edition.
 * Each MDN link returns 200 without a redirect, and its fragment exists on the page.
 
-The *Availability* column gives the link:https://web.dev/baseline[Baseline] status of each symbol in browsers,
+The *Browser availability* column gives the link:https://web.dev/baseline[Baseline] status of each symbol,
 as MDN shows it.
 It was collected once, on 2026-12-05, from `web-features` v3.49.0 and `@mdn/browser-compat-data` v8.1.12
 (with `compute-baseline` v0.5.0 for the symbols that `web-features` does not list).
@@ -158,7 +158,7 @@ Version 2.0 will be considered after v1.0 is released, if:
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -182,7 +182,7 @@ The `link:{perfective-common}/array/index.adoc[@perfective/common/array]` packag
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -461,7 +461,7 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -532,7 +532,7 @@ Not planned for the v1.0 as it is a low-level resource-management API.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -586,7 +586,7 @@ Not planned for the v1.0 as it is a low-level resource-management API.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -601,7 +601,7 @@ Not planned for the v1.0 as it is a low-level resource-management API.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Methods*
 
@@ -626,7 +626,7 @@ Not planned for the v1.0 as it is a low-level resource-management API.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -641,7 +641,7 @@ Not planned for the v1.0 as it is a low-level resource-management API.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Methods*
 
@@ -658,7 +658,7 @@ Not planned for the v1.0 as it is not part of the ES6 standard.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Methods*
 
@@ -745,7 +745,7 @@ Not planned for the v1.0 as it is not part of the ES6 standard.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -789,7 +789,7 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -806,7 +806,7 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -823,7 +823,7 @@ The `link:{perfective-common}/boolean/index.adoc[@perfective/common/boolean]` pa
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -864,7 +864,7 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -1010,7 +1010,7 @@ The `link:{perfective-common}/date/index.adoc[@perfective/common/date]` package 
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -1311,7 +1311,7 @@ a| *Discouraged*. Use the `timestamp()` function to get the timestamp.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 | `link:{mdn-js-globals}/decodeURI[decodeURI()]`
 | `link:{ecma-es6}/#sec-decodeuri-encodeduri[ES6]`
@@ -1324,7 +1324,7 @@ a| *Discouraged*. Use the `timestamp()` function to get the timestamp.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 | `link:{mdn-js-globals}/decodeURIComponent[decodeURIComponent()]`
 | `link:{ecma-es6}/#sec-decodeuricomponent-encodeduricomponent[ES6]`
@@ -1339,7 +1339,7 @@ Not planned for the v1.0 as it is a low-level resource-management API.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -1393,7 +1393,7 @@ Not planned for the v1.0 as it is a low-level resource-management API.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 | `link:{mdn-js-globals}/encodeURI[encodeURI()]`
 | `link:{ecma-es6}/#sec-encodeuri-uri[ES6]`
@@ -1406,7 +1406,7 @@ Not planned for the v1.0 as it is a low-level resource-management API.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 | `link:{mdn-js-globals}/encodeURIComponent[encodeURIComponent()]`
 | `link:{ecma-es6}/#sec-encodeuricomponent-uricomponent[ES6]`
@@ -1421,7 +1421,7 @@ The `link:{perfective-common}/error/index.adoc[@perfective/common/error]` packag
 
 [cols="1,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -1489,7 +1489,7 @@ a|
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 | `link:{mdn-js-globals}/escape[escape()]`
 | `link:{ecma-es6}/#sec-escape-string[ES6]`
@@ -1502,7 +1502,7 @@ a|
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 | `link:{mdn-js-globals}/eval[eval()]`
 | `link:{ecma-es6}/#sec-eval-x[ES6]`
@@ -1517,7 +1517,7 @@ The `link:{perfective-common}/error/index.adoc[@perfective/common/error]` packag
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -1534,7 +1534,7 @@ Not planned for the v1.0 as it is not part of the ES6 standard.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -1563,7 +1563,7 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -1580,7 +1580,7 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -1597,7 +1597,7 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -1614,7 +1614,7 @@ The `link:{perfective-common}/function/index.adoc[@perfective/common/function]` 
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -1695,7 +1695,7 @@ a|
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Methods*
 
@@ -1720,7 +1720,7 @@ a|
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -1735,7 +1735,7 @@ a|
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 | `link:{mdn-js-globals}/globalThis[globalThis]`
 | `link:{ecma-es2020}/#sec-globalthis[ES2020]`
@@ -1748,7 +1748,7 @@ a|
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 | `link:{mdn-js-globals}/Infinity[Infinity]`
 | `link:{ecma-es6}/#sec-value-properties-of-the-global-object-infinity[ES6]`
@@ -1764,7 +1764,7 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -1781,7 +1781,7 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -1798,7 +1798,7 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -1813,7 +1813,7 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -1828,7 +1828,7 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Methods*
 
@@ -1848,7 +1848,7 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -1880,7 +1880,7 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -1927,7 +1927,7 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -1964,7 +1964,7 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -2011,7 +2011,7 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -2048,7 +2048,7 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -2085,7 +2085,7 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -2117,7 +2117,7 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 | `link:{mdn-js-globals}/isFinite[isFinite()]`
 | `link:{ecma-es6}/#sec-isfinite-number[ES6]`
@@ -2131,7 +2131,7 @@ Use `unicorn/prefer-number-properties` ESLint rule to enforce.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 | `link:{mdn-js-globals}/isNaN[iNaN()]`
 | `link:{ecma-es6}/#sec-isnan-number[ES6]`
@@ -2148,7 +2148,7 @@ Additional helpers landed in ES2026 and ES2027.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -2270,7 +2270,7 @@ Additional helpers landed in ES2026 and ES2027.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Methods*
 
@@ -2300,7 +2300,7 @@ Additional helpers landed in ES2026 and ES2027.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -2396,7 +2396,7 @@ The `link:{perfective-common}/number/index.adoc[@perfective/common/number]` pack
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Properties*
 
@@ -2635,7 +2635,7 @@ Use `powerOf(exponent)` for curried input of the second argument.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 | `link:{mdn-js-globals}/NaN[NaN]`
 | `link:{ecma-es6}/#sec-value-properties-of-the-global-object-nan[ES6]`
@@ -2652,7 +2652,7 @@ The `link:{perfective-common}/number/index.adoc[@perfective/common/number]` pack
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -2798,7 +2798,7 @@ The `link:{perfective-common}/object/index.adoc[@perfective/common/object]` pack
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -3025,7 +3025,7 @@ a|
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 | `link:{mdn-js-globals}/parseFloat[parseFloat()]`
 | `link:{ecma-es6}/#sec-parsefloat-string[ES6]`
@@ -3038,7 +3038,7 @@ a|
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 | `link:{mdn-js-globals}/parseInt[parseInt()]`
 | `link:{ecma-es6}/#sec-parseint-string-radix[ES6]`
@@ -3056,7 +3056,7 @@ The `link:{perfective-common}/promise/index.adoc[@perfective/common/promise]` pa
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -3140,7 +3140,7 @@ https://262.ecma-international.org/6.0/#sec-proxy-object-internal-methods-and-in
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -3229,7 +3229,7 @@ The `link:{perfective-common}/error/index.adoc[@perfective/common/error]` packag
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -3246,7 +3246,7 @@ The `link:{perfective-common}/error/index.adoc[@perfective/common/error]` packag
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -3261,7 +3261,7 @@ The `link:{perfective-common}/error/index.adoc[@perfective/common/error]` packag
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Methods*
 
@@ -3341,7 +3341,7 @@ The `link:{perfective-common}/error/index.adoc[@perfective/common/error]` packag
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -3500,7 +3500,7 @@ The `link:{perfective-common}/error/index.adoc[@perfective/common/error]` packag
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -3611,7 +3611,7 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -3660,7 +3660,7 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -3950,7 +3950,7 @@ Use the `unicorn/prefer-string-slice` ESLint rule to enforce.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -4076,7 +4076,7 @@ The `link:{perfective-common}/error/index.adoc[@perfective/common/error]` packag
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -4095,7 +4095,7 @@ and not yet folded into `link:{ecma-es2027}[ECMA-262]`.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Namespace*
 
@@ -4157,7 +4157,7 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Properties*
 
@@ -4371,7 +4371,7 @@ The `link:{perfective-common}/error/index.adoc[@perfective/common/error]` packag
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -4388,7 +4388,7 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -4405,7 +4405,7 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -4422,7 +4422,7 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -4471,7 +4471,7 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -4488,7 +4488,7 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 | `link:{mdn-js-globals}/undefined[undefined]`
 | `link:{ecma-es6}/#sec-undefined[ES6]`
@@ -4504,7 +4504,7 @@ or `isPresent()`/`isAbsent()` to check for `undefined \| null` values.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 | `link:{mdn-js-globals}/unescape[unescape()]`
 | `link:{ecma-es6}/#sec-unescape-string[ES6]`
@@ -4517,7 +4517,7 @@ or `isPresent()`/`isAbsent()` to check for `undefined \| null` values.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -4532,7 +4532,7 @@ or `isPresent()`/`isAbsent()` to check for `undefined \| null` values.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -4579,7 +4579,7 @@ or `isPresent()`/`isAbsent()` to check for `undefined \| null` values.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 
@@ -4601,7 +4601,7 @@ or `isPresent()`/`isAbsent()` to check for `undefined \| null` values.
 
 [cols="~,1,1,~"]
 |===
-| JavaScript | ECMA | Availability | Perfective
+| JavaScript | ECMA | Browser availability | Perfective
 
 4+| *Constructor*
 

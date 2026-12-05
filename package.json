@@ -38,7 +38,7 @@
     "devDependencies": {
         "@asciidoctor/gulp-asciidoctor": "^2.2.5",
         "@jest/globals": "^30.2.0",
-        "@perfective/build": "~0.23.1",
+        "@perfective/build": "~0.24.0",
         "@perfective/eslint-config": "~0.35.0",
         "@types/jest": "^30.0.0",
         "eslint-plugin-jest": "~29.17.2",

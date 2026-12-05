@@ -3,9 +3,9 @@ import { Unary } from '../../function/function/unary';
 import { CodePoint, Utf16CodeUnit } from './string';
 
 /**
- * Index of the first match or `-1` if not match was found.
+ * Index of the first match or `-1` if no match was found.
  *
- * @since v0.2.0
+ * @since v0.8.1
  */
 // eslint-disable-next-line @typescript-eslint/no-redundant-type-constituents -- -1 is an error code
 export type NumberOrErrorCode = number | -1;
@@ -30,8 +30,8 @@ export function charCodeAt(index: number): Unary<string, Utf16CodeUnit> {
 }
 
 /**
- * Creates a function that returns a code point value of the character at a given `index` in the input string;
- * or returns `undefined` if the given `index` is out of range.
+ * Creates a function that returns a code point value of the character at a given `position` in the input string;
+ * or returns `undefined` if the given `position` is out of range.
  *
  * @since v0.2.0
  */
@@ -93,8 +93,8 @@ export function indexOf(search: string, from: number = 0): Unary<string, NumberO
 }
 
 /**
- * Creates a function that returns the index of the first occurrence of a given `search` string in the input string,
- * starting at a given `from` index;
+ * Creates a function that returns the index of the last occurrence of a given `search` string in the input string,
+ * searching backwards from a given `from` index;
  * or returns `-1` if the given `search` string is not found.
  *
  * TODO(https://github.com/perfective/ts.common/issues/29): Return undefined instead of -1.
@@ -155,7 +155,7 @@ export function normalize(form: UnicodeNormalizationForm = 'NFC'): Unary<string,
 }
 
 /**
- * Creates a function that pads the of end the input string with a given `fill` string up to the target `length`.
+ * Creates a function that pads the end of the input string with a given `fill` string up to the target `length`.
  *
  * @since v0.2.0
  */
@@ -164,7 +164,7 @@ export function padEnd(length: number, fill: string = ' '): Unary<string, string
 }
 
 /**
- * Creates a function that pads the of start the input string with a given `fill` string up to the target `length`.
+ * Creates a function that pads the start of the input string with a given `fill` string up to the target `length`.
  *
  * @since v0.2.0
  */

@@ -12,7 +12,6 @@
 :ecma-es2025: https://262.ecma-international.org/16.0
 :ecma-es2026: https://262.ecma-international.org/17.0
 :ecma-es2027: https://tc39.es/ecma262
-:ecma-esnext: https://tc39.es/ecma262
 :ecma-temporal: https://tc39.es/proposal-temporal
 :ecma-intl-2015: https://402.ecma-international.org/2.0
 :ecma-intl-2016: https://402.ecma-international.org/3.0
@@ -91,24 +90,23 @@ Until then, CI reports such an update as *NEEDS HUMAN*, and the lockfile is made
 
 == Roadmap verification
 
-The tables below must give the first ECMAScript edition of each symbol, with a working anchor in that edition,
+The tables below give the first ECMAScript edition of each symbol, with a working anchor in that edition,
 and a working MDN link (link:{github-issues}/73[#73]).
-The Claude workflow cannot read `262.ecma-international.org` or the raw HTML of MDN,
-so it has not verified all rows.
-Verify the remaining rows with a script that reads the HTML of each edition and of each MDN page:
+All rows were verified on 2026-12-05
+against ECMA-262 editions 6.0 to 17.0 (ES2026), ECMA-402 editions 2.0 to 13.0, and the drafts:
 
-* For each ECMA link, find the first edition that has the anchor,
-and the first edition that describes the symbol (an anchor can change between editions).
-* For each MDN link, check that the page returns 200 without a redirect,
-and that the fragment exists on the page.
-* Check these rows first:
-** `Intl.NumberFormat.prototype.formatToParts()` is in ES2021,
-but it can be in an earlier edition of ECMA-402.
-** The rows in ES2026 and ES2027 can move to another edition,
-because the editions of the proposals that reached stage 4 recently are not final.
-Remove the rows for proposals that are not in the draft.
-Check `Iterator.prototype.chunks()`, `windows()`, `includes()`, and `join()` first.
-** The `Temporal` rows link to the proposal, not to the ECMAScript draft.
+* Each ECMA anchor exists in its edition, and no earlier edition has the anchor
+or the `sec-<object>.prototype.<method>` section of the symbol.
+`Symbol` anchors are compared in both forms (`@@iterator` and `%Symbol.iterator%`).
+The rows that link to a shared section
+(`BigInt64Array`, `BigUint64Array`, `**=`, and the logical assignment operators)
+were checked by the text of each edition.
+* Each MDN link returns 200 without a redirect, and its fragment exists on the page.
+
+Verify these rows again when ES2027 is published:
+
+* The ES2027 rows link to the draft (`tc39.es/ecma262`), because ES2027 is not final.
+* The `Temporal` rows link to the proposal, because the draft does not include `Temporal` yet.
 
 == Version 1.0
 
@@ -889,7 +887,7 @@ as it relies on the `Date.now` function that can be mocked in the tests.
 3+| *Methods*
 
 | `link:{mdn-js-globals}/Date/Symbol.toPrimitive[@@toPrimitive()]`
-| `link:{ecma-es6}/#sec-date.prototype.[ES6]`
+| `link:{ecma-es6}/#sec-date.prototype-@@toprimitive[ES6]`
 | *Discouraged*. Use explicit conversions instead.
 
 | `link:{mdn-js-globals}/Date/getDate[getDate()]`
@@ -1704,7 +1702,7 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 | *TBD*
 
 | `link:{mdn-js-globals}/Intl/NumberFormat/formatToParts[formatToParts()]`
-| `link:{ecma-intl-2021}/#sec-intl.numberformat.prototype.formattoparts[ES2021]`
+| `link:{ecma-intl-2018}/#sec-intl.numberformat.prototype.formattoparts[ES2018]`
 | *TBD*
 
 | `link:{mdn-js-globals}/Intl/NumberFormat/resolvedOptions[resolvedOptions()]`
@@ -2403,22 +2401,22 @@ The `link:{perfective-common}/object/index.adoc[@perfective/common/object]` pack
 3+| *Methods*
 
 | `link:{mdn-js-globals}/Object/__defineGetter__[&#95;&#95;defineGetter&#95;&#95;()]`
-| `link:{ecma-esnext}/#sec-object.prototype.&#95;&#95;defineGetter&#95;&#95;[Legacy]`
+| `link:{ecma-es2017}/#sec-object.prototype.&#95;&#95;defineGetter&#95;&#95;[ES2017]`
 | *Deprecated*
 
 
 | `link:{mdn-js-globals}/Object/__defineSetter__[&#95;&#95;defineSetter&#95;&#95;()]`
-| `link:{ecma-esnext}/#sec-object.prototype.&#95;&#95;defineSetter&#95;&#95;[Legacy]`
+| `link:{ecma-es2017}/#sec-object.prototype.&#95;&#95;defineSetter&#95;&#95;[ES2017]`
 | *Deprecated*
 
 
 | `link:{mdn-js-globals}/Object/__lookupGetter__[&#95;&#95;lookupGetter&#95;&#95;()]`
-| `link:{ecma-esnext}/#sec-object.prototype.&#95;&#95;lookupGetter&#95;&#95;[Legacy]`
+| `link:{ecma-es2017}/#sec-object.prototype.&#95;&#95;lookupGetter&#95;&#95;[ES2017]`
 | *Deprecated*
 
 
 | `link:{mdn-js-globals}/Object/__lookupSetter__[&#95;&#95;lookupSetter&#95;&#95;()]`
-| `link:{ecma-esnext}/#sec-object.prototype.&#95;&#95;lookupSetter&#95;&#95;[Legacy]`
+| `link:{ecma-es2017}/#sec-object.prototype.&#95;&#95;lookupSetter&#95;&#95;[ES2017]`
 | *Deprecated*
 
 

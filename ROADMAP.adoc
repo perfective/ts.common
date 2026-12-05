@@ -130,7 +130,21 @@ A status changes with time:
 a *Newly available* symbol becomes *Widely available* 30 months after its date,
 and this column does not change by itself.
 Baseline also does not include Node.js, Deno, or Bun.
-`@mdn/browser-compat-data` also has the first Node.js version of each symbol.
+
+The *Node.js availability* column gives the first Node.js version that fully supports each symbol,
+from `@mdn/browser-compat-data` v8.1.12, collected on the same date.
+Earlier versions with partial support or support behind a flag do not count.
+
+* *vX.Y.Z*: the first version with full support.
+`v0.10.0` is the earliest version in `@mdn/browser-compat-data`,
+so it means that each recorded version supports the symbol.
+* *Not supported*: no Node.js version supports the symbol.
+* *Removed* and N/A: as in the *Browser availability* column.
+
+`@mdn/browser-compat-data` does not record when Node.js deprecates a symbol.
+Node.js keeps the deprecated symbols of ECMAScript (for example, `String.prototype.substr()`),
+so these rows give the first version too, and the *Browser availability* column shows *Deprecated*.
+Node.js deprecates its own APIs (the `DEP0xxx` codes), not the ECMAScript built-ins.
 
 Verify these rows again when ES2027 is published:
 
@@ -156,22 +170,24 @@ Version 2.0 will be considered after v1.0 is released, if:
 
 === `link:{mdn-js-globals}/AggregateError[AggregateError]`
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/AggregateError/AggregateError[AggregateError()]`
 | `link:{ecma-es2021}/#sec-aggregate-error-constructor[ES2021]`
 | Widely available (2020)
+| v15.0.0
 | *TBD*
 
-4+| *Properties*
+5+| *Properties*
 
 | `link:{mdn-js-globals}/AggregateError/errors[errors]`
 | `link:{ecma-es2021}/#sec-aggregate-error[ES2021]`
 | Widely available (2020)
+| v15.0.0
 | *TBD*
 
 |===
@@ -180,127 +196,149 @@ Version 2.0 will be considered after v1.0 is released, if:
 
 The `link:{perfective-common}/array/index.adoc[@perfective/common/array]` package covers the link:{ecma-es6}/#sec-array-objects[ES6 Array objects].
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/Array/Array[Array()]`
 | `link:{ecma-es6}/#sec-array-constructor-array[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Prohibited*. Use `array()` as a callback.
 
 | `link:{mdn-js-globals}/Array/Array[Array(length)]`
 | `link:{ecma-es6}/#sec-array-len[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Prohibited*. Use `replicated()` to create an array of a certain length.
 
 | `link:{mdn-js-globals}/Array/Array[Array(...items)]`
 | `link:{ecma-es6}/#sec-array-items[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Prohibited*. Use `array()` as a callback.
 
-4+| *Properties*
+5+| *Properties*
 
 | `link:{mdn-js-globals}/Array/Symbol.species[[@@species\]]`
 | `link:{ecma-es6}/#sec-get-array-@@species[ES6]`
 | Widely available (2020)
+| v6.5.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Array/Symbol.unscopables[[@@unscopables\]]`
 | `link:{ecma-es6}/#sec-array.prototype-@@unscopables[ES6]`
 | Widely available (2016)
+| v0.12.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Array/length[length]`
 | `link:{ecma-es6}/#sec-properties-of-the-array-prototype-object[ES6]`
 | Widely available (2015)
+| v0.10.0
 a|
 * Use `isEmpty()`/`isNotEmpty()` predicates.
 * Use `length()` from `@perfective/common/function` to check length.
 
-4+| *Methods*
+5+| *Methods*
 
 | `link:{mdn-js-globals}/Array/Symbol.iterator[[@@iterator\]()]`
 | `link:{ecma-es6}/#sec-array.prototype-@@iterator[ES6]`
 | Widely available (2016)
+| v0.12.0
 | Use `values()` as a callback.
 
 | `link:{mdn-js-globals}/Array/at[at()]`
 | `link:{ecma-es2022}/#sec-array.prototype.at[ES2022]`
 | Widely available (2022)
+| v16.6.0
 | Use `element()` for non-negative indexes (*TBD* for negative indexes like `at()`).
 
 | `link:{mdn-js-globals}/Array/concat[concat()]`
 | `link:{ecma-es6}/#sec-array.prototype.concat[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `concat()` to create a callback.
 Use `concatenated()` to concatenate arrays.
 
 | `link:{mdn-js-globals}/Array/copyWithin[copyWithin()]`
 | `link:{ecma-es6}/#sec-array.prototype.copywithin[ES6]`
 | Widely available (2015)
+| v4.0.0
 | Use `copyWithin()` to create a callback.
 
 | `link:{mdn-js-globals}/Array/entries[entries()]`
 | `link:{ecma-es6}/#sec-array.prototype.entries[ES6]`
 | Widely available (2015)
+| v0.12.0
 | Use `entries()` as a callback.
 
 | `link:{mdn-js-globals}/Array/every[every()]`
 | `link:{ecma-es6}/#sec-array.prototype.every[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `every()` to create a callback.
 
 | `link:{mdn-js-globals}/Array/fill[fill()]`
 | `link:{ecma-es6}/#sec-array.prototype.fill[ES6]`
 | Widely available (2015)
+| v4.0.0
 | Use `fill()` to create a callback.
 
 | `link:{mdn-js-globals}/Array/filter[filter()]`
 | `link:{ecma-es6}/#sec-array.prototype.filter[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `filter()` to create a callback.
 
 | `link:{mdn-js-globals}/Array/find[find()]`
 | `link:{ecma-es6}/#sec-array.prototype.find[ES6]`
 | Widely available (2015)
+| v4.0.0
 | Use `find()` to create a callback.
 
 | `link:{mdn-js-globals}/Array/findIndex[findIndex()]`
 | `link:{ecma-es6}/#sec-array.prototype.findindex[ES6]`
 | Widely available (2015)
+| v4.0.0
 | Use `findIndex()` to create a callback.
 
 | `link:{mdn-js-globals}/Array/findLast[findLast()]`
 | `link:{ecma-es2023}/#sec-array.prototype.findlast[ES2023]`
 | Widely available (2022)
+| v18.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Array/findLastIndex[findLastIndex()]`
 | `link:{ecma-es2023}/#sec-array.prototype.findlastindex[ES2023]`
 | Widely available (2022)
+| v18.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Array/flat[flat()]`
 | `link:{ecma-es2019}/#sec-array.prototype.flat[ES2019]`
 | Widely available (2020)
+| v11.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Array/flatMap[flatMap()]`
 | `link:{ecma-es2019}/#sec-array.prototype.flatmap[ES2019]`
 | Widely available (2020)
+| v11.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Array/forEach[forEach()]`
 | `link:{ecma-es6}/#sec-array.prototype.foreach[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `forEach()` to create a callback.
 
 | `link:{mdn-js-globals}/Array/from[from()]`
 | `link:{ecma-es6}/#sec-array.from[ES6]`
 | Widely available (2015)
+| v4.0.0
 a|
 * Use `elements()` to create an array from `Iterable` and `ArrayLike`
 * Use `copy()` to copy an array.
@@ -308,52 +346,62 @@ a|
 | `link:{mdn-js-globals}/Array/fromAsync[fromAsync()]`
 | `link:{ecma-es2026}/#sec-array.fromasync[ES2026]`
 | Widely available (2024)
+| v22.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Array/includes[includes()]`
 | `link:{ecma-es2016}/#sec-array.prototype.includes[ES2016]`
 | Widely available (2016)
+| v6.0.0
 a|
 * Use `includes()`/`includedIn()` to create a callback.
 
 | `link:{mdn-js-globals}/Array/indexOf[indexOf()]`
 | `link:{ecma-es6}/#sec-array.prototype.indexof[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `indexOf()` to create a callback.
 
 | `link:{mdn-js-globals}/Array/isArray[isArray()]`
 | `link:{ecma-es6}/#sec-array.isarray[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `isArray()`/`isNotArray()` as callbacks and shortcuts.
 
 | `link:{mdn-js-globals}/Array/join[join()]`
 | `link:{ecma-es6}/#sec-array.prototype.join[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `join()` to create a callback.
 
 | `link:{mdn-js-globals}/Array/keys[keys()]`
 | `link:{ecma-es6}/#sec-array.prototype.keys[ES6]`
 | Widely available (2015)
+| v0.12.0
 | Use `keys()` as a callback.
 
 | `link:{mdn-js-globals}/Array/lastIndexOf[lastIndexOf()]`
 | `link:{ecma-es6}/#sec-array.prototype.lastindexof[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `lastIndexOf()` to create a callback.
 
 | `link:{mdn-js-globals}/Array/map[map()]`
 | `link:{ecma-es6}/#sec-array.prototype.map[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `map()` to create a callback.
 
 | `link:{mdn-js-globals}/Array/of[of()]`
 | `link:{ecma-es6}/#sec-array.of[ES6]`
 | Widely available (2015)
+| v4.0.0
 | Use `array()` to create an array.
 
 | `link:{mdn-js-globals}/Array/pop[pop()]`
 | `link:{ecma-es6}/#sec-array.prototype.pop[ES6]`
 | Widely available (2015)
+| v0.10.0
 a|
 * Use `pop()` as a mutating callback.
 * Use `end()` to return the last element.
@@ -361,6 +409,7 @@ a|
 | `link:{mdn-js-globals}/Array/push[push()]`
 | `link:{ecma-es6}/#sec-array.prototype.push[ES6]`
 | Widely available (2015)
+| v0.10.0
 a|
 * Use `push()`/`pushInto()` to create a callback.
 * Use `append()`  as a callback to create a shallow copy.
@@ -368,16 +417,19 @@ a|
 | `link:{mdn-js-globals}/Array/reduce[reduce()]`
 | `link:{ecma-es6}/#sec-array.prototype.reduce[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `reduce()`/`reduceTo()` to create a callback.
 
 | `link:{mdn-js-globals}/Array/reduceRight[reduceRight()]`
 | `link:{ecma-es6}/#sec-array.prototype.reduceright[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `reduceRight()`/`reduceRightTo()` to create a callback.
 
 | `link:{mdn-js-globals}/Array/reverse[reverse()]`
 | `link:{ecma-es6}/#sec-array.prototype.reverse[ES6]`
 | Widely available (2015)
+| v0.10.0
 a|
 * Use `reverse()` as a mutating callback.
 * Use `reversed()` to reverse a shallow copy.
@@ -385,6 +437,7 @@ a|
 | `link:{mdn-js-globals}/Array/shift[shift()]`
 | `link:{ecma-es6}/#sec-array.prototype.shift[ES6]`
 | Widely available (2015)
+| v0.10.0
 a|
 * Use `shift()` as a mutating callback.
 * Use `head()` to get the first element.
@@ -392,16 +445,19 @@ a|
 | `link:{mdn-js-globals}/Array/slice[slice()]`
 | `link:{ecma-es6}/#sec-array.prototype.slice[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `slice()` to create a callback.
 
 | `link:{mdn-js-globals}/Array/some[some()]`
 | `link:{ecma-es6}/#sec-array.prototype.some[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `some()` to create a callback.
 
 | `link:{mdn-js-globals}/Array/sort[sort()]`
 | `link:{ecma-es6}/#sec-array.prototype.sort[ES6]`
 | Widely available (2015)
+| v0.10.0
 a|
 * Use `sort()` to create a mutating callback.
 * Use `sorted()` to sort a shallow copy.
@@ -409,36 +465,43 @@ a|
 | `link:{mdn-js-globals}/Array/splice[splice()]`
 | `link:{ecma-es6}/#sec-array.prototype.splice[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `splice()`/`spliceWith()` to create a callback.
 
 | `link:{mdn-js-globals}/Array/toLocaleString[toLocaleString()]`
 | `link:{ecma-es6}/#sec-array.prototype.tolocalestring[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Array/toReversed[toReversed()]`
 | `link:{ecma-es2023}/#sec-array.prototype.toreversed[ES2023]`
 | Widely available (2023)
+| v20.0.0
 | Use `reversed()` to reverse a shallow copy.
 
 | `link:{mdn-js-globals}/Array/toSorted[toSorted()]`
 | `link:{ecma-es2023}/#sec-array.prototype.tosorted[ES2023]`
 | Widely available (2023)
+| v20.0.0
 | Use `sorted()` to sort a shallow copy.
 
 | `link:{mdn-js-globals}/Array/toSpliced[toSpliced()]`
 | `link:{ecma-es2023}/#sec-array.prototype.tospliced[ES2023]`
 | Widely available (2023)
+| v20.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Array/toString[toString()]`
 | `link:{ecma-es6}/#sec-array.prototype.tostring[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Array/unshift[unshift()]`
 | `link:{ecma-es6}/#sec-array.prototype.unshift[ES6]`
 | Widely available (2015)
+| v0.10.0
 a|
 * Use `unshift()` to create a mutating callback.
 * Use `prepend()` to create a shallow copy callback.
@@ -446,11 +509,13 @@ a|
 | `link:{mdn-js-globals}/Array/values[values()]`
 | `link:{ecma-es6}/#sec-array.prototype.values[ES6]`
 | Widely available (2018)
+| v10.9.0
 | Use `values()` as a callback.
 
 | `link:{mdn-js-globals}/Array/with[with()]`
 | `link:{ecma-es2023}/#sec-array.prototype.with[ES2023]`
 | Widely available (2023)
+| v20.0.0
 | Use `replace()` to create a shallow copy with an element replaced.
 
 |===
@@ -459,69 +524,80 @@ a|
 
 Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/ArrayBuffer/ArrayBuffer[ArrayBuffer()]`
 | `link:{ecma-es6}/#sec-arraybuffer-constructor[ES6]`
 | Widely available (2015)
+| v0.10.0
 | N/A
 
-4+| *Properties*
+5+| *Properties*
 
 | `link:{mdn-js-globals}/ArrayBuffer/Symbol.species[[@@species\]]`
 | `link:{ecma-es6}/#sec-get-arraybuffer-@@species[ES6]`
 | Widely available (2016)
+| v6.5.0
 | N/A
 
 | `link:{mdn-js-globals}/ArrayBuffer/byteLength[byteLength]`
 | `link:{ecma-es6}/#sec-get-arraybuffer.prototype.bytelength[ES6]`
 | Widely available (2015)
+| v0.10.0
 | N/A
 
 | `link:{mdn-js-globals}/ArrayBuffer/detached[detached]`
 | `link:{ecma-es2024}/#sec-get-arraybuffer.prototype.detached[ES2024]`
 | Widely available (2024)
+| v21.0.0
 | N/A
 
 | `link:{mdn-js-globals}/ArrayBuffer/maxByteLength[maxByteLength]`
 | `link:{ecma-es2024}/#sec-get-arraybuffer.prototype.maxbytelength[ES2024]`
 | Newly available (2024)
+| v20.0.0
 | N/A
 
 | `link:{mdn-js-globals}/ArrayBuffer/resizable[resizable]`
 | `link:{ecma-es2024}/#sec-get-arraybuffer.prototype.resizable[ES2024]`
 | Newly available (2024)
+| v20.0.0
 | N/A
 
-4+| *Methods*
+5+| *Methods*
 
 | `link:{mdn-js-globals}/ArrayBuffer/isView[isView()]`
 | `link:{ecma-es6}/#sec-arraybuffer.isview[ES6]`
 | Widely available (2015)
+| v4.0.0
 | N/A
 
 | `link:{mdn-js-globals}/ArrayBuffer/resize[resize()]`
 | `link:{ecma-es2024}/#sec-arraybuffer.prototype.resize[ES2024]`
 | Newly available (2024)
+| v20.0.0
 | N/A
 
 | `link:{mdn-js-globals}/ArrayBuffer/slice[slice()]`
 | `link:{ecma-es6}/#sec-arraybuffer.prototype.slice[ES6]`
 | Widely available (2015)
+| v0.12.0
 | N/A
 
 | `link:{mdn-js-globals}/ArrayBuffer/transfer[transfer()]`
 | `link:{ecma-es2024}/#sec-arraybuffer.prototype.transfer[ES2024]`
 | Widely available (2024)
+| v21.0.0
 | N/A
 
 | `link:{mdn-js-globals}/ArrayBuffer/transferToFixedLength[transferToFixedLength()]`
 | `link:{ecma-es2024}/#sec-arraybuffer.prototype.transfertofixedlength[ES2024]`
 | Widely available (2024)
+| v21.0.0
 | N/A
 
 |===
@@ -530,124 +606,138 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 Not planned for the v1.0 as it is a low-level resource-management API.
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/AsyncDisposableStack/AsyncDisposableStack[AsyncDisposableStack()]`
 | `link:{ecma-es2027}/#sec-asyncdisposablestack-constructor[ES2027]`
 | Limited availability
+| v24.0.0
 | N/A
 
-4+| *Properties*
+5+| *Properties*
 
 | `link:{mdn-js-globals}/AsyncDisposableStack/disposed[disposed]`
 | `link:{ecma-es2027}/#sec-get-asyncdisposablestack.prototype.disposed[ES2027]`
 | Limited availability
+| v24.0.0
 | N/A
 
-4+| *Methods*
+5+| *Methods*
 
 | `link:{mdn-js-globals}/AsyncDisposableStack/Symbol.asyncDispose[[@@asyncDispose\]()]`
 | `link:{ecma-es2027}/#sec-asyncdisposablestack.prototype-%symbol.asyncdispose%[ES2027]`
 | Limited availability
+| v24.0.0
 | N/A
 
 | `link:{mdn-js-globals}/AsyncDisposableStack/adopt[adopt()]`
 | `link:{ecma-es2027}/#sec-asyncdisposablestack.prototype.adopt[ES2027]`
 | Limited availability
+| v24.0.0
 | N/A
 
 | `link:{mdn-js-globals}/AsyncDisposableStack/defer[defer()]`
 | `link:{ecma-es2027}/#sec-asyncdisposablestack.prototype.defer[ES2027]`
 | Limited availability
+| v24.0.0
 | N/A
 
 | `link:{mdn-js-globals}/AsyncDisposableStack/disposeAsync[disposeAsync()]`
 | `link:{ecma-es2027}/#sec-asyncdisposablestack.prototype.disposeAsync[ES2027]`
 | Limited availability
+| v24.0.0
 | N/A
 
 | `link:{mdn-js-globals}/AsyncDisposableStack/move[move()]`
 | `link:{ecma-es2027}/#sec-asyncdisposablestack.prototype.move[ES2027]`
 | Limited availability
+| v24.0.0
 | N/A
 
 | `link:{mdn-js-globals}/AsyncDisposableStack/use[use()]`
 | `link:{ecma-es2027}/#sec-asyncdisposablestack.prototype.use[ES2027]`
 | Limited availability
+| v24.0.0
 | N/A
 
 |===
 
 === `link:{mdn-js-globals}/AsyncFunction[AsyncFunction]`
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/AsyncFunction/AsyncFunction[AsyncFunction()]`
 | `link:{ecma-es2017}/#sec-async-function-constructor[ES2017]`
 | Widely available (2017)
+| v7.6.0
 | *TBD*
 
 |===
 
 === `link:{mdn-js-globals}/AsyncGenerator[AsyncGenerator]`
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Methods*
+5+| *Methods*
 
 | `link:{mdn-js-globals}/AsyncGenerator/next[next()]`
 | `link:{ecma-es2018}/#sec-asyncgenerator-prototype-next[ES2018]`
 | Widely available (2020)
+| v10.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/AsyncGenerator/return[return()]`
 | `link:{ecma-es2018}/#sec-asyncgenerator-prototype-return[ES2018]`
 | Widely available (2020)
+| v10.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/AsyncGenerator/throw[throw()]`
 | `link:{ecma-es2018}/#sec-asyncgenerator-prototype-throw[ES2018]`
 | Widely available (2020)
+| v10.0.0
 | *TBD*
 
 |===
 
 === `link:{mdn-js-globals}/AsyncGeneratorFunction[AsyncGeneratorFunction]`
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/AsyncGeneratorFunction/AsyncGeneratorFunction[AsyncGeneratorFunction()]`
 | `link:{ecma-es2018}/#sec-asyncgeneratorfunction-constructor[ES2018]`
 | Widely available (2020)
+| v10.0.0
 | *TBD*
 
 |===
 
 === `link:{mdn-js-globals}/AsyncIterator[AsyncIterator]`
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Methods*
+5+| *Methods*
 
 | `link:{mdn-js-globals}/AsyncIterator/Symbol.asyncIterator[[@@asyncIterator\]()]`
 | `link:{ecma-es2018}/#sec-asynciteratorprototype-asynciterator[ES2018]`
 | Widely available (2020)
+| v10.0.0
 | *TBD*
 
 |===
@@ -656,85 +746,100 @@ Not planned for the v1.0 as it is a low-level resource-management API.
 
 Not planned for the v1.0 as it is not part of the ES6 standard.
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Methods*
+5+| *Methods*
 
 | `link:{mdn-js-globals}/Atomics/add[add()]`
 | `link:{ecma-es2017}/#sec-atomics.add[ES2017]`
 | Widely available (2021)
+| v8.10.0
 | N/A
 
 | `link:{mdn-js-globals}/Atomics/and[and()]`
 | `link:{ecma-es2017}/#sec-atomics.and[ES2017]`
 | Widely available (2021)
+| v8.10.0
 | N/A
 
 | `link:{mdn-js-globals}/Atomics/compareExchange[compareExchange()]`
 | `link:{ecma-es2017}/#sec-atomics.compareexchange[ES2017]`
 | Widely available (2021)
+| v8.10.0
 | N/A
 
 | `link:{mdn-js-globals}/Atomics/exchange[exchange()]`
 | `link:{ecma-es2017}/#sec-atomics.exchange[ES2017]`
 | Widely available (2021)
+| v8.10.0
 | N/A
 
 | `link:{mdn-js-globals}/Atomics/isLockFree[isLockFree()]`
 | `link:{ecma-es2017}/#sec-atomics.islockfree[ES2017]`
 | Widely available (2021)
+| v8.10.0
 | N/A
 
 | `link:{mdn-js-globals}/Atomics/load[load()]`
 | `link:{ecma-es2017}/#sec-atomics.load[ES2017]`
 | Widely available (2021)
+| v8.10.0
 | N/A
 
 | `link:{mdn-js-globals}/Atomics/notify[notify()]`
 | `link:{ecma-es2019}/#sec-atomics.notify[ES2019]`
 | Widely available (2021)
+| v8.10.0
 | N/A
 
 | `link:{mdn-js-globals}/Atomics/or[or()]`
 | `link:{ecma-es2017}/#sec-atomics.or[ES2017]`
 | Widely available (2021)
+| v8.10.0
 | N/A
 
 | `link:{mdn-js-globals}/Atomics/pause[pause()]`
 | `link:{ecma-es2027}/#sec-atomics.pause[ES2027]`
 | Newly available (2025)
+| v24.0.0
 | N/A
 
 | `link:{mdn-js-globals}/Atomics/store[store()]`
 | `link:{ecma-es2017}/#sec-atomics.store[ES2017]`
 | Widely available (2021)
+| v8.10.0
 | N/A
 
 | `link:{mdn-js-globals}/Atomics/sub[sub()]`
 | `link:{ecma-es2017}/#sec-atomics.sub[ES2017]`
 | Widely available (2021)
+| v8.10.0
 | N/A
 
 | `link:{mdn-js-globals}/Atomics/wait[wait()]`
 | `link:{ecma-es2017}/#sec-atomics.wait[ES2017]`
 | Widely available (2021)
+| v8.10.0
 | N/A
 
 | `link:{mdn-js-globals}/Atomics/waitAsync[waitAsync()]`
 | `link:{ecma-es2024}/#sec-atomics.waitasync[ES2024]`
 | Newly available (2025)
+| v16.0.0
 | N/A
 
 | `wake()`
 | `link:{ecma-es2017}/#sec-atomics.wake[ES2017]` (renamed to `notify()` in `link:{ecma-es2019}/#sec-atomics.notify[ES2019]`)
+| *Removed*
 | *Removed*
 | N/A
 
 | `link:{mdn-js-globals}/Atomics/xor[xor()]`
 | `link:{ecma-es2017}/#sec-atomics.xor[ES2017]`
 | Widely available (2021)
+| v8.10.0
 | N/A
 
 |===
@@ -743,42 +848,48 @@ Not planned for the v1.0 as it is not part of the ES6 standard.
 
 Not planned for the v1.0 as it is not part of the ES6 standard.
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/BigInt/BigInt[BigInt()]`
 | `link:{ecma-es2020}/#sec-bigint-constructor[ES2020]`
 | Widely available (2020)
+| v10.4.0
 | N/A
 
-4+| *Methods*
+5+| *Methods*
 
 | `link:{mdn-js-globals}/BigInt/asIntN[asIntN()]`
 | `link:{ecma-es2020}/#sec-bigint.asintn[ES2020]`
 | Widely available (2020)
+| v10.4.0
 | N/A
 
 | `link:{mdn-js-globals}/BigInt/asUintN[asUintN()]`
 | `link:{ecma-es2020}/#sec-bigint.asuintn[ES2020]`
 | Widely available (2020)
+| v10.4.0
 | N/A
 
 | `link:{mdn-js-globals}/BigInt/toLocaleString[toLocaleString()]`
 | `link:{ecma-es2020}/#sec-bigint.prototype.tolocalestring[ES2020]`
 | Widely available (2020)
+| v10.4.0
 | N/A
 
 | `link:{mdn-js-globals}/BigInt/toString[toString()]`
 | `link:{ecma-es2020}/#sec-bigint.prototype.tostring[ES2020]`
 | Widely available (2020)
+| v10.4.0
 | N/A
 
 | `link:{mdn-js-globals}/BigInt/valueOf[valueOf()]`
 | `link:{ecma-es2020}/#sec-bigint.prototype.valueof[ES2020]`
 | Widely available (2020)
+| v10.4.0
 | N/A
 
 |===
@@ -787,15 +898,16 @@ Not planned for the v1.0 as it is not part of the ES6 standard.
 
 Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/BigInt64Array/BigInt64Array[BigInt64Array()]`
 | `link:{ecma-es2020}/#sec-typedarray-objects[ES2020]`
 | Widely available (2021)
+| v10.4.0
 | N/A
 
 |===
@@ -804,15 +916,16 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/BigUint64Array/BigUint64Array[BigUint64Array()]`
 | `link:{ecma-es2020}/#sec-typedarray-objects[ES2020]`
 | Widely available (2021)
+| v10.4.0
 | N/A
 
 |===
@@ -821,15 +934,16 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 The `link:{perfective-common}/boolean/index.adoc[@perfective/common/boolean]` package covers the link:{ecma-es6}/#sec-boolean-objects[ES6 Boolean objects].
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/Boolean/Boolean[new Boolean()]`
 | `link:{ecma-es6}/#sec-boolean-constructor[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Prohibited*.
 Use ESLint the `link:{eslint-rules}/no-new-wrappers[no-new-wrappers]` to enforce.
 
@@ -839,18 +953,21 @@ so using the `Boolean` object is strongly discouraged.
 | `link:{mdn-js-globals}/Boolean/Boolean[Boolean]`
 | `link:{ecma-es6}/#sec-boolean-constructor-boolean-value[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Supported*. Use the `isTruthy()`/`isFalsy()` predicates.
 
-4+| *Methods*
+5+| *Methods*
 
 | `link:{mdn-js-globals}/Boolean/toString[toString()]`
 | `link:{ecma-es6}/#sec-boolean.prototype.tostring[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use the `link:{mdn-js-globals}/String/String[String()]` function.
 
 | `link:{mdn-js-globals}/Boolean/valueOf[valueOf()]`
 | `link:{ecma-es6}/#sec-boolean.prototype.valueof[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Not Supported*. As the `new Boolean()` constructor is _disallowed_,
 there is no need in using the `valueOf()` method.
 
@@ -862,144 +979,170 @@ When a primitive value is expected, JavaScript invokes `valueOf()` automatically
 
 Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/DataView/DataView[DataView()]`
 | `link:{ecma-es6}/#sec-dataview-constructor[ES6]`
 | Widely available (2015)
+| v0.10.0
 | N/A
 
-4+| *Properties*
+5+| *Properties*
 
 | `link:{mdn-js-globals}/DataView/buffer[buffer]`
 | `link:{ecma-es6}/#sec-get-dataview.prototype.buffer[ES6]`
 | Widely available (2015)
+| v0.10.0
 | N/A
 
 | `link:{mdn-js-globals}/DataView/byteLength[byteLength]`
 | `link:{ecma-es6}/#sec-get-dataview.prototype.bytelength[ES6]`
 | Widely available (2015)
+| v0.10.0
 | N/A
 
 | `link:{mdn-js-globals}/DataView/byteOffset[byteOffset]`
 | `link:{ecma-es6}/#sec-get-dataview.prototype.byteoffset[ES6]`
 | Widely available (2015)
+| v0.10.0
 | N/A
 
-4+| *Methods*
+5+| *Methods*
 
 | `link:{mdn-js-globals}/DataView/getBigInt64[getBigInt64()]`
 | `link:{ecma-es2020}/#sec-dataview.prototype.getbigint64[ES2020]`
 | Widely available (2021)
+| v10.4.0
 | N/A
 
 | `link:{mdn-js-globals}/DataView/getBigUint64[getBigUint64()]`
 | `link:{ecma-es2020}/#sec-dataview.prototype.getbiguint64[ES2020]`
 | Widely available (2021)
+| v10.4.0
 | N/A
 
 | `link:{mdn-js-globals}/DataView/getFloat16[getFloat16()]`
 | `link:{ecma-es2025}/#sec-dataview.prototype.getfloat16[ES2025]`
 | Newly available (2025)
+| v24.0.0
 | N/A
 
 | `link:{mdn-js-globals}/DataView/getFloat32[getFloat32()]`
 | `link:{ecma-es6}/#sec-dataview.prototype.getfloat32[ES6]`
 | Widely available (2015)
+| v0.10.0
 | N/A
 
 | `link:{mdn-js-globals}/DataView/getFloat64[getFloat64()]`
 | `link:{ecma-es6}/#sec-dataview.prototype.getfloat64[ES6]`
 | Widely available (2015)
+| v0.10.0
 | N/A
 
 | `link:{mdn-js-globals}/DataView/getInt16[getInt16()]`
 | `link:{ecma-es6}/#sec-dataview.prototype.getint16[ES6]`
 | Widely available (2015)
+| v0.10.0
 | N/A
 
 | `link:{mdn-js-globals}/DataView/getInt32[getInt32()]`
 | `link:{ecma-es6}/#sec-dataview.prototype.getint32[ES6]`
 | Widely available (2015)
+| v0.10.0
 | N/A
 
 | `link:{mdn-js-globals}/DataView/getInt8[getInt8()]`
 | `link:{ecma-es6}/#sec-dataview.prototype.getint8[ES6]`
 | Widely available (2015)
+| v0.10.0
 | N/A
 
 | `link:{mdn-js-globals}/DataView/getUint16[getUint16()]`
 | `link:{ecma-es6}/#sec-dataview.prototype.getuint16[ES6]`
 | Widely available (2015)
+| v0.10.0
 | N/A
 
 | `link:{mdn-js-globals}/DataView/getUint32[getUint32()]`
 | `link:{ecma-es6}/#sec-dataview.prototype.getuint32[ES6]`
 | Widely available (2015)
+| v0.10.0
 | N/A
 
 | `link:{mdn-js-globals}/DataView/getUint8[getUint8()]`
 | `link:{ecma-es6}/#sec-dataview.prototype.getuint8[ES6]`
 | Widely available (2015)
+| v0.10.0
 | N/A
 
 | `link:{mdn-js-globals}/DataView/setBigInt64[setBigInt64()]`
 | `link:{ecma-es2020}/#sec-dataview.prototype.setbigint64[ES2020]`
 | Widely available (2021)
+| v10.4.0
 | N/A
 
 | `link:{mdn-js-globals}/DataView/setBigUint64[setBigUint64()]`
 | `link:{ecma-es2020}/#sec-dataview.prototype.setbiguint64[ES2020]`
 | Widely available (2021)
+| v10.4.0
 | N/A
 
 | `link:{mdn-js-globals}/DataView/setFloat16[setFloat16()]`
 | `link:{ecma-es2025}/#sec-dataview.prototype.setfloat16[ES2025]`
 | Newly available (2025)
+| v24.0.0
 | N/A
 
 | `link:{mdn-js-globals}/DataView/setFloat32[setFloat32()]`
 | `link:{ecma-es6}/#sec-dataview.prototype.setfloat32[ES6]`
 | Widely available (2015)
+| v0.10.0
 | N/A
 
 | `link:{mdn-js-globals}/DataView/setFloat64[setFloat64()]`
 | `link:{ecma-es6}/#sec-dataview.prototype.setfloat64[ES6]`
 | Widely available (2015)
+| v0.10.0
 | N/A
 
 | `link:{mdn-js-globals}/DataView/setInt16[setInt16()]`
 | `link:{ecma-es6}/#sec-dataview.prototype.setint16[ES6]`
 | Widely available (2015)
+| v0.10.0
 | N/A
 
 | `link:{mdn-js-globals}/DataView/setInt32[setInt32()]`
 | `link:{ecma-es6}/#sec-dataview.prototype.setint32[ES6]`
 | Widely available (2015)
+| v0.10.0
 | N/A
 
 | `link:{mdn-js-globals}/DataView/setInt8[setInt8()]`
 | `link:{ecma-es6}/#sec-dataview.prototype.setint8[ES6]`
 | Widely available (2015)
+| v0.10.0
 | N/A
 
 | `link:{mdn-js-globals}/DataView/setUint16[setUint16()]`
 | `link:{ecma-es6}/#sec-dataview.prototype.setuint16[ES6]`
 | Widely available (2015)
+| v0.10.0
 | N/A
 
 | `link:{mdn-js-globals}/DataView/setUint32[setUint32()]`
 | `link:{ecma-es6}/#sec-dataview.prototype.setuint32[ES6]`
 | Widely available (2015)
+| v0.10.0
 | N/A
 
 | `link:{mdn-js-globals}/DataView/setUint8[setUint8()]`
 | `link:{ecma-es6}/#sec-dataview.prototype.setuint8[ES6]`
 | Widely available (2015)
+| v0.10.0
 | N/A
 
 |===
@@ -1008,151 +1151,178 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 The `link:{perfective-common}/date/index.adoc[@perfective/common/date]` package covers the  link:{ecma-es6}/#sec-date-objects[ES6 Date objects].
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/Date/Date[new Date()]`
 | `link:{ecma-es6}/#sec-date-constructor-date[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Discouraged*. Instead, use the `now()` function to create the current `Date` object,
 as it relies on the `Date.now` function that can be mocked in the tests.
 
 | `link:{mdn-js-globals}/Date/Date[new Date(value)]`
 | `link:{ecma-es6}/#sec-date-value[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Supported*. Use the `date()` function to pass a timestamp.
 (Note: it returns `null` instead of "Invalid Date", if the timestamp is invalid).
 
 | `link:{mdn-js-globals}/Date/Date[new Date(dateString)]`
 | `link:{ecma-es6}/#sec-date-value[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Supported*. Use the `date()` function to pass a string.
 (Note: it returns `null` instead of "Invalid Date", if parsing fails).
 
 | `link:{mdn-js-globals}/Date/Date[new Date(dateObject)]`
 | `link:{ecma-es6}/#sec-date-value[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Supported*. Use the `date()` function to copy a `Date`.
 (Note: it returns `null` when given an "Invalid Date").
 
 | `link:{mdn-js-globals}/Date/Date[new Date(year, monthIndex, ...)]`
 | `link:{ecma-es6}/#sec-date-year-month-date-hours-minutes-seconds-ms[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Date/Date[Date()]`
 | `link:{ecma-es6}/#sec-date-constructor-date[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Discouraged*. Use the `date()` function instead.
 
-4+| *Methods*
+5+| *Methods*
 
 | `link:{mdn-js-globals}/Date/Symbol.toPrimitive[@@toPrimitive()]`
 | `link:{ecma-es6}/#sec-date.prototype-@@toprimitive[ES6]`
 | Widely available (2017)
+| v6.0.0
 | *Discouraged*. Use explicit conversions instead.
 
 | `link:{mdn-js-globals}/Date/getDate[getDate()]`
 | `link:{ecma-es6}/#sec-date.prototype.getdate[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Date/getDay[getDay()]`
 | `link:{ecma-es6}/#sec-date.prototype.getday[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Date/getFullYear[getFullYear()]`
 | `link:{ecma-es6}/#sec-date.prototype.getfullyear[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Date/getHours[getHours()]`
 | `link:{ecma-es6}/#sec-date.prototype.gethours[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Date/getMilliseconds[getMilliseconds()]`
 | `link:{ecma-es6}/#sec-date.prototype.getmilliseconds[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Date/getMinutes[getMinutes()]`
 | `link:{ecma-es6}/#sec-date.prototype.getminutes[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Date/getMonth[getMonth()]`
 | `link:{ecma-es6}/#sec-date.prototype.getmonth[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Date/getSeconds[getSeconds()]`
 | `link:{ecma-es6}/#sec-date.prototype.getseconds[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Date/getTime[getTime()]`
 | `link:{ecma-es6}/#sec-date.prototype.gettime[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `timestamp()` (returns `null` for an invalid `Date`).
 
 | `link:{mdn-js-globals}/Date/getTimezoneOffset[getTimezoneOffset()]`
 | `link:{ecma-es6}/#sec-date.prototype.gettimezoneoffset[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Date/getUTCDate[getUTCDate()]`
 | `link:{ecma-es6}/#sec-date.prototype.getutcdate[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Date/getUTCDay[getUTCDay()]`
 | `link:{ecma-es6}/#sec-date.prototype.getutcday[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Date/getUTCFullYear[getUTCFullYear()]`
 | `link:{ecma-es6}/#sec-date.prototype.getutcfullyear[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Date/getUTCHours[getUTCHours()]`
 | `link:{ecma-es6}/#sec-date.prototype.getutchours[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Date/getUTCMilliseconds[getUTCMilliseconds()]`
 | `link:{ecma-es6}/#sec-date.prototype.getutcmilliseconds[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Date/getUTCMinutes[getUTCMinutes()]`
 | `link:{ecma-es6}/#sec-date.prototype.getutcminutes[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Date/getUTCMonth[getUTCMonth()]`
 | `link:{ecma-es6}/#sec-date.prototype.getutcmonth[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Date/getUTCSeconds[getUTCSeconds()]`
 | `link:{ecma-es6}/#sec-date.prototype.getutcseconds[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Date/getYear[getYear()]`
 | `link:{ecma-es6}/#sec-date.prototype.getyear[ES6]`
 | *Deprecated*
+| v0.10.0
 | *Disallowed*. The method is deprecated.
 
 | `link:{mdn-js-globals}/Date/now[Date.now()]`
 | `link:{ecma-es6}/#sec-date.now[ES6]`
 | Widely available (2015)
+| v0.10.0
 a|
 * Use the `now()` function to create the current `Date`.
 `now()` uses `Date.now()`, so it can be mocked in tests.
@@ -1162,6 +1332,7 @@ a|
 | `link:{mdn-js-globals}/Date/parse[Date.parse()]`
 | `link:{ecma-es6}/#sec-date.parse[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Discouraged*. `Date.parse()` returns `NaN` if the value cannot be parsed.
 Use the `timestamp()` function instead,
 as it returns `null` if the input string cannot be parsed,
@@ -1170,136 +1341,163 @@ so it can be composed using the `maybe()` monad.
 | `link:{mdn-js-globals}/Date/setDate[setDate()]`
 | `link:{ecma-es6}/#sec-date.prototype.setdate[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Prohibited*. The method mutates the date.
 
 | `link:{mdn-js-globals}/Date/setFullYear[setFullYear()]`
 | `link:{ecma-es6}/#sec-date.prototype.setfullyear[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Prohibited*. The method mutates the date.
 
 | `link:{mdn-js-globals}/Date/setHours[setHours()]`
 | `link:{ecma-es6}/#sec-date.prototype.sethours[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Prohibited*. The method mutates the date.
 
 | `link:{mdn-js-globals}/Date/setMilliseconds[setMilliseconds()]`
 | `link:{ecma-es6}/#sec-date.prototype.setmilliseconds[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Prohibited*. The method mutates the date.
 
 | `link:{mdn-js-globals}/Date/setMinutes[setMinutes()]`
 | `link:{ecma-es6}/#sec-date.prototype.setminutes[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Prohibited*. The method mutates the date.
 
 | `link:{mdn-js-globals}/Date/setMonth[setMonth()]`
 | `link:{ecma-es6}/#sec-date.prototype.setmonth[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Prohibited*. The method mutates the date.
 
 | `link:{mdn-js-globals}/Date/setSeconds[setSeconds()]`
 | `link:{ecma-es6}/#sec-date.prototype.setseconds[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Prohibited*. The method mutates the date.
 
 | `link:{mdn-js-globals}/Date/setTime[setTime()]`
 | `link:{ecma-es6}/#sec-date.prototype.settime[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Prohibited*. The method mutates the date.
 
 | `link:{mdn-js-globals}/Date/setUTCDate[setUTCDate()]`
 | `link:{ecma-es6}/#sec-date.prototype.setutcdate[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Prohibited*. The method mutates the date.
 
 | `link:{mdn-js-globals}/Date/setUTCFullYear[setUTCFullYear()]`
 | `link:{ecma-es6}/#sec-date.prototype.setutcfullyear[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Prohibited*. The method mutates the date.
 
 | `link:{mdn-js-globals}/Date/setUTCHours[setUTCHours()]`
 | `link:{ecma-es6}/#sec-date.prototype.setutchours[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Prohibited*. The method mutates the date.
 
 | `link:{mdn-js-globals}/Date/setUTCMilliseconds[setUTCMilliseconds()]`
 | `link:{ecma-es6}/#sec-date.prototype.setutcmilliseconds[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Prohibited*. The method mutates the date.
 
 | `link:{mdn-js-globals}/Date/setUTCMinutes[setUTCMinutes()]`
 | `link:{ecma-es6}/#sec-date.prototype.setutcminutes[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Prohibited*. The method mutates the date.
 
 | `link:{mdn-js-globals}/Date/setUTCMonth[setUTCMonth()]`
 | `link:{ecma-es6}/#sec-date.prototype.setutcmonth[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Prohibited*. The method mutates the date.
 
 | `link:{mdn-js-globals}/Date/setUTCSeconds[setUTCSeconds()]`
 | `link:{ecma-es6}/#sec-date.prototype.setutcseconds[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Prohibited*. The method mutates the date.
 
 | `link:{mdn-js-globals}/Date/setYear[setYear()]`
 | link:{ecma-es6}/#sec-date.prototype.setyear[ES6]
 | *Deprecated*
+| v0.10.0
 | *Prohibited*. The method is deprecated and mutates the date.
 
 | `link:{mdn-js-globals}/Date/toDateString[toDateString()]`
 | `link:{ecma-es6}/#sec-date.prototype.todatestring[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Date/toISOString[toISOString()]`
 | `link:{ecma-es6}/#sec-date.prototype.toisostring[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Date/toJSON[toJSON()]`
 | `link:{ecma-es6}/#sec-date.prototype.tojson[ES6]`
 | Widely available (2015)
+| v0.10.0
 | No custom support. Use `JSON.encode()` to JSON conversions.
 
 | `link:{mdn-js-globals}/Date/toLocaleDateString[toLocaleDateString()]`
 | `link:{ecma-es6}/#sec-date.prototype.tolocaledatestring[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Date/toLocaleString[toLocaleString()]`
 | `link:{ecma-es6}/#sec-date.prototype.tolocalestring[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Date/toLocaleTimeString[toLocaleTimeString()]`
 | `link:{ecma-es6}/#sec-date.prototype.tolocaletimestring[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Date/toString[toString()]`
 | `link:{ecma-es6}/#sec-date.prototype.tostring[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Date/toTimeString[toTimeString()]`
 | `link:{ecma-es6}/#sec-date.prototype.totimestring[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Date/toUTCString[toUTCString()]`
 | `link:{ecma-es6}/#sec-date.prototype.toutcstring[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD* (Alias: `link:{ecma-es6}/#sec-date.prototype.togmtstring[toGMTString()]`).
 
 | `link:{mdn-js-globals}/Date/UTC[Date.UTC()]`
 | `link:{ecma-es6}/#sec-date.utc[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Date/valueOf[valueOf()]`
 | `link:{ecma-es6}/#sec-date.prototype.valueof[ES6]`
 | Widely available (2015)
+| v0.10.0
 a| *Discouraged*. Use the `timestamp()` function to get the timestamp.
 
 * `valueOf()` returns `NaN` for invalid dates.
@@ -1309,26 +1507,28 @@ a| *Discouraged*. Use the `timestamp()` function to get the timestamp.
 
 === `link:{mdn-js-globals}/decodeURI[decodeURI()]`
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
 | `link:{mdn-js-globals}/decodeURI[decodeURI()]`
 | `link:{ecma-es6}/#sec-decodeuri-encodeduri[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 |===
 
 === `link:{mdn-js-globals}/decodeURIComponent[decodeURIComponent()]`
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
 | `link:{mdn-js-globals}/decodeURIComponent[decodeURIComponent()]`
 | `link:{ecma-es6}/#sec-decodeuricomponent-encodeduricomponent[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 |===
@@ -1337,80 +1537,90 @@ a| *Discouraged*. Use the `timestamp()` function to get the timestamp.
 
 Not planned for the v1.0 as it is a low-level resource-management API.
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/DisposableStack/DisposableStack[DisposableStack()]`
 | `link:{ecma-es2027}/#sec-disposablestack-constructor[ES2027]`
 | Limited availability
+| v24.0.0
 | N/A
 
-4+| *Properties*
+5+| *Properties*
 
 | `link:{mdn-js-globals}/DisposableStack/disposed[disposed]`
 | `link:{ecma-es2027}/#sec-get-disposablestack.prototype.disposed[ES2027]`
 | Limited availability
+| v24.0.0
 | N/A
 
-4+| *Methods*
+5+| *Methods*
 
 | `link:{mdn-js-globals}/DisposableStack/Symbol.dispose[[@@dispose\]()]`
 | `link:{ecma-es2027}/#sec-disposablestack.prototype-%symbol.dispose%[ES2027]`
 | Limited availability
+| v24.0.0
 | N/A
 
 | `link:{mdn-js-globals}/DisposableStack/adopt[adopt()]`
 | `link:{ecma-es2027}/#sec-disposablestack.prototype.adopt[ES2027]`
 | Limited availability
+| v24.0.0
 | N/A
 
 | `link:{mdn-js-globals}/DisposableStack/defer[defer()]`
 | `link:{ecma-es2027}/#sec-disposablestack.prototype.defer[ES2027]`
 | Limited availability
+| v24.0.0
 | N/A
 
 | `link:{mdn-js-globals}/DisposableStack/dispose[dispose()]`
 | `link:{ecma-es2027}/#sec-disposablestack.prototype.dispose[ES2027]`
 | Limited availability
+| v24.0.0
 | N/A
 
 | `link:{mdn-js-globals}/DisposableStack/move[move()]`
 | `link:{ecma-es2027}/#sec-disposablestack.prototype.move[ES2027]`
 | Limited availability
+| v24.0.0
 | N/A
 
 | `link:{mdn-js-globals}/DisposableStack/use[use()]`
 | `link:{ecma-es2027}/#sec-disposablestack.prototype.use[ES2027]`
 | Limited availability
+| v24.0.0
 | N/A
 
 |===
 
 === `link:{mdn-js-globals}/encodeURI[encodeURI()]`
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
 | `link:{mdn-js-globals}/encodeURI[encodeURI()]`
 | `link:{ecma-es6}/#sec-encodeuri-uri[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 |===
 
 === `link:{mdn-js-globals}/encodeURIComponent[encodeURIComponent()]`
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
 | `link:{mdn-js-globals}/encodeURIComponent[encodeURIComponent()]`
 | `link:{ecma-es6}/#sec-encodeuricomponent-uricomponent[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 |===
@@ -1419,66 +1629,76 @@ Not planned for the v1.0 as it is a low-level resource-management API.
 
 The `link:{perfective-common}/error/index.adoc[@perfective/common/error]` package provides support for the link:{ecma-es6}/#sec-error-objects[Error Objects].
 
-[cols="1,1,1,~"]
+[cols="1,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/Error/Error[Error()]`
 | `link:{ecma-es6}/#sec-error-constructor[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `error()` to create a new `Error`.
 
-4+| *Properties*
+5+| *Properties*
 
 | `link:{mdn-js-globals}/Error/cause[cause]`
 | `link:{ecma-es2022}/#sec-installerrorcause[ES2022]`
 | Widely available (2021)
+| v16.9.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Error/columnNumber[columnNumber]`
 | `None`
 | Limited availability
+| Not supported
 | *Not supported* as non-standard. Use `stackTrace()` to parse out `Trace.column` from the `Error.stack`.
 
 | `link:{mdn-js-globals}/Error/fileName[fileName]`
 | `None`
 | Limited availability
+| Not supported
 | *Not supported* as non-standard. Use `stackTrace()` to parse out `Trace.filename` from the `Error.stack`.
 
 | `link:{mdn-js-globals}/Error/lineNumber[lineNumber]`
 | `None`
 | Limited availability
+| Not supported
 | *Not supported* as non-standard. Use `stackTrace()` to parse out `Trace.line` from the `Error.stack`.
 
 | `link:{mdn-js-globals}/Error/message[message]`
 | `link:{ecma-es6}/#sec-error.prototype.message[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Error/name[name]`
 | `link:{ecma-es6}/#sec-error.prototype.name[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Error/stack[stack]`
 | `None`
 | Widely available (2015)
+| v0.10.0
 a|
 * Use `stack()` to return the `Error.stack`, if it is defined.
 * Use `stackTrace()` to return a parsed stack trace.
 
-4+| *Methods*
+5+| *Methods*
 
 | `link:{mdn-js-globals}/Error/isError[isError()]`
 | `link:{ecma-es2026}/#sec-error.iserror[ES2026]`
 | Limited availability
+| v24.3.0
 | Use `isError()`/`isNotError()` (`instanceof Error`; native brand-check is ES2026).
 
 | `link:{mdn-js-globals}/Error/toString[toString()]`
 | `link:{ecma-es6}/#sec-error.prototype.tostring[ES6]`
 | Widely available (2015)
+| v0.10.0
 a|
 * Use `String()` as a callback.
 * Use `errorOutput()` as a generic standardized output callback.
@@ -1487,26 +1707,28 @@ a|
 
 === `link:{mdn-js-globals}/escape[escape()]`
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
 | `link:{mdn-js-globals}/escape[escape()]`
 | `link:{ecma-es6}/#sec-escape-string[ES6]`
 | *Deprecated*
+| v0.10.0
 | *Prohibited* as deprecated.
 
 |===
 
 === `link:{mdn-js-globals}/eval[eval()]`
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
 | `link:{mdn-js-globals}/eval[eval()]`
 | `link:{ecma-es6}/#sec-eval-x[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Prohibited* as unsafe.
 
 |===
@@ -1515,15 +1737,16 @@ a|
 
 The `link:{perfective-common}/error/index.adoc[@perfective/common/error]` package provides support for the link:{ecma-es6}/#sec-error-objects[Error Objects].
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/EvalError/EvalError[EvalError()]`
 | `link:{ecma-es6}/#sec-native-error-types-used-in-this-standard-evalerror[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `evalError()` to create an `EvalError`.
 
 |===
@@ -1532,27 +1755,30 @@ The `link:{perfective-common}/error/index.adoc[@perfective/common/error]` packag
 
 Not planned for the v1.0 as it is not part of the ES6 standard.
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/FinalizationRegistry/FinalizationRegistry[FinalizationRegistry()]`
 | `link:{ecma-es2021}/#sec-finalization-registry-constructor[ES2021]`
 | Widely available (2021)
+| v14.6.0
 | N/A
 
-4+| *Methods*
+5+| *Methods*
 
 | `link:{mdn-js-globals}/FinalizationRegistry/register[register()]`
 | `link:{ecma-es2021}/#sec-finalization-registry.prototype.register[ES2021]`
 | Widely available (2021)
+| v14.6.0
 | N/A
 
 | `link:{mdn-js-globals}/FinalizationRegistry/unregister[unregister()]`
 | `link:{ecma-es2021}/#sec-finalization-registry.prototype.unregister[ES2021]`
 | Widely available (2021)
+| v14.6.0
 | N/A
 
 |===
@@ -1561,15 +1787,16 @@ Not planned for the v1.0 as it is not part of the ES6 standard.
 
 Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/Float16Array/Float16Array[Float16Array()]`
 | `link:{ecma-es2025}/#sec-float16array[ES2025]`
 | Newly available (2025)
+| v24.0.0
 | N/A
 
 |===
@@ -1578,15 +1805,16 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/Float32Array/Float32Array[Float32Array()]`
 | `link:{ecma-es6}/#sec-typedarray-objects[ES6]`
 | Widely available (2015)
+| v0.10.0
 | N/A
 
 |===
@@ -1595,15 +1823,16 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/Float64Array/Float64Array[Float64Array()]`
 | `link:{ecma-es6}/#sec-typedarray-objects[ES6]`
 | Widely available (2015)
+| v0.10.0
 | N/A
 
 |===
@@ -1612,42 +1841,48 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 The `link:{perfective-common}/function/index.adoc[@perfective/common/function]` package covers the link:{ecma-es6}/#sec-function-objects[ES6 Function objects].
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/Function/Function[new Function()]`
 | `link:{ecma-es6}/#sec-function-constructor[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Prohibited* as unsafe.
 
 | `link:{mdn-js-globals}/Function/Function[Function()]`
 | `link:{ecma-es6}/#sec-function-p1-p2-pn-body[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Prohibited* as unsafe.
 
-4+| *Properties*
+5+| *Properties*
 
 | `link:{mdn-js-globals}/Function/arguments[arguments]`
 |
 | *Deprecated*
+| v0.10.0
 | *Prohibited* as deprecated and non-standard.
 
 | `link:{mdn-js-globals}/Function/caller[caller]`
 |
 | *Deprecated*
+| v0.10.0
 | *Prohibited* as deprecated and non-standard.
 
 | `link:{mdn-js-globals}/Function/displayName[displayName]`
 |
 | Limited availability
+| Not supported
 | *Prohibited* as non-standard.
 
 | `link:{mdn-js-globals}/Function/length[length]`
 | `link:{ecma-es6}/#sec-function-instances-length[ES6]`
 | Widely available (2015)
+| v0.10.0
 a|
 * `Length` type and its functions.
 * `isNullary()`, `isUnary()`, `isBinary()`, and `isTernary()` predicates.
@@ -1655,104 +1890,117 @@ a|
 | `link:{mdn-js-globals}/Function/name[name]`
 | `link:{ecma-es6}/#sec-function-instances-name[ES6]`
 | Widely available (2016)
+| v0.10.0
 | link:{github-issues}/10[TODO #10]
 
 | `link:{mdn-js-globals}/Function/prototype[prototype]`
 | `link:{ecma-es6}/#sec-function-instances-prototype[ES6]`
 | Widely available (2015)
+| v0.10.0
 | link:{github-issues}/11[TODO #11]
 
-4+| *Methods*
+5+| *Methods*
 
 | `link:{mdn-js-globals}/Function/Symbol.hasInstance[@@hasInstance]`
 | `link:{ecma-es6}/#sec-function.prototype-@@hasinstance[ES6]`
 | Widely available (2017)
+| v6.5.0
 | *Supported* via the `instanceof` operator.
 
 | `link:{mdn-js-globals}/Function/apply[apply()]`
 | `link:{ecma-es6}/#sec-function.prototype.apply[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*.
 
 | `link:{mdn-js-globals}/Function/bind[bind()]`
 | `link:{ecma-es6}/#sec-function.prototype.bind[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*.
 
 | `link:{mdn-js-globals}/Function/call[call()]`
 | `link:{ecma-es6}/#sec-function.prototype.call[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*.
 
 | `link:{mdn-js-globals}/Function/toString[toString()]`
 | `link:{ecma-es6}/#sec-function.prototype.tostring[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use the `link:{mdn-js-globals}/String/String[String()]` function.
 
 |===
 
 === `link:{mdn-js-globals}/Generator[Generator]`
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Methods*
+5+| *Methods*
 
 | `link:{mdn-js-globals}/Generator/next[next()]`
 | `link:{ecma-es6}/#sec-generator.prototype.next[ES6]`
 | Widely available (2016)
+| v4.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Generator/return[return()]`
 | `link:{ecma-es6}/#sec-generator.prototype.return[ES6]`
 | Widely available (2016)
+| v6.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Generator/throw[throw()]`
 | `link:{ecma-es6}/#sec-generator.prototype.throw[ES6]`
 | Widely available (2016)
+| v4.0.0
 | *TBD*
 
 |===
 
 === `link:{mdn-js-globals}/GeneratorFunction[GeneratorFunction]`
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/GeneratorFunction/GeneratorFunction[GeneratorFunction()]`
 | `link:{ecma-es6}/#sec-generatorfunction-constructor[ES6]`
 | Widely available (2016)
+| v4.0.0
 | *TBD*
 
 |===
 
 === `link:{mdn-js-globals}/globalThis[globalThis]`
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
 | `link:{mdn-js-globals}/globalThis[globalThis]`
 | `link:{ecma-es2020}/#sec-globalthis[ES2020]`
 | Widely available (2020)
+| v12.0.0
 | *TBD*
 
 |===
 
 === `link:{mdn-js-globals}/Infinity[Infinity]`
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
 | `link:{mdn-js-globals}/Infinity[Infinity]`
 | `link:{ecma-es6}/#sec-value-properties-of-the-global-object-infinity[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Prohibited*. Prefer `Number.POSITIVE_INFINITY` over `Infinity`
 (Use `unicorn/prefer-number-properties` ESLint rule to enforce).
 
@@ -1762,15 +2010,16 @@ a|
 
 Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/Int16Array/Int16Array[Int16Array()]`
 | `link:{ecma-es6}/#sec-typedarray-objects[ES6]`
 | Widely available (2015)
+| v0.10.0
 | N/A
 
 |===
@@ -1779,15 +2028,16 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/Int32Array/Int32Array[Int32Array()]`
 | `link:{ecma-es6}/#sec-typedarray-objects[ES6]`
 | Widely available (2015)
+| v0.10.0
 | N/A
 
 |===
@@ -1796,332 +2046,374 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/Int8Array/Int8Array[Int8Array()]`
 | `link:{ecma-es6}/#sec-typedarray-objects[ES6]`
 | Widely available (2015)
+| v0.10.0
 | N/A
 
 |===
 
 === `link:{mdn-js-globals}/InternalError[InternalError]`
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/InternalError/InternalError[InternalError()]`
 | `None`
 | Limited availability
+| Not supported
 | *Not supported* as non-standard.
 
 |===
 
 === `link:{mdn-js-globals}/Intl[Intl]`
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Methods*
+5+| *Methods*
 
 | `link:{mdn-js-globals}/Intl/getCanonicalLocales[getCanonicalLocales()]`
 | `link:{ecma-intl-2016}/#sec-intl.getcanonicallocales[ES2016]`
 | Widely available (2017)
+| v7.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Intl/supportedValuesOf[supportedValuesOf()]`
 | `link:{ecma-intl-2023}/#sec-intl.supportedvaluesof[ES2023]`
 | Widely available (2022)
+| v18.0.0
 | *TBD*
 
 |===
 
 ==== `link:{mdn-js-globals}/Intl/Collator[Intl.Collator]`
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/Intl/Collator/Collator[Collator()]`
 | `link:{ecma-intl-2015}/#sec-the-intl-collator-constructor[ES2015]`
 | Widely available (2017)
+| v13.0.0
 | *TBD*
 
-4+| *Methods*
+5+| *Methods*
 
 | `link:{mdn-js-globals}/Intl/Collator/compare[compare()]`
 | `link:{ecma-intl-2015}/#sec-Intl.Collator.prototype.compare[ES2015]`
 | Widely available (2017)
+| v0.12.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Intl/Collator/resolvedOptions[resolvedOptions()]`
 | `link:{ecma-intl-2015}/#sec-Intl.Collator.prototype.resolvedOptions[ES2015]`
 | Widely available (2017)
+| v0.12.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Intl/Collator/supportedLocalesOf[supportedLocalesOf()]`
 | `link:{ecma-intl-2015}/#sec-Intl.Collator.supportedLocalesOf[ES2015]`
 | Widely available (2017)
+| v13.0.0
 | *TBD*
 
 |===
 
 ==== `link:{mdn-js-globals}/Intl/DateTimeFormat[Intl.DateTimeFormat]`
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/Intl/DateTimeFormat/DateTimeFormat[DateTimeFormat()]`
 | `link:{ecma-intl-2015}/#sec-intl-datetimeformat-constructor[ES2015]`
 | Widely available (2017)
+| v13.0.0
 | *TBD*
 
-4+| *Methods*
+5+| *Methods*
 
 | `link:{mdn-js-globals}/Intl/DateTimeFormat/format[format()]`
 | `link:{ecma-intl-2015}/#sec-Intl.DateTimeFormat.prototype.format[ES2015]`
 | Widely available (2017)
+| v0.12.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Intl/DateTimeFormat/formatRange[formatRange()]`
 | `link:{ecma-intl-2021}/#sec-intl.datetimeformat.prototype.formatRange[ES2021]`
 | Widely available (2021)
+| v12.9.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Intl/DateTimeFormat/formatRangeToParts[formatRangeToParts()]`
 | `link:{ecma-intl-2021}/#sec-Intl.DateTimeFormat.prototype.formatRangeToParts[ES2021]`
 | Widely available (2021)
+| v12.9.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Intl/DateTimeFormat/formatToParts[formatToParts()]`
 | `link:{ecma-intl-2017}/#sec-Intl.DateTimeFormat.prototype.formatToParts[ES2017]`
 | Widely available (2018)
+| v8.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Intl/DateTimeFormat/resolvedOptions[resolvedOptions()]`
 | `link:{ecma-intl-2015}/#sec-Intl.DateTimeFormat.prototype.resolvedOptions[ES2015]`
 | Widely available (2017)
+| v0.12.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Intl/DateTimeFormat/supportedLocalesOf[supportedLocalesOf()]`
 | `link:{ecma-intl-2015}/#sec-Intl.DateTimeFormat.supportedLocalesOf[ES2015]`
 | Widely available (2017)
+| v13.0.0
 | *TBD*
 
 |===
 
 ==== `link:{mdn-js-globals}/Intl/ListFormat[Intl.ListFormat]`
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/Intl/ListFormat/ListFormat[ListFormat()]`
 | `link:{ecma-intl-2021}/#sec-intl-listformat-constructor[ES2021]`
 | Widely available (2021)
+| v13.0.0
 | *TBD*
 
-4+| *Methods*
+5+| *Methods*
 
 | `link:{mdn-js-globals}/Intl/ListFormat/format[format()]`
 | `link:{ecma-intl-2021}/#sec-Intl.ListFormat.prototype.format[ES2021]`
 | Widely available (2021)
+| v12.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Intl/ListFormat/formatToParts[formatToParts()]`
 | `link:{ecma-intl-2021}/#sec-Intl.ListFormat.prototype.formatToParts[ES2021]`
 | Widely available (2021)
+| v12.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Intl/ListFormat/resolvedOptions[resolvedOptions()]`
 | `link:{ecma-intl-2021}/#sec-Intl.ListFormat.prototype.resolvedoptions[ES2021]`
 | Widely available (2021)
+| v12.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Intl/ListFormat/supportedLocalesOf[supportedLocalesOf()]`
 | `link:{ecma-intl-2021}/#sec-Intl.ListFormat.supportedLocalesOf[ES2021]`
 | Widely available (2021)
+| v13.0.0
 | *TBD*
 
 |===
 
 ==== `link:{mdn-js-globals}/Intl/NumberFormat[Intl.NumberFormat]`
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/Intl/NumberFormat/NumberFormat[NumberFormat()]`
 | `link:{ecma-intl-2015}/#sec-intl-numberformat-constructor[ES2015]`
 | Widely available (2017)
+| v0.12.0
 | *TBD*
 
-4+| *Methods*
+5+| *Methods*
 
 | `link:{mdn-js-globals}/Intl/NumberFormat/format[format()]`
 | `link:{ecma-intl-2015}/#sec-Intl.NumberFormat.prototype.format[ES2015]`
 | Widely available (2017)
+| v0.12.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Intl/NumberFormat/formatRange[formatRange()]`
 | `link:{ecma-intl-2023}/#sec-intl.numberformat.prototype.formatrange[ES2023]`
 | Widely available (2023)
+| v19.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Intl/NumberFormat/formatRangeToParts[formatRangeToParts()]`
 | `link:{ecma-intl-2023}/#sec-intl.numberformat.prototype.formatrangetoparts[ES2023]`
 | Widely available (2023)
+| v19.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Intl/NumberFormat/formatToParts[formatToParts()]`
 | `link:{ecma-intl-2018}/#sec-intl.numberformat.prototype.formattoparts[ES2018]`
 | Widely available (2019)
+| v10.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Intl/NumberFormat/resolvedOptions[resolvedOptions()]`
 | `link:{ecma-intl-2015}/#sec-Intl.NumberFormat.prototype.resolvedOptions[ES2015]`
 | Widely available (2017)
+| v0.12.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Intl/NumberFormat/supportedLocalesOf[supportedLocalesOf()]`
 | `link:{ecma-intl-2015}/#sec-Intl.NumberFormat.supportedLocalesOf[ES2015]`
 | Widely available (2017)
+| v13.0.0
 | *TBD*
 
 |===
 
 ==== `link:{mdn-js-globals}/Intl/PluralRules[Intl.PluralRules]`
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/Intl/PluralRules/PluralRules[PluralRules()]`
 | `link:{ecma-intl-2018}/#sec-intl-pluralrules-constructor[ES2018]`
 | Widely available (2019)
+| v13.0.0
 | *TBD*
 
-4+| *Methods*
+5+| *Methods*
 
 | `link:{mdn-js-globals}/Intl/PluralRules/resolvedOptions[resolvedOptions()]`
 | `link:{ecma-intl-2018}/#sec-intl.pluralrules.prototype.resolvedoptions[ES2018]`
 | Widely available (2019)
+| v10.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Intl/PluralRules/select[select()]`
 | `link:{ecma-intl-2018}/#sec-intl.pluralrules.prototype.select[ES2018]`
 | Widely available (2019)
+| v10.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Intl/PluralRules/selectRange[selectRange()]`
 | `link:{ecma-intl-2023}/#sec-intl.pluralrules.prototype.selectrange[ES2023]`
 | Widely available (2023)
+| v19.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Intl/PluralRules/supportedLocalesOf[supportedLocalesOf()]`
 | `link:{ecma-intl-2018}/#sec-intl.pluralrules.supportedlocalesof[ES2018]`
 | Widely available (2019)
+| v10.0.0
 | *TBD*
 
 |===
 
 ==== `link:{mdn-js-globals}/Intl/RelativeTimeFormat[Intl.RelativeTimeFormat]`
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/Intl/RelativeTimeFormat/RelativeTimeFormat[RelativeTimeFormat()]`
 | `link:{ecma-intl-2020}/#sec-intl-relativetimeformat-constructor[ES2020]`
 | Widely available (2020)
+| v12.0.0
 | *TBD*
 
-4+| *Methods*
+5+| *Methods*
 
 | `link:{mdn-js-globals}/Intl/RelativeTimeFormat/format[format()]`
 | `link:{ecma-intl-2020}/#sec-Intl.RelativeTimeFormat.prototype.format[ES2020]`
 | Widely available (2020)
+| v12.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Intl/RelativeTimeFormat/formatToParts[formatToParts()]`
 | `link:{ecma-intl-2020}/#sec-Intl.RelativeTimeFormat.prototype.formatToParts[ES2020]`
 | Widely available (2020)
+| v12.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Intl/RelativeTimeFormat/resolvedOptions[resolvedOptions()]`
 | `link:{ecma-intl-2020}/#sec-intl.relativetimeformat.prototype.resolvedoptions[ES2020]`
 | Widely available (2020)
+| v12.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Intl/RelativeTimeFormat/supportedLocalesOf[supportedLocalesOf()]`
 | `link:{ecma-intl-2020}/#sec-Intl.RelativeTimeFormat.supportedLocalesOf[ES2020]`
 | Widely available (2020)
+| v13.0.0
 | *TBD*
 
 |===
 
 ==== `link:{mdn-js-globals}/Intl/Segmenter[Intl.Segmenter]`
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/Intl/Segmenter/Segmenter[Segmenter()]`
 | `link:{ecma-intl-2022}/#sec-intl-segmenter-constructor[ES2022]`
 | Widely available (2024)
+| v16.0.0
 | *TBD*
 
-4+| *Methods*
+5+| *Methods*
 
 | `link:{mdn-js-globals}/Intl/Segmenter/resolvedOptions[resolvedOptions()]`
 | `link:{ecma-intl-2022}/#sec-intl.segmenter.prototype.resolvedoptions[ES2022]`
 | Widely available (2024)
+| v16.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Intl/Segmenter/segment[segment()]`
 | `link:{ecma-intl-2022}/#sec-intl.segmenter.prototype.segment[ES2022]`
 | Widely available (2024)
+| v16.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Intl/Segmenter/supportedLocalesOf[supportedLocalesOf()]`
 | `link:{ecma-intl-2022}/#sec-intl.segmenter.supportedlocalesof[ES2022]`
 | Widely available (2024)
+| v16.0.0
 | *TBD*
 
 |===
 
 === `link:{mdn-js-globals}/isFinite[isFinite()]`
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
 | `link:{mdn-js-globals}/isFinite[isFinite()]`
 | `link:{ecma-es6}/#sec-isfinite-number[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Prohibited*. Use `Number.isFinite` instead.
 Use `unicorn/prefer-number-properties` ESLint rule to enforce.
 
@@ -2129,13 +2421,14 @@ Use `unicorn/prefer-number-properties` ESLint rule to enforce.
 
 === `link:{mdn-js-globals}/isNaN[isNaN()]`
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
 | `link:{mdn-js-globals}/isNaN[iNaN()]`
 | `link:{ecma-es6}/#sec-isnan-number[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Prohibited*. Use `Number.isNaN` instead.
 Use `unicorn/prefer-number-properties` ESLint rule to enforce.
 
@@ -2146,246 +2439,288 @@ Use `unicorn/prefer-number-properties` ESLint rule to enforce.
 The `Iterator` constructor and helper methods were added in ES2025.
 Additional helpers landed in ES2026 and ES2027.
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/Iterator/Iterator[Iterator()]`
 | `link:{ecma-es2025}/#sec-iterator-constructor[ES2025]`
 | Newly available (2025)
+| v22.0.0
 | *TBD*
 
-4+| *Methods*
+5+| *Methods*
 
 | `link:{mdn-js-globals}/Iterator/Symbol.dispose[[@@dispose\]()]`
 | `link:{ecma-es2027}/#sec-iterator.prototype-%symbol.dispose%[ES2027]`
 | Limited availability
+| v24.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Iterator/Symbol.iterator[[@@iterator\]()]`
 | `link:{ecma-es2025}/#sec-iterator.prototype-%symbol.iterator%[ES2025]`
 | Widely available (2016)
+| v0.12.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Iterator/chunks[chunks()]`
 | `link:{ecma-es2027}/#sec-iterator.prototype.chunks[ES2027]`
 | Limited availability
+| Not supported
 | *TBD*
 
 | `link:{mdn-js-globals}/Iterator/concat[concat()]`
 | `link:{ecma-es2026}/#sec-iterator.concat[ES2026]`
 | Newly available (2026)
+| v26.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Iterator/drop[drop()]`
 | `link:{ecma-es2025}/#sec-iterator.prototype.drop[ES2025]`
 | Newly available (2025)
+| v22.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Iterator/every[every()]`
 | `link:{ecma-es2025}/#sec-iterator.prototype.every[ES2025]`
 | Newly available (2025)
+| v22.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Iterator/filter[filter()]`
 | `link:{ecma-es2025}/#sec-iterator.prototype.filter[ES2025]`
 | Newly available (2025)
+| v22.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Iterator/find[find()]`
 | `link:{ecma-es2025}/#sec-iterator.prototype.find[ES2025]`
 | Newly available (2025)
+| v22.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Iterator/flatMap[flatMap()]`
 | `link:{ecma-es2025}/#sec-iterator.prototype.flatmap[ES2025]`
 | Newly available (2025)
+| v22.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Iterator/forEach[forEach()]`
 | `link:{ecma-es2025}/#sec-iterator.prototype.foreach[ES2025]`
 | Newly available (2025)
+| v22.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Iterator/from[from()]`
 | `link:{ecma-es2025}/#sec-iterator.from[ES2025]`
 | Newly available (2025)
+| v22.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Iterator/includes[includes()]`
 | `link:{ecma-es2027}/#sec-iterator.prototype.includes[ES2027]`
 | Limited availability
+| Not supported
 | *TBD*
 
 | `link:{mdn-js-globals}/Iterator/join[join()]`
 | `link:{ecma-es2027}/#sec-iterator.prototype.join[ES2027]`
 | Limited availability
+| Not supported
 | *TBD*
 
 | `link:{mdn-js-globals}/Iterator/map[map()]`
 | `link:{ecma-es2025}/#sec-iterator.prototype.map[ES2025]`
 | Newly available (2025)
+| v22.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Iterator/reduce[reduce()]`
 | `link:{ecma-es2025}/#sec-iterator.prototype.reduce[ES2025]`
 | Newly available (2025)
+| v22.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Iterator/some[some()]`
 | `link:{ecma-es2025}/#sec-iterator.prototype.some[ES2025]`
 | Newly available (2025)
+| v22.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Iterator/take[take()]`
 | `link:{ecma-es2025}/#sec-iterator.prototype.take[ES2025]`
 | Newly available (2025)
+| v22.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Iterator/toArray[toArray()]`
 | `link:{ecma-es2025}/#sec-iterator.prototype.toarray[ES2025]`
 | Newly available (2025)
+| v22.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Iterator/windows[windows()]`
 | `link:{ecma-es2027}/#sec-iterator.prototype.windows[ES2027]`
 | Limited availability
+| Not supported
 | *TBD*
 
 | `link:{mdn-js-globals}/Iterator/zip[zip()]`
 | `link:{ecma-es2027}/#sec-iterator.zip[ES2027]`
 | Limited availability
+| Not supported
 | *TBD*
 
 | `link:{mdn-js-globals}/Iterator/zipKeyed[zipKeyed()]`
 | `link:{ecma-es2027}/#sec-iterator.zipkeyed[ES2027]`
 | Limited availability
+| Not supported
 | *TBD*
 
 |===
 
 === `link:{mdn-js-globals}/JSON[JSON]`
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Methods*
+5+| *Methods*
 
 | `link:{mdn-js-globals}/JSON/isRawJSON[isRawJSON()]`
 | `link:{ecma-es2026}/#sec-json.israwjson[ES2026]`
 | Newly available (2025)
+| v21.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/JSON/parse[parse()]`
 | `link:{ecma-es6}/#sec-json.parse[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD* (ES2026 adds reviver context source text access).
 
 | `link:{mdn-js-globals}/JSON/rawJSON[rawJSON()]`
 | `link:{ecma-es2026}/#sec-json.rawjson[ES2026]`
 | Newly available (2025)
+| v21.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/JSON/stringify[stringify()]`
 | `link:{ecma-es6}/#sec-json.stringify[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 |===
 
 === `link:{mdn-js-globals}/Map[Map]`
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/Map/Map[Map()]`
 | `link:{ecma-es6}/#sec-map-constructor[ES6]`
 | Widely available (2015)
+| v0.12.0
 | *TBD*
 
-4+| *Properties*
+5+| *Properties*
 
 | `link:{mdn-js-globals}/Map/Symbol.species[[@@species\]]`
 | `link:{ecma-es6}/#sec-get-map-@@species[ES6]`
 | Widely available (2016)
+| v6.5.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Map/size[size]`
 | `link:{ecma-es6}/#sec-get-map.prototype.size[ES6]`
 | Widely available (2015)
+| v0.12.0
 | *TBD*
 
-4+| *Methods*
+5+| *Methods*
 
 | `link:{mdn-js-globals}/Map/Symbol.iterator[[@@iterator\]()]`
 | `link:{ecma-es6}/#sec-map.prototype-@@iterator[ES6]`
 | Widely available (2016)
+| v0.12.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Map/clear[clear()]`
 | `link:{ecma-es6}/#sec-map.prototype.clear[ES6]`
 | Widely available (2015)
+| v0.12.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Map/delete[delete()]`
 | `link:{ecma-es6}/#sec-map.prototype.delete[ES6]`
 | Widely available (2015)
+| v0.12.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Map/entries[entries()]`
 | `link:{ecma-es6}/#sec-map.prototype.entries[ES6]`
 | Widely available (2015)
+| v0.12.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Map/forEach[forEach()]`
 | `link:{ecma-es6}/#sec-map.prototype.foreach[ES6]`
 | Widely available (2015)
+| v0.12.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Map/get[get()]`
 | `link:{ecma-es6}/#sec-map.prototype.get[ES6]`
 | Widely available (2015)
+| v0.12.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Map/getOrInsert[getOrInsert()]`
 | `link:{ecma-es2026}/#sec-map.prototype.getorinsert[ES2026]`
 | Newly available (2026)
+| v26.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Map/getOrInsertComputed[getOrInsertComputed()]`
 | `link:{ecma-es2026}/#sec-map.prototype.getorinsertcomputed[ES2026]`
 | Newly available (2026)
+| v26.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Map/groupBy[groupBy()]`
 | `link:{ecma-es2024}/#sec-map.groupby[ES2024]`
 | Widely available (2024)
+| v21.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Map/has[has()]`
 | `link:{ecma-es6}/#sec-map.prototype.has[ES6]`
 | Widely available (2015)
+| v0.12.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Map/keys[keys()]`
 | `link:{ecma-es6}/#sec-map.prototype.keys[ES6]`
 | Widely available (2015)
+| v0.12.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Map/set[set()]`
 | `link:{ecma-es6}/#sec-map.prototype.set[ES6]`
 | Widely available (2015)
+| v0.12.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Map/values[values()]`
 | `link:{ecma-es6}/#sec-map.prototype.values[ES6]`
 | Widely available (2015)
+| v0.12.0
 | *TBD*
 
 |===
@@ -2394,187 +2729,222 @@ Additional helpers landed in ES2026 and ES2027.
 
 The `link:{perfective-common}/number/index.adoc[@perfective/common/number]` package covers the link:{ecma-es6}/#sec-math-object[ES6 Math object].
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Properties*
+5+| *Properties*
 
 | `link:{mdn-js-globals}/Math/E[E]`
 | `link:{ecma-es6}/#sec-math.e[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use directly
 
 | `link:{mdn-js-globals}/Math/LN10[LN10]`
 | `link:{ecma-es6}/#sec-math.ln10[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use directly
 
 | `link:{mdn-js-globals}/Math/LN2[LN2]`
 | `link:{ecma-es6}/#sec-math.ln2[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use directly
 
 | `link:{mdn-js-globals}/Math/LOG10E[LOG10E]`
 | `link:{ecma-es6}/#sec-math.log10e[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use directly
 
 | `link:{mdn-js-globals}/Math/LOG2E[LOG2E]`
 | `link:{ecma-es6}/#sec-math.log2e[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use directly
 
 | `link:{mdn-js-globals}/Math/PI[PI]`
 | `link:{ecma-es6}/#sec-math.pi[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use directly
 
 | `link:{mdn-js-globals}/Math/SQRT1_2[SQRT1_2]`
 | `link:{ecma-es6}/#sec-math.sqrt1_2[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use directly
 
 | `link:{mdn-js-globals}/Math/SQRT2[SQRT2]`
 | `link:{ecma-es6}/#sec-math.sqrt2[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use directly
 
-4+| *Methods*
+5+| *Methods*
 
 | `link:{mdn-js-globals}/Math/abs[abs()]`
 | `link:{ecma-es6}/#sec-math.abs[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `absolute()` to assert correct input and avoid `NaN` output.
 
 | `link:{mdn-js-globals}/Math/acos[acos()]`
 | `link:{ecma-es6}/#sec-math.acos[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `arccos()` to assert correct input and avoid `NaN` output.
 
 | `link:{mdn-js-globals}/Math/acosh[acosh()]`
 | `link:{ecma-es6}/#sec-math.acosh[ES6]`
 | Widely available (2015)
+| v0.12.0
 | Use `arccosh()` to assert correct input and avoid `NaN` output.
 
 | `link:{mdn-js-globals}/Math/asin[asin()]`
 | `link:{ecma-es6}/#sec-math.asin[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `arcsin()` to assert correct input and avoid `NaN` output.
 
 | `link:{mdn-js-globals}/Math/asinh[asinh()]`
 | `link:{ecma-es6}/#sec-math.asinh[ES6]`
 | Widely available (2015)
+| v0.12.0
 | Use `arcsinh()` to assert correct input and avoid `NaN` output.
 
 | `link:{mdn-js-globals}/Math/atan[atan()]`
 | `link:{ecma-es6}/#sec-math.atan[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `arctan()` to assert correct input and avoid `NaN` output.
 
 | `link:{mdn-js-globals}/Math/atan2[atan2()]`
 | `link:{ecma-es6}/#sec-math.atan2[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `arctan2()` to assert correct input and avoid `NaN` output.
 
 | `link:{mdn-js-globals}/Math/atanh[atanh()]`
 | `link:{ecma-es6}/#sec-math.atanh[ES6]`
 | Widely available (2015)
+| v0.12.0
 | Use `arctanh()` to assert correct input and avoid `NaN` output.
 
 | `link:{mdn-js-globals}/Math/cbrt[cbrt()]`
 | `link:{ecma-es6}/#sec-math.cbrt[ES6]`
 | Widely available (2015)
+| v0.12.0
 | Use `cubeRoot()` to assert correct input and avoid `NaN` output.
 
 | `link:{mdn-js-globals}/Math/ceil[ceil()]`
 | `link:{ecma-es6}/#sec-math.ceil[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `roundedUp()` to assert correct input and avoid `NaN` output.
 
 | `link:{mdn-js-globals}/Math/clz32[clz32()]`
 | `link:{ecma-es6}/#sec-math.clz32[ES6]`
 | Widely available (2015)
+| v0.12.0
 | N/A as a low-level (binary data) function.
 
 | `link:{mdn-js-globals}/Math/cos[cos()]`
 | `link:{ecma-es6}/#sec-math.cos[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `cos()` to assert correct input and avoid `NaN` output.
 
 | `link:{mdn-js-globals}/Math/cosh[cosh()]`
 | `link:{ecma-es6}/#sec-math.cosh[ES6]`
 | Widely available (2015)
+| v0.12.0
 | Use `cosh()` to assert correct input and avoid `NaN` output.
 
 | `link:{mdn-js-globals}/Math/exp[exp()]`
 | `link:{ecma-es6}/#sec-math.exp[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `exp()` to assert correct input and avoid `NaN` output.
 
 | `link:{mdn-js-globals}/Math/expm1[expm1()]`
 | `link:{ecma-es6}/#sec-math.expm1[ES6]`
 | Widely available (2015)
+| v0.12.0
 | Use `expm1()` to assert correct input and avoid `NaN` output.
 
 | `link:{mdn-js-globals}/Math/f16round[f16round()]`
 | `link:{ecma-es2025}/#sec-math.f16round[ES2025]`
 | Newly available (2025)
+| v24.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Math/floor[floor()]`
 | `link:{ecma-es6}/#sec-math.floor[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `roundedDown()` to assert correct input and avoid `NaN` output.
 
 | `link:{mdn-js-globals}/Math/fround[fround()]`
 | `link:{ecma-es6}/#sec-math.fround[ES6]`
 | Widely available (2015)
+| v0.12.0
 | Use `roundedToFloat32()` to assert correct input and avoid `NaN` output.
 
 | `link:{mdn-js-globals}/Math/hypot[hypot()]`
 | `link:{ecma-es6}/#sec-math.hypot[ES6]`
 | Widely available (2015)
+| v0.12.0
 | Use `l2norm()` to assert correct input and avoid `NaN` output.
 
 | `link:{mdn-js-globals}/Math/imul[imul()]`
 | `link:{ecma-es6}/#sec-math.imul[ES6]`
 | Widely available (2015)
+| v0.12.0
 | N/A as a low-level (binary data) function.
 
 | `link:{mdn-js-globals}/Math/log[log()]`
 | `link:{ecma-es6}/#sec-math.log[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `log()` to assert correct input and avoid `NaN` output.
 
 | `link:{mdn-js-globals}/Math/log10[log10()]`
 | `link:{ecma-es6}/#sec-math.log10[ES6]`
 | Widely available (2015)
+| v0.12.0
 | Use `log10()` to assert correct input and avoid `NaN` output.
 
 | `link:{mdn-js-globals}/Math/log1p[log1p()]`
 | `link:{ecma-es6}/#sec-math.log1p[ES6]`
 | Widely available (2015)
+| v0.12.0
 | Use `log1p()` to assert correct input and avoid `NaN` output.
 
 | `link:{mdn-js-globals}/Math/log2[log2()]`
 | `link:{ecma-es6}/#sec-math.log2[ES6]`
 | Widely available (2015)
+| v0.12.0
 | Use `log2()` to assert correct input and avoid `NaN` output.
 
 | `link:{mdn-js-globals}/Math/max[max()]`
 | `link:{ecma-es6}/#sec-math.max[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Prefer `maximum()` to exclude `NaN`.
 
 | `link:{mdn-js-globals}/Math/min[min()]`
 | `link:{ecma-es6}/#sec-math.min[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Prefer `minimum()` to exclude `NaN`.
 
 | `link:{mdn-js-globals}/Math/pow[pow()]`
 | `link:{ecma-es6}/#sec-math.pow[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `power()` to assert correct input and avoid `NaN` output.
 `power()` supports curried and tuple inputs.
 Use `powerOf(exponent)` for curried input of the second argument.
@@ -2582,64 +2952,75 @@ Use `powerOf(exponent)` for curried input of the second argument.
 | `link:{mdn-js-globals}/Math/random[random()]`
 | `link:{ecma-es6}/#sec-math.random[ES6]`
 | Widely available (2015)
+| v0.10.0
 | link:{github-issues}/24[TODO #24]
 
 | `link:{mdn-js-globals}/Math/round[round()]`
 | `link:{ecma-es6}/#sec-math.round[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `rounded()` to assert correct input and avoid `NaN` output.
 
 | `link:{mdn-js-globals}/Math/sign[sign()]`
 | `link:{ecma-es6}/#sec-math.sign[ES6]`
 | Widely available (2015)
+| v0.12.0
 | Use `sign()` to assert correct input and avoid `NaN` output.
 
 | `link:{mdn-js-globals}/Math/sin[sin()]`
 | `link:{ecma-es6}/#sec-math.sin[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `sin()` to assert correct input and avoid `NaN` output.
 
 | `link:{mdn-js-globals}/Math/sinh[sinh()]`
 | `link:{ecma-es6}/#sec-math.sinh[ES6]`
 | Widely available (2015)
+| v0.12.0
 | Use `sinh()` to assert correct input and avoid `NaN` output.
 
 | `link:{mdn-js-globals}/Math/sqrt[sqrt()]`
 | `link:{ecma-es6}/#sec-math.sqrt[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `squareRoot()` to assert correct input and avoid `NaN` output.
 
 | `link:{mdn-js-globals}/Math/sumPrecise[sumPrecise()]`
 | `link:{ecma-es2026}/#sec-math.sumprecise[ES2026]`
 | Newly available (2026)
+| Not supported
 | *TBD*
 
 | `link:{mdn-js-globals}/Math/tan[tan()]`
 | `link:{ecma-es6}/#sec-math.tan[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `tan()` to assert correct input and avoid `NaN` output.
 
 | `link:{mdn-js-globals}/Math/tanh[tanh()]`
 | `link:{ecma-es6}/#sec-math.tanh[ES6]`
 | Widely available (2015)
+| v0.12.0
 | Use `tanh()` to assert correct input and avoid `NaN` output.
 
 | `link:{mdn-js-globals}/Math/trunc[trunc()]`
 | `link:{ecma-es6}/#sec-math.trunc[ES6]`
 | Widely available (2015)
+| v0.12.0
 | Use `truncated()` to assert correct input and avoid `NaN` output.
 
 |===
 
 === `link:{mdn-js-globals}/NaN[NaN]`
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
 | `link:{mdn-js-globals}/NaN[NaN]`
 | `link:{ecma-es6}/#sec-value-properties-of-the-global-object-nan[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Discouraged*.
 Return `null` instead of `NaN` for "not a number".
 Use `Number.isNaN()` to check for `NaN`.
@@ -2650,57 +3031,65 @@ Use `Number.isNaN()` to check for `NaN`.
 
 The `link:{perfective-common}/number/index.adoc[@perfective/common/number]` package covers the link:{ecma-es6}/#sec-number-objects[ES6 Number objects].
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/Number/Number[new Number()]`
 | `link:{ecma-es6}/#sec-number-constructor[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Prohibited*. Use the `link:{eslint-rules}/no-new-wrappers[no-new-wrappers]` ESLint rule to enforce.
 
 | `link:{mdn-js-globals}/Number/Number[Number()]`
 | `link:{ecma-es6}/#sec-number-constructor[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Discouraged*. Use explicit conversions (e.g. `decimal()`).
 
-4+| *Properties*
+5+| *Properties*
 
 | `link:{mdn-js-globals}/Number/EPSILON[EPSILON]`
 | `link:{ecma-es6}/#sec-number.epsilon[ES6]`
 | Widely available (2015)
+| v0.12.0
 | Use directly
 
 
 | `link:{mdn-js-globals}/Number/MAX_SAFE_INTEGER[MAX_SAFE_INTEGER]`
 | `link:{ecma-es6}/#sec-number.max_safe_integer[ES6]`
 | Widely available (2015)
+| v0.12.0
 | Use directly
 
 
 | `link:{mdn-js-globals}/Number/MAX_VALUE[MAX_VALUE]`
 | `link:{ecma-es6}/#sec-number.max_value[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use directly
 
 
 | `link:{mdn-js-globals}/Number/MIN_SAFE_INTEGER[MIN_SAFE_INTEGER]`
 | `link:{ecma-es6}/#sec-number.min_safe_integer[ES6]`
 | Widely available (2015)
+| v0.12.0
 | Use directly
 
 
 | `link:{mdn-js-globals}/Number/MIN_VALUE[MIN_VALUE]`
 | `link:{ecma-es6}/#sec-number.min_value[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use directly
 
 
 | `link:{mdn-js-globals}/Number/NaN[NaN]`
 | `link:{ecma-es6}/#sec-number.nan[ES6]`
 | Widely available (2015)
+| v0.10.0
 a| *Discouraged*
 
 * Use `isNumber()`/`isNotNumber()` as a type guard.
@@ -2709,85 +3098,99 @@ a| *Discouraged*
 | `link:{mdn-js-globals}/Number/NEGATIVE_INFINITY[NEGATIVE_INFINITY]`
 | `link:{ecma-es6}/#sec-number.negative_infinity[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use directly
 
 
 | `link:{mdn-js-globals}/Number/POSITIVE_INFINITY[POSITIVE_INFINITY]`
 | `link:{ecma-es6}/#sec-number.positive_infinity[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use directly
 
-4+| *Methods*
+5+| *Methods*
 
 | `link:{mdn-js-globals}/Number/isFinite[isFinite()]`
 | `link:{ecma-es6}/#sec-number.isfinite[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Prefer `isFinite()` as a type guard and `assertIsFinite()` for assertions.
 
 
 | `link:{mdn-js-globals}/Number/isInteger[isInteger()]`
 | `link:{ecma-es6}/#sec-number.isinteger[ES6]`
 | Widely available (2015)
+| v0.12.0
 | Prefer `isInteger()` as a type guard.
 
 
 | `link:{mdn-js-globals}/Number/isNaN[isNaN()]`
 | `link:{ecma-es6}/#sec-number.isnan[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Prefer `isNumber()`/`isNotNumber()` as a type guard. See link:{github-issues}/19[TODO #19].
 
 
 | `link:{mdn-js-globals}/Number/isSafeInteger[isSafeInteger()]`
 | `link:{ecma-es6}/#sec-number.issafeinteger[ES6]`
 | Widely available (2015)
+| v0.12.0
 | Prefer `isSafeInteger()` as a type guard.
 
 
 | `link:{mdn-js-globals}/Number/parseFloat[parseFloat()]`
 | `link:{ecma-es6}/#sec-number.parsefloat[ES6]`
 | Widely available (2015)
+| v0.12.0
 | Prefer `decimal()` as it returns `null` instead of `NaN` on failure.
 
 
 | `link:{mdn-js-globals}/Number/parseInt[parseInt()]`
 | `link:{ecma-es6}/#sec-number.parseint[ES6]`
 | Widely available (2015)
+| v0.12.0
 | Prefer `decimal()`/`binary()`/`octal()`/`hexadecimal()` as they return `null` instead of `NaN` on failure.
 
 
 | `link:{mdn-js-globals}/Number/toExponential[toExponential()]`
 | `link:{ecma-es6}/#sec-number.prototype.toexponential[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `exponential()` to create a callback.
 
 
 | `link:{mdn-js-globals}/Number/toFixed[toFixed()]`
 | `link:{ecma-es6}/#sec-number.prototype.tofixed[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `fixed()` to create a callback.
 
 
 | `link:{mdn-js-globals}/Number/toLocaleString[toLocaleString()]`
 | `link:{ecma-es6}/#sec-number.prototype.tolocalestring[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 
 | `link:{mdn-js-globals}/Number/toPrecision[toPrecision()]`
 | `link:{ecma-es6}/#sec-number.prototype.toprecision[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `precision()` to create a callback.
 
 
 | `link:{mdn-js-globals}/Number/toString[toString()]`
 | `link:{ecma-es6}/#sec-number.prototype.tostring[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Prefer `decimal()`/`binary()`/`octal()`/`hexadecimal()` for better readability.
 
 
 | `link:{mdn-js-globals}/Number/valueOf[valueOf()]`
 | `link:{ecma-es6}/#sec-number.prototype.valueof[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 |===
@@ -2796,94 +3199,108 @@ a| *Discouraged*
 
 The `link:{perfective-common}/object/index.adoc[@perfective/common/object]` package covers the link:{ecma-es6}/#sec-object-objects[ECMAScript Object] objects.
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/Object/Object[Object()]`
 | `link:{ecma-es6}/#sec-object-constructor[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Disallowed*. Use the ESLint `link:{eslint-rules}/no-new-object[no-new-object]` rule to enforce.
 
-4+| *Properties*
+5+| *Properties*
 
 | `link:{mdn-js-globals}/Object/constructor[constructor]`
 | `link:{ecma-es6}/#sec-object.prototype.constructor[ES6]`
 | Widely available (2015)
+| v0.10.0
 | link:{github-issues}/17[TODO #17]
 
 | `link:{mdn-js-globals}/Object/proto[&#95;&#95;proto&#95;&#95;]`
 | `link:{ecma-es6}/#sec-object.prototype.&#95;&#95;proto&#95;&#95;[ES6]`
 | *Deprecated*
+| v0.10.0
 | *Deprecated*
 
-4+| *Methods*
+5+| *Methods*
 
 | `link:{mdn-js-globals}/Object/__defineGetter__[&#95;&#95;defineGetter&#95;&#95;()]`
 | `link:{ecma-es2017}/#sec-object.prototype.&#95;&#95;defineGetter&#95;&#95;[ES2017]`
 | *Deprecated*
+| v0.10.0
 | *Deprecated*
 
 
 | `link:{mdn-js-globals}/Object/__defineSetter__[&#95;&#95;defineSetter&#95;&#95;()]`
 | `link:{ecma-es2017}/#sec-object.prototype.&#95;&#95;defineSetter&#95;&#95;[ES2017]`
 | *Deprecated*
+| v0.10.0
 | *Deprecated*
 
 
 | `link:{mdn-js-globals}/Object/__lookupGetter__[&#95;&#95;lookupGetter&#95;&#95;()]`
 | `link:{ecma-es2017}/#sec-object.prototype.&#95;&#95;lookupGetter&#95;&#95;[ES2017]`
 | *Deprecated*
+| v0.10.0
 | *Deprecated*
 
 
 | `link:{mdn-js-globals}/Object/__lookupSetter__[&#95;&#95;lookupSetter&#95;&#95;()]`
 | `link:{ecma-es2017}/#sec-object.prototype.&#95;&#95;lookupSetter&#95;&#95;[ES2017]`
 | *Deprecated*
+| v0.10.0
 | *Deprecated*
 
 
 | `link:{mdn-js-globals}/Object/assign[assign()]`
 | `link:{ecma-es6}/#sec-object.assign[ES6]`
 | Widely available (2015)
+| v4.0.0
 | link:{github-issues}/12[TODO #12]
 
 
 | `link:{mdn-js-globals}/Object/create[create()]`
 | `link:{ecma-es6}/#sec-object.create[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use directly
 
 
 | `link:{mdn-js-globals}/Object/defineProperties[defineProperties()]`
 | `link:{ecma-es6}/#sec-object.defineproperties[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use directly
 
 
 | `link:{mdn-js-globals}/Object/defineProperty[defineProperty()]`
 | `link:{ecma-es6}/#sec-object.defineproperty[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use directly
 
 
 | `link:{mdn-js-globals}/Object/entries[entries()]`
 | `link:{ecma-es2017}/#sec-object.entries[ES2017]`
 | Widely available (2017)
+| v7.0.0
 | Use directly
 
 
 | `link:{mdn-js-globals}/Object/freeze[freeze()]`
 | `link:{ecma-es6}/#sec-object.freeze[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use directly
 
 
 | `link:{mdn-js-globals}/Object/fromEntries[fromEntries()]`
 | `link:{ecma-es2019}/#sec-object.fromentries[ES2019]`
 | Widely available (2020)
+| v12.0.0
 a|
 * Use `Object.fromEntries()` directly for ES2019+
 * Use `recordFromEntries()` for versions before ES2019.
@@ -2892,157 +3309,181 @@ a|
 | `link:{mdn-js-globals}/Object/getOwnPropertyDescriptor[getOwnPropertyDescriptor()]`
 | `link:{ecma-es6}/#sec-object.getownpropertydescriptor[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use directly
 
 
 | `link:{mdn-js-globals}/Object/getOwnPropertyDescriptors[getOwnPropertyDescriptors()]`
 | `link:{ecma-es2017}/#sec-object.getownpropertydescriptors[ES2017]`
 | Widely available (2017)
+| v7.0.0
 | Use directly
 
 
 | `link:{mdn-js-globals}/Object/getOwnPropertyNames[getOwnPropertyNames()]`
 | `link:{ecma-es6}/#sec-object.getownpropertynames[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use directly
 
 
 | `link:{mdn-js-globals}/Object/getOwnPropertySymbols[getOwnPropertySymbols()]`
 | `link:{ecma-es6}/#sec-object.getownpropertysymbols[ES6]`
 | Widely available (2015)
+| v0.12.0
 | Use directly
 
 
 | `link:{mdn-js-globals}/Object/getPrototypeOf[getPrototypeOf()]`
 | `link:{ecma-es6}/#sec-object.getprototypeof[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use directly
 
 
 | `link:{mdn-js-globals}/Object/groupBy[groupBy()]`
 | `link:{ecma-es2024}/#sec-object.groupby[ES2024]`
 | Widely available (2024)
+| v21.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Object/hasOwn[hasOwn()]`
 | `link:{ecma-es2022}/#sec-object.hasown[ES2022]`
 | Widely available (2022)
+| v16.9.0
 | link:{github-issues}/13[TODO #13]
 
 
 | `link:{mdn-js-globals}/Object/hasOwnProperty[hasOwnProperty()]`
 | `link:{ecma-es6}/#sec-object.prototype.hasownproperty[ES6]`
 | Widely available (2015)
+| v0.10.0
 | link:{github-issues}/13[TODO #13]
 
 
 | `link:{mdn-js-globals}/Object/is[is()]`
 | `link:{ecma-es6}/#sec-object.is[ES6]`
 | Widely available (2015)
+| v0.10.0
 | link:{github-issues}/14[TODO #14]
 
 
 | `link:{mdn-js-globals}/Object/isExtensible[isExtensible()]`
 | `link:{ecma-es6}/#sec-object.isextensible[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use directly
 
 
 | `link:{mdn-js-globals}/Object/isFrozen[isFrozen()]`
 | `link:{ecma-es6}/#sec-object.isfrozen[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use directly
 
 
 | `link:{mdn-js-globals}/Object/isPrototypeOf[isPrototypeOf()]`
 | `link:{ecma-es6}/#sec-object.prototype.isprototypeof[ES6]`
 | Widely available (2015)
+| v0.10.0
 | link:{github-issues}/15[TODO #15]
 
 
 | `link:{mdn-js-globals}/Object/isSealed[isSealed()]`
 | `link:{ecma-es6}/#sec-object.issealed[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use directly
 
 
 | `link:{mdn-js-globals}/Object/keys[keys()]`
 | `link:{ecma-es6}/#sec-object.keys[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use directly
 
 
 | `link:{mdn-js-globals}/Object/preventExtensions[preventExtensions()]`
 | `link:{ecma-es6}/#sec-object.preventextensions[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use directly
 
 
 | `link:{mdn-js-globals}/Object/propertyIsEnumerable[propertyIsEnumerable()]`
 | `link:{ecma-es6}/#sec-object.prototype.propertyisenumerable[ES6]`
 | Widely available (2015)
+| v0.10.0
 | link:{github-issues}/16[TODO #16]
 
 
 | `link:{mdn-js-globals}/Object/seal[seal()]`
 | `link:{ecma-es6}/#sec-object.seal[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use directly
 
 
 | `link:{mdn-js-globals}/Object/setPrototypeOf[setPrototypeOf()]`
 | `link:{ecma-es6}/#sec-object.setprototypeof[ES6]`
 | Widely available (2015)
+| v0.12.0
 | *Prohibited*
 
 
 | `link:{mdn-js-globals}/Object/toLocaleString[toLocaleString()]`
 | `link:{ecma-es6}/#sec-object.prototype.tolocalestring[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 
 | `link:{mdn-js-globals}/Object/toString[toString()]`
 | `link:{ecma-es6}/#sec-object.prototype.tostring[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `String()` as a callback.
 
 
 | `link:{mdn-js-globals}/Object/valueOf[valueOf()]`
 | `link:{ecma-es6}/#sec-object.prototype.valueof[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 
 | `link:{mdn-js-globals}/Object/values[values()]`
 | `link:{ecma-es2017}/#sec-object.values[ES2017]`
 | Widely available (2017)
+| v7.0.0
 | Use directly
 
 |===
 
 === `link:{mdn-js-globals}/parseFloat[parseFloat()]`
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
 | `link:{mdn-js-globals}/parseFloat[parseFloat()]`
 | `link:{ecma-es6}/#sec-parsefloat-string[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Prohibited*. Use `decimal()` from `@perfective/common/number` instead.
 
 |===
 
 === `link:{mdn-js-globals}/parseInt[parseInt()]`
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
 | `link:{mdn-js-globals}/parseInt[parseInt()]`
 | `link:{ecma-es6}/#sec-parseint-string-radix[ES6]`
 | Widely available (2015)
+| v0.10.0
 a| *Prohibited*. Use `decimal()`, `binary()`, `octal()`, and `hexadecimal()` from `@perfective/common/number` instead.
 
 Use `Number.parseInt()`, if a custom `radix` is required.
@@ -3054,82 +3495,95 @@ Use `unicorn/prefer-number-properties` ESLint rule to enforce.
 
 The `link:{perfective-common}/promise/index.adoc[@perfective/common/promise]` package provides support for the link:{ecma-es6}/#sec-promise-jobs[Promise Jobs].
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/Promise/Promise[Promise()]`
 | `link:{ecma-es6}/#sec-promise-constructor[ES6]`
 | Widely available (2015)
+| v0.12.0
 a|
 * Use `promise()` to create a `Promise`.
 * Use `settlement()` to promisify error-first callback functions.
 * Use `Executor` to define `Promise` constructor arguments.
 
-4+| *Properties*
+5+| *Properties*
 
 | `link:{mdn-js-globals}/Promise/Symbol.species[[@@species\]]`
 | `link:{ecma-es6}/#sec-get-promise-@@species[ES6]`
 | Widely available (2020)
+| v6.5.0
 | No custom support.
 
-4+| *Methods*
+5+| *Methods*
 
 | `link:{mdn-js-globals}/Promise/all[all()]`
 | `link:{ecma-es6}/#sec-promise.all[ES6]`
 | Widely available (2015)
+| v0.12.0
 | No custom support.
 
 | `link:{mdn-js-globals}/Promise/allSettled[allSettled()]`
 | `link:{ecma-es2020}/#sec-promise.allsettled[ES2020]`
 | Widely available (2020)
+| v12.9.0
 | No custom support.
 
 | `link:{mdn-js-globals}/Promise/any[any()]`
 | `link:{ecma-es2021}/#sec-promise.any[ES2021]`
 | Widely available (2020)
+| v15.0.0
 | No custom support.
 
 | `link:{mdn-js-globals}/Promise/catch[catch()]`
 | `link:{ecma-es6}/#sec-promise.prototype.catch[ES6]`
 | Widely available (2015)
+| v0.12.0
 | Use `OnRejected` type to define callbacks.
 
 | `link:{mdn-js-globals}/Promise/finally[finally()]`
 | `link:{ecma-es2018}/#sec-promise.prototype.finally[ES2018]`
 | Widely available (2018)
+| v10.0.0
 | No custom support.
 
 | `link:{mdn-js-globals}/Promise/race[race()]`
 | `link:{ecma-es6}/#sec-promise.race[ES6]`
 | Widely available (2015)
+| v0.12.0
 | No custom support.
 
 | `link:{mdn-js-globals}/Promise/reject[reject()]`
 | `link:{ecma-es6}/#sec-promise.reject[ES6]`
 | Widely available (2015)
+| v0.12.0
 | Use `rejected()` to create a rejected `Promise`.
 
 | `link:{mdn-js-globals}/Promise/resolve[resolve()]`
 | `link:{ecma-es6}/#sec-promise.resolve[ES6]`
 | Widely available (2015)
+| v0.12.0
 | Use `fulfilled()` to create a resolved `Promise`.
 
 | `link:{mdn-js-globals}/Promise/then[then()]`
 | `link:{ecma-es6}/#sec-promise.prototype.then[ES6]`
 | Widely available (2015)
+| v0.12.0
 | Use `OnFulfilled` and `OnRejected` types to define callbacks.
 
 | `link:{mdn-js-globals}/Promise/try[try()]`
 | `link:{ecma-es2025}/#sec-promise.try[ES2025]`
 | Newly available (2025)
+| v23.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Promise/withResolvers[withResolvers()]`
 | `link:{ecma-es2024}/#sec-promise.withResolvers[ES2024]`
 | Widely available (2024)
+| v22.0.0
 | *TBD*
 
 |===
@@ -3138,87 +3592,102 @@ a|
 
 https://262.ecma-international.org/6.0/#sec-proxy-object-internal-methods-and-internal-slots[ES6 Proxy object] internal methods and internal slots.
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/Proxy/Proxy[Proxy()]`
 | `link:{ecma-es6}/#sec-proxy-constructor[ES6]`
 | Widely available (2016)
+| v6.0.0
 | *TBD*
 
-4+| *Methods*
+5+| *Methods*
 
 | `link:{mdn-js-globals}/Proxy/Proxy/apply[handler.apply()]`
 | `link:{ecma-es6}/#sec-proxy-object-internal-methods-and-internal-slots-call-thisargument-argumentslist[ES6]`
 | Widely available (2016)
+| v6.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Proxy/Proxy/construct[handler.construct()]`
 | `link:{ecma-es6}/#sec-proxy-object-internal-methods-and-internal-slots-construct-argumentslist-newtarget[ES6]`
 | Widely available (2016)
+| v6.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Proxy/Proxy/defineProperty[handler.defineProperty()]`
 | `link:{ecma-es6}/#sec-proxy-object-internal-methods-and-internal-slots-defineownproperty-p-desc[ES6]`
 | Widely available (2016)
+| v6.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Proxy/Proxy/deleteProperty[handler.deleteProperty()]`
 | `link:{ecma-es6}/#sec-proxy-object-internal-methods-and-internal-slots-delete-p[ES6]`
 | Widely available (2016)
+| v6.0.0
 | *TBD*
 
 | `handler.enumerate()`
 | `link:{ecma-es6}/#sec-proxy-object-internal-methods-and-internal-slots-enumerate[ES6]` only
+| *Removed*
 | *Removed*
 | *TBD*
 
 | `link:{mdn-js-globals}/Proxy/Proxy/get[handler.get()]`
 | `link:{ecma-es6}/#sec-proxy-object-internal-methods-and-internal-slots-get-p-receiver[ES6]`
 | Widely available (2016)
+| v6.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Proxy/Proxy/getOwnPropertyDescriptor[handler.getOwnPropertyDescriptor()]`
 | `link:{ecma-es6}/#sec-proxy-object-internal-methods-and-internal-slots-getownproperty-p[ES6]`
 | Widely available (2016)
+| v6.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Proxy/Proxy/getPrototypeOf[handler.getPrototypeOf()]`
 | `link:{ecma-es6}/#sec-proxy-object-internal-methods-and-internal-slots-getprototypeof[ES6]`
 | Widely available (2020)
+| v6.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Proxy/Proxy/has[handler.has()]`
 | `link:{ecma-es6}/#sec-proxy-object-internal-methods-and-internal-slots-hasproperty-p[ES6]`
 | Widely available (2016)
+| v6.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Proxy/Proxy/isExtensible[handler.isExtensible()]`
 | `link:{ecma-es6}/#sec-proxy-object-internal-methods-and-internal-slots-isextensible[ES6]`
 | Widely available (2016)
+| v6.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Proxy/Proxy/ownKeys[handler.ownKeys()]`
 | `link:{ecma-es6}/#sec-proxy-object-internal-methods-and-internal-slots-ownpropertykeys[ES6]`
 | Widely available (2016)
+| v6.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Proxy/Proxy/preventExtensions[handler.preventExtensions()]`
 | `link:{ecma-es6}/#sec-proxy-object-internal-methods-and-internal-slots-preventextensions[ES6]`
 | Widely available (2016)
+| v6.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Proxy/Proxy/set[handler.set()]`
 | `link:{ecma-es6}/#sec-proxy-object-internal-methods-and-internal-slots-set-p-v-receiver[ES6]`
 | Widely available (2016)
+| v6.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Proxy/Proxy/setPrototypeOf[handler.setPrototypeOf()]`
 | `link:{ecma-es6}/#sec-proxy-object-internal-methods-and-internal-slots-setprototypeof-v[ES6]`
 | Widely available (2016)
+| v6.0.0
 | *TBD*
 
 |===
@@ -3227,15 +3696,16 @@ https://262.ecma-international.org/6.0/#sec-proxy-object-internal-methods-and-in
 
 The `link:{perfective-common}/error/index.adoc[@perfective/common/error]` package provides support for the link:{ecma-es6}/#sec-error-objects[Error Objects].
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/RangeError/RangeError[RangeError()]`
 | `link:{ecma-es6}/#sec-native-error-types-used-in-this-standard-rangeerror[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `rangeError()` to create a `RangeError`.
 
 |===
@@ -3244,363 +3714,426 @@ The `link:{perfective-common}/error/index.adoc[@perfective/common/error]` packag
 
 The `link:{perfective-common}/error/index.adoc[@perfective/common/error]` package provides support for the link:{ecma-es6}/#sec-error-objects[Error Objects].
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/ReferenceError/ReferenceError[ReferenceError()]`
 | `link:{ecma-es6}/#sec-native-error-types-used-in-this-standard-referenceerror[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `referenceError()` to create a `ReferenceError`.
 
 |===
 
 === `link:{mdn-js-globals}/Reflect[Reflect]`
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Methods*
+5+| *Methods*
 
 | `link:{mdn-js-globals}/Reflect/apply[apply()]`
 | `link:{ecma-es6}/#sec-reflect.apply[ES6]`
 | Widely available (2016)
+| v6.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Reflect/construct[construct()]`
 | `link:{ecma-es6}/#sec-reflect.construct[ES6]`
 | Widely available (2016)
+| v6.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Reflect/defineProperty[defineProperty()]`
 | `link:{ecma-es6}/#sec-reflect.defineproperty[ES6]`
 | Widely available (2016)
+| v6.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Reflect/deleteProperty[deleteProperty()]`
 | `link:{ecma-es6}/#sec-reflect.deleteproperty[ES6]`
 | Widely available (2016)
+| v6.0.0
 | *TBD*
 
 | `enumerate()`
 | `link:{ecma-es6}/#sec-reflect.enumerate[ES6]` only
+| *Removed*
 | *Removed*
 | *TBD*
 
 | `link:{mdn-js-globals}/Reflect/get[get()]`
 | `link:{ecma-es6}/#sec-reflect.get[ES6]`
 | Widely available (2016)
+| v6.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Reflect/getOwnPropertyDescriptor[getOwnPropertyDescriptor()]`
 | `link:{ecma-es6}/#sec-reflect.getownpropertydescriptor[ES6]`
 | Widely available (2016)
+| v6.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Reflect/getPrototypeOf[getPrototypeOf()]`
 | `link:{ecma-es6}/#sec-reflect.getprototypeof[ES6]`
 | Widely available (2016)
+| v6.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Reflect/has[has()]`
 | `link:{ecma-es6}/#sec-reflect.has[ES6]`
 | Widely available (2016)
+| v6.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Reflect/isExtensible[isExtensible()]`
 | `link:{ecma-es6}/#sec-reflect.isextensible[ES6]`
 | Widely available (2016)
+| v6.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Reflect/ownKeys[ownKeys()]`
 | `link:{ecma-es6}/#sec-reflect.ownkeys[ES6]`
 | Widely available (2016)
+| v6.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Reflect/preventExtensions[preventExtensions()]`
 | `link:{ecma-es6}/#sec-reflect.preventextensions[ES6]`
 | Widely available (2016)
+| v6.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Reflect/set[set()]`
 | `link:{ecma-es6}/#sec-reflect.set[ES6]`
 | Widely available (2016)
+| v6.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Reflect/setPrototypeOf[setPrototypeOf()]`
 | `link:{ecma-es6}/#sec-reflect.setprototypeof[ES6]`
 | Widely available (2016)
+| v6.0.0
 | *TBD*
 
 |===
 
 === `link:{mdn-js-globals}/RegExp[RegExp]`
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/RegExp/RegExp[RegExp()]`
 | `link:{ecma-es6}/#sec-regexp-constructor[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
-4+| *Properties*
+5+| *Properties*
 
 | `link:{mdn-js-globals}/RegExp/Symbol.species[[@@species\]]`
 | `link:{ecma-es6}/#sec-get-regexp-@@species[ES6]`
 | Widely available (2016)
+| v6.5.0
 | *TBD*
 
 | `link:{mdn-js-globals}/RegExp/dotAll[dotAll]`
 | `link:{ecma-es2018}/#sec-get-regexp.prototype.dotAll[ES2018]`
 | Widely available (2020)
+| v8.10.0
 | *TBD*
 
 | `link:{mdn-js-globals}/RegExp/flags[flags]`
 | `link:{ecma-es6}/#sec-get-regexp.prototype.flags[ES6]`
 | Widely available (2020)
+| v6.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/RegExp/global[global]`
 | `link:{ecma-es6}/#sec-get-regexp.prototype.global[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 | `link:{mdn-js-globals}/RegExp/hasIndices[hasIndices]`
 | `link:{ecma-es2022}/#sec-get-regexp.prototype.hasIndices[ES2022]`
 | Widely available (2021)
+| v16.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/RegExp/ignoreCase[ignoreCase]`
 | `link:{ecma-es6}/#sec-get-regexp.prototype.ignorecase[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 | `link:{mdn-js-globals}/RegExp/input[input ($_)]`
 | https://github.com/tc39/proposal-regexp-legacy-features/#additional-properties-of-the-regexp-constructor[Legacy]
 | *Deprecated*
+| v0.10.0
 | *Prohibited* as deprecated.
 
 | `link:{mdn-js-globals}/RegExp/lastIndex[RegExp: lastIndex]`
 | `link:{ecma-es6}/#sec-lastindex[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 | `link:{mdn-js-globals}/RegExp/lastMatch[lastMatch ($&)]`
 | https://github.com/tc39/proposal-regexp-legacy-features/#additional-properties-of-the-regexp-constructor[Legacy]
 | *Deprecated*
+| v0.10.0
 | *Prohibited* as deprecated.
 
 | `link:{mdn-js-globals}/RegExp/lastParen[lastParen ($+)]`
 | https://github.com/tc39/proposal-regexp-legacy-features/#additional-properties-of-the-regexp-constructor[Legacy]
 | *Deprecated*
+| v0.10.0
 | *Prohibited* as deprecated.
 
 | `link:{mdn-js-globals}/RegExp/leftContext[leftContext ($)]`
 | https://github.com/tc39/proposal-regexp-legacy-features/#additional-properties-of-the-regexp-constructor[Legacy]
 | *Deprecated*
+| v0.10.0
 | *Prohibited* as deprecated.
 
 | `link:{mdn-js-globals}/RegExp/multiline[multiline]`
 | `link:{ecma-es6}/#sec-get-regexp.prototype.multiline[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 | `link:{mdn-js-globals}/RegExp/n[RegExp.$1, …, RegExp.$9]`
 | https://github.com/tc39/proposal-regexp-legacy-features/#additional-properties-of-the-regexp-constructor[Legacy]
 | *Deprecated*
+| v0.10.0
 | *Prohibited* as deprecated.
 
 | `link:{mdn-js-globals}/RegExp/rightContext[RegExp.rightContext ($')]`
 | https://github.com/tc39/proposal-regexp-legacy-features/#additional-properties-of-the-regexp-constructor[Legacy]
 | *Deprecated*
+| v0.10.0
 | *Prohibited* as deprecated.
 
 | `link:{mdn-js-globals}/RegExp/source[source]`
 | `link:{ecma-es6}/#sec-get-regexp.prototype.source[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 | `link:{mdn-js-globals}/RegExp/sticky[sticky]`
 | `link:{ecma-es6}/#sec-get-regexp.prototype.sticky[ES6]`
 | Widely available (2016)
+| v6.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/RegExp/unicode[unicode]`
 | `link:{ecma-es6}/#sec-get-regexp.prototype.unicode[ES6]`
 | Widely available (2016)
+| v6.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/RegExp/unicodeSets[unicodeSets]`
 | `link:{ecma-es2024}/#sec-get-regexp.prototype.unicodesets[ES2024]`
 | Widely available (2023)
+| v20.0.0
 | *TBD*
 
-4+| *Methods*
+5+| *Methods*
 
 | `link:{mdn-js-globals}/RegExp/escape[escape()]`
 | `link:{ecma-es2025}/#sec-regexp.escape[ES2025]`
 | Newly available (2025)
+| v24.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/RegExp/Symbol.match[@@match()]`
 | `link:{ecma-es6}/#sec-regexp.prototype-@@match[ES6]`
 | Widely available (2016)
+| v6.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/RegExp/Symbol.matchAll[@@matchAll()]`
 | `link:{ecma-es2020}/#sec-regexp-prototype-matchall[ES2020]`
 | Widely available (2020)
+| v12.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/RegExp/Symbol.replace[@@replace()]`
 | `link:{ecma-es6}/#sec-regexp.prototype-@@replace[ES6]`
 | Widely available (2020)
+| v6.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/RegExp/Symbol.search[@@search()]`
 | `link:{ecma-es6}/#sec-regexp.prototype-@@search[ES6]`
 | Widely available (2016)
+| v6.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/RegExp/Symbol.split[@@split()]`
 | `link:{ecma-es6}/#sec-regexp.prototype-@@split[ES6]`
 | Widely available (2020)
+| v6.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/RegExp/compile[compile()]`
 | `link:{ecma-es6}/#sec-regexp.prototype.compile[ES6]`
 | *Deprecated*
+| v0.10.0
 | *Deprecated*
 
 | `link:{mdn-js-globals}/RegExp/exec[exec()]`
 | `link:{ecma-es6}/#sec-regexp.prototype.exec[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 | `link:{mdn-js-globals}/RegExp/test[test()]`
 | `link:{ecma-es6}/#sec-regexp.prototype.test[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 | `link:{mdn-js-globals}/RegExp/toString[toString()]`
 | `link:{ecma-es6}/#sec-regexp.prototype.tostring[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 |===
 
 === `link:{mdn-js-globals}/Set[Set]`
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/Set/Set[Set()]`
 | `link:{ecma-es6}/#sec-set-constructor[ES6]`
 | Widely available (2015)
+| v0.12.0
 | *TBD*
 
-4+| *Properties*
+5+| *Properties*
 
 | `link:{mdn-js-globals}/Set/Symbol.species[[@@species\]]`
 | `link:{ecma-es6}/#sec-get-set-@@species[ES6]`
 | Widely available (2016)
+| v6.5.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Set/size[size]`
 | `link:{ecma-es6}/#sec-get-set.prototype.size[ES6]`
 | Widely available (2015)
+| v0.12.0
 | *TBD*
 
-4+| *Methods*
+5+| *Methods*
 
 | `link:{mdn-js-globals}/Set/Symbol.iterator[[@@iterator\]()]`
 | `link:{ecma-es6}/#sec-set.prototype-@@iterator[ES6]`
 | Widely available (2015)
+| v0.12.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Set/add[add()]`
 | `link:{ecma-es6}/#sec-set.prototype.add[ES6]`
 | Widely available (2015)
+| v0.12.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Set/clear[clear()]`
 | `link:{ecma-es6}/#sec-set.prototype.clear[ES6]`
 | Widely available (2015)
+| v0.12.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Set/delete[delete()]`
 | `link:{ecma-es6}/#sec-set.prototype.delete[ES6]`
 | Widely available (2015)
+| v0.12.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Set/difference[difference()]`
 | `link:{ecma-es2025}/#sec-set.prototype.difference[ES2025]`
 | Newly available (2024)
+| v22.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Set/entries[entries()]`
 | `link:{ecma-es6}/#sec-set.prototype.entries[ES6]`
 | Widely available (2015)
+| v0.12.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Set/forEach[forEach()]`
 | `link:{ecma-es6}/#sec-set.prototype.foreach[ES6]`
 | Widely available (2015)
+| v0.12.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Set/has[has()]`
 | `link:{ecma-es6}/#sec-set.prototype.has[ES6]`
 | Widely available (2015)
+| v0.12.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Set/intersection[intersection()]`
 | `link:{ecma-es2025}/#sec-set.prototype.intersection[ES2025]`
 | Newly available (2024)
+| v22.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Set/isDisjointFrom[isDisjointFrom()]`
 | `link:{ecma-es2025}/#sec-set.prototype.isdisjointfrom[ES2025]`
 | Newly available (2024)
+| v22.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Set/isSubsetOf[isSubsetOf()]`
 | `link:{ecma-es2025}/#sec-set.prototype.issubsetof[ES2025]`
 | Newly available (2024)
+| v22.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Set/isSupersetOf[isSupersetOf()]`
 | `link:{ecma-es2025}/#sec-set.prototype.issupersetof[ES2025]`
 | Newly available (2024)
+| v22.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Set/keys[keys()]`
 | `link:{ecma-es6}/#sec-set.prototype.keys[ES6]`
 | Widely available (2015)
+| v0.12.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Set/symmetricDifference[symmetricDifference()]`
 | `link:{ecma-es2025}/#sec-set.prototype.symmetricdifference[ES2025]`
 | Newly available (2024)
+| v22.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Set/union[union()]`
 | `link:{ecma-es2025}/#sec-set.prototype.union[ES2025]`
 | Newly available (2024)
+| v22.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Set/values[values()]`
 | `link:{ecma-es6}/#sec-set.prototype.values[ES6]`
 | Widely available (2015)
+| v0.12.0
 | *TBD*
 
 |===
@@ -3609,463 +4142,547 @@ The `link:{perfective-common}/error/index.adoc[@perfective/common/error]` packag
 
 Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/SharedArrayBuffer/SharedArrayBuffer[SharedArrayBuffer()]`
 | `link:{ecma-es2017}/#sec-sharedarraybuffer-constructor[ES2017]`
 | Widely available (2021)
+| v8.10.0
 | N/A
 
-4+| *Properties*
+5+| *Properties*
 
 | `link:{mdn-js-globals}/SharedArrayBuffer/Symbol.species[[@@species\]()]`
 | `link:{ecma-es2017}/#sec-sharedarraybuffer-@@species[ES2017]`
 | Widely available (2021)
+| v8.10.0
 | N/A
 
 | `link:{mdn-js-globals}/SharedArrayBuffer/byteLength[byteLength]`
 | `link:{ecma-es2017}/#sec-get-sharedarraybuffer.prototype.bytelength[ES2017]`
 | Widely available (2021)
+| v8.10.0
 | N/A
 
 | `link:{mdn-js-globals}/SharedArrayBuffer/growable[growable]`
 | `link:{ecma-es2024}/#sec-get-sharedarraybuffer.prototype.growable[ES2024]`
 | Newly available (2024)
+| v20.0.0
 | N/A
 
 | `link:{mdn-js-globals}/SharedArrayBuffer/maxByteLength[maxByteLength]`
 | `link:{ecma-es2024}/#sec-get-sharedarraybuffer.prototype.maxbytelength[ES2024]`
 | Newly available (2024)
+| v20.0.0
 | N/A
 
-4+| *Methods*
+5+| *Methods*
 
 | `link:{mdn-js-globals}/SharedArrayBuffer/grow[grow()]`
 | `link:{ecma-es2024}/#sec-sharedarraybuffer.prototype.grow[ES2024]`
 | Newly available (2024)
+| v20.0.0
 | N/A
 
 | `link:{mdn-js-globals}/SharedArrayBuffer/slice[slice()]`
 | `link:{ecma-es2017}/#sec-sharedarraybuffer.prototype.slice[ES2017]`
 | Widely available (2021)
+| v8.10.0
 | N/A
 
 |===
 
 === `link:{mdn-js-globals}/String[String]`
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/String/String[new String()]`
 | `link:{ecma-es6}/#sec-string-constructor[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Prohibited*. Use the ESLint `link:{eslint-rules}/no-new-wrappers[no-new-wrappers]` rule to enforce.
 
 | `link:{mdn-js-globals}/String/String[String()]`
 | `link:{ecma-es6}/#sec-string-constructor[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use to cast a value to `string`.
 
-4+| *Properties*
+5+| *Properties*
 
 | `link:{mdn-js-globals}/String/length[length]`
 | `link:{ecma-es6}/#sec-properties-of-string-instances-length[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use the `Length` interface and the `length()` function from the `@perfective/common/function`.
 
-4+| *Methods*
+5+| *Methods*
 
 | `link:{mdn-js-globals}/String/Symbol.iterator[[@@iterator\]()]`
 | `link:{ecma-es6}/#sec-string.prototype-@@iterator[ES6]`
 | Widely available (2015)
+| v0.12.0
 | No custom support
 
 | `link:{mdn-js-globals}/String/anchor[anchor()]`
 | `link:{ecma-es6}/#sec-string.prototype.anchor[ES6]`
 | *Deprecated*
+| v0.10.0
 | *Deprecated*
 
 | `link:{mdn-js-globals}/String/at[at()]`
 | `link:{ecma-es2022}/#sec-string.prototype.at[ES2022]`
 | Widely available (2022)
+| v16.6.0
 | Use `charAt()` for non-negative indexes (*TBD* for negative indexes like `at()`).
 
 | `link:{mdn-js-globals}/String/big[big()]`
 | `link:{ecma-es6}/#sec-string.prototype.big[ES6]`
 | *Deprecated*
+| v0.10.0
 | *Deprecated*
 
 | `link:{mdn-js-globals}/String/blink[blink()]`
 | `link:{ecma-es6}/#sec-string.prototype.blink[ES6]`
 | *Deprecated*
+| v0.10.0
 | *Deprecated*
 
 | `link:{mdn-js-globals}/String/bold[bold()]`
 | `link:{ecma-es6}/#sec-string.prototype.bold[ES6]`
 | *Deprecated*
+| v0.10.0
 | *Deprecated*
 
 | `link:{mdn-js-globals}/String/charAt[charAt()]`
 | `link:{ecma-es6}/#sec-string.prototype.charat[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `charAt()` to create a callback.
 
 | `link:{mdn-js-globals}/String/charCodeAt[charCodeAt()]`
 | `link:{ecma-es6}/#sec-string.prototype.charcodeat[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `charCodeAt()` to create a callback.
 
 | `link:{mdn-js-globals}/String/codePointAt[codePointAt()]`
 | `link:{ecma-es6}/#sec-string.prototype.codepointat[ES6]`
 | Widely available (2015)
+| v4.0.0
 | Use `codePointAt()` to create a callback.
 
 | `link:{mdn-js-globals}/String/concat[concat()]`
 | `link:{ecma-es6}/#sec-string.prototype.concat[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `concat()` and `concatTo()` to create a callback.
 
 | `link:{mdn-js-globals}/String/endsWith[endsWith()]`
 | `link:{ecma-es6}/#sec-string.prototype.endswith[ES6]`
 | Widely available (2015)
+| v4.0.0
 | Use `endsWith()` to create a callback.
 
 | `link:{mdn-js-globals}/String/fixed[fixed()]`
 | `link:{ecma-es6}/#sec-string.prototype.fixed[ES6]`
 | *Deprecated*
+| v0.10.0
 | *Deprecated*
 
 | `link:{mdn-js-globals}/String/fontcolor[fontcolor()]`
 | `link:{ecma-es6}/#sec-string.prototype.fontcolor[ES6]`
 | *Deprecated*
+| v0.10.0
 | *Deprecated*
 
 | `link:{mdn-js-globals}/String/fontsize[fontsize()]`
 | `link:{ecma-es6}/#sec-string.prototype.fontsize[ES6]`
 | *Deprecated*
+| v0.10.0
 | *Deprecated*
 
 | `link:{mdn-js-globals}/String/fromCharCode[fromCharCode()]`
 | `link:{ecma-es6}/#sec-string.fromcharcode[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `String.fromCharCode()` directly.
 
 | `link:{mdn-js-globals}/String/fromCodePoint[fromCodePoint()]`
 | `link:{ecma-es6}/#sec-string.fromcodepoint[ES6]`
 | Widely available (2015)
+| v4.0.0
 | Use `String.fromCodePoint()` directly.
 
 | `link:{mdn-js-globals}/String/includes[includes()]`
 | `link:{ecma-es6}/#sec-string.prototype.includes[ES6]`
 | Widely available (2015)
+| v4.0.0
 | Use `includes()` to create a callback.
 
 | `link:{mdn-js-globals}/String/indexOf[indexOf()]`
 | `link:{ecma-es6}/#sec-string.prototype.indexof[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `indexOf()` to create a callback.
 
 | `link:{mdn-js-globals}/String/isWellFormed[isWellFormed()]`
 | `link:{ecma-es2024}/#sec-string.prototype.iswellformed[ES2024]`
 | Widely available (2023)
+| v20.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/String/italics[italics()]`
 | `link:{ecma-es6}/#sec-string.prototype.italics[ES6]`
 | *Deprecated*
+| v0.10.0
 | *Deprecated*
 
 | `link:{mdn-js-globals}/String/lastIndexOf[lastIndexOf()]`
 | `link:{ecma-es6}/#sec-string.prototype.lastindexof[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `lastIndexOf()` to create a callback.
 
 | `link:{mdn-js-globals}/String/link[link()]`
 | `link:{ecma-es6}/#sec-string.prototype.link[ES6]`
 | *Deprecated*
+| v0.10.0
 | *Deprecated*
 
 | `link:{mdn-js-globals}/String/localeCompare[localeCompare()]`
 | `link:{ecma-es6}/#sec-string.prototype.localecompare[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 | `link:{mdn-js-globals}/String/match[match()]`
 | `link:{ecma-es6}/#sec-string.prototype.match[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 | `link:{mdn-js-globals}/String/matchAll[matchAll()]`
 | `link:{ecma-es2020}/#sec-string.prototype.matchall[ES2020]`
 | Widely available (2020)
+| v12.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/String/normalize[normalize()]`
 | `link:{ecma-es6}/#sec-string.prototype.normalize[ES6]`
 | Widely available (2016)
+| v0.12.0
 | Use `normalize()` to create a callback.
 
 | `link:{mdn-js-globals}/String/padEnd[padEnd()]`
 | `link:{ecma-es2017}/#sec-string.prototype.padend[ES2017]`
 | Widely available (2017)
+| v8.0.0
 | Use `padEnd()` to create a callback.
 
 | `link:{mdn-js-globals}/String/padStart[padStart()]`
 | `link:{ecma-es2017}/#sec-string.prototype.padstart[ES2017]`
 | Widely available (2017)
+| v8.0.0
 | Use `padStart()` to create a callback.
 
 | `link:{mdn-js-globals}/String/raw[raw()]`
 | `link:{ecma-es6}/#sec-string.raw[ES6]`
 | Widely available (2015)
+| v4.0.0
 | Use `String.raw()` directly.
 
 | `link:{mdn-js-globals}/String/repeat[repeat()]`
 | `link:{ecma-es6}/#sec-string.prototype.repeat[ES6]`
 | Widely available (2015)
+| v4.0.0
 | Use `repeat()` to create a callback.
 
 | `link:{mdn-js-globals}/String/replace[replace()]`
 | `link:{ecma-es6}/#sec-string.prototype.replace[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `replace()` and `replaceWith()` to create a callback.
 
 | `link:{mdn-js-globals}/String/replaceAll[replaceAll()]`
 | `link:{ecma-es2021}/#sec-string.prototype.replaceall[ES2021]`
 | Widely available (2020)
+| v15.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/String/search[search()]`
 | `link:{ecma-es6}/#sec-string.prototype.search[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `search()` to create a callback.
 
 | `link:{mdn-js-globals}/String/slice[slice()]`
 | `link:{ecma-es6}/#sec-string.prototype.slice[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `slice()` to create a callback.
 
 | `link:{mdn-js-globals}/String/small[small()]`
 | `link:{ecma-es6}/#sec-string.prototype.small[ES6]`
 | *Deprecated*
+| v0.10.0
 | *Deprecated*
 
 | `link:{mdn-js-globals}/String/split[split()]`
 | `link:{ecma-es6}/#sec-string.prototype.split[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `split()` to create a callback.
 
 | `link:{mdn-js-globals}/String/startsWith[startsWith()]`
 | `link:{ecma-es6}/#sec-string.prototype.startswith[ES6]`
 | Widely available (2015)
+| v4.0.0
 | Use `startsWith()` to create a callback.
 
 | `link:{mdn-js-globals}/String/strike[strike()]`
 | `link:{ecma-es6}/#sec-string.prototype.strike[ES6]`
 | *Deprecated*
+| v0.10.0
 | *Deprecated*
 
 | `link:{mdn-js-globals}/String/sub[sub()]`
 | `link:{ecma-es6}/#sec-string.prototype.sub[ES6]`
 | *Deprecated*
+| v0.10.0
 | *Deprecated*
 
 | `link:{mdn-js-globals}/String/substr[substr()]`
 | `link:{ecma-es6}/#sec-string.prototype.substr[ES6]`
 | *Deprecated*
+| v0.10.0
 | *Deprecated*
 
 | `link:{mdn-js-globals}/String/substring[substring()]`
 | `link:{ecma-es6}/#sec-string.prototype.substring[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Prefer `String#slice()` over `String#substring()`.
 Use the `unicorn/prefer-string-slice` ESLint rule to enforce.
 
 | `link:{mdn-js-globals}/String/sup[sup()]`
 | `link:{ecma-es6}/#sec-string.prototype.sup[ES6]`
 | *Deprecated*
+| v0.10.0
 | *Deprecated*
 
 | `link:{mdn-js-globals}/String/toLocaleLowerCase[toLocaleLowerCase()]`
 | `link:{ecma-es6}/#sec-string.prototype.tolocalelowercase[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 | `link:{mdn-js-globals}/String/toLocaleUpperCase[toLocaleUpperCase()]`
 | `link:{ecma-es6}/#sec-string.prototype.tolocaleuppercase[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 | `link:{mdn-js-globals}/String/toLowerCase[toLowerCase()]`
 | `link:{ecma-es6}/#sec-string.prototype.tolowercase[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `lowerCase()` as a callback.
 
 | `link:{mdn-js-globals}/String/toString[toString()]`
 | `link:{ecma-es6}/#sec-string.prototype.tostring[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `String()` as a callback.
 
 | `link:{mdn-js-globals}/String/toUpperCase[toUpperCase()]`
 | `link:{ecma-es6}/#sec-string.prototype.touppercase[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `upperCase()` as a callback.
 
 | `link:{mdn-js-globals}/String/toWellFormed[toWellFormed()]`
 | `link:{ecma-es2024}/#sec-string.prototype.towellformed[ES2024]`
 | Widely available (2023)
+| v20.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/String/trim[trim()]`
 | `link:{ecma-es6}/#sec-string.prototype.trim[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `trim()` as a callback.
 
 | `link:{mdn-js-globals}/String/trimEnd[trimEnd()]`
 | `link:{ecma-es2019}/#sec-string.prototype.trimend[ES2019]`
 | Widely available (2020)
+| v10.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/String/trimStart[trimStart()]`
 | `link:{ecma-es2019}/#sec-string.prototype.trimstart[ES2019]`
 | Widely available (2020)
+| v10.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/String/valueOf[valueOf()]`
 | `link:{ecma-es6}/#sec-string.prototype.valueof[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 |===
 
 === `link:{mdn-js-globals}/Symbol[Symbol]`
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/Symbol/Symbol[Symbol()]`
 | `link:{ecma-es6}/#sec-symbol-constructor[ES6]`
 | Widely available (2015)
+| v0.12.0
 | *TBD*
 
-4+| *Properties*
+5+| *Properties*
 
 | `link:{mdn-js-globals}/Symbol/asyncDispose[asyncDispose]`
 | `link:{ecma-es2027}/#sec-symbol.asyncdispose[ES2027]`
 | Limited availability
+| v24.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Symbol/asyncIterator[asyncIterator]`
 | `link:{ecma-es2018}/#sec-symbol.asynciterator[ES2018]`
 | Widely available (2020)
+| v10.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Symbol/description[description]`
 | `link:{ecma-es2019}/#sec-symbol.prototype.description[ES2019]`
 | Widely available (2020)
+| v11.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Symbol/dispose[dispose]`
 | `link:{ecma-es2027}/#sec-symbol.dispose[ES2027]`
 | Limited availability
+| v24.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Symbol/hasInstance[hasInstance]`
 | `link:{ecma-es6}/#sec-symbol.hasinstance[ES6]`
 | Widely available (2017)
+| v6.5.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Symbol/isConcatSpreadable[isConcatSpreadable]`
 | `link:{ecma-es6}/#sec-symbol.isconcatspreadable[ES6]`
 | Widely available (2017)
+| v6.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Symbol/iterator[iterator]`
 | `link:{ecma-es6}/#sec-symbol.iterator[ES6]`
 | Widely available (2016)
+| v0.12.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Symbol/match[match]`
 | `link:{ecma-es6}/#sec-symbol.match[ES6]`
 | Widely available (2020)
+| v6.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Symbol/matchAll[matchAll]`
 | `link:{ecma-es2020}/#sec-symbol.matchall[ES2020]`
 | Widely available (2020)
+| v12.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Symbol/replace[replace]`
 | `link:{ecma-es6}/#sec-symbol.replace[ES6]`
 | Widely available (2020)
+| v6.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Symbol/search[search]`
 | `link:{ecma-es6}/#sec-symbol.search[ES6]`
 | Widely available (2020)
+| v6.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Symbol/species[species]`
 | `link:{ecma-es6}/#sec-symbol.species[ES6]`
 | Widely available (2016)
+| v6.5.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Symbol/split[split]`
 | `link:{ecma-es6}/#sec-symbol.split[ES6]`
 | Widely available (2020)
+| v6.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Symbol/toPrimitive[toPrimitive]`
 | `link:{ecma-es6}/#sec-symbol.toprimitive[ES6]`
 | Widely available (2017)
+| v6.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Symbol/toStringTag[toStringTag]`
 | `link:{ecma-es6}/#sec-symbol.tostringtag[ES6]`
 | Widely available (2017)
+| v6.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Symbol/unscopables[unscopables]`
 | `link:{ecma-es6}/#sec-symbol.unscopables[ES6]`
 | Widely available (2016)
+| v0.12.0
 | *TBD*
 
-4+| *Methods*
+5+| *Methods*
 
 | `link:{mdn-js-globals}/Symbol/Symbol.toPrimitive[[@@toPrimitive\]()]`
 | `link:{ecma-es6}/#sec-symbol.prototype-@@toprimitive[ES6]`
 | Widely available (2017)
+| v6.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Symbol/for[for()]`
 | `link:{ecma-es6}/#sec-symbol.for[ES6]`
 | Widely available (2015)
+| v0.12.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Symbol/keyFor[keyFor()]`
 | `link:{ecma-es6}/#sec-symbol.keyfor[ES6]`
 | Widely available (2015)
+| v0.12.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Symbol/toString[toString()]`
 | `link:{ecma-es6}/#sec-symbol.prototype.tostring[ES6]`
 | Widely available (2015)
+| v0.12.0
 | *TBD*
 
 | `link:{mdn-js-globals}/Symbol/valueOf[valueOf()]`
 | `link:{ecma-es6}/#sec-symbol.prototype.valueof[ES6]`
 | Widely available (2015)
+| v0.12.0
 | *TBD*
 
 |===
@@ -4074,15 +4691,16 @@ Use the `unicorn/prefer-string-slice` ESLint rule to enforce.
 
 The `link:{perfective-common}/error/index.adoc[@perfective/common/error]` package provides support for the link:{ecma-es6}/#sec-error-objects[Error Objects].
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/SyntaxError/SyntaxError[SyntaxError()]`
 | `link:{ecma-es6}/#sec-native-error-types-used-in-this-standard-syntaxerror[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `syntaxError()` to create a `SyntaxError`.
 
 |===
@@ -4093,60 +4711,70 @@ Not planned for the v1.0 as it is a large calendar/date API.
 Stage 4 for ECMAScript 2027; currently specified in `link:{ecma-temporal}[proposal-temporal]`
 and not yet folded into `link:{ecma-es2027}[ECMA-262]`.
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Namespace*
+5+| *Namespace*
 
 | `link:{mdn-js-globals}/Temporal[Temporal]`
 | `link:{ecma-temporal}/#sec-temporal-objects[ES2027]`
 | Limited availability
+| v26.0.0
 | N/A
 
 | `link:{mdn-js-globals}/Temporal/Now[Now]`
 | `link:{ecma-temporal}/#sec-temporal-now-object[ES2027]`
 | Limited availability
+| v26.0.0
 | N/A
 
 | `link:{mdn-js-globals}/Temporal/Duration[Duration]`
 | `link:{ecma-temporal}/#sec-temporal-duration-objects[ES2027]`
 | Limited availability
+| v26.0.0
 | N/A
 
 | `link:{mdn-js-globals}/Temporal/Instant[Instant]`
 | `link:{ecma-temporal}/#sec-temporal-instant-objects[ES2027]`
 | Limited availability
+| v26.0.0
 | N/A
 
 | `link:{mdn-js-globals}/Temporal/PlainDate[PlainDate]`
 | `link:{ecma-temporal}/#sec-temporal-plaindate-objects[ES2027]`
 | Limited availability
+| v26.0.0
 | N/A
 
 | `link:{mdn-js-globals}/Temporal/PlainDateTime[PlainDateTime]`
 | `link:{ecma-temporal}/#sec-temporal-plaindatetime-objects[ES2027]`
 | Limited availability
+| v26.0.0
 | N/A
 
 | `link:{mdn-js-globals}/Temporal/PlainMonthDay[PlainMonthDay]`
 | `link:{ecma-temporal}/#sec-temporal-plainmonthday-objects[ES2027]`
 | Limited availability
+| v26.0.0
 | N/A
 
 | `link:{mdn-js-globals}/Temporal/PlainTime[PlainTime]`
 | `link:{ecma-temporal}/#sec-temporal-plaintime-objects[ES2027]`
 | Limited availability
+| v26.0.0
 | N/A
 
 | `link:{mdn-js-globals}/Temporal/PlainYearMonth[PlainYearMonth]`
 | `link:{ecma-temporal}/#sec-temporal-plainyearmonth-objects[ES2027]`
 | Limited availability
+| v26.0.0
 | N/A
 
 | `link:{mdn-js-globals}/Temporal/ZonedDateTime[ZonedDateTime]`
 | `link:{ecma-temporal}/#sec-temporal-zoneddatetime-objects[ES2027]`
 | Limited availability
+| v26.0.0
 | N/A
 
 |===
@@ -4155,212 +4783,252 @@ and not yet folded into `link:{ecma-es2027}[ECMA-262]`.
 
 Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Properties*
+5+| *Properties*
 
 | `link:{mdn-js-globals}/TypedArray/Symbol.species[[@@species\]]`
 | `link:{ecma-es6}/#sec-get-%25typedarray%25-@@species[ES6]`
 | Widely available (2016)
+| v6.5.0
 | N/A
 
 | `link:{mdn-js-globals}/TypedArray/buffer[buffer]`
 | `link:{ecma-es6}/#sec-get-%25typedarray%25.prototype.buffer[ES6]`
 | Widely available (2015)
+| v0.10.0
 | N/A
 
 | `link:{mdn-js-globals}/TypedArray/byteLength[byteLength]`
 | `link:{ecma-es6}/#sec-get-%25typedarray%25.prototype.bytelength[ES6]`
 | Widely available (2015)
+| v0.10.0
 | N/A
 
 | `link:{mdn-js-globals}/TypedArray/byteOffset[byteOffset]`
 | `link:{ecma-es6}/#sec-get-%25typedarray%25.prototype.byteoffset[ES6]`
 | Widely available (2015)
+| v0.10.0
 | N/A
 
 | `link:{mdn-js-globals}/TypedArray/BYTES_PER_ELEMENT[BYTES_PER_ELEMENT]`
 | `link:{ecma-es6}/#sec-typedarray.bytes_per_element[ES6]`
 | Widely available (2015)
+| v0.10.0
 | N/A
 
 | `link:{mdn-js-globals}/TypedArray/length[length]`
 | `link:{ecma-es6}/#sec-get-%25typedarray%25.prototype.length[ES6]`
 | Widely available (2015)
+| v0.10.0
 | N/A
 
-4+| *Methods*
+5+| *Methods*
 
 | `link:{mdn-js-globals}/TypedArray/Symbol.iterator[[@@iterator\]()]`
 | `link:{ecma-es6}/#sec-%25typedarray%25.prototype-@@iterator[ES6]`
 | Widely available (2016)
+| v0.12.0
 | N/A
 
 | `link:{mdn-js-globals}/TypedArray/at[at()]`
 | `link:{ecma-es2022}/#sec-%25typedarray%25.prototype.at[ES2022]`
 | Widely available (2022)
+| v16.6.0
 | N/A
 
 | `link:{mdn-js-globals}/TypedArray/copyWithin[copyWithin()]`
 | `link:{ecma-es6}/#sec-%25typedarray%25.prototype.copywithin[ES6]`
 | Widely available (2016)
+| v4.0.0
 | N/A
 
 | `link:{mdn-js-globals}/TypedArray/entries[entries()]`
 | `link:{ecma-es6}/#sec-%25typedarray%25.prototype.entries[ES6]`
 | Widely available (2016)
+| v0.12.0
 | N/A
 
 | `link:{mdn-js-globals}/TypedArray/every[every()]`
 | `link:{ecma-es6}/#sec-%25typedarray%25.prototype.every[ES6]`
 | Widely available (2016)
+| v4.0.0
 | N/A
 
 | `link:{mdn-js-globals}/TypedArray/fill[fill()]`
 | `link:{ecma-es6}/#sec-%25typedarray%25.prototype.fill[ES6]`
 | Widely available (2016)
+| v4.0.0
 | N/A
 
 | `link:{mdn-js-globals}/TypedArray/filter[filter()]`
 | `link:{ecma-es6}/#sec-%25typedarray%25.prototype.filter[ES6]`
 | Widely available (2016)
+| v4.0.0
 | N/A
 
 | `link:{mdn-js-globals}/TypedArray/find[find()]`
 | `link:{ecma-es6}/#sec-%25typedarray%25.prototype.find[ES6]`
 | Widely available (2016)
+| v4.0.0
 | N/A
 
 | `link:{mdn-js-globals}/TypedArray/findIndex[findIndex()]`
 | `link:{ecma-es6}/#sec-%25typedarray%25.prototype.findindex[ES6]`
 | Widely available (2016)
+| v4.0.0
 | N/A
 
 | `link:{mdn-js-globals}/TypedArray/findLast[findLast()]`
 | `link:{ecma-es2023}/#sec-%25typedarray%25.prototype.findlast[ES2023]`
 | Widely available (2022)
+| v18.0.0
 | N/A
 
 | `link:{mdn-js-globals}/TypedArray/findLastIndex[findLastIndex()]`
 | `link:{ecma-es2023}/#sec-%25typedarray%25.prototype.findlastindex[ES2023]`
 | Widely available (2022)
+| v18.0.0
 | N/A
 
 | `link:{mdn-js-globals}/TypedArray/forEach[forEach()]`
 | `link:{ecma-es6}/#sec-%25typedarray%25.prototype.foreach[ES6]`
 | Widely available (2016)
+| v4.0.0
 | N/A
 
 | `link:{mdn-js-globals}/TypedArray/from[from()]`
 | `link:{ecma-es6}/#sec-%25typedarray%25.from[ES6]`
 | Widely available (2016)
+| v4.0.0
 | N/A
 
 | `link:{mdn-js-globals}/TypedArray/includes[includes()]`
 | `link:{ecma-es2016}/#sec-%25typedarray%25.prototype.includes[ES2016]`
 | Widely available (2016)
+| v6.0.0
 | N/A
 
 | `link:{mdn-js-globals}/TypedArray/indexOf[indexOf()]`
 | `link:{ecma-es6}/#sec-%25typedarray%25.prototype.indexof[ES6]`
 | Widely available (2016)
+| v4.0.0
 | N/A
 
 | `link:{mdn-js-globals}/TypedArray/join[join()]`
 | `link:{ecma-es6}/#sec-%25typedarray%25.prototype.join[ES6]`
 | Widely available (2016)
+| v4.0.0
 | N/A
 
 | `link:{mdn-js-globals}/TypedArray/keys[keys()]`
 | `link:{ecma-es6}/#sec-%25typedarray%25.prototype.keys[ES6]`
 | Widely available (2016)
+| v0.12.0
 | N/A
 
 | `link:{mdn-js-globals}/TypedArray/lastIndexOf[lastIndexOf()]`
 | `link:{ecma-es6}/#sec-%25typedarray%25.prototype.lastindexof[ES6]`
 | Widely available (2016)
+| v4.0.0
 | N/A
 
 | `link:{mdn-js-globals}/TypedArray/map[map()]`
 | `link:{ecma-es6}/#sec-%25typedarray%25.prototype.map[ES6]`
 | Widely available (2016)
+| v4.0.0
 | N/A
 
 | `link:{mdn-js-globals}/TypedArray/of[of()]`
 | `link:{ecma-es6}/#sec-%25typedarray%25.of[ES6]`
 | Widely available (2016)
+| v4.0.0
 | N/A
 
 | `link:{mdn-js-globals}/TypedArray/reduce[reduce()]`
 | `link:{ecma-es6}/#sec-%25typedarray%25.prototype.reduce[ES6]`
 | Widely available (2016)
+| v4.0.0
 | N/A
 
 | `link:{mdn-js-globals}/TypedArray/reduceRight[reduceRight()]`
 | `link:{ecma-es6}/#sec-%25typedarray%25.prototype.reduceright[ES6]`
 | Widely available (2016)
+| v4.0.0
 | N/A
 
 | `link:{mdn-js-globals}/TypedArray/reverse[reverse()]`
 | `link:{ecma-es6}/#sec-%25typedarray%25.prototype.reverse[ES6]`
 | Widely available (2016)
+| v4.0.0
 | N/A
 
 | `link:{mdn-js-globals}/TypedArray/set[set()]`
 | `link:{ecma-es6}/#sec-%25typedarray%25.prototype.set-overloaded-offset[ES6]`
 | Widely available (2015)
+| v0.10.0
 | N/A
 
 | `link:{mdn-js-globals}/TypedArray/slice[slice()]`
 | `link:{ecma-es6}/#sec-%25typedarray%25.prototype.slice[ES6]`
 | Widely available (2016)
+| v4.0.0
 | N/A
 
 | `link:{mdn-js-globals}/TypedArray/some[some()]`
 | `link:{ecma-es6}/#sec-%25typedarray%25.prototype.some[ES6]`
 | Widely available (2016)
+| v4.0.0
 | N/A
 
 | `link:{mdn-js-globals}/TypedArray/sort[sort()]`
 | `link:{ecma-es6}/#sec-%25typedarray%25.prototype.sort[ES6]`
 | Widely available (2016)
+| v4.0.0
 | N/A
 
 | `link:{mdn-js-globals}/TypedArray/subarray[subarray()]`
 | `link:{ecma-es6}/#sec-%25typedarray%25.prototype.subarray[ES6]`
 | Widely available (2015)
+| v0.12.0
 | N/A
 
 | `link:{mdn-js-globals}/TypedArray/toLocaleString[toLocaleString()]`
 | `link:{ecma-es6}/#sec-%25typedarray%25.prototype.tolocalestring[ES6]`
 | Widely available (2017)
+| v0.10.0
 | N/A
 
 | `link:{mdn-js-globals}/TypedArray/toReversed[toReversed()]`
 | `link:{ecma-es2023}/#sec-%25typedarray%25.prototype.toreversed[ES2023]`
 | Widely available (2023)
+| v20.0.0
 | N/A
 
 | `link:{mdn-js-globals}/TypedArray/toSorted[toSorted()]`
 | `link:{ecma-es2023}/#sec-%25typedarray%25.prototype.tosorted[ES2023]`
 | Widely available (2023)
+| v20.0.0
 | N/A
 
 | `link:{mdn-js-globals}/TypedArray/toString[toString()]`
 | `link:{ecma-es6}/#sec-%25typedarray%25.prototype.tostring[ES6]`
 | Widely available (2017)
+| v0.10.0
 | N/A
 
 | `link:{mdn-js-globals}/TypedArray/values[values()]`
 | `link:{ecma-es6}/#sec-%25typedarray%25.prototype.values[ES6]`
 | Widely available (2016)
+| v0.12.0
 | N/A
 
 | `link:{mdn-js-globals}/TypedArray/with[with()]`
 | `link:{ecma-es2023}/#sec-%25typedarray%25.prototype.with[ES2023]`
 | Widely available (2023)
+| v20.0.0
 | N/A
 
 |===
@@ -4369,15 +5037,16 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 The `link:{perfective-common}/error/index.adoc[@perfective/common/error]` package provides support for the link:{ecma-es6}/#sec-error-objects[Error Objects].
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/TypeError/TypeError[TypeError()]`
 | `link:{ecma-es6}/#sec-native-error-types-used-in-this-standard-typeerror[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `typeError()` to create a `TypeError`.
 
 |===
@@ -4386,15 +5055,16 @@ The `link:{perfective-common}/error/index.adoc[@perfective/common/error]` packag
 
 Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/Uint16Array/Uint16Array[Uint16Array()]`
 | `link:{ecma-es6}/#sec-typedarray-objects[ES6]`
 | Widely available (2015)
+| v0.10.0
 | N/A
 
 |===
@@ -4403,15 +5073,16 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/Uint32Array/Uint32Array[Uint32Array()]`
 | `link:{ecma-es6}/#sec-typedarray-objects[ES6]`
 | Widely available (2015)
+| v0.10.0
 | N/A
 
 |===
@@ -4420,47 +5091,54 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/Uint8Array/Uint8Array[Uint8Array()]`
 | `link:{ecma-es6}/#sec-typedarray-objects[ES6]`
 | Widely available (2015)
+| v0.10.0
 | N/A
 
-4+| *Methods*
+5+| *Methods*
 
 | `link:{mdn-js-globals}/Uint8Array/fromBase64[fromBase64()]`
 | `link:{ecma-es2026}/#sec-uint8array.frombase64[ES2026]`
 | Newly available (2025)
+| v25.0.0
 | N/A
 
 | `link:{mdn-js-globals}/Uint8Array/fromHex[fromHex()]`
 | `link:{ecma-es2026}/#sec-uint8array.fromhex[ES2026]`
 | Newly available (2025)
+| v25.0.0
 | N/A
 
 | `link:{mdn-js-globals}/Uint8Array/setFromBase64[setFromBase64()]`
 | `link:{ecma-es2026}/#sec-uint8array.prototype.setfrombase64[ES2026]`
 | Newly available (2025)
+| v25.0.0
 | N/A
 
 | `link:{mdn-js-globals}/Uint8Array/setFromHex[setFromHex()]`
 | `link:{ecma-es2026}/#sec-uint8array.prototype.setfromhex[ES2026]`
 | Newly available (2025)
+| v25.0.0
 | N/A
 
 | `link:{mdn-js-globals}/Uint8Array/toBase64[toBase64()]`
 | `link:{ecma-es2026}/#sec-uint8array.prototype.tobase64[ES2026]`
 | Newly available (2025)
+| v25.0.0
 | N/A
 
 | `link:{mdn-js-globals}/Uint8Array/toHex[toHex()]`
 | `link:{ecma-es2026}/#sec-uint8array.prototype.tohex[ES2026]`
 | Newly available (2025)
+| v25.0.0
 | N/A
 
 |===
@@ -4469,15 +5147,16 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/Uint8ClampedArray/Uint8ClampedArray[Uint8ClampedArray()]`
 | `link:{ecma-es6}/#sec-typedarray-objects[ES6]`
 | Widely available (2015)
+| v0.10.0
 | N/A
 
 |===
@@ -4486,13 +5165,14 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 `link:{perfective-common}/value/index.adoc[@perfective/common]` provides functions to work with `undefined`.
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
 | `link:{mdn-js-globals}/undefined[undefined]`
 | `link:{ecma-es6}/#sec-undefined[ES6]`
 | Widely available (2015)
+| v0.10.0
 a|
 * `isDefined()`/`isUndefined()` to check for `undefined` values.
 or `isPresent()`/`isAbsent()` to check for `undefined \| null` values.
@@ -4502,171 +5182,193 @@ or `isPresent()`/`isAbsent()` to check for `undefined \| null` values.
 
 === `link:{mdn-js-globals}/unescape[unescape()]`
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
 | `link:{mdn-js-globals}/unescape[unescape()]`
 | `link:{ecma-es6}/#sec-unescape-string[ES6]`
 | *Deprecated*
+| v0.10.0
 | *Prohibited* as deprecated.
 
 |===
 
 === `link:{mdn-js-globals}/URIError[URIError]`
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/URIError/URIError[URIError()]`
 | `link:{ecma-es6}/#sec-native-error-types-used-in-this-standard-urierror[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 |===
 
 === `link:{mdn-js-globals}/WeakMap[WeakMap]`
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/WeakMap/WeakMap[WeakMap()]`
 | `link:{ecma-es6}/#sec-weakmap-constructor[ES6]`
 | Widely available (2015)
+| v0.12.0
 | *TBD*
 
-4+| *Methods*
+5+| *Methods*
 
 | `link:{mdn-js-globals}/WeakMap/delete[delete()]`
 | `link:{ecma-es6}/#sec-weakmap.prototype.delete[ES6]`
 | Widely available (2015)
+| v0.12.0
 | *TBD*
 
 | `link:{mdn-js-globals}/WeakMap/get[get()]`
 | `link:{ecma-es6}/#sec-weakmap.prototype.get[ES6]`
 | Widely available (2015)
+| v0.12.0
 | *TBD*
 
 | `link:{mdn-js-globals}/WeakMap/getOrInsert[getOrInsert()]`
 | `link:{ecma-es2026}/#sec-weakmap.prototype.getorinsert[ES2026]`
 | Newly available (2026)
+| v26.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/WeakMap/getOrInsertComputed[getOrInsertComputed()]`
 | `link:{ecma-es2026}/#sec-weakmap.prototype.getorinsertcomputed[ES2026]`
 | Newly available (2026)
+| v26.0.0
 | *TBD*
 
 | `link:{mdn-js-globals}/WeakMap/has[has()]`
 | `link:{ecma-es6}/#sec-weakmap.prototype.has[ES6]`
 | Widely available (2015)
+| v0.12.0
 | *TBD*
 
 | `link:{mdn-js-globals}/WeakMap/set[set()]`
 | `link:{ecma-es6}/#sec-weakmap.prototype.set[ES6]`
 | Widely available (2015)
+| v0.12.0
 | *TBD*
 
 |===
 
 === `link:{mdn-js-globals}/WeakRef[WeakRef]`
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/WeakRef/WeakRef[WeakRef()]`
 | `link:{ecma-es2021}/#sec-weak-ref-constructor[ES2021]`
 | Widely available (2021)
+| v14.6.0
 | *TBD*
 
-4+| *Methods*
+5+| *Methods*
 
 | `link:{mdn-js-globals}/WeakRef/deref[deref()]`
 | `link:{ecma-es2021}/#sec-weak-ref.prototype.deref[ES2021]`
 | Widely available (2021)
+| v14.6.0
 | *TBD*
 
 |===
 
 === `link:{mdn-js-globals}/WeakSet[WeakSet]`
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
-| JavaScript | ECMA | Browser availability | Perfective
+| JavaScript | ECMA | Browser availability | Node.js availability | Perfective
 
-4+| *Constructor*
+5+| *Constructor*
 
 | `link:{mdn-js-globals}/WeakSet/WeakSet[WeakSet()]`
 | `link:{ecma-es6}/#sec-weakset-constructor[ES6]`
 | Widely available (2015)
+| v0.12.0
 | *TBD*
 
-4+| *Methods*
+5+| *Methods*
 
 | `link:{mdn-js-globals}/WeakSet/add[add()]`
 | `link:{ecma-es6}/#sec-weakset.prototype.add[ES6]`
 | Widely available (2015)
+| v0.12.0
 | *TBD*
 
 | `link:{mdn-js-globals}/WeakSet/delete[delete()]`
 | `link:{ecma-es6}/#sec-weakset.prototype.delete[ES6]`
 | Widely available (2015)
+| v0.12.0
 | *TBD*
 
 | `link:{mdn-js-globals}/WeakSet/has[has()]`
 | `link:{ecma-es6}/#sec-weakset.prototype.has[ES6]`
 | Widely available (2015)
+| v0.12.0
 | *TBD*
 
 |===
 
 == link:{mdn-js-operators}[Expressions & operators]
 
-[cols="~,1,1,~"]
+[cols="~,1,1,1,~"]
 |===
 
 | link:{mdn-js-operators}/Addition[Addition] (`+`)
 | `link:{ecma-es6}/#sec-addition-operator-plus[ES6]`
 | Widely available (2015)
+| v0.10.0
 | link:{github-issues}/33[TODO #33]
 
 | link:{mdn-js-operators}/Addition_assignment[Addition assignment] (`+=`)
 | `link:{ecma-es6}/#sec-assignment-operators[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Discouraged* as it mutates the value (link:{github-issues}/33[TODO #33])
 
 | link:{mdn-js-operators}/Assignment[Assignment] (`=`)
 | `link:{ecma-es6}/#sec-assignment-operators[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use directly
 
 | link:{mdn-js-operators}/async_function[async function expression]
 | `link:{ecma-es2017}/#sec-async-function-definitions[ES2017]`
 | Widely available (2017)
+| v7.6.0
 | Use directly
 
 | link:{mdn-js-operators}/async_function*[async function* expression]
 | `link:{ecma-es2018}/#sec-async-generator-function-definitions[ES2018]`
 | Widely available (2020)
+| v10.0.0
 | Use directly
 
 | link:{mdn-js-operators}/await[await]
 | `link:{ecma-es2017}/#sec-async-function-definitions[ES2017]`
 | Widely available (2017)
+| v7.6.0
 | *Discouraged*. Prefer `Promise` chaining.
 
 | link:{mdn-js-operators}/Bitwise_AND[Bitwise AND] (`&`)
 | `link:{ecma-es6}/#sec-binary-bitwise-operators[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Discouraged* as a bitwise operator.
 
 Use link:{perfective-common}/number/index.adoc#bitmasks[Bitmasks]
@@ -4675,11 +5377,13 @@ from `@perfective/common/number` for bitmask manipulations.
 | link:{mdn-js-operators}/Bitwise_AND_assignment[Bitwise AND assignment] (`&=`)
 | `link:{ecma-es6}/#sec-assignment-operators[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Discouraged* as a bitwise operator and as it mutates the value.
 
 | link:{mdn-js-operators}/Bitwise_NOT[Bitwise NOT] (`~`)
 | `link:{ecma-es6}/#sec-bitwise-not-operator[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Discouraged* as a bitwise operator.
 
 Use link:{perfective-common}/number/index.adoc#bitmasks[Bitmasks]
@@ -4688,6 +5392,7 @@ from `@perfective/common/number` for bitmask manipulations.
 | link:{mdn-js-operators}/Bitwise_OR[Bitwise OR] (`\|`)
 | `link:{ecma-es6}/#sec-binary-bitwise-operators[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Discouraged* as a bitwise operator.
 
 Use link:{perfective-common}/number/index.adoc#bitmasks[Bitmasks]
@@ -4696,11 +5401,13 @@ from `@perfective/common/number` for bitmask manipulations.
 | link:{mdn-js-operators}/Bitwise_OR_assignment[Bitwise OR assignment] (`\|=`)
 | `link:{ecma-es6}/#sec-assignment-operators[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Discouraged* as a bitwise operator and as it mutates the value.
 
 | link:{mdn-js-operators}/Bitwise_XOR[Bitwise XOR] (`^`)
 | `link:{ecma-es6}/#sec-binary-bitwise-operators[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Discouraged* as a bitwise operator.
 
 Use link:{perfective-common}/number/index.adoc#bitmasks[Bitmasks]
@@ -4709,21 +5416,25 @@ from `@perfective/common/number` for bitmask manipulations.
 | link:{mdn-js-operators}/Bitwise_XOR_assignment[Bitwise XOR assignment] (`^=`)
 | `link:{ecma-es6}/#sec-assignment-operators[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Discouraged* as a bitwise operator and as it mutates the value.
 
 | link:{mdn-js-operators}/class[class expression]
 | `link:{ecma-es6}/#sec-class-definitions[ES6]`
 | Widely available (2016)
+| v6.0.0
 | Use directly
 
 | link:{mdn-js-operators}/Comma_operator[Comma operator] (`,`)
 | `link:{ecma-es6}/#sec-comma-operator[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use directly
 
 | link:{mdn-js-operators}/Conditional_operator[Conditional (ternary) operator]
 | `link:{ecma-es6}/#sec-conditional-operator[ES6]`
 | Widely available (2015)
+| v0.10.0
 a|
 * Avoid in trivial functions; prefer:
 [source,typescript]
@@ -4745,36 +5456,43 @@ return b;
 | link:{mdn-js-operators}/Decrement[Decrement] (`--`)
 | `link:{ecma-es6}/#sec-postfix-decrement-operator[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Discouraged* as it mutates the value (link:{github-issues}/33[TODO #33])
 
 | link:{mdn-js-operators}/delete[delete operator]
 | `link:{ecma-es6}/#sec-delete-operator[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Discouraged* as it mutates the value.
 
 | link:{mdn-js-operators}/Destructuring[Destructuring assignment]
 | `link:{ecma-es6}/#sec-destructuring-assignment[ES6]`
 | Widely available (2016)
+| v6.0.0
 | Use directly
 
 | link:{mdn-js-operators}/Destructuring[Destructuring binding patterns]
 | `link:{ecma-es6}/#sec-destructuring-binding-patterns[ES6]`
 | Widely available (2016)
+| v6.0.0
 | Use directly
 
 | link:{mdn-js-operators}/Division[Division] (`/`)
 | `link:{ecma-es6}/#sec-multiplicative-operators[ES6]`
 | Widely available (2015)
+| v0.10.0
 | link:{github-issues}/33[TODO #33]
 
 | link:{mdn-js-operators}/Division_assignment[Division assignment] (`/=`)
 | `link:{ecma-es6}/#sec-assignment-operators[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Discouraged* as it mutates the value (link:{github-issues}/33[TODO #33]).
 
 | link:{mdn-js-operators}/Equality[Equality] (`==`)
 | `link:{ecma-es6}/#sec-equality-operators[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Disallowed*. Use the ESLint `link:{eslint-rules}/eqeqeq[eqeqeq]` rule to enforce.
 
 The loose equality has obscure behavior:
@@ -4788,26 +5506,31 @@ write an explicit `Predicate`.
 | link:{mdn-js-operators}/Exponentiation[Exponentiation] (`**`)
 | `link:{ecma-es2016}/#sec-exp-operator[ES2016]`
 | Widely available (2017)
+| v7.0.0
 | link:{github-issues}/20[TODO #20], link:{github-issues}/33[TODO #33]
 
 | link:{mdn-js-operators}/Exponentiation_assignment[Exponentiation assignment] (`**=`)
 | `link:{ecma-es2016}/#sec-assignment-operators[ES2016]`
 | Widely available (2017)
+| v7.0.0
 | *Discouraged* as it mutates the value (link:{github-issues}/33[TODO #33])
 
 | link:{mdn-js-operators}/function[Function expression]
 | `link:{ecma-es6}/#sec-function-definitions[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use directly
 
 | link:{mdn-js-operators}/function*[function* expression]
 | `link:{ecma-es6}/#sec-generator-function-definitions[ES6]`
 | Widely available (2016)
+| v4.0.0
 | Use directly
 
 | link:{mdn-js-operators}/Greater_than[Greater than] (`>`)
 | `link:{ecma-es6}/#sec-relational-operators[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `link:{perfective-common}/number/index.adoc#order[isGreaterThan()]`
 from `@perfective/common/number` to create a callback.
 
@@ -4815,37 +5538,44 @@ from `@perfective/common/number` to create a callback.
 | link:{mdn-js-operators}/Greater_than_or_equal[Greater than or equal] (`>=`)
 | `link:{ecma-es6}/#sec-relational-operators[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `link:{perfective-common}/number/index.adoc#order[isGreaterThanOrEqualTo()]`
 from `@perfective/common/number` to create a callback.
 
 | link:{mdn-js-operators}/Grouping[Grouping operator] (`()`)
 | `link:{ecma-es6}/#sec-grouping-operator[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use directly
 
 | link:{mdn-js-operators}/import.meta[import.meta]
 | `link:{ecma-es2020}/#prod-ImportMeta[ES2020]`
 | Widely available (2020)
+| v10.4.0
 | Use directly
 
 | link:{mdn-js-operators}/import[import()]
 | `link:{ecma-es2020}/#prod-ImportCall[ES2020]`
 | Widely available (2020)
+| v13.2.0
 | Use directly
 
 | link:{mdn-js-operators}/in[in operator]
 | `link:{ecma-es6}/#sec-relational-operators[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *TBD*
 
 | link:{mdn-js-operators}/Increment[Increment] (`++`)
 | `link:{ecma-es6}/#sec-postfix-increment-operator[ES6]`
 | Widely available (2015)
+| v0.10.0
 | link:{github-issues}/33[TODO #33]
 
 | link:{mdn-js-operators}/Inequality[Inequality] (`!=`)
 | `link:{ecma-es6}/#sec-equality-operators[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Disallowed*. Prefer strict inequality `!==`.
 
 Use the ESLint `link:{eslint-rules}/eqeqeq[eqeqeq]` rule to enforce.
@@ -4853,6 +5583,7 @@ Use the ESLint `link:{eslint-rules}/eqeqeq[eqeqeq]` rule to enforce.
 | link:{mdn-js-operators}/instanceof[instanceof]
 | `link:{ecma-es6}/#sec-relational-operators[ES6]`
 | Widely available (2015)
+| v0.10.0
 a|
 * `Instance`, `isInstanceOf()`, `isNotInstanceOf()`
 from `link:{perfective-common}/value/index.adoc[@perfective/common]` to create a callback.
@@ -4860,91 +5591,108 @@ from `link:{perfective-common}/value/index.adoc[@perfective/common]` to create a
 | link:{mdn-js-operators}/Left_shift[Left shift] (`<<`)
 | `link:{ecma-es6}/#sec-left-shift-operator[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Discouraged* as a bitwise operator.
 
 | link:{mdn-js-operators}/Left_shift_assignment[Left shift assignment] (`<<=`)
 | `link:{ecma-es6}/#sec-assignment-operators[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Discouraged* as a bitwise operator and as it mutates the value.
 
 | link:{mdn-js-operators}/Less_than[Less than] (`<`)
 | `link:{ecma-es6}/#sec-relational-operators[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `link:{perfective-common}/number/index.adoc#order[isLessThan()]`
 from `@perfective/common/number` to create a callback.
 
 | link:{mdn-js-operators}/Less_than_or_equal[Less than or equal] (`<=`)
 | `link:{ecma-es6}/#sec-relational-operators[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use `link:{perfective-common}/number/index.adoc#order[isLessThanOrEqualTo()]`
 from `@perfective/common/number` to create a callback.
 
 | link:{mdn-js-operators}/Logical_AND[Logical AND] (`&&`)
 | `link:{ecma-es6}/#sec-binary-logical-operators[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Allowed*.
 Use `all()`/`neither()` for lazy evaluation and callbacks.
 
 | link:{mdn-js-operators}/Logical_AND_assignment[Logical AND assignment] (`&&=`)
 | `link:{ecma-es2021}/#sec-assignment-operators[ES2021]`
 | Widely available (2020)
+| v15.0.0
 | *Discouraged* as it mutates the value.
 
 | link:{mdn-js-operators}/Logical_NOT[Logical NOT] (`!`)
 | `link:{ecma-es6}/#sec-logical-not-operator[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Allowed*.
 Use `not()` for lazy evaluation and callbacks.
 
 | link:{mdn-js-operators}/Logical_NOT#double_not_!![Double NOT] (`!!`)
 | `link:{ecma-es6}/#sec-logical-not-operator[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Disallowed*. Use the `isTruthy()` /`isFalsy()` predicates.
 
 | link:{mdn-js-operators}/Logical_OR[Logical OR] (`\|\|`)
 | `link:{ecma-es6}/#sec-binary-logical-operators[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Allowed*.
 Use `either()` for lazy evaluation and callbacks.
 
 | link:{mdn-js-operators}/Logical_OR_assignment[Logical OR assignment] (`\|\|=`)
 | `link:{ecma-es2021}/#sec-assignment-operators[ES2021]`
 | Widely available (2020)
+| v15.0.0
 | *Discouraged* as it mutates the value.
 
 | link:{mdn-js-operators}/Multiplication[Multiplication] (`*`)
 | `link:{ecma-es6}/#sec-multiplicative-operators[ES6]`
 | Widely available (2015)
+| v0.10.0
 | link:{github-issues}/33[TODO #33]
 
 | link:{mdn-js-operators}/Multiplication_assignment[Multiplication assignment] (`*=`)
 | `link:{ecma-es6}/#sec-assignment-operators[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Discouraged* as it mutates the value (see link:{github-issues}/33[TODO #33]).
 
 | link:{mdn-js-operators}/new[new operator]
 | `link:{ecma-es6}/#sec-new-operator[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use directly.
 
 | link:{mdn-js-operators}/new.target[new.target]
 | `link:{ecma-es6}/#sec-meta-properties[ES6]`
 | Widely available (2017)
+| v5.0.0
 | Use directly.
 
 | link:{mdn-js-operators}/null[null]
 | `link:{ecma-es6}/#sec-null-value[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use directly.
 
 | link:{mdn-js-operators}/Nullish_coalescing_assignment[Nullish coalescing assignment] (`??=`)
 | `link:{ecma-es2021}/#sec-assignment-operators[ES2021]`
 | Widely available (2020)
+| v15.0.0
 | *Discouraged* as it mutates the value.
 
 | link:{mdn-js-operators}/Nullish_coalescing[Nullish coalescing operator] (`??`)
 | `link:{ecma-es2020}/#prod-CoalesceExpression[ES2020]`
 | Widely available (2020)
+| v14.0.0
 a| *Discouraged*. Prefer `Maybe` chaining:
 
 [source,typescript]
@@ -4956,16 +5704,19 @@ maybe(x).or(y)
 | link:{mdn-js-operators}/Object_initializer[Object initializer]
 | `link:{ecma-es6}/#sec-object-initializer[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use directly.
 
 | link:{mdn-js-operators}/Operator_precedence[Operator precedence]
 | `ES6`
+| N/A
 | N/A
 | Use directly.
 
 | link:{mdn-js-operators}/Optional_chaining[Optional chaining] (`?.`)
 | `link:{ecma-es2020}/#prod-OptionalExpression[ES2020]`
 | Widely available (2020)
+| v14.0.0
 a| *Discouraged*. Prefer `Maybe` chaining:
 
 [source,typescript]
@@ -4976,6 +5727,7 @@ maybe(x).pick('y')
 | link:{mdn-js-operators}/Property_accessors[Property accessors]
 | `link:{ecma-es6}/#sec-property-accessors[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use directly.
 
 Use `link:{perfective-common}/object/index.adoc[property()]`
@@ -4984,61 +5736,73 @@ from `@perfective/common/object` to create a callback.
 | link:{mdn-js-operators}/Remainder[Remainder] (`%`)
 | `link:{ecma-es6}/#sec-multiplicative-operators[ES6]`
 | Widely available (2015)
+| v0.10.0
 | link:{github-issues}/33[TODO #33]
 
 | link:{mdn-js-operators}/Remainder_assignment[Remainder assignment] (`%=`)
 | `link:{ecma-es6}/#sec-assignment-operators[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Discouraged* as it mutates the value (link:{github-issues}/33[TODO #33])
 
 | link:{mdn-js-operators}/Right_shift[Right shift] (`>>`)
 | `link:{ecma-es6}/#sec-signed-right-shift-operator[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Discouraged* as a bitwise operator.
 
 | link:{mdn-js-operators}/Right_shift_assignment[Right shift assignment] (`>>=`)
 | `link:{ecma-es6}/#sec-assignment-operators[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Discouraged* as a bitwise operator and as it mutates the value.
 
 | link:{mdn-js-operators}/Spread_syntax[Spread syntax]
 | `ES6`
 | Widely available (2015)
+| v5.0.0
 | Use directly
 
 | link:{mdn-js-operators}/Strict_equality[Strict equality] (`===`)
 | `link:{ecma-es6}/#sec-equality-operators[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Allowed*. Use `is()` for lazy evaluation and callbacks.
 
 | link:{mdn-js-operators}/Strict_inequality[Strict inequality] (`!==`)
 | `link:{ecma-es6}/#sec-equality-operators[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Allowed*. Use `isNot()` for lazy evaluation and callbacks.
 
 | link:{mdn-js-operators}/Subtraction[Subtraction] (`-`)
 | `link:{ecma-es6}/#sec-subtraction-operator-minus[ES6]`
 | Widely available (2015)
+| v0.10.0
 | link:{github-issues}/33[TODO #33]
 
 | link:{mdn-js-operators}/Subtraction_assignment[Subtraction assignment] (`-=`)
 | `link:{ecma-es6}/#sec-assignment-operators[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Discouraged* as it mutates the value (link:{github-issues}/33[TODO #33])
 
 | link:{mdn-js-operators}/super[super]
 | `link:{ecma-es6}/#sec-super-keyword[ES6]`
 | Widely available (2016)
+| v6.0.0
 | Use directly
 
 | link:{mdn-js-operators}/this[this]
 | `link:{ecma-es6}/#sec-this-keyword[ES6]`
 | Widely available (2015)
+| v0.10.0
 | Use directly
 
 | link:{mdn-js-operators}/typeof[typeof]
 | `link:{ecma-es6}/#sec-typeof-operator[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Allowed*.
 
 Use `isTypeOf()`/`isNotTypeOf()`
@@ -5047,6 +5811,7 @@ from `link:{perfective-common}/value/index.adoc#ecma-and-typescript-types[@perfe
 | link:{mdn-js-operators}/Unary_negation[Unary negation] (`-`)
 | `link:{ecma-es6}/#sec-unary-minus-operator[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Allowed*.
 
 Use `negative()` from `link:{perfective-common}/number/index.adoc[@perfective/common/number]` as a callback.
@@ -5054,6 +5819,7 @@ Use `negative()` from `link:{perfective-common}/number/index.adoc[@perfective/co
 | link:{mdn-js-operators}/Unary_plus[Unary plus] (`+`)
 | `link:{ecma-es6}/#sec-unary-plus-operator[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Disallowed*.
 
 Use `decimal()` from `link:{perfective-common}/number/index.adoc[@perfective/common/number]` for explicit conversion.
@@ -5061,16 +5827,19 @@ Use `decimal()` from `link:{perfective-common}/number/index.adoc[@perfective/com
 | link:{mdn-js-operators}/Unsigned_right_shift[Unsigned right shift] (`>>>`)
 | `link:{ecma-es6}/#sec-unsigned-right-shift-operator[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Discouraged* as a bitwise operator.
 
 | link:{mdn-js-operators}/Unsigned_right_shift_assignment[Unsigned right shift assignment] (`>>>=`)
 | `link:{ecma-es6}/#sec-assignment-operators[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Discouraged* as a bitwise operator and as it mutates the value.
 
 | link:{mdn-js-operators}/void[void operator]
 | `link:{ecma-es6}/#sec-void-operator[ES6]`
 | Widely available (2015)
+| v0.10.0
 | *Discouraged*.
 
 Use `voidable()` from `link:{perfective-common}/value/index.adoc#handling-void[@perfective/common]` for custom handling.
@@ -5078,11 +5847,13 @@ Use `voidable()` from `link:{perfective-common}/value/index.adoc#handling-void[@
 | link:{mdn-js-operators}/yield[yield]
 | `link:{ecma-es6}/#sec-generator-function-definitions[ES6]`
 | Widely available (2016)
+| v4.0.0
 | Use directly
 
 | link:{mdn-js-operators}/yield*[yield*]
 | `link:{ecma-es6}/#sec-generator-function-definitions-runtime-semantics-evaluation[ES6]`
 | Widely available (2016)
+| v4.0.0
 | Use directly
 
 |===

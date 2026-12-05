@@ -1,7 +1,7 @@
 import { Predicate } from '../../boolean/predicate/predicate';
 
 /**
- * A callback that can be passed into `Array.prototype.filter()` method.
+ * A callback that can be passed into the `Array.prototype.filter()` method.
  *
  * @see https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/filter
  *

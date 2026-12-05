@@ -2,6 +2,11 @@ import { Predicate } from '../../boolean/predicate/predicate';
 import { Unary, UnaryVoid } from '../../function/function/unary';
 import { isDefined } from '../../value/value';
 
+/**
+ * An index of an element, or `-1` if the element is not found.
+ *
+ * @since v0.8.1
+ */
 // eslint-disable-next-line @typescript-eslint/no-redundant-type-constituents -- -1 is an error code
 export type NumberOrErrorCode = number | -1;
 
@@ -15,8 +20,8 @@ export function concat<T>(...arrays: ConcatArray<T>[]): Unary<T[], T[]> {
 }
 
 /**
- * Creates a callback that shallow copies elements within a given `start` to `end` range
- * starting from the `target` index.
+ * Creates a callback that shallow copies (in-place) elements of the input `array`
+ * within a given `start` to `end` range to the `target` index.
  *
  * @since v0.2.0
  */
@@ -53,7 +58,7 @@ export function fill<T>(value: T, start?: number, end?: number): Unary<T[], T[]>
 }
 
 /**
- * Creates a callback that returns an array with element the input `array` that satisfy a given `condition`.
+ * Creates a callback that returns an array with the elements of the input `array` that satisfy a given `condition`.
  *
  * @since v0.2.0
  */
@@ -136,7 +141,8 @@ export function keys(array: unknown[]): IterableIterator<number> {
 }
 
 /**
- * Creates a callback that returns the last index of a given `value` in the input array;
+ * Creates a callback that returns the last index of a given `value` in the input array
+ * (optionally, searching backwards `from` a given index);
  * or returns `-1` if the `value` is not present.
  *
  * TODO(https://github.com/perfective/ts.common/issues/29): Return undefined instead of -1.
@@ -220,7 +226,7 @@ export function reduceTo<T>(reducer: Reducer<T, T>): Unary<T[], T> {
 
 /**
  * Creates a callback that reduces the input array with a given `reducer` callback using a given `initial` value
- * starting  from the end of the array.
+ * starting from the end of the array.
  *
  * @since v0.2.0
  */
@@ -230,7 +236,7 @@ export function reduceRight<T, V>(reducer: Reducer<T, V>, initial: V): Unary<T[]
 
 /**
  * Creates a callback that reduces the input array with a given `reducer` callback without an initial value
- * starting from te end of the array.
+ * starting from the end of the array.
  * If the input array is empty, the callback throws a {@link TypeError}.
  *
  * @since v0.2.0
@@ -249,7 +255,9 @@ export function reverse<T>(array: T[]): T[] {
 }
 
 /**
- * Removes the first element of a given `array` and it.
+ * Removes the first element of a given `array` and returns it.
+ *
+ * Returns `undefined` if the array is empty.
  *
  * @since v0.2.0
  */
@@ -282,7 +290,7 @@ export function some<T>(condition: Predicate<T>): Predicate<T[]> {
  *
  * The function should return:
  * - negative number, if `a` is less than `b`;
- * - positive number, if` a` is greater than `b`;
+ * - positive number, if `a` is greater than `b`;
  * - zero or `NaN`, if `a` equals `b`.
  *
  * @see https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort
@@ -302,7 +310,7 @@ export function sort<T>(order?: Compare<T>): Unary<T[], T[]> {
 
 /**
  * Creates a callback that removes (in-place) `count` number of elements of the input array from a given `start` index
- * and returns the array.
+ * and returns an array of the removed elements.
  *
  * @since v0.2.0
  */
@@ -315,7 +323,7 @@ export function splice<T>(start: number, count?: number): Unary<T[], T[]> {
 
 /**
  * Creates a callback that replaces (in-place) `count` number of elements of the input array from a given `start` index
- * with given `elements` and returns the array.
+ * with given `elements` and returns an array of the removed elements.
  *
  * @since v0.2.0
  */

@@ -2,7 +2,7 @@
 :mdn-js-globals: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects
 
 The `@perfective/common/array` package provides functions for the standard JS
-`link:{mdn-js-globals}/Array[Array]` class:
+`link:{mdn-js-globals}/Array[Array]` class.
 
 == Constructors
 
@@ -28,6 +28,8 @@ The `@perfective/common/array` package provides functions for the standard JS
 * `replicated<T>(count: number): Unary<T, T[]>`
 — creates a callback that replicates the input `value` a given `count` of times.
 +
+Both throw a `RangeError` when a given `count` is negative or is not an integer.
++
 * `reversed<T>(array: T[]): T[]`
 — creates a shallow copy of a given `array` with elements in reversed order.
 +
@@ -46,26 +48,26 @@ If a given `value` is an array, returns the original `value`.
 
 == Type guards
 
-* `isArray<T, V = unknown>(value: T[] | V): value is T[]`
+* `isArray<T>(value: unknown): value is T[]`
 — returns `true` if a given `value` is an array.
 Otherwise, returns `false`.
 +
-* `isNotArray<T, V = unknown>(value: T[] | V): value is V`
+* `isNotArray<V = unknown>(value: unknown[] | V): value is V`
 — returns `true` if a given `value` is not an array.
 Otherwise, returns `false`.
 
 
 == Predicates
 
-* `isEmpty<T>(value: T[]): boolean`
+* `isEmpty(array: unknown[]): boolean`
 — returns `true` if a given `array` is empty.
 Otherwise, returns `false`.
 +
-* `isNotEmpty<T>(value: T[]): boolean`
+* `isNotEmpty(array: unknown[]): boolean`
 — returns `true` if a given `array` is not empty.
 Otherwise, returns `false`.
 +
-* `includes<T>(search: T, from?: number): Predicate<T[]>`
+* `includes<T>(value: T, from?: number): Predicate<T[]>`
 — creates a callback that returns `true` if a given `value` is included in the input array
 (optionally, starting `from` a given index).
 +
@@ -86,8 +88,8 @@ that satisfies a given `condition`.
 * `entries<T>(array: T[]): IterableIterator<[number, T]>`
 — returns a new array iterator that contains the key/value pairs for each index of a given array.
 +
-* `keys<T>(array: T[]): IterableIterator<number>`
-— returns a new array iterator that contains the keys of each index in the array.
+* `keys(array: unknown[]): IterableIterator<number>`
+— returns a new array iterator that contains the keys of each index in a given `array`.
 +
 * `values<T>(array: T[]): IterableIterator<T>`
 — returns a new array iterator that iterates the value of each item in a given `array`.
@@ -95,10 +97,11 @@ that satisfies a given `condition`.
 
 == Filter
 
-`Filter<T, S extends T>` — a callback that can be passed into the `Array.prototype.filter()` method.
+`type Filter<T, S extends T> = (value: T, index: number, array: T[]) => value is S`
+— a callback that can be passed into the `Array.prototype.filter()` method.
 
 * `filter<T>(condition: Predicate<T>): Unary<T[], T[]>`
-— creates a callback that returns an array with element the input `array` that satisfy a given `condition`.
+— creates a callback that returns an array with the elements of the input `array` that satisfy a given `condition`.
 +
 * `by<T, K extends keyof T>(property: K, condition: Predicate<T[K]>): Filter<T, T>`
 — creates a filter callback that returns `true`
@@ -115,29 +118,37 @@ Otherwise, returns `false`.
 
 == Map
 
-`Map<T, U>` — a callback that can be passed into the `Array.prototype.map()` method.
+`type Map<T, U> = (value: T, index: number, array: T[]) => U`
+— a callback that can be passed into the `Array.prototype.map()` method.
 
 * `map<T, V>(callback: Unary<T, V>): Unary<T[], V[]>`
 — creates a callback that returns an array of results of a given `callback` applied to each element of the input array.
 
 == Reduce
 
-`Reduce<T, V>` — a callback that can passed into
+* `type Reduce<T, V> = (result: V, element: T, index: number, array: T[]) => V`
+— a callback that can be passed into
 the `Array.prototype.reduce()` and `Array.prototype.reduceRight()` methods.
+* `type Reducer<T, V> = (result: V, element: T, index: number) => V`
+— a reduce callback (without the `array` argument)
+that can be passed into the `Array.prototype.reduce()` method.
+
 
 * `reduce<T, V>(reducer: Reducer<T, V>, initial: V): Unary<T[], V>`
 — creates a callback that reduces the input array with a given `reducer` callback using a given `initial` value.
 +
 * `reduceTo<T>(reducer: Reducer<T, T>): Unary<T[], T>`
 — creates a callback that reduces the input array with a given `reducer` callback without an initial value.
+If the input array is empty, the callback throws a `TypeError`.
 +
 * `reduceRight<T, V>(reducer: Reducer<T, V>, initial: V): Unary<T[], V>`
 — creates a callback that reduces the input array with a given `reducer` callback using a given `initial` value
-starting  from the end of the array.
+starting from the end of the array.
 +
 * `reduceRightTo<T>(reducer: Reducer<T, T>): Unary<T[], T>`
 — creates a callback that reduces the input array with a given `reducer` callback without an initial value
-starting from te end of the array.
+starting from the end of the array.
+If the input array is empty, the callback throws a `TypeError`.
 +
 * `join<T>(separator: string = ','): Unary<T[], string>`
 — creates a callback that returns a string concatenated from elements of the input `array` with a given `separator`.
@@ -145,7 +156,8 @@ starting from te end of the array.
 
 == Sort
 
-`Compare<T> = (a: T, b: T) => number` — a function that defines the sort order
+`type Compare<T> = (a: T, b: T) => number`
+— a function that defines the sort order
 and can be passed into the `Array.prototype.sort()` method.
 
 * `sort<T>(order?: Compare<T>): Unary<T[], T[]>`
@@ -153,17 +165,22 @@ and can be passed into the `Array.prototype.sort()` method.
 
 == Element
 
-`type Element<A> = A extends readonly (infer T)[] ? T : undefined`
+* `type Element<A> = A extends readonly (infer T)[] ? T : undefined`
 — infers the element type of a given array `A`.
+If type `A` is not an array, falls back to `undefined`.
+* `type NumberOrErrorCode = number | -1`
+— an index of an element, or `-1` if the element is not found.
 
 * `head<T>(array: T[]): T | undefined`
 — returns the first element of a given `array`.
+If the `array` is empty, returns `undefined`.
 +
 * `tail<T>(array: T[]): T[]`
 — returns a sub-array of a given `array`, without the first element.
 +
 * `end<T>(array: T[]): T | undefined`
 — returns the last element of a given `array`.
+If the `array` is empty, returns `undefined`.
 +
 * `init<T>(array: T[]): T[]`
 — returns a sub-array of a given `array`, without the last element.
@@ -186,23 +203,25 @@ Returns `undefined` if the array is empty.
 — creates a callback that adds the input `elements` to the end of a given `array` and returns its new length.
 +
 * `shift<T>(array: T[]): T | undefined`
-— removes the first element of a given `array` and it.
+— removes the first element of a given `array` and returns it.
+Returns `undefined` if the array is empty.
 +
 * `unshift<T>(...elements: T[]): Unary<T[], number>`
 — creates a callback that adds given `elements` to the beginning of the input array and returns its new length.
 +
-* `findIndex<T>(condition: Predicate<T>): Unary<T[], number | -1>`
+* `findIndex<T>(condition: Predicate<T>): Unary<T[], NumberOrErrorCode>`
 — creates a callback that returns the index of the first element of the input `array`
 that satisfies a given `condition`;
 or returns `-1` if no elements satisfy the `condition`.
 +
-* `indexOf<T>(search: T, from?: number): Unary<T[], number | -1>`
+* `indexOf<T>(value: T, from?: number): Unary<T[], NumberOrErrorCode>`
 — creates a callback that returns the first index of a given `value` in the input array
 (optionally, starting `from` a given index);
 or returns `-1` if the `value` is not present.
 +
-* `lastIndexOf<T>(search: T, from?: number): Unary<T[], number | -1>`
-— creates a callback that returns the last index of a given `value` in the input array;
+* `lastIndexOf<T>(value: T, from?: number): Unary<T[], NumberOrErrorCode>`
+— creates a callback that returns the last index of a given `value` in the input array
+(optionally, searching backwards `from` a given index);
 or returns `-1` if the `value` is not present.
 +
 * `first<T>(count: number = 1): Unary<T[], T[]>`
@@ -232,16 +251,16 @@ the input array element at a given `index`.
 * `remove<T>(index: number): Unary<T[], T[]>`
 — creates a callback that returns a shallow copy of the input `array` without an element at a given `index`.
 +
-* `concat<T>(...items: ConcatArray<T>[]): Unary<T[], T[]>`
-— creates a callback that merges given `items` to the input `array`.
+* `concat<T>(...arrays: ConcatArray<T>[]): Unary<T[], T[]>`
+— creates a callback that merges given `arrays` to the input `array`.
 +
 * `slice<T>(start?: number, end?: number): Unary<T[], T[]>`
 — creates a callback that returns an array of elements between given `start` and `end` (exclusive) indices
 of the input array.
 +
 * `copyWithin<T>(target: number, start: number = 0, end?: number): Unary<T[], T[]>`
-— creates a callback that shallow copies elements within a given `start` to `end` range
-starting from the `target` index.
+— creates a callback that shallow copies (in-place) elements of the input `array`
+within a given `start` to `end` range to the `target` index.
 +
 * `fill<T>(value: T, start?: number, end?: number): Unary<T[], T[]>`
 — creates a callback that changes all elements of the input `array` within a given `start` to `end` range
@@ -250,13 +269,13 @@ to a given `value`.
 * `reverse<T>(array: T[]): T[]`
 — reverses a given `array` (in-place).
 +
-* `splice<T>(start: number, deleteCount?: number): Unary<T[], T[]>`
+* `splice<T>(start: number, count?: number): Unary<T[], T[]>`
 — creates a callback that removes (in-place) `count` number of elements of the input array from a given `start` index
-and returns the array.
+and returns an array of the removed elements.
 +
-* `spliceWith<T>(start: number, deleteCount: number, ...elements: T[]): Unary<T[], T[]>`
+* `spliceWith<T>(start: number, count: number, ...elements: T[]): Unary<T[], T[]>`
 — creates a callback that replaces (in-place) `count` number of elements of the input array from a given `start` index
-with given `elements` and returns the array.
+with given `elements` and returns an array of the removed elements.
 +
 * `forEach<T>(procedure: UnaryVoid<T>): UnaryVoid<T[]>`
 — creates a callback that executes a given `procedure` on every element of the input `array`.

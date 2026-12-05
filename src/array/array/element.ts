@@ -120,6 +120,8 @@ export function prepend<T>(element: T): Unary<T[], T[]> {
  * at a given `index`.
  *
  * TODO(https://github.com/perfective/ts.common/issues/27): Add support for an array/vararg input.
+ *
+ * @since v0.2.0
  */
 export function insert<T>(index: number, element: T): Unary<T[], T[]> {
     return (array: T[]): T[] => [

@@ -26,6 +26,6 @@ export function isEmpty(array: unknown[]): boolean {
  *
  * @since v0.2.0
  */
-export function isNotEmpty(value: unknown[]): boolean {
-    return value.length > 0;
+export function isNotEmpty(array: unknown[]): boolean {
+    return array.length > 0;
 }

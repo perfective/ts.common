@@ -828,6 +828,13 @@ The Dependency Dashboard issue is the backlog.
 `rangeStrategy: bump` changes the `devDependencies` range together with the lockfile.
 This package has no `dependencies` and no `peerDependencies`.
 `@perfective/build` updates wait for approval in the Dependency Dashboard, because they must be last.
+Renovate does not update the packages that an upstream package controls (`enabled: false`):
+the peers of `@perfective/eslint-config` (`eslint-plugin-jest`, ...) move with the `@perfective/eslint-config` update,
+and the build tools of `@perfective/build` (`jest`, `@jest/globals`, `ts-jest`, `prettier`, `typescript`, ...)
+move with the `@perfective/build` update.
+These rules also stop the vulnerability-fix PRs for those packages.
+The rules list the packages by name:
+when `@perfective/eslint-config` or `@perfective/build` adds or removes a peer, update the list in the same commit.
 Each week, Renovate also opens a lock file maintenance PR (`lockFileMaintenance`),
 titled `Refresh the lockfile`, on the `renovate/lock-file-maintenance` branch.
 This PR regenerates `package-lock.json` and is the only path for transitive dependency updates.

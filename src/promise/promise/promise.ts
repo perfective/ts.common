@@ -10,7 +10,7 @@ import { BiFold } from '../../function';
 export type Resolvable<T> = T | PromiseLike<T>;
 
 /**
- * A function that can called to resolve a {@linkcode Promise} value.
+ * A function that can be called to resolve a {@linkcode Promise} value.
  *
  * @since v0.8.0
  */
@@ -34,14 +34,14 @@ export type Reject<E extends Error = Error> = (reason?: E) => void;
 export type Executor<T, E extends Error = Error> = (resolve: Resolve<T>, reject: Reject<E>) => void;
 
 /**
- * A `onFulfilled` callback passed into the {@linkcode Promise.then} method.
+ * An `onFulfilled` callback passed into the {@linkcode Promise.then} method.
  *
  * @since v0.9.0
  */
 export type OnFulfilled<T, U = T> = (value: T) => Resolvable<U>;
 
 /**
- * A `onRejected` callback passed into the {@linkcode Promise.then} or {@linkcode Promise.catch} methods.
+ * An `onRejected` callback passed into the {@linkcode Promise.then} or {@linkcode Promise.catch} methods.
  *
  * @since v0.9.0
  */

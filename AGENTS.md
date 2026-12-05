@@ -778,10 +778,30 @@ Update the dependencies in this sequence:
 Its peer ranges (`typescript`, `jest`, `ts-jest`, `@types/jest`, `gulp`, and `prettier`) set the versions
 that its build tasks and presets support,
 and a new release can need newer versions of these tools.
-An update of one of these tools must stay in the peer range of the installed `@perfective/build`.
-If an update needs a version outside that range (npm fails with `ERESOLVE`),
-stop, and report it as **NEEDS HUMAN**: the maintainer decides if `@perfective/build` must be updated first.
-Do not use `--force` or `--legacy-peer-deps`.
+An update of one of these tools alone must stay in the peer range of the installed `@perfective/build`.
+A tool version outside that range comes with the `@perfective/build` release that supports it.
+
+A `@perfective/build` update also updates these tools:
+when a new release raises a peer range (for example, to a major version of `typescript`),
+the same change raises the range of that tool in `package.json`.
+npm cannot move a package and the peers of its old version in one resolve, so `npm install` fails with `ERESOLVE`.
+`npm install --force` is the expected way to make the lockfile for this change:
+
+1. Set the new ranges of `@perfective/build` and of each peer that it raises in `package.json`.
+2. Run `npm install --force`.
+3. Run `npm ls --all`. It must report no `invalid` package.
+   When a transitive package stays locked below a new peer range (for example, `@babel/core`),
+   run `npm update <package>`.
+4. Remove `node_modules`, and run `npm ci --ignore-scripts`, as CI does.
+   It must pass without `--force`.
+5. Run the full verification.
+   For a major version of a tool, also compare `dist/` with a build of `main`.
+
+Make one commit for this change, with the `@perfective/build` update in the subject
+and the raised peer ranges in the body.
+`--force` only gets npm past the old peer ranges while it makes the lockfile.
+The committed `package.json` and `package-lock.json` must install with plain `npm ci` and `npm install`.
+Do not use `--legacy-peer-deps`: it ignores all peer ranges, so it hides a conflict instead of resolving it.
 
 For each update:
 

@@ -83,6 +83,16 @@ and a function replacer changes the `$` patterns.
 ** `unicorn/prefer-number-is-safe-integer`: `isInteger()` uses `Number.isInteger()`.
 ** `unicorn/prefer-options-parameter`: optional positional parameters, such as in `sorted()`.
 
+== Workflows
+
+* The Claude and Dependency Review prompts in `perfective/ts.build`
+(`reusable-claude.yaml` and `reusable-dependency-review.yaml`)
+tell Claude not to use `--force` after a failed install,
+and their allow-lists have only a plain `npm install`.
+Change them in `perfective/ts.build` to allow `npm install --force` for a `@perfective/build` update
+that raises its peer ranges (see "Dependency updates" in `AGENTS.md`).
+Until then, CI reports such an update as *NEEDS HUMAN*, and the lockfile is made locally.
+
 == Version 1.0
 
 * Must target https://262.ecma-international.org/6.0/[ECMAScript 6].

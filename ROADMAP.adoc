@@ -61,33 +61,6 @@ For example, `new Date()` has a corresponding `now()` function.
 * Built-in binary and ternary functions and methods may have one or more corresponding functions
 to create callbacks with partial application of the arguments.
 
-== Lint
-
-The update to `@perfective/eslint-config` v0.35.0 turned off the rules that report problems in `src/`
-(see `eslint.config.js`).
-Turn them on one at a time, and fix the source:
-
-* Turn on the existing rules that report more problems:
-`@stylistic/no-extra-parens`, `@typescript-eslint/no-unnecessary-type-assertion`,
-`jest/no-conditional-in-test`, and `unicorn/explicit-length-check`.
-* Turn on the new rules that need only source, test, or JSDoc fixes.
-* Decide on the new rules that need a change of the public API or of the behavior of an export:
-** `unicorn/consistent-boolean-name`: parameter names, such as `predicate` in `not()`.
-** `unicorn/no-unsafe-string-replacement`: `formatted()` passes token values to `String#replace()`,
-and a function replacer changes the `$` patterns.
-** `unicorn/prefer-number-is-safe-integer`: `isInteger()` uses `Number.isInteger()`.
-** `unicorn/prefer-options-parameter`: optional positional parameters, such as in `sorted()`.
-
-== Workflows
-
-* The Claude and Dependency Review prompts in `perfective/ts.build`
-(`reusable-claude.yaml` and `reusable-dependency-review.yaml`)
-tell Claude not to use `--force` after a failed install,
-and their allow-lists have only a plain `npm install`.
-Change them in `perfective/ts.build` to allow `npm install --force` for a `@perfective/build` update
-that raises its peer ranges (see "Dependency updates" in `AGENTS.md`).
-Until then, CI reports such an update as *NEEDS HUMAN*, and the lockfile is made locally.
-
 == Roadmap verification
 
 The tables below give the first ECMAScript edition of each symbol, with a working anchor in that edition,

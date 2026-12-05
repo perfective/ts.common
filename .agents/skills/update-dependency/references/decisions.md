@@ -135,4 +135,5 @@ Do not include changes to CI, workflows, Renovate, `AGENTS.md`, `ROADMAP.adoc`, 
 
 `README.adoc`, `README.md`, and `CHANGELOG.adoc` change only in the Publish commit.
 Do not change `.github/`, `.claude/`, or `.mcp.json` in a dependency update.
-`ROADMAP.adoc`, `AGENTS.md`, and `renovate.json` can change when the update changes the process that they describe.
+`AGENTS.md` and `renovate.json` can change when the update changes the process that they describe.
+`ROADMAP.adoc` does not change in a dependency update: deferred work goes into a GitHub issue.

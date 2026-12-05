@@ -31,7 +31,7 @@ export abstract class Maybe<T> {
      * If the instance is a {@linkcode Nothing},
      * ignores the `flatMap` callback and returns itself.
      *
-     * @since 0.3.2
+     * @since v0.3.2
      */
     public abstract onto<U>(
         flatMap: (value: T) => Maybe<Present<U>>,
@@ -45,18 +45,19 @@ export abstract class Maybe<T> {
      * If the instance is a {@linkcode Nothing},
      * ignores the `map` callback and returns itself.
      *
-     * @since 0.3.2
+     * @since v0.3.2
      */
     public abstract to<U>(
         map: (value: T) => U | null | undefined,
     ): Maybe<U>;
 
     /**
-     * Applies a given `reduce` callback to the {@linkcode Just.value}.
+     * Applies a given `reduce` callback to the {@linkcode Maybe.value}
+     * (for both {@linkcode Just} and {@linkcode Nothing}).
      *
      * @returns The result of the `reduce`.
      *
-     * @since 0.9.0
+     * @since v0.9.0
      */
     public abstract into<U>(
         reduce: (value: T | null | undefined) => U
@@ -218,8 +219,31 @@ export class Just<T> extends Maybe<T> {
         }
     }
 
+    /**
+     * Applies a given `flatMap` callback to the {@linkcode Just.value}.
+     *
+     * @returns The {@linkcode Just} result of the `flatMap`.
+     *
+     * @since v0.3.2
+     */
     public onto<U>(flatMap: (value: T) => Just<Present<U>>): Just<Present<U>>;
+
+    /**
+     * Applies a given `flatMap` callback to the {@linkcode Just.value}.
+     *
+     * @returns The {@linkcode Nothing} result of the `flatMap`.
+     *
+     * @since v0.3.2
+     */
     public onto<U>(flatMap: (value: T) => Nothing<Present<U>>): Nothing<Present<U>>;
+
+    /**
+     * Applies a given `flatMap` callback to the {@linkcode Just.value}.
+     *
+     * @returns The result of the `flatMap`.
+     *
+     * @since v0.3.2
+     */
     public onto<U>(flatMap: (value: T) => Maybe<Present<U>>): Maybe<Present<U>>;
 
     /**
@@ -235,9 +259,32 @@ export class Just<T> extends Maybe<T> {
         return flatMap(this.value);
     }
 
+    /**
+     * Applies a given `map` callback to the {@linkcode Just.value}.
+     *
+     * @returns The present result of the `map` wrapped into a {@linkcode Just}.
+     *
+     * @since v0.3.2
+     */
     // Return type has to be Present<U> to exclude null or undefined from the type U
     public to<U>(map: (value: T) => Present<U>): Just<U>;
+
+    /**
+     * Applies a given `map` callback to the {@linkcode Just.value}.
+     *
+     * @returns The absent result of the `map` wrapped into a {@linkcode Nothing}.
+     *
+     * @since v0.3.2
+     */
     public to<U>(map: (value: T) => null | undefined): Nothing<U>;
+
+    /**
+     * Applies a given `map` callback to the {@linkcode Just.value}.
+     *
+     * @returns The result of the `map` wrapped into a {@linkcode Maybe}.
+     *
+     * @since v0.3.2
+     */
     public to<U>(map: (value: T) => U | null | undefined): Maybe<U>;
 
     /**
@@ -256,12 +303,18 @@ export class Just<T> extends Maybe<T> {
      *
      * @returns The result of the `reduce`.
      *
-     * @since 0.9.0
+     * @since v0.9.0
      */
     public into<U>(reduce: (value: T) => U): U {
         return reduce(this.value);
     }
 
+    /**
+     * Returns a value of a given {@linkcode Just.value} `property` wrapped into a {@linkcode Maybe}.
+     * When the `property` is required (cannot be absent), returns a {@linkcode Just}.
+     *
+     * @since v0.1.0
+     */
     public pick<K extends keyof T>(
         property: Value<K>,
     ): T[K] extends Present<T[K]> ? Just<T[K]> : Maybe<Present<T[K]>>;
@@ -382,7 +435,7 @@ export class Nothing<T> extends Maybe<T> {
     /**
      * Ignores a given `flatMap` callback and returns itself.
      *
-     * @since 0.3.2
+     * @since v0.3.2
      */
     public onto<U>(
         flatMap: (value: T) => Maybe<Present<U>>,
@@ -394,7 +447,7 @@ export class Nothing<T> extends Maybe<T> {
     /**
      * Ignores a given `map` callback and returns itself.
      *
-     * @since 0.3.2
+     * @since v0.3.2
      */
     public to<U>(map: (value: T) => U | null | undefined): Nothing<U>;
     public to<U>(): Nothing<U> {
@@ -406,7 +459,7 @@ export class Nothing<T> extends Maybe<T> {
      *
      * @returns The result of the `reduce`.
      *
-     * @since 0.9.0
+     * @since v0.9.0
      */
     public into<U>(reduce: (value: null | undefined) => U): U {
         return reduce(this.value);
@@ -677,7 +730,7 @@ export function nil<T>(): Nothing<Present<T>> {
 /**
  * Returns true if a given value is a {@linkcode Maybe}.
  *
- * @since 0.9.0
+ * @since v0.9.0
  */
 export function isMaybe<T>(value: unknown): value is Maybe<T> {
     return value instanceof Maybe;
@@ -686,7 +739,7 @@ export function isMaybe<T>(value: unknown): value is Maybe<T> {
 /**
  * Returns true if a given value is not a {@linkcode Maybe}.
  *
- * @since 0.9.0
+ * @since v0.9.0
  */
 export function isNotMaybe<T, U>(value: Maybe<T> | U): value is U {
     return !(value instanceof Maybe);
@@ -695,7 +748,7 @@ export function isNotMaybe<T, U>(value: Maybe<T> | U): value is U {
 /**
  * Returns true if a given value is a {@linkcode Just}.
  *
- * @since 0.9.0
+ * @since v0.9.0
  */
 export function isJust<T>(value: unknown): value is Just<T> {
     return value instanceof Just;
@@ -704,7 +757,7 @@ export function isJust<T>(value: unknown): value is Just<T> {
 /**
  * Returns true if a given value is not a {@linkcode Just}.
  *
- * @since 0.9.0
+ * @since v0.9.0
  */
 export function isNotJust<T, U>(value: Just<T> | U): value is U {
     return !(value instanceof Just);
@@ -713,7 +766,7 @@ export function isNotJust<T, U>(value: Just<T> | U): value is U {
 /**
  * Returns true if a given value is a {@linkcode Nothing}.
  *
- * @since 0.9.0
+ * @since v0.9.0
  */
 export function isNothing<T>(value: unknown): value is Nothing<T> {
     return value instanceof Nothing;
@@ -722,7 +775,7 @@ export function isNothing<T>(value: unknown): value is Nothing<T> {
 /**
  * Returns true if a given value is not a {@linkcode Nothing}.
  *
- * @since 0.9.0
+ * @since v0.9.0
  */
 export function isNotNothing<T, U>(value: Nothing<T> | U): value is U {
     return !(value instanceof Nothing);

@@ -33,7 +33,7 @@ export function to<T, U>(
  * Creates a function that calls the {@linkcode Maybe.into} method of the input `value`
  * with a given `reduce` callback.
  *
- * @since 0.9.0
+ * @since v0.9.0
  */
 export function into<T, U>(
     reduce: (value: T | null | undefined) => U,

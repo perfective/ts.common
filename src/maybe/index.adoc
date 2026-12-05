@@ -60,19 +60,19 @@ it allows to apply a function that handles either `T`, `null`, or `undefined` va
 [source,typescript]
 ----
 import { isNull, isUndefined } from '@perfective/common';
-import { panic } from '@perfective/common/error';
+import { throws } from '@perfective/common/error';
 import { just } from '@perfective/common/maybe';
 
 interface ApiResponse {
     username?: string | null;
 }
 
-function username(response: ApiResponse) {
+function username(response: ApiResponse): string {
     return just(response)
         .pick('username')
         .into((username: string | null | undefined) => { // <.>
             if (isUndefined(username)) {
-                return panic('Unknown username');
+                return throws('Unknown username');
             }
             if (isNull(username)) {
                 return 'anonymous';
@@ -81,7 +81,7 @@ function username(response: ApiResponse) {
         });
 }
 ----
-<.> As  `Maybe` preserves the original type,
+<.> As `Maybe` preserves the original type,
 the result of the `pick()` can be either `nothing()` or `nil()`.
 So `Maybe.into()` will have a correct value on input.
 
@@ -96,6 +96,8 @@ then the result will also be of type `Just`.
 .Difference between `Maybe`, `Just` and `Nothing` contexts.
 [source,typescript]
 ----
+import { Just, Maybe, maybe, Nothing } from '@perfective/common/maybe';
+
 function maybeDecimal(value: number | null | undefined): Maybe<string> {
     return maybe(value).to(v => v.toString(10)); // <.>
 }
@@ -113,7 +115,7 @@ So the `maybe()` function returns `Maybe<number>`
 (which is either `Just<number>` or `Nothing<number>`).
 The result of the function may also be `Just` or `Nothing`,
 because we can not be sure that the `to()` method will be called,
-even the `v => v.toString(10)` returns a `string` for any `number` input.
+even if the `v => v.toString(10)` returns a `string` for any `number` input.
 +
 <.> The argument of the `justDecimal` is always a `number`.
 The `maybe()` function returns `Just<number>`,
@@ -133,7 +135,7 @@ And the return type of the whole chain can be set to `Nothing<string>`.
 
 == Using `onto()` and `to()` methods
 
-Both `Maybe.onto()` and `Maybe.to()` methods  apply a given function
+Both `Maybe.onto()` and `Maybe.to()` methods apply a given function
 only when the value is present.
 But `onto` requires the function to return the next `Maybe` instance,
 while `to` will wrap the returned value into `Maybe`.
@@ -149,11 +151,14 @@ then you have to use `Maybe.to`.
 .For example, consider you are writing a function to parse a date.
 [source,typescript]
 ----
+import { panic } from '@perfective/common/error';
+import { just, Maybe, nothing } from '@perfective/common/maybe';
+
 function isValidDate(date: Date): boolean {
-    return date.toString() !== 'Invalid Date'; <.>
+    return date.toString() !== 'Invalid Date'; // <.>
 }
 
-function parsedDate(input: string): Maybe<Date> { <.>
+function parsedDate(input: string): Maybe<Date> { // <.>
     const date = new Date(input);
     if (isValidDate(date)) {
         return just(date);
@@ -165,24 +170,26 @@ interface BlogPost {
     createdAt: string;
 }
 
-function dbDate(input: BlogPost): Date { <.>
+function dbDate(input: BlogPost): Date { // <.>
     return just(input)
         .pick('createdAt')
         .onto(parsedDate)
         .or(panic('Invalid "Created At" Date'));
 }
 
-function jsonDate(input: BlogPost): string|null { <.>
-    return just(input)
-        .pick('createAt')
-        .onto(parsedDate)
-        .or(null);
-}
-
-function formattedCreatedAt(input: BlogPost): string { <.>
+function jsonDate(input: BlogPost): string | null { // <.>
     return just(input)
         .pick('createdAt')
         .onto(parsedDate)
+        .to(date => date.toISOString())
+        .or(null);
+}
+
+function formattedCreatedAt(input: BlogPost): string { // <.>
+    return just(input)
+        .pick('createdAt')
+        .onto(parsedDate)
+        .to(date => date.toLocaleDateString())
         .or('Unknown date');
 }
 ----
@@ -223,8 +230,8 @@ function decimal(value: number | null | undefined): string {
 maybe(null).onto(x => maybe(decimal(x))) != just(decimal(null)); // <.>
 maybe(null).to(decimal) != just(decimal(null)); // <.>
 
-maybe(null).into(x => maybe(decimal(x)) == just(decimal(null)) // <.>
-maybe(null).into(maybeFrom(decimal)) == just(decimal(null)) // <.>
+maybe(null).into(x => maybe(decimal(x))) == just(decimal(null)); // <.>
+maybe(null).into(maybeFrom(decimal)) == just(decimal(null)); // <.>
 ----
 <.> The `decimal()` function returns a default value for the absent values
 instead of returning another absent value
@@ -258,15 +265,21 @@ Since v0.9.0,
 
 === Functions
 
+* `maybe<T>(value: Present<T>): Just<T>`
+* `maybe<T>(value: null | undefined): Nothing<T>`
 * `maybe<T>(value: T | null | undefined): Maybe<T>`
 — creates an instance of `Just` when the `value` is present,
 or returns a memoized instance of `Nothing`
 with either `null` or `undefined` `value`.
-* `maybeFrom<T, U>(map: Unary<T | null | undefined, U | null | undefined>): Unary<T | null | undefined, Maybe<U>>`
+* `maybeFrom<T, U>(map: (value: T | null | undefined) => U | null | undefined): Unary<T | null | undefined, Maybe<U>>`
+— creates a function that applies a given `map` to a value
+and returns the result wrapped into a `Maybe`.
+When the `map` always returns a present value (or always an absent value),
+the function returns a `Just` (or a `Nothing`).
 * `just<T>(value: Present<T>): Just<T>`
 — creates an instance of `Just` with a given defined non-null `value`.
 A _unit_ (_return_) function for the `Maybe` monad.
-* `justFrom<T, U>(map: Unary<T | null | undefined, Present<U>>): Unary<T | null | undefined, Just<U>>`
+* `justFrom<T, U>(map: (value: T | null | undefined) => Present<U>): Unary<T | null | undefined, Just<U>>`
 — creates a function that applies a given `map` to a value
 and returns the result wrapped into a `Just`.
 * `nothing<T>(): Nothing<Present<T>>`
@@ -277,19 +290,19 @@ and returns the result wrapped into a `Just`.
 
 === Type Guards
 
-* `isMaybe<T, U>(value: Maybe<T> | U): value is Maybe<T>`
+* `isMaybe<T>(value: unknown): value is Maybe<T>`
 — returns `true` if a given value is a `Maybe`.
 ** `isNotMaybe<T, U>(value: Maybe<T> | U): value is U`
 — returns `true` if a given value is not a `Maybe`.
 +
-* `isJust<T, U>(value: Just<T> | U): value is Just<T>`
+* `isJust<T>(value: unknown): value is Just<T>`
 — returns `true` if a given value is a `Just`.
 ** `isNotJust<T, U>(value: Just<T> | U): value is U`
 — returns `true` if a given value is not a `Just`.
 +
-* `isNothing<T, U>(value: Nothing<T> | U): value is Nothing<T>`
-— returns `true` if a given value is a `Nothing`
-+ `isNotNothing<T, U>(value: Nothing<T> | U): value is U`
+* `isNothing<T>(value: unknown): value is Nothing<T>`
+— returns `true` if a given value is a `Nothing`.
+** `isNotNothing<T, U>(value: Nothing<T> | U): value is U`
 — returns `true` if a given value is not a `Nothing`.
 
 
@@ -297,9 +310,9 @@ and returns the result wrapped into a `Just`.
 
 * `Maybe.onto<U>(flatMap: (value: T) => Maybe<Present<U>>): Maybe<Present<U>>`
 ** for a `Just`, applies a given `flatMap` callback to the `Just.value` and returns the result;
-** for a `Nothing`, ignore the `flatMap` callback and returns the same `Nothing`.
+** for a `Nothing`, ignores the `flatMap` callback and returns the same `Nothing`.
 
-[INFO]
+[NOTE]
 ====
 This method is similar to the `mergeMap`/`switchMap` operator in `rxjs`
 and the `flatMap` method in `java.util.Optional`.
@@ -316,7 +329,7 @@ and the `flatMap` method in `java.util.Optional`.
 [source,typescript]
 ----
 import { Maybe, maybe } from '@perfective/common/maybe';
-import { lowercase } from '@perfective/common/string';
+import { lowerCase } from '@perfective/common/string';
 
 interface Name {
     first: string;
@@ -335,12 +348,12 @@ function usernameOutput(user?: User): Maybe<string> {
     return maybe(user)
         .pick('name')
         .to(nameOutput)
-        .to(lowercase);
+        .to(lowerCase);
 }
 ----
-<.> The `to` method wraps the result into `maybe`.
+<.> The `to` method wraps the result into a `Maybe`.
 
-[INFO]
+[NOTE]
 ====
 This method is similar to the `map` operator in `rxjs`
 and the `map` method in `java.util.Optional`.
@@ -366,20 +379,26 @@ the `Maybe.into()` method is called even if the `Maybe.value` is present.
 .Using `Maybe.into()`
 [source,typescript]
 ----
-import { Maybe, maybe } from '@perfective/common/maybe';
 import { isPresent } from '@perfective/common';
+import { Maybe } from '@perfective/common/maybe';
 
-function usernameRequest(userId: number | null | undefined): Promise<string> {
+interface UserResponse {
+    username: string;
+}
+
+declare function fetchUser(userId: number): Promise<UserResponse>;
+
+function userRequest(userId: number | null | undefined): Promise<UserResponse> {
     if (isPresent(userId)) {
-        return Promise.resolve({ userId });
+        return fetchUser(userId);
     }
-    return Promise.reject("UserId is missing");
+    return Promise.reject(new Error('UserId is missing'));
 }
 
 function username(userId: Maybe<number>): Promise<string> {
-    return userId.into(usernameRequest) // === usernameRequest(userId.value)
+    return userId.into(userRequest) // === userRequest(userId.value)
         .then(response => response.username) // <.>
-        .catch(() => "Unknown");
+        .catch(() => 'Unknown');
 }
 ----
 <.> While passing the `Maybe.value` directly into the function is possible,
@@ -407,7 +426,7 @@ but does not generate excessive JS code for each `null` and `undefined` check in
 [source,typescript]
 ----
 import { panic } from '@perfective/common/error';
-import { maybe } from '@perfective/common/maybe';
+import { just, maybe } from '@perfective/common/maybe';
 
 interface Name {
     first?: string;
@@ -434,7 +453,7 @@ the result is `Just<U>` (where `U` is the type of that property).
 Hence, starting a `maybe`-chain with `Just` is strongly recommended
 if the value is already present.
 
-[INFO]
+[NOTE]
 ====
 This method is similar to the `pluck` operator in `rxjs`.
 ====
@@ -450,7 +469,7 @@ returns the same `Just`, otherwise returns `Nothing`.
 .Using `Maybe.that()` to filter out a value
 [source,typescript]
 ----
-import { isNot } from '@perfective/common/function';
+import { isNot } from '@perfective/common/boolean';
 import { Maybe, just } from '@perfective/common/maybe';
 
 function quotient(dividend: number, divisor: number): Maybe<number> {
@@ -459,9 +478,9 @@ function quotient(dividend: number, divisor: number): Maybe<number> {
         .to(divisor => dividend / divisor);
 }
 ----
-<.> Returns `Nothing`, so `to()` will not be running its function.
+<.> When the `divisor` is `0`, returns `Nothing`, so `to()` does not run its function.
 
-[INFO]
+[NOTE]
 ====
 This method is similar to the `filter` operator in `rxjs`
 and the `filter` method in `java.util.Optional`.
@@ -477,8 +496,7 @@ returns the same `Just` with a narrowed-down (differentiated) type.
 ** for a `Nothing`, ignores the `filter` and returns itself.
 
 
-`Maybe.which()` is a filter method that requires passing a
-
+`Maybe.which()` is a filter method that requires passing a type guard.
 It narrows down the result type based on the type guard.
 
 .Using `Maybe.which()` to filter out values with absent properties.
@@ -502,18 +520,18 @@ function nameOutput(name: Name): string {
     return `${name.first} ${name.last}`;
 }
 
-function usernameOutput(user: User): Maybe<string> {
+function usernameOutput(user: Username): Maybe<string> {
     return just(user)
         .which(hasDefinedProperty('first', 'last')) // <.>
         .to(nameOutput); // <.>
 }
 ----
-<.> A broader `hasPresentProperty('first', 'last')` can also be used.
+<.> A broader `hasPresentProperty('first', 'last')` can also be used
 to guarantee that these properties' values are not `null` too.
-But it is not required by the TS compiler `strictNullCheck`,
+But it is not required by the TS compiler `strictNullChecks`,
 as these properties are _optional_, not _nullable_.
 <.> `Name` type requires both `first` and `last` properties to be defined and not null,
-so  without the `which` filter (with TS `strictNullChecks` enabled),
+so without the `which` filter (with TS `strictNullChecks` enabled),
 this code will not compile.
 
 
@@ -533,12 +551,12 @@ instead of passing a nullary function into the `Maybe.that()`.
 .Using `Maybe.when()` to filter out values based on a global condition.
 [source,typescript]
 ----
-import { just } from '@perfective/common/maybe';
+import { just, Maybe } from '@perfective/common/maybe';
 
 function tokenLogOutput(token: string, isLog: boolean): Maybe<string> {
     return just(token)
         .when(isLog) // <.>
-        .to(token => '***');
+        .to(() => '***');
 }
 ----
 <.> You can use `when(() => isLog)`
@@ -547,9 +565,11 @@ if you only want to run the computation when the value is present.
 
 === `Maybe.otherwise()`
 
+* `Maybe.otherwise(fallback: Value<T>): Just<T>`
 * `Maybe.otherwise(fallback: Value<T | null | undefined>): Maybe<T>`
 ** for a `Just`, ignores a given `fallback` value and returns itself.
-** for a `Nothing`, returns a given `fallback` wrapped into a `Maybe`.
+** for a `Nothing`, returns a given `fallback` wrapped into a `Maybe`
+(or into a `Just`, if the `fallback` is present).
 
 `Maybe.otherwise(fallback)` method allows passing a fallback value or throwing an error
 if the value is _absent_.
@@ -557,11 +577,11 @@ if the value is _absent_.
 .Using `Maybe.otherwise()` to continue the chain after the fallback.
 [source,typescript]
 ----
+import { isNot } from '@perfective/common/boolean';
 import { panic } from '@perfective/common/error';
-import { isNot } from '@perfective/common/function';
-import { maybe } from '@perfective/common/maybe';
+import { Just, maybe } from '@perfective/common/maybe';
 
-function range(min?: number, max?: number): number {
+function range(min?: number, max?: number): Just<number> {
     return maybe(min)
         .otherwise(max) // <.>
         .that(isNot(0))
@@ -573,6 +593,9 @@ function range(min?: number, max?: number): number {
 
 === `Maybe.or()`
 
+* `Maybe.or(fallback: Value<T>): T`
+* `Maybe.or(fallback: Value<T | null>): T | null`
+* `Maybe.or(fallback: Value<T | undefined>): T | undefined`
 * `Maybe.or(fallback: Value<T | null | undefined>): T | null | undefined`
 ** for a `Just`, ignores a given `fallback` value and returns the `Just.value`.
 ** for a `Nothing`, returns the given `fallback` value.
@@ -614,7 +637,7 @@ It allows returning only `undefined` or `null` if the value is absent.
 <.> Using `panic` or any other function that throws an error when called
 allows guaranteeing a present value is returned.
 
-[INFO]
+[NOTE]
 ====
 This method is similar to the `orElse`, `orElseGet`, and `orElseThrow` methods in `java.util.Optional`.
 ====
@@ -623,7 +646,7 @@ This method is similar to the `orElse`, `orElseGet`, and `orElseThrow` methods i
 === `Maybe.through()`
 
 * `Maybe.through(procedure: (value: T) => void): Maybe<T>`
-** for a `Just`, runs a given `procedure` with the `Just.value` as an argument, the returns the original `Just`.
+** for a `Just`, runs a given `procedure` with the `Just.value` as an argument, then returns the original `Just`.
 ** for a `Nothing`, ignores the `procedure` and returns itself.
 
 [WARNING]
@@ -633,9 +656,9 @@ The `Maybe.through()` does not check if the given procedure mutates the present 
 
 [source,typescript]
 ----
-import { maybe } from '@perfective/common/maybe';
+import { Maybe, maybe } from '@perfective/common/maybe';
 
-function logError(error?: Error): Error|undefined {
+function logError(error?: Error): Maybe<Error> {
     return maybe(error)
         .through(console.error);
 }
@@ -666,6 +689,19 @@ const numbers: Maybe<number>[] = [
 
 numbers.map(or(0)) === [2.71, 3.14, 0, 0];
 ----
+
+* `onto<T, U>(flatMap: (value: T) => Maybe<Present<U>>): Unary<Maybe<T>, Maybe<Present<U>>>`
+* `to<T, U>(map: (value: T) => U | null | undefined): Unary<Maybe<T>, Maybe<U>>`
+* `into<T, U>(reduce: (value: T | null | undefined) => U): Unary<Maybe<T>, U>`
+* `pick<T, K extends keyof T>(property: Value<K>): Unary<Maybe<T>, Maybe<Present<T[K]>>>`
+* `that<T>(filter: Predicate<T>): Unary<Maybe<T>, Maybe<T>>`
+* `which<T, U extends T>(filter: TypeGuard<T, U>): Unary<Maybe<T>, Maybe<U>>`
+* `when<T>(condition: Proposition): Unary<Maybe<T>, Maybe<T>>`
+* `otherwise<T>(fallback: Value<T>): Unary<Maybe<T>, Just<T>>`
+* `otherwise<T>(fallback: Value<T | null | undefined>): Unary<Maybe<T>, Maybe<T>>`
+* `or<T>(fallback: Value<T>): Unary<Maybe<T>, T>`
+* `or<T>(fallback: Value<T | null | undefined>): Unary<Maybe<T>, T | null | undefined>`
+* `through<T>(procedure: UnaryVoid<T>): Unary<Maybe<T>, Maybe<T>>`
 
 
 == Type classes
@@ -740,13 +776,13 @@ so the result is not the same as applying `decimal` directly.
 
 If you have to use custom handling of `null`/`undefined`,
 you should use the `Maybe.into()` method
-that passed `null` and `undefined` as into the callback.
+that passes `null` and `undefined` into the callback.
 
 .Custom handling of `null` and `undefined`
 [source,typescript]
 ----
 import { isAbsent } from '@perfective/common';
-import { Just, just, nothing, nil } from '@perfective/common/maybe';
+import { Just, just, nil, nothing } from '@perfective/common/maybe';
 
 function decimal(value: number | null | undefined): Just<string> {
     if (isAbsent(value)) {
@@ -769,7 +805,7 @@ nil().into(decimal) == decimal(null); // === just('0')
 For the (legacy) functions
 (written prior to using `Maybe`)
 that handle/return `null`/`undefined`,
-you should use `Maybe.map()` or `Maybe.lift()` methods.
+you should use the `Maybe.into()` method with the `maybeFrom()` function.
 
 
 === Functor

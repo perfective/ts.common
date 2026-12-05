@@ -24,6 +24,45 @@
             "dependencyDashboardApproval": true
         },
         {
+            "description": "Peers of @perfective/eslint-config: moved only with the @perfective/eslint-config update",
+            "matchPackageNames": [
+                "@eslint-community/eslint-plugin-eslint-comments",
+                "@stylistic/eslint-plugin",
+                "eslint",
+                "eslint-import-resolver-typescript",
+                "eslint-plugin-array-func",
+                "eslint-plugin-cypress",
+                "eslint-plugin-import-x",
+                "eslint-plugin-jest",
+                "eslint-plugin-jest-dom",
+                "eslint-plugin-jsdoc",
+                "eslint-plugin-n",
+                "eslint-plugin-prefer-arrow",
+                "eslint-plugin-promise",
+                "eslint-plugin-rxjs-x",
+                "eslint-plugin-security",
+                "eslint-plugin-simple-import-sort",
+                "eslint-plugin-testing-library",
+                "eslint-plugin-unicorn",
+                "typescript-eslint"
+            ],
+            "enabled": false
+        },
+        {
+            "description": "Build tools of @perfective/build (its peerDependencies and dependencies, and @jest/globals, which follows jest): moved only with the @perfective/build update",
+            "matchPackageNames": [
+                "@asciidoctor/gulp-asciidoctor",
+                "@jest/globals",
+                "@types/jest",
+                "gulp",
+                "jest",
+                "prettier",
+                "ts-jest",
+                "typescript"
+            ],
+            "enabled": false
+        },
+        {
             "description": "GitHub Actions: pinned to commit SHAs, updated weekly after a 3-day wait; the renovate/github-actions- branches skip Dependency Review",
             "matchManagers": ["github-actions"],
             "extends": ["schedule:weekly"],

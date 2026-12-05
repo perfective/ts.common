@@ -1,25 +1,9 @@
-import { createRequire } from 'node:module';
-
-import { perfectiveEslintConfig, typescriptFiles } from '@perfective/eslint-config';
+import { perfectiveEslintConfig } from '@perfective/eslint-config';
 import { jestConfig, jestTypescriptConfig } from '@perfective/eslint-config/jest';
 
 export default perfectiveEslintConfig([
     jestConfig,
     jestTypescriptConfig,
-    {
-        files: typescriptFiles,
-        settings: {
-            'import-x/resolver': {
-                typescript: {
-                    alwaysTryTypes: true,
-                    // @perfective/build v0.22 exports its tsconfig only under `require`,
-                    // so eslint-import-resolver-typescript v4 cannot resolve the `extends` of `./tsconfig.json`
-                    // (fixed in @perfective/build v0.23.1).
-                    project: createRequire(import.meta.url).resolve('@perfective/build/tsconfig.strict.json'),
-                },
-            },
-        },
-    },
     {
         rules: {
             'jsdoc/no-undefined-types': 'off',

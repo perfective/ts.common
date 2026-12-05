@@ -38,14 +38,14 @@
     "devDependencies": {
         "@asciidoctor/gulp-asciidoctor": "^2.2.5",
         "@jest/globals": "^30.2.0",
-        "@perfective/build": "~0.22.0",
+        "@perfective/build": "~0.24.0",
         "@perfective/eslint-config": "~0.35.0",
         "@types/jest": "^30.0.0",
         "eslint-plugin-jest": "~29.17.2",
         "gulp": "^5.0.1",
         "jest": "^30.2.0",
-        "prettier": "~3.7.4",
+        "prettier": "~3.10.1",
         "ts-jest": "^29.4.15",
-        "typescript": "~5.9.3"
+        "typescript": "~6.0.3"
     }
 }

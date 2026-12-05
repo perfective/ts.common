@@ -13,6 +13,9 @@ import { Case } from './case';
  * @since v0.1.0
  */
 export class When<T> {
+    /**
+     * Creates a builder for a {@linkcode Case} with a given `condition`.
+     */
     public constructor(
         private readonly condition: Predicate<T>,
     ) {}

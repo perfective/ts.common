@@ -10,10 +10,13 @@ import { Case } from './case';
  * @since v0.1.0
  */
 export class Match<T> {
+    /**
+     * Creates a matcher for a given `value`.
+     */
     public constructor(
 
         /**
-         * The value to be matches against different conditions.
+         * The value to be matched against different conditions.
          */
         public readonly value: Value<T>,
     ) {}

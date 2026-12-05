@@ -3,23 +3,34 @@
 The `@perfective/common/match` package provides functions and types for pattern matching.
 
 * `match<T>(value: T | Nullary<T>): Match<T>`
+— creates an object to match a given `value`.
 ** `Match.cases<U>(...cases: Case<T, U>[]): Maybe<U>`
 ** `Match.cases<U>(cases: Case<T, U>[]): Maybe<U>`
-— applies  given value to the `Case.condition` predicate until the first match,
+— applies a given value to the `Case.condition` predicate until the first match,
 returns the result of applying the value to the `Case.statement` function;
 when a match is not found, returns `Nothing`.
 +
-* `when<T>(condition: T | Predicate<T>): When<T>`
-— `Case<T, U>` builder;
-** `to<U>(value: U | Unary<T, U>): Case<T, U>`
+* `Case<T, U>`
+— a named pair of a `condition: Predicate<T>` and a corresponding `statement: Unary<T, U>`.
 +
-* `fromEntries<T, U>(entries: CaseEntry<T, U>[]): Case<T, U>[]`
-— creates cases from an array of tuples `[Predicate<T>, Unary<T, U>]`.
+* `when<T>(condition: T | Predicate<T>): When<T>`
+— creates a `Case<T, U>` builder for a given `condition`.
+When a given `condition` is not a function, the case matches a value that strictly equals the `condition`.
+** `When.to<U>(value: U | Unary<T, U>): Case<T, U>`
+— creates a `Case` with the `condition` and a given `value` (or a callback) as the `statement`.
++
+* `type CaseEntry<T, U> = [Predicate<T> | Proposition, Unary<T, U> | Value<U>]`
+— a pair of a condition and a corresponding statement.
+** `fromEntries<T, U>(entries: CaseEntry<T, U>[]): Case<T, U>[]`
+— creates cases from a given array of `CaseEntry` tuples.
+** `caseFromEntry<T, U>(entry: CaseEntry<T, U>): Case<T, U>`
+— creates a `Case` from a given `CaseEntry`.
 
 
 [source,typescript]
 ----
-import { match, when, fromEntries } from '@perfective/common/match';
+import { is } from '@perfective/common/boolean';
+import { fromEntries, match, when } from '@perfective/common/match';
 import { Maybe } from '@perfective/common/maybe';
 import { isGreaterThan } from '@perfective/common/number';
 
@@ -36,14 +47,15 @@ function squares(root: number): Maybe<number> {
     );
 }
 
-function squares(root: number): Maybe<string> {
-    return match(root).cases(fromEntries([
-        [1.41, '2']
-        [1.73, '3'],
-        [2.23, '5'],
+function squareNames(root: number): Maybe<string> {
+    return match(root).cases(fromEntries<number, string>([
+        [is(1.41), '2'], // <.>
+        [is(1.73), '3'],
+        [is(2.23), '5'],
         [true, 'unknown'], // <.>
     ]));
 }
 ----
-<.> `when.to()` passes the original `match` value to a callback.
-<.> `fromEntries` function allows passing constant values as conditions and as result statements.
+<.> `When.to()` passes the original `match` value to a callback.
+<.> Unlike `when()`, a `CaseEntry` condition is a `Predicate` or a `Proposition`, not a value to compare with.
+<.> `fromEntries()` allows passing constant values as conditions (a `Proposition`) and as statements.

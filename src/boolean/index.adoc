@@ -5,8 +5,8 @@ The `@perfective/common/boolean` package provides types and functions to work wi
 
 == Proposition
 
-`Proposition<T>` is a `boolean` value,
-or a nullary function that returns a `boolean` value.
+`type Proposition = Value<boolean>`
+— a `boolean` value, or a nullary function that returns a `boolean` value.
 
 * `isTrue(proposition: Proposition): boolean`
 — returns `true` if a given `proposition` is `true` or returns `true`.
@@ -23,19 +23,20 @@ Otherwise, returns `false`.
 
 == Predicate
 
-`Predicate<T>` is a unary function that returns a `boolean` value.
+`type Predicate<T> = (value: T) => boolean`
+— a unary function that returns a `boolean` value.
 
-* `isBoolean<T>(value: T | boolean): value is boolean`
+* `isBoolean(value: unknown): value is boolean`
 — returns `true` if a given `value` is `boolean`.
 +
 * `isNotBoolean<T>(value: T | boolean): value is T`
 — returns `true` if a given `value` is not `boolean`.
 +
-* `isTruthy<T>(value: T): boolean`
-— returns `true` when the value is neither `undefined`, `null`, `false`, `NaN`, `0`, `-0`, `0n` (a `BigInt` zero),
+* `isTruthy(value: unknown): boolean`
+— returns `true` when the value is none of `undefined`, `null`, `false`, `NaN`, `0`, `-0`, `0n` (a `BigInt` zero),
 `""` (an empty string), or the `document.all` builtin.
 +
-* `isFalsy<T>(value: T): boolean`
+* `isFalsy(value: unknown): boolean`
 — returns `true` when the value is `undefined`, `null`, `false`, `NaN`, `0`, `-0`, `0n` (a `BigInt` zero),
 `""` (an empty string), or the `document.all` builtin.
 +

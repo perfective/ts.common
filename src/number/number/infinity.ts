@@ -27,14 +27,8 @@ export type Infinity = PositiveInfinity | NegativeInfinity;
  *
  * @since v0.11.0
  */
-// eslint-disable-next-line complexity -- checking all possible values.
 export function isInfinity(value: number): value is Infinity {
-    return value === Number.POSITIVE_INFINITY
-        || value === Number.NEGATIVE_INFINITY
-        // eslint-disable-next-line unicorn/prefer-number-properties -- specific value
-        || value === Infinity
-        // eslint-disable-next-line unicorn/prefer-number-properties -- specific value
-        || value === -Infinity;
+    return [Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY].includes(value);
 }
 
 /**

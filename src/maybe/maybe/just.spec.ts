@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from '@jest/globals';
 
 import { panic } from '../../error/panic/panic';
-import { constant, Void } from '../../function/function/nullary';
+import { constant } from '../../function/function/nullary';
 import { decimal } from '../../number/number/base';
 import { isGreaterThan, isLessThan } from '../../number/number/order';
 import {
@@ -771,10 +771,8 @@ describe(Just, () => {
     describe('through', () => {
         let value: number;
 
-        function assignValue(update: number): Void {
-            return (): void => {
-                value = update;
-            };
+        function assignOne(): void {
+            value = 1;
         }
 
         beforeEach(() => {
@@ -783,25 +781,25 @@ describe(Just, () => {
 
         it('runs the given procedure and keeps original value', () => {
             expect(value).toBe(0);
-            expect(just(value).through(assignValue(1))).toStrictEqual(just(0));
+            expect(just(value).through(assignOne)).toStrictEqual(just(0));
             expect(value).toBe(1);
         });
 
         it('can be assigned to Maybe', () => {
-            const output: Maybe<number> = just(value).through(assignValue(1));
+            const output: Maybe<number> = just(value).through(assignOne);
 
             expect(output).toStrictEqual(just(0));
         });
 
         it('returns Just', () => {
-            const output: Just<number> = just(value).through(assignValue(1));
+            const output: Just<number> = just(value).through(assignOne);
 
             expect(output).toStrictEqual(just(0));
         });
 
         it('cannot be assigned to Nothing', () => {
             // @ts-expect-error -- TS2322: Type 'Just' is not assignable to type 'Nothing'.
-            const output: Nothing<number> = just(value).through(assignValue(1));
+            const output: Nothing<number> = just(value).through(assignOne);
 
             expect(output).toStrictEqual(just(0));
         });

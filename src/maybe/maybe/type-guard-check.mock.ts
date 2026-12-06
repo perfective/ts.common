@@ -8,7 +8,7 @@ export interface TypeGuardCheck<T = number> {
 }
 
 export const typeGuardCheck: TypeGuardCheck = {
-    required: 3.14,
+    required: Math.PI,
     option: undefined,
     nullable: 0,
     maybe: 2.71,

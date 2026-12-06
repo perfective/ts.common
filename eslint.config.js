@@ -19,7 +19,6 @@ export default perfectiveEslintConfig([
             // Existing rules that report more problems
             // New rules
             '@typescript-eslint/no-unsafe-class-instance-assignment': 'off',
-            'unicorn/prefer-math-constants': 'off',
         },
     },
 ]);

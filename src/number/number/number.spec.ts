@@ -13,7 +13,7 @@ import {
 describe(isNumber, () => {
     describe('when value is a number', () => {
         it('returns true', () => {
-            expect(isNumber(3.14)).toBe(true);
+            expect(isNumber(Math.PI)).toBe(true);
         });
     });
 
@@ -41,7 +41,7 @@ describe(isNumber, () => {
 describe(isNotNumber, () => {
     describe('when value is a number', () => {
         it('returns false', () => {
-            expect(isNotNumber(3.14)).toBe(false);
+            expect(isNotNumber(Math.PI)).toBe(false);
         });
     });
 
@@ -76,7 +76,7 @@ describe(negative, () => {
 
     describe('when given a positive value', () => {
         it('returns a negative value', () => {
-            expect(negative(3.14)).toBe(-3.14);
+            expect(negative(Math.PI)).toBe(-Math.PI);
             expect(negative(-42)).toBe(42);
         });
     });
@@ -109,13 +109,13 @@ describe(negative, () => {
 describe(sign, () => {
     describe('when input is a positive number', () => {
         it('returns 1', () => {
-            expect(sign(3.14)).toBe(1);
+            expect(sign(Math.PI)).toBe(1);
         });
     });
 
     describe('when input is a negative number', () => {
         it('returns -1', () => {
-            expect(sign(-3.14)).toBe(-1);
+            expect(sign(-Math.PI)).toBe(-1);
         });
     });
 
@@ -150,7 +150,7 @@ describe(assertIsNotNaN, () => {
     describe('assertIsNotNaN(value)', () => {
         describe('when value is a number', () => {
             it('does not throw an exception', () => {
-                expect(() => assertIsNotNaN(3.14)).not.toThrow();
+                expect(() => assertIsNotNaN(Math.PI)).not.toThrow();
             });
         });
 
@@ -165,7 +165,7 @@ describe(assertIsNotNaN, () => {
     describe('assertIsNotNaN(value, expected)', () => {
         describe('when value is a number', () => {
             it('does not throw an exception', () => {
-                expect(() => assertIsNotNaN(3.14, 'number')).not.toThrow();
+                expect(() => assertIsNotNaN(Math.PI, 'number')).not.toThrow();
             });
         });
 
@@ -180,7 +180,7 @@ describe(assertIsNotNaN, () => {
     describe('assertIsNotNaN(argument, value)', () => {
         describe('when value is a number', () => {
             it('does not throw an exception', () => {
-                expect(() => assertIsNotNaN('argument', 3.14)).not.toThrow();
+                expect(() => assertIsNotNaN('argument', Math.PI)).not.toThrow();
             });
         });
 
@@ -195,7 +195,7 @@ describe(assertIsNotNaN, () => {
     describe('assertIsNotNaN(argument, value, expected)', () => {
         describe('when value is a number', () => {
             it('does not throw an exception', () => {
-                expect(() => assertIsNotNaN('argument', 3.14, '(-∞, +∞)')).not.toThrow();
+                expect(() => assertIsNotNaN('argument', Math.PI, '(-∞, +∞)')).not.toThrow();
             });
         });
 
@@ -217,14 +217,14 @@ describe(isNonNegativeNumber, () => {
 
     describe('when value is a greater than 0', () => {
         it('returns true', () => {
-            expect(isNonNegativeNumber(3.14)).toBe(true);
+            expect(isNonNegativeNumber(Math.PI)).toBe(true);
         });
     });
 
     describe('when value is a less than 0', () => {
         it('returns false', () => {
             expect(isNonNegativeNumber(-1)).toBe(false);
-            expect(isNonNegativeNumber(-3.14)).toBe(false);
+            expect(isNonNegativeNumber(-Math.PI)).toBe(false);
         });
     });
 
@@ -245,7 +245,7 @@ describe(assertIsNonNegativeNumber, () => {
 
         describe('when value is a greater than 0', () => {
             it('does not throw an exception', () => {
-                expect(() => assertIsNonNegativeNumber(3.14)).not.toThrow();
+                expect(() => assertIsNonNegativeNumber(Math.PI)).not.toThrow();
             });
         });
 
@@ -253,8 +253,8 @@ describe(assertIsNonNegativeNumber, () => {
             it('throws an exception', () => {
                 expect(() => assertIsNonNegativeNumber(-1))
                     .toThrow('`value` must be `>= 0`, but was `-1`');
-                expect(() => assertIsNonNegativeNumber(-3.14))
-                    .toThrow('`value` must be `>= 0`, but was `-3.14`');
+                expect(() => assertIsNonNegativeNumber(-Math.PI))
+                    .toThrow('`value` must be `>= 0`, but was `-3.141592653589793`');
             });
         });
 
@@ -275,7 +275,7 @@ describe(assertIsNonNegativeNumber, () => {
 
         describe('when value is a greater than 0', () => {
             it('does not throw an exception', () => {
-                expect(() => assertIsNonNegativeNumber('argument', 3.14)).not.toThrow();
+                expect(() => assertIsNonNegativeNumber('argument', Math.PI)).not.toThrow();
             });
         });
 
@@ -283,8 +283,8 @@ describe(assertIsNonNegativeNumber, () => {
             it('throws an exception', () => {
                 expect(() => assertIsNonNegativeNumber('argument', -1))
                     .toThrow('`argument` must be `>= 0`, but was `-1`');
-                expect(() => assertIsNonNegativeNumber('argument', -3.14))
-                    .toThrow('`argument` must be `>= 0`, but was `-3.14`');
+                expect(() => assertIsNonNegativeNumber('argument', -Math.PI))
+                    .toThrow('`argument` must be `>= 0`, but was `-3.141592653589793`');
             });
         });
 

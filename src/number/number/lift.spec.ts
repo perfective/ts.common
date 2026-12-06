@@ -5,11 +5,11 @@ import { exponential, fixed, precision } from './lift';
 describe(exponential, () => {
     describe('exponential(n)', () => {
         it('returns a string representation of a number in exponential notation', () => {
-            expect(exponential(0)(3.141_592_653_589_793))
+            expect(exponential(0)(Math.PI))
                 .toBe('3e+0');
             expect(exponential(0)(3_141_592_653_589_793))
                 .toBe('3e+15');
-            expect(exponential(15)(3.141_592_653_589_793))
+            expect(exponential(15)(Math.PI))
                 .toBe('3.141592653589793e+0');
             expect(exponential(16)(31_415_926_535_897_932))
                 .toBe('3.1415926535897932e+16');
@@ -33,11 +33,11 @@ describe(exponential, () => {
 describe(fixed, () => {
     describe('fixed(n)', () => {
         it('returns a string representation of a number in fixed-point notation', () => {
-            expect(fixed(0)(3.141_592_653_589_793))
+            expect(fixed(0)(Math.PI))
                 .toBe('3');
             expect(fixed(0)(31_415_926_535_897_932))
                 .toBe('31415926535897932');
-            expect(fixed(15)(3.141_592_653_589_793))
+            expect(fixed(15)(Math.PI))
                 .toBe('3.141592653589793');
             expect(fixed(15)(31_415_926_535_897_932))
                 .toBe('31415926535897932.000000000000000');
@@ -51,7 +51,7 @@ describe(fixed, () => {
                 .toBe('3.1415926535897931');
             expect(fixed(17)(314_159_265_358_979_323))
                 .toBe('314159265358979328.00000000000000000');
-            expect(fixed(20)(3.141_592_653_589_793))
+            expect(fixed(20)(Math.PI))
                 .toBe('3.14159265358979311600');
             expect(fixed(20)(3.141_592_653_589_793_238_46))
                 .toBe('3.14159265358979311600');
@@ -65,11 +65,11 @@ describe(fixed, () => {
 describe(precision, () => {
     describe('precision(n)', () => {
         it('returns a string representation of a number with a given precision', () => {
-            expect(precision(1)(3.141_592_653_589_793))
+            expect(precision(1)(Math.PI))
                 .toBe('3');
-            expect(precision(5)(3.141_592_653_589_793))
+            expect(precision(5)(Math.PI))
                 .toBe('3.1416');
-            expect(precision(16)(3.141_592_653_589_793))
+            expect(precision(16)(Math.PI))
                 .toBe('3.141592653589793');
         });
 

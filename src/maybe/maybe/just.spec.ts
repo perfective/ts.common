@@ -321,20 +321,20 @@ describe(Just, () => {
             it('can be assigned to Maybe', () => {
                 const output: Maybe<number> = just(typeGuardCheck).pick('required');
 
-                expect(output).toStrictEqual(just(3.14));
+                expect(output).toStrictEqual(just(Math.PI));
             });
 
             it('returns the value of the property as Just', () => {
                 const output: Just<number> = just(typeGuardCheck).pick('required');
 
-                expect(output).toStrictEqual(just(3.14));
+                expect(output).toStrictEqual(just(Math.PI));
             });
 
             it('cannot be assigned to Nothing', () => {
                 // @ts-expect-error -- TS2322: Type 'Just' is not assignable to type 'Nothing'.
                 const output: Nothing<number> = just(typeGuardCheck).pick('required');
 
-                expect(output).toStrictEqual(just(3.14));
+                expect(output).toStrictEqual(just(Math.PI));
             });
         });
 

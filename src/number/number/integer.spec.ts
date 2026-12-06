@@ -28,7 +28,7 @@ describe(isInteger, () => {
 
     describe('when the value is not an integer', () => {
         it('returns false', () => {
-            expect(isInteger(3.14)).toBe(false);
+            expect(isInteger(Math.PI)).toBe(false);
             expect(isInteger(-2.71)).toBe(false);
             expect(isInteger(Number.EPSILON)).toBe(false);
         });
@@ -127,7 +127,7 @@ describe(isNonNegativeInteger, () => {
 
     describe('when value is a positive float', () => {
         it('returns false', () => {
-            expect(isNonNegativeInteger(3.14)).toBe(false);
+            expect(isNonNegativeInteger(Math.PI)).toBe(false);
         });
     });
 
@@ -159,7 +159,7 @@ describe(isPositiveInteger, () => {
 
     describe('when value is a positive float', () => {
         it('returns false', () => {
-            expect(isPositiveInteger(3.14)).toBe(false);
+            expect(isPositiveInteger(Math.PI)).toBe(false);
         });
     });
 
@@ -191,7 +191,7 @@ describe(isNonPositiveInteger, () => {
 
     describe('when value is a positive float', () => {
         it('returns false', () => {
-            expect(isNonPositiveInteger(3.14)).toBe(false);
+            expect(isNonPositiveInteger(Math.PI)).toBe(false);
         });
     });
 
@@ -223,7 +223,7 @@ describe(isNegativeInteger, () => {
 
     describe('when value is a positive float', () => {
         it('returns false', () => {
-            expect(isNegativeInteger(3.14)).toBe(false);
+            expect(isNegativeInteger(Math.PI)).toBe(false);
         });
     });
 

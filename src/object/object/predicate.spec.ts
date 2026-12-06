@@ -68,7 +68,7 @@ describe(isRecord, () => {
         it('returns true', () => {
             expect(isRecord({})).toBe(true);
             expect(isRecord({
-                pi: 3.14,
+                pi: Math.PI,
                 euler: 2.71,
             })).toBe(true);
         });

@@ -27,7 +27,7 @@ describe(isNullary, () => {
 describe(constant, () => {
     describe('constant(value)', () => {
         it('returns a given value', () => {
-            expect(constant(3.14)()).toBe(3.14);
+            expect(constant(Math.PI)()).toBe(Math.PI);
         });
     });
 });
@@ -43,15 +43,15 @@ describe(naught, () => {
 describe(valueOf, () => {
     describe('when a given value is a constant', () => {
         it('returns the given value', () => {
-            expect(valueOf(3.14))
-                .toBe(3.14);
+            expect(valueOf(Math.PI))
+                .toBe(Math.PI);
         });
     });
 
     describe('when a given value is a function', () => {
         it('returns the result of the function', () => {
-            expect(valueOf(constant(3.14)))
-                .toBe(3.14);
+            expect(valueOf(constant(Math.PI)))
+                .toBe(Math.PI);
         });
     });
 });

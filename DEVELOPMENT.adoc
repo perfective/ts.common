@@ -11,8 +11,8 @@ and classes are used only to build fluent method chains
 * One of the base patterns used is to provide a constructor function named after each class
 to discourage the use of the `new` operator
 (for readability and consistency with the method chains).
-Classes should only be used in types declaration.
-All non-abstract classes should be considered final even TypeScript does not provide a `final` keyword.
+Classes should only be used in type declarations.
+All non-abstract classes should be considered final, even though TypeScript does not provide a `final` keyword.
 +
 * For each declared `interface` or `class`,
 there is at least one unit function to instantiate it.
@@ -29,14 +29,16 @@ with the `is`/`isNot` prefixes.
 
 == TypeScript configuration
 
-The project contains a group of TSConfig files to maintain a productive development environment
-with the WebStorm IDE:
+The project contains two TSConfig files:
 
-* The base file with the TypeScript compiler configuration is `tsconfig.strict.json`.
-It contains all the default (strict) compiler settings.
-* The root `tsconfig.json` is picked up by WebStorm and is used by Jest.
-* `tsconfig.build.json` contains the defaults for the build,
-and is further overridden in `gulpfile.js` for CommonJS, ESM, and declaration files compilation.
+* The root `tsconfig.json` extends `tsconfig.strict.json` of `@perfective/build`,
+which contains the strict compiler settings.
+It sets the `src` root directory and the `es2017` target.
+IDEs pick it up, and Jest (`ts-jest`) uses it.
+* `tsconfig.build.json` extends `tsconfig.json` for the build,
+and excludes the specs and the mocks.
+The `@perfective/build` Gulp tasks (`esmBuild`, `cjsBuild`, and `tsDeclarations`) read it
+and override its settings for the ES modules, the CommonJS modules, and the declaration files.
 
 
 == Testing
@@ -46,25 +48,25 @@ and is further overridden in `gulpfile.js` for CommonJS, ESM, and declaration fi
 * `it()` statements _must not_ have any conditions.
 * Conditions should be defined by using (nested) `describe()` blocks.
 * Group tests for each signature using second-level `describe()` blocks with the name of the arguments.
-For example `describe('elements(Iterable)')` with tests for the `elements()` function.
+For example, `describe('elements(Iterable)')` with tests for the `elements()` function.
 * Higher-order functions should use second-level `describe()` to define used functions.
 
 
 == Documentation
 
 This project uses the https://asciidoctor.org[AsciiDoc] format for its documentation.
-Each sub-package has an `index.adoc` file that is included into the package `src/index.adoc`.
+Each sub-package has an `index.adoc` file that is included in the package `src/index.adoc`.
 It is automatically compiled into the `dist/docs.html` file
 and is published with all other package files.
 
 [NOTE]
 ====
 Unfortunately, https://www.npmjs.com[npmjs] only supports Markdown.
-As a result, in addition to this `README.adoc` for the repository,
+As a result, in addition to the `README.adoc` for the repository,
 there is a `README.md` file with only basic information for the
 https://www.npmjs.com/package/@perfective/common[npm page].
 ====
 
 * Every type or function _must_ have a JSDoc description.
-JSDocs are visible in IDEs from a caller location
-which allows to understand the behavior of a function without reading it.
+JSDocs are visible in IDEs from a caller location,
+so a developer can understand the behavior of a function without reading its code.

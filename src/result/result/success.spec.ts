@@ -1,6 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { pushInto } from '../../array/array/lift';
 import { error } from '../../error/error/error';
 import { chained, Exception, exception } from '../../error/exception/exception';
 import { constant } from '../../function/function/nullary';
@@ -18,6 +17,7 @@ import {
     successFrom,
 } from './result';
 import {
+    appendTo,
     failureDecimal,
     resultDecimal,
     strictErrorOutput,
@@ -345,7 +345,7 @@ describe(Success, () => {
             it('executes a given `valueProcedure` and returns itself', () => {
                 const values: number[] = [];
                 const input = success(0);
-                const output: Success<number> = input.through(pushInto(values));
+                const output: Success<number> = input.through(appendTo(values));
 
                 expect(output).toBe(input);
                 expect(values).toStrictEqual([0]);
@@ -357,7 +357,7 @@ describe(Success, () => {
                 const values: number[] = [];
                 const errors: string[] = [];
                 const input = success(0);
-                const output: Success<number> = input.through(pushInto(values), (error): void => {
+                const output: Success<number> = input.through(appendTo(values), (error): void => {
                     errors.push(error.message);
                 });
 
@@ -373,7 +373,7 @@ describe(Success, () => {
                 const errors: string[] = [];
                 const input = success(0);
                 const output: Success<number> = input.through([
-                    pushInto(values),
+                    appendTo(values),
                     (error: Error): void => {
                         errors.push(error.message);
                     },

@@ -105,3 +105,12 @@ export function strictErrorOutput(error: Error): string {
 export function strictExceptionOutput(exception: Exception): string {
     return exception.template;
 }
+
+/**
+ * Creates a procedure that adds its input value to the end of a given `array`.
+ */
+export function appendTo<T>(array: T[]): (value: T) => void {
+    return (value: T): void => {
+        array.push(value);
+    };
+}

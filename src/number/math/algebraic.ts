@@ -78,13 +78,12 @@ export function power(arg1: number | [number, number], arg2?: number): number | 
 
     assertIsNotNaN('base', base);
 
-    // eslint-disable-next-line complexity, prefer-arrow/prefer-arrow-functions -- assertions, conflicts with func-style
+    // eslint-disable-next-line prefer-arrow/prefer-arrow-functions -- conflicts with func-style
     function powerOf(exponent: number): number {
         assertIsNotNaN('exponent', exponent);
 
         // Override the default NaN result to match IEEE 754: pow(±1, ±∞) is 1.
-        if (isInfinity(exponent)
-            && (base === 1 || base === -1)) {
+        if (isInfinity(exponent) && Math.abs(base) === 1) {
             return 1;
         }
         return base ** exponent;

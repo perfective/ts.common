@@ -149,9 +149,9 @@ describe(Success, () => {
             it('cannot be assigned to type Failure', () => {
                 // @ts-expect-error -- TS2322:
                 //  Type 'Result<string>' is not assignable to type 'Failure<string>'.
-                const output: Failure<string> = success(3.14).onto(resultDecimal);
+                const output: Failure<string> = success(Math.PI).onto(resultDecimal);
 
-                expect(output).toStrictEqual(failure(error('3.14')));
+                expect(output).toStrictEqual(failure(error('3.141592653589793')));
             });
         });
     });

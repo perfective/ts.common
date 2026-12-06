@@ -248,7 +248,7 @@ describe(is, () => {
 
         describe('when value is not the same', () => {
             it('returns false', () => {
-                expect(isZero(3.14)).toBe(false);
+                expect(isZero(Math.PI)).toBe(false);
             });
         });
     });
@@ -305,7 +305,7 @@ describe(all, () => {
 
         describe('when one of the input predicates is false', () => {
             it('returns false', () => {
-                expect(isBetweenZeroAndOne(3.14)).toBe(false);
+                expect(isBetweenZeroAndOne(Math.PI)).toBe(false);
             });
         });
     });
@@ -313,12 +313,12 @@ describe(all, () => {
 
 describe(either, () => {
     describe('either(...Predicate[])', () => {
-        const isZeroOrPi: Predicate<number> = either(is(0), is(3.14));
+        const isZeroOrPi: Predicate<number> = either(is(0), is(Math.PI));
 
         describe('when any of the input predicates is true', () => {
             it('returns true', () => {
                 expect(isZeroOrPi(0)).toBe(true);
-                expect(isZeroOrPi(3.14)).toBe(true);
+                expect(isZeroOrPi(Math.PI)).toBe(true);
             });
         });
 
@@ -332,7 +332,7 @@ describe(either, () => {
 
 describe(neither, () => {
     describe('neither(...Predicate[])', () => {
-        const neitherZeroOrPi: Predicate<number> = neither(is(0), is(3.14));
+        const neitherZeroOrPi: Predicate<number> = neither(is(0), is(Math.PI));
 
         describe('when neither of the input predicates is true', () => {
             it('returns true', () => {
@@ -343,7 +343,7 @@ describe(neither, () => {
         describe('when either of the input predicates is true', () => {
             it('returns false', () => {
                 expect(neitherZeroOrPi(0)).toBe(false);
-                expect(neitherZeroOrPi(3.14)).toBe(false);
+                expect(neitherZeroOrPi(Math.PI)).toBe(false);
             });
         });
     });

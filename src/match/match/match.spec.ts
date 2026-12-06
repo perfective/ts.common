@@ -30,7 +30,7 @@ describe(Match, () => {
         });
 
         it('falls back to Nothing when match is not found', () => {
-            expect(match(3.14).cases().or(undefined))
+            expect(match(Math.PI).cases().or(undefined))
                 .toBeUndefined();
         });
     });

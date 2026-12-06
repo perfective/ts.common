@@ -74,7 +74,7 @@ describe(copy, () => {
     });
 
     it('returns a copy of a Map value', () => {
-        const input: Map<string, number> = new Map([['pi', 3.14]]);
+        const input: Map<string, number> = new Map([['pi', Math.PI]]);
         const output: Map<string, number> = copy(input);
 
         expect(output).toStrictEqual(input);
@@ -86,7 +86,7 @@ describe(copy, () => {
     });
 
     it('returns a copy of a Set value', () => {
-        const input: Set<number> = new Set([0, 1, 3.14]);
+        const input: Set<number> = new Set([0, 1, Math.PI]);
         const output: Set<number> = copy(input);
 
         expect(output).toStrictEqual(input);
@@ -124,7 +124,7 @@ describe(copy, () => {
 
     describe('when the value is a number', () => {
         it('returns the original number', () => {
-            expect(copy(3.14)).toBe(3.14);
+            expect(copy(Math.PI)).toBe(Math.PI);
             expect(copy(Number.POSITIVE_INFINITY)).toBe(Number.POSITIVE_INFINITY);
             expect(copy(Number.NEGATIVE_INFINITY)).toBe(Number.NEGATIVE_INFINITY);
         });

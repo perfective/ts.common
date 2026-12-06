@@ -39,7 +39,7 @@ import {
     values,
 } from './lift';
 
-const input: number[] = [1.20, 1.41, 1.61, 1.73, 2.23, 2.71, 3.14];
+const input: number[] = [1.20, 1.41, 1.61, 1.73, 2.23, 2.71, Math.PI];
 
 function copyOf(input: number[]): number[] {
     return input.map(same);
@@ -48,10 +48,10 @@ function copyOf(input: number[]): number[] {
 describe(concat, () => {
     describe('concat(...arrays)', () => {
         it('returns a new array created by merging given arrays into the input array', () => {
-            expect(concat([2.71, 3.14])([1.41, 1.73, 2.23]))
-                .toStrictEqual([1.41, 1.73, 2.23, 2.71, 3.14]);
-            expect(concat([2.71, 3.14], [1.20, 1.61])([1.41, 1.73, 2.23]))
-                .toStrictEqual([1.41, 1.73, 2.23, 2.71, 3.14, 1.20, 1.61]);
+            expect(concat([2.71, Math.PI])([1.41, 1.73, 2.23]))
+                .toStrictEqual([1.41, 1.73, 2.23, 2.71, Math.PI]);
+            expect(concat([2.71, Math.PI], [1.20, 1.61])([1.41, 1.73, 2.23]))
+                .toStrictEqual([1.41, 1.73, 2.23, 2.71, Math.PI, 1.20, 1.61]);
         });
     });
 });
@@ -163,7 +163,7 @@ describe(fill, () => {
             expect(fill<number>(0, 3, 5)([]))
                 .toStrictEqual([]);
             expect(fill<number>(0, 3, 5)(copy))
-                .toStrictEqual([1.20, 1.41, 1.61, 0, 0, 2.71, 3.14]);
+                .toStrictEqual([1.20, 1.41, 1.61, 0, 0, 2.71, Math.PI]);
         });
     });
 });
@@ -174,7 +174,7 @@ describe('filter', () => {
             expect(filter<number>(isGreaterThan(2))([]))
                 .toStrictEqual([]);
             expect(filter<number>(isGreaterThan(2))(input))
-                .toStrictEqual([2.23, 2.71, 3.14]);
+                .toStrictEqual([2.23, 2.71, Math.PI]);
         });
     });
 });
@@ -236,7 +236,7 @@ describe(includes, () => {
     describe('includes(value)', () => {
         describe('when a given `value` is present in the input array', () => {
             it('returns true', () => {
-                expect(includes(3.14)(input)).toBe(true);
+                expect(includes(Math.PI)(input)).toBe(true);
             });
         });
 
@@ -300,7 +300,7 @@ describe(join, () => {
     describe('join()', () => {
         it('returns a string with the elements separated by comma', () => {
             expect(join()(input))
-                .toBe('1.2,1.41,1.61,1.73,2.23,2.71,3.14');
+                .toBe('1.2,1.41,1.61,1.73,2.23,2.71,3.141592653589793');
         });
 
         describe('when given an empty array', () => {
@@ -321,7 +321,7 @@ describe(join, () => {
     describe('join(separator)', () => {
         it('returns a string with the elements separated by the given separator', () => {
             expect(join('; ')(input))
-                .toBe('1.2; 1.41; 1.61; 1.73; 2.23; 2.71; 3.14');
+                .toBe('1.2; 1.41; 1.61; 1.73; 2.23; 2.71; 3.141592653589793');
         });
     });
 });
@@ -371,7 +371,7 @@ describe(map, () => {
     describe('map(callback)', () => {
         it('returns an array with results of a given `callback` applies to elements of the input array', () => {
             expect(map<number, string>(decimal)(input))
-                .toStrictEqual(['1.2', '1.41', '1.61', '1.73', '2.23', '2.71', '3.14']);
+                .toStrictEqual(['1.2', '1.41', '1.61', '1.73', '2.23', '2.71', '3.141592653589793']);
         });
     });
 });
@@ -381,7 +381,7 @@ describe(pop, () => {
         it('returns the last element', () => {
             const copy: number[] = input.map(same);
 
-            expect(pop(copy)).toBe(3.14);
+            expect(pop(copy)).toBe(Math.PI);
         });
 
         it('removes the last element from the input array', () => {
@@ -411,7 +411,7 @@ describe('push', () => {
             push(5, 7, 11)(copy);
 
             expect(copy)
-                .toStrictEqual([1.20, 1.41, 1.61, 1.73, 2.23, 2.71, 3.14, 5, 7, 11]);
+                .toStrictEqual([1.20, 1.41, 1.61, 1.73, 2.23, 2.71, Math.PI, 5, 7, 11]);
         });
 
         it('returns the new length of the array', () => {
@@ -432,7 +432,7 @@ describe(pushInto, () => {
             pushInto(copy)(5, 7, 11);
 
             expect(copy)
-                .toStrictEqual([1.20, 1.41, 1.61, 1.73, 2.23, 2.71, 3.14, 5, 7, 11]);
+                .toStrictEqual([1.20, 1.41, 1.61, 1.73, 2.23, 2.71, Math.PI, 5, 7, 11]);
         });
 
         it('returns a new length of a given array', () => {
@@ -450,7 +450,7 @@ describe(reduce, () => {
             expect(reduce<number, string>(
                 (result, element, index) => `${result}, ${decimal(index + 1)}:${decimal(element)}`,
                 '0',
-            )(input)).toBe('0, 1:1.2, 2:1.41, 3:1.61, 4:1.73, 5:2.23, 6:2.71, 7:3.14');
+            )(input)).toBe('0, 1:1.2, 2:1.41, 3:1.61, 4:1.73, 5:2.23, 6:2.71, 7:3.141592653589793');
         });
 
         describe('when the input array is empty', () => {
@@ -488,7 +488,7 @@ describe(reduceRight, () => {
             expect(reduceRight<number, string>(
                 (result, element, index) => `${result}, ${decimal(index + 1)}:${decimal(element)}`,
                 '0',
-            )(input)).toBe('0, 7:3.14, 6:2.71, 5:2.23, 4:1.73, 3:1.61, 2:1.41, 1:1.2');
+            )(input)).toBe('0, 7:3.141592653589793, 6:2.71, 5:2.23, 4:1.73, 3:1.61, 2:1.41, 1:1.2');
         });
 
         describe('when the input array is empty', () => {
@@ -565,7 +565,7 @@ describe(slice, () => {
     describe('slice()', () => {
         it('returns a shallow copy of the input array', () => {
             expect(slice()(input))
-                .toStrictEqual([1.20, 1.41, 1.61, 1.73, 2.23, 2.71, 3.14]);
+                .toStrictEqual([1.20, 1.41, 1.61, 1.73, 2.23, 2.71, Math.PI]);
             expect(slice()(input))
                 .not.toBe(input);
         });
@@ -574,13 +574,13 @@ describe(slice, () => {
     describe('slice(start)', () => {
         it('returns a sub-array of the input array starting from a given `start` index', () => {
             expect(slice(3)(input))
-                .toStrictEqual([1.73, 2.23, 2.71, 3.14]);
+                .toStrictEqual([1.73, 2.23, 2.71, Math.PI]);
         });
 
         describe('when a given `start` is negative`', () => {
             it('returns a sub-array of the input array starting `start` elements before the end of the array', () => {
                 expect(slice(-1)(input))
-                    .toStrictEqual([3.14]);
+                    .toStrictEqual([Math.PI]);
             });
         });
     });
@@ -650,7 +650,7 @@ describe(sort, () => {
             const copy: number[] = input.map(same);
 
             expect(sort(descending)(copy))
-                .toStrictEqual([3.14, 2.71, 2.23, 1.73, 1.61, 1.41, 1.20]);
+                .toStrictEqual([Math.PI, 2.71, 2.23, 1.73, 1.61, 1.41, 1.20]);
         });
     });
 });
@@ -669,7 +669,7 @@ describe(splice, () => {
             const copy: number[] = input.map(same);
 
             expect(splice(3)(copy))
-                .toStrictEqual([1.73, 2.23, 2.71, 3.14]);
+                .toStrictEqual([1.73, 2.23, 2.71, Math.PI]);
         });
 
         it('removes all elements from the input array when `start` is 0', () => {
@@ -688,7 +688,7 @@ describe(splice, () => {
             splice(3, 2)(copy);
 
             expect(copy)
-                .toStrictEqual([1.20, 1.41, 1.61, 2.71, 3.14]);
+                .toStrictEqual([1.20, 1.41, 1.61, 2.71, Math.PI]);
         });
 
         it('returns an array of `deleteCount` elements from the input array starting at the "start" index', () => {
@@ -707,7 +707,7 @@ describe(spliceWith, () => {
             spliceWith(3, 2, 1.73205, 2.23606)(copy);
 
             expect(copy)
-                .toStrictEqual([1.20, 1.41, 1.61, 1.73205, 2.23606, 2.71, 3.14]);
+                .toStrictEqual([1.20, 1.41, 1.61, 1.73205, 2.23606, 2.71, Math.PI]);
         });
 
         it('returns removed elements', () => {

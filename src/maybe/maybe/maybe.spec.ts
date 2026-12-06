@@ -106,7 +106,7 @@ describe(maybeFrom, () => {
         it('returns an unary function that returns Just', () => {
             const output: Unary<number, Just<string>> = maybeFrom(strictDecimalOutput);
 
-            expect(output(3.14)).toStrictEqual(just('3.14'));
+            expect(output(Math.PI)).toStrictEqual(just('3.141592653589793'));
         });
     });
 
@@ -114,7 +114,7 @@ describe(maybeFrom, () => {
         it('creates an unary function that returns Just', () => {
             const output: Unary<number | null | undefined, Just<string>> = maybeFrom(safeDecimalOutput);
 
-            expect(output(3.14)).toStrictEqual(just('3.14'));
+            expect(output(Math.PI)).toStrictEqual(just('3.141592653589793'));
             expect(output(null)).toStrictEqual(just('null'));
             expect(output(undefined)).toStrictEqual(just('undefined'));
         });
@@ -124,7 +124,7 @@ describe(maybeFrom, () => {
         it('creates an unary function that returns Nothing', () => {
             const output: Unary<number | null | undefined, Nothing<number>> = maybeFrom(absentNumber);
 
-            expect(output(3.14)).toBe(nil());
+            expect(output(Math.PI)).toBe(nil());
             expect(output(null)).toBe(nil());
             expect(output(undefined)).toBe(nothing());
         });
@@ -460,21 +460,21 @@ describe(Maybe, () => {
             it('must be assigned to Maybe', () => {
                 const output: Maybe<number> = maybe(unsafe(typeGuardCheck)).pick('required');
 
-                expect(output).toStrictEqual(just(3.14));
+                expect(output).toStrictEqual(just(Math.PI));
             });
 
             it('cannot be assigned to Just', () => {
                 // @ts-expect-error -- TS2322: Type 'Maybe' is not assignable to type 'Just'.
                 const output: Just<number> = maybe(unsafe(typeGuardCheck)).pick('required');
 
-                expect(output).toStrictEqual(just(3.14));
+                expect(output).toStrictEqual(just(Math.PI));
             });
 
             it('cannot be assigned to Nothing', () => {
                 // @ts-expect-error -- TS2322: Type 'Maybe' is not assignable to type 'Nothing'.
                 const output: Nothing<number> = maybe(unsafe(typeGuardCheck)).pick('required');
 
-                expect(output).toStrictEqual(just(3.14));
+                expect(output).toStrictEqual(just(Math.PI));
             });
         });
 

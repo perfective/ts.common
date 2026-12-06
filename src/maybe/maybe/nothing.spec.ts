@@ -98,7 +98,7 @@ describe(Nothing, () => {
     it('throws an error if instantiated with a present value', () => {
         // @ts-expect-error -- TS2345:
         //  Argument of type '3.14' is not assignable to parameter of type 'null | undefined'.
-        expect(() => new Nothing(3.14)).toThrow('Nothing value must be absent');
+        expect(() => new Nothing(Math.PI)).toThrow('Nothing value must be absent');
     });
 
     describe('value', () => {

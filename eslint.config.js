@@ -20,7 +20,6 @@ export default perfectiveEslintConfig([
             // New rules
             '@typescript-eslint/no-unsafe-class-instance-assignment': 'off',
             'unicorn/max-nested-calls': 'off',
-            'unicorn/prefer-math-constants': 'off',
         },
     },
 ]);

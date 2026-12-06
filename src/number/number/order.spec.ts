@@ -30,7 +30,7 @@ describe(isEqualTo, () => {
 
         describe('when a given value is not equal to the Number', () => {
             it('returns false', () => {
-                expect(isEqualTo(3.14)(2.71)).toBe(false);
+                expect(isEqualTo(Math.PI)(2.71)).toBe(false);
                 expect(isEqualTo(Number.MIN_VALUE)(Number.MAX_VALUE)).toBe(false);
                 expect(isEqualTo(Number.NaN)(Number.NaN)).toBe(false);
             });
@@ -42,7 +42,7 @@ describe(isNotEqualTo, () => {
     describe('isNotEqualTo(number)', () => {
         describe('when a given value is not equal to the input', () => {
             it(`returns true`, () => {
-                expect(isNotEqualTo(3.14)(2.71)).toBe(true);
+                expect(isNotEqualTo(Math.PI)(2.71)).toBe(true);
                 expect(isNotEqualTo(Number.NaN)(Number.NaN)).toBe(true);
             });
         });
@@ -59,7 +59,7 @@ describe(isGreaterThan, () => {
     describe('isGreaterThan(number)', () => {
         describe('when the input is greater than a given value', () => {
             it(`returns true`, () => {
-                expect(isGreaterThan(2.71)(3.14)).toBe(true);
+                expect(isGreaterThan(2.71)(Math.PI)).toBe(true);
             });
         });
 
@@ -71,7 +71,7 @@ describe(isGreaterThan, () => {
 
         describe('when the input is less than than a given value', () => {
             it(`returns false`, () => {
-                expect(isGreaterThan(3.14)(2.71)).toBe(false);
+                expect(isGreaterThan(Math.PI)(2.71)).toBe(false);
             });
         });
     });
@@ -81,7 +81,7 @@ describe(isGreaterThanOrEqualTo, () => {
     describe('isGreaterThanOrEqualTo(number)', () => {
         describe('when the input is greater than a given value', () => {
             it(`returns true`, () => {
-                expect(isGreaterThanOrEqualTo(2.71)(3.14)).toBe(true);
+                expect(isGreaterThanOrEqualTo(2.71)(Math.PI)).toBe(true);
             });
         });
 
@@ -93,7 +93,7 @@ describe(isGreaterThanOrEqualTo, () => {
 
         describe('when the input is less than a given value', () => {
             it(`returns false`, () => {
-                expect(isGreaterThanOrEqualTo(3.14)(2.71)).toBe(false);
+                expect(isGreaterThanOrEqualTo(Math.PI)(2.71)).toBe(false);
             });
         });
     });
@@ -103,7 +103,7 @@ describe(isLessThan, () => {
     describe('isLessThan(number)', () => {
         describe('when the input is greater than a given value', () => {
             it(`returns false`, () => {
-                expect(isLessThan(2.71)(3.14)).toBe(false);
+                expect(isLessThan(2.71)(Math.PI)).toBe(false);
             });
         });
 
@@ -115,7 +115,7 @@ describe(isLessThan, () => {
 
         describe('when the input is less than a given value', () => {
             it(`returns true`, () => {
-                expect(isLessThan(3.14)(2.71)).toBe(true);
+                expect(isLessThan(Math.PI)(2.71)).toBe(true);
             });
         });
     });
@@ -125,7 +125,7 @@ describe(isLessThanOrEqualTo, () => {
     describe('isLessThanOrEqualTo(number)', () => {
         describe('when the input is greater than a given value', () => {
             it(`returns false`, () => {
-                expect(isLessThanOrEqualTo(2.71)(3.14)).toBe(false);
+                expect(isLessThanOrEqualTo(2.71)(Math.PI)).toBe(false);
             });
         });
 
@@ -137,7 +137,7 @@ describe(isLessThanOrEqualTo, () => {
 
         describe('when the input is less than a given value', () => {
             it(`returns true`, () => {
-                expect(isLessThanOrEqualTo(3.14)(2.71)).toBe(true);
+                expect(isLessThanOrEqualTo(Math.PI)(2.71)).toBe(true);
             });
         });
     });

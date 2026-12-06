@@ -17,13 +17,13 @@ describe(isString, () => {
 
     describe('when the value is a String object', () => {
         it('returns true', () => {
-            expect(isString(String(3.14))).toBe(true);
+            expect(isString(String(Math.PI))).toBe(true);
         });
     });
 
     describe('when the value is a number', () => {
         it('returns false', () => {
-            expect(isString(3.14)).toBe(false);
+            expect(isString(Math.PI)).toBe(false);
         });
     });
 
@@ -68,13 +68,13 @@ describe(isNotString, () => {
 
     describe('when the value is a String object', () => {
         it('returns false', () => {
-            expect(isNotString(String(3.14))).toBe(false);
+            expect(isNotString(String(Math.PI))).toBe(false);
         });
     });
 
     describe('when the value is a number', () => {
         it('returns true', () => {
-            expect(isNotString(3.14)).toBe(true);
+            expect(isNotString(Math.PI)).toBe(true);
         });
     });
 

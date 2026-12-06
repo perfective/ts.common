@@ -9,6 +9,6 @@ describe('voidable', () => {
     });
 
     it('returns value when value is not void', () => {
-        expect(voidable(3.14)).toBe(3.14);
+        expect(voidable(Math.PI)).toBe(Math.PI);
     });
 });

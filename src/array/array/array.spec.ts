@@ -139,7 +139,7 @@ describe(replicated, () => {
 
         describe('when given a float `count`', () => {
             it('throws a RangeError', () => {
-                expect(() => replicated(true, 3.14))
+                expect(() => replicated(true, Math.PI))
                     .toThrow(RangeError);
                 expect(() => replicated(true, 2.71))
                     .toThrow('Invalid array length');
@@ -157,16 +157,16 @@ describe(replicated, () => {
 
         describe('when given a negative `count`', () => {
             it('throws a RangeError', () => {
-                expect(() => replicated(-3)(3.14))
+                expect(() => replicated(-3)(Math.PI))
                     .toThrow(RangeError);
-                expect(() => replicated(-1)(3.14))
+                expect(() => replicated(-1)(Math.PI))
                     .toThrow('Invalid array length');
             });
         });
 
         describe('when given a float `count`', () => {
             it('throws a RangeError', () => {
-                expect(() => replicated(3.14)(0))
+                expect(() => replicated(Math.PI)(0))
                     .toThrow(RangeError);
                 expect(() => replicated(2.71)(0))
                     .toThrow('Invalid array length');

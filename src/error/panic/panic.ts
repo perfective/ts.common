@@ -21,6 +21,7 @@ export type Panic = (cause?: unknown) => never;
  *
  * @since v0.2.0
  */
+// eslint-disable-next-line unicorn/prefer-options-parameter -- tokens and context have different semantics
 export function throws(message: string, tokens?: ExceptionTokens, context?: ExceptionContext): never;
 
 /**
@@ -41,6 +42,7 @@ export function throws<E extends Error>(error: Value<E>): never;
 // eslint-disable-next-line complexity -- complexity is 2.
 export function throws<E extends Error>(
     first: Value<E> | string,
+    // eslint-disable-next-line unicorn/prefer-options-parameter -- tokens and context have different semantics
     second: ExceptionTokens = {},
     third: ExceptionContext = {},
 ): never {
@@ -58,6 +60,7 @@ export function throws<E extends Error>(
  *
  * @since v0.2.0
  */
+// eslint-disable-next-line unicorn/prefer-options-parameter -- tokens and context have different semantics
 export function panic(message: string, tokens?: ExceptionTokens, context?: ExceptionContext): Panic;
 
 /**
@@ -70,6 +73,7 @@ export function panic<E extends Error>(error: Value<E>): Panic;
 
 export function panic<E extends Error>(
     first: Value<E> | string,
+    // eslint-disable-next-line unicorn/prefer-options-parameter -- tokens and context have different semantics
     second: ExceptionTokens = {},
     third: ExceptionContext = {},
 ): Panic {
@@ -97,6 +101,7 @@ export function panic<E extends Error>(
 export function rethrows(
     previous: Error,
     message: string,
+    // eslint-disable-next-line unicorn/prefer-options-parameter -- tokens and context have different semantics
     tokens: ExceptionTokens = {},
     context: ExceptionContext = {},
 ): never {

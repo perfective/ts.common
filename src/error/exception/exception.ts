@@ -79,6 +79,7 @@ export class Exception
  *
  * @since v0.2.0
  */
+// eslint-disable-next-line unicorn/prefer-options-parameter -- tokens and context have different semantics
 export function exception(message: string, tokens: ExceptionTokens = {}, context: ExceptionContext = {}): Exception {
     return new Exception(exceptionMessage(message, tokens), context, null);
 }
@@ -94,6 +95,7 @@ export function exception(message: string, tokens: ExceptionTokens = {}, context
  */
 export function chained(
     message: string,
+    // eslint-disable-next-line unicorn/prefer-options-parameter -- tokens and context have different semantics
     tokens: ExceptionTokens = {},
     context: ExceptionContext = {},
 ): (previous: Error) => Exception {
@@ -113,6 +115,7 @@ export function chained(
 export function causedBy(
     previous: Error,
     message: string,
+    // eslint-disable-next-line unicorn/prefer-options-parameter -- tokens and context have different semantics
     tokens: ExceptionTokens = {},
     context: ExceptionContext = {},
 ): Exception {

@@ -131,7 +131,7 @@ export function assertIsNotNaN(name: string, value: number): asserts value is nu
 // eslint-disable-next-line @typescript-eslint/unified-signatures -- docs and readability
 export function assertIsNotNaN(name: string, value: number, expected: string): asserts value is number;
 
-// eslint-disable-next-line complexity -- polymorphism
+// eslint-disable-next-line complexity, unicorn/prefer-options-parameter -- polymorphism; public API
 export function assertIsNotNaN(arg1: string | number, arg2: number | string = 'number', arg3?: string): void {
     const [name, value, expected] = [
         typeof arg1 === 'string' ? arg1 : 'value',

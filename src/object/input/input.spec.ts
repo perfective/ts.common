@@ -31,9 +31,16 @@ interface Example {
     fragment: string;
 }
 
+function exampleObjectInput(value: Input<Example>): InputObject<Example> {
+    const object: InputObject<Example> | undefined = objectInput(value);
+    if (isDefined(object)) {
+        return object;
+    }
+    throw new TypeError('Input is not an object');
+}
+
 describe(input, () => {
     describe('when given a value', () => {
-        // eslint-disable-next-line complexity -- complexity is 1
         it('casts it to a given Input<T> type', () => {
             const unknownInput: unknown = {
                 params: {
@@ -47,11 +54,11 @@ describe(input, () => {
                 fragment: 'partial',
             };
             const exampleInput: Input<Example> = input(unknownInput);
-            const example: InputObject<Example> | undefined = objectInput(exampleInput);
+            const example: InputObject<Example> = exampleObjectInput(exampleInput);
             const params: {
                 id?: InputPrimitive<number>;
                 date?: InputPrimitive<string>;
-            } | null | undefined = example?.params;
+            } | null | undefined = example.params;
             const query: {
                 filter?: {
                     status?: InputPrimitive<boolean>;
@@ -60,8 +67,8 @@ describe(input, () => {
                 sort?: {
                     direction?: InputPrimitive<'ascending' | 'descending'>;
                 } | null | undefined;
-            } | null | undefined = example?.query;
-            const fragment: string | undefined = stringInput(example?.fragment);
+            } | null | undefined = example.query;
+            const fragment: string | undefined = stringInput(example.fragment);
 
             expect({
                 params,

@@ -55,7 +55,7 @@ export function concat(...strings: string[]): Unary<string, string> {
  */
 export function concatTo(value: string): Unary<string | string[], string> {
     return (input: string | string[]): string => value
-        .concat(...Array.isArray(input) ? input : [input]);
+        .concat(...(Array.isArray(input) ? input : [input]));
 }
 
 /**

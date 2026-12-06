@@ -105,6 +105,18 @@ describe(intersection, () => {
             )).toStrictEqual([]);
         });
     });
+
+    describe('when the inputs have the same length', () => {
+        it('returns an array of values that included in both arrays', () => {
+            expect(intersection([1, 2, 3], [3, 4, 1]))
+                .toStrictEqual([1, 3]);
+        });
+
+        it('returns an empty array when the inputs have no common values', () => {
+            expect(intersection([1, 2], [3, 4]))
+                .toStrictEqual([]);
+        });
+    });
 });
 
 describe(replicated, () => {

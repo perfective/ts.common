@@ -1,4 +1,3 @@
-import { toLongest, toShortest } from '../../function/function/length';
 import { Unary } from '../../function/function/unary';
 import { isPresent } from '../../value/value';
 
@@ -58,8 +57,9 @@ export function concatenated<T>(first: T[], ...second: T[][]): T[] {
  * @since v0.4.0
  */
 export function intersection<T>(array1: T[], array2: T[]): T[] {
-    const longest: T[] = [array1, array2].reduce(toLongest);
-    const shortest: T[] = [array1, array2].reduce(toShortest);
+    const [longest, shortest]: [T[], T[]] = array1.length >= array2.length
+        ? [array1, array2]
+        : [array2, array1];
     return longest
         .filter(value => shortest.includes(value))
         .filter(isFirstOccurrence);

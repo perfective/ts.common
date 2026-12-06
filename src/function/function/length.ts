@@ -21,6 +21,7 @@ export function length(value: Length): number {
  *
  * @since v0.6.0
  */
+// eslint-disable-next-line unicorn/consistent-boolean-name -- public API: creates a predicate
 export function hasLength(length: number): (value: Length) => boolean {
     return (value: Length): boolean => value.length === length;
 }

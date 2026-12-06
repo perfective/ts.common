@@ -83,6 +83,7 @@ export function intervalFromNullable(min: number | null, max: number | null): In
  *
  * @since v0.2.0
  */
+// eslint-disable-next-line unicorn/consistent-boolean-name -- public API: creates a predicate
 export function isInInterval(interval: Interval): Predicate<number> {
     return (variable: number): boolean => interval.min <= variable && variable <= interval.max;
 }
@@ -94,6 +95,7 @@ export function isInInterval(interval: Interval): Predicate<number> {
  *
  * @since v0.2.0
  */
+// eslint-disable-next-line unicorn/consistent-boolean-name -- public API: creates a predicate
 export function isInOpenInterval(interval: Interval): Predicate<number> {
     return (variable: number): boolean => interval.min < variable && variable < interval.max;
 }
@@ -105,6 +107,7 @@ export function isInOpenInterval(interval: Interval): Predicate<number> {
  *
  * @since v0.3.0
  */
+// eslint-disable-next-line unicorn/consistent-boolean-name -- public API: creates a predicate
 export function isInLeftOpenInterval(interval: Interval): Predicate<number> {
     return (variable: number): boolean => interval.min < variable && variable <= interval.max;
 }
@@ -116,6 +119,7 @@ export function isInLeftOpenInterval(interval: Interval): Predicate<number> {
  *
  * @since v0.2.0
  */
+// eslint-disable-next-line unicorn/consistent-boolean-name -- public API: creates a predicate
 export function isInRightOpenInterval(interval: Interval): Predicate<number> {
     return (variable: number): boolean => interval.min <= variable && variable < interval.max;
 }

@@ -13,6 +13,7 @@ export type Proposition = Value<boolean>;
  *
  * @since v0.2.0
  */
+// eslint-disable-next-line unicorn/consistent-boolean-name -- the parameter is a proposition
 export function isTrue(proposition: Proposition): boolean {
     return valueOf(proposition);
 }
@@ -23,6 +24,7 @@ export function isTrue(proposition: Proposition): boolean {
  *
  * @since v0.2.0
  */
+// eslint-disable-next-line unicorn/consistent-boolean-name -- the parameter is a proposition
 export function isFalse(proposition: Proposition): boolean {
     return !valueOf(proposition);
 }
@@ -33,6 +35,7 @@ export function isFalse(proposition: Proposition): boolean {
  *
  * @since v0.5.1
  */
+// eslint-disable-next-line unicorn/consistent-boolean-name -- public API; the parameter is a proposition
 export function negated(proposition: Proposition): boolean {
     return !valueOf(proposition);
 }

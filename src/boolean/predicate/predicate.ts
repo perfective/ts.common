@@ -65,6 +65,7 @@ export function is<T>(input: T): Predicate<T> {
  *
  * @since v0.2.0
  */
+// eslint-disable-next-line unicorn/consistent-boolean-name -- public API: creates a predicate
 export function isNot<T>(input: T): Predicate<T> {
     return (value: T): boolean => value !== input;
 }
@@ -74,6 +75,7 @@ export function isNot<T>(input: T): Predicate<T> {
  *
  * @since v0.2.0
  */
+// eslint-disable-next-line unicorn/consistent-boolean-name -- the parameter is a predicate
 export function not<T>(predicate: Predicate<T>): Predicate<T> {
     return (value: T): boolean => !predicate(value);
 }
@@ -143,5 +145,6 @@ export function exactly<T>(count: number, ...predicates: Predicate<T>[]): Predic
  * Returns a function that applies a given `value` to a {@linkcode Predicate}.
  */
 function bool<T>(value: T): Unary<Predicate<T>, boolean> {
+    // eslint-disable-next-line unicorn/consistent-boolean-name -- the parameter is a predicate
     return (predicate: Predicate<T>): boolean => predicate(value);
 }

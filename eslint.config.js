@@ -6,7 +6,6 @@ export default perfectiveEslintConfig([
     jestTypescriptConfig,
     {
         rules: {
-            'jsdoc/no-undefined-types': 'off',
             // ES target is before ES2020
             'unicorn/prefer-bigint-literals': 'off',
             // Reports nothing on ESLint v10 and prints a warning on each run

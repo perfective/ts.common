@@ -298,6 +298,7 @@ describe(normalize, () => {
         });
     });
 
+    /* eslint-disable unicorn/no-unnecessary-default-arguments -- test of the explicit default argument */
     describe(`normalize('NFC')`, () => {
         it('normalizes a unicode string with canonical equivalence normalization in composed form', () => {
             expect(normalize('NFC')('\u{F1}'))
@@ -308,6 +309,7 @@ describe(normalize, () => {
                 .toStrictEqual(normalize('NFC')('n\u{303}'));
         });
     });
+    /* eslint-enable unicorn/no-unnecessary-default-arguments */
 
     describe(`normalize('NFD')`, () => {
         it('normalizes a unicode string with canonical equivalence normalization in decomposed form', () => {

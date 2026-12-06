@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from '@jest/globals';
 
 import { panic } from '../../error/panic/panic';
-import { constant, Void } from '../../function/function/nullary';
+import { constant } from '../../function/function/nullary';
 import { hasPresentProperty, ObjectWithPresent } from '../../object/property/property';
 
 import { isNothing, isNotNothing, Just, just, Maybe, maybeFrom, nil, Nothing, nothing } from './maybe';
@@ -826,10 +826,8 @@ describe(Nothing, () => {
     describe('through', () => {
         let value: number;
 
-        function assignValue(update: number): Void {
-            return (): void => {
-                value = update;
-            };
+        function assignOne(): void {
+            value = 1;
         }
 
         beforeEach(() => {
@@ -838,25 +836,25 @@ describe(Nothing, () => {
 
         it('does not run the given procedure', () => {
             expect(value).toBe(0);
-            expect(nothing<number>().through(assignValue(1))).toBe(nothing());
+            expect(nothing<number>().through(assignOne)).toBe(nothing());
             expect(value).toBe(0);
         });
 
         it('can be assigned to Maybe', () => {
-            const output: Maybe<number> = nothing<number>().through(assignValue(1));
+            const output: Maybe<number> = nothing<number>().through(assignOne);
 
             expect(output).toBe(nothing());
         });
 
         it('cannot be assigned to Just', () => {
             // @ts-expect-error -- TS2322: Type 'Nothing' is not assignable to type 'Just'.
-            const output: Just<number> = nothing<number>().through(assignValue(1));
+            const output: Just<number> = nothing<number>().through(assignOne);
 
             expect(output).toBe(nothing());
         });
 
         it('returns Nothing', () => {
-            const output: Nothing<number> = nothing<number>().through(assignValue(1));
+            const output: Nothing<number> = nothing<number>().through(assignOne);
 
             expect(output).toBe(nothing());
         });

@@ -11,7 +11,6 @@ export default perfectiveEslintConfig([
             'import-x/no-unused-modules': 'off',
             // The fix changes the public API or the behavior of an export
             'unicorn/consistent-boolean-name': 'off',
-            'unicorn/no-unsafe-string-replacement': 'off',
             'unicorn/prefer-options-parameter': 'off',
             // Existing rules that report more problems
             // New rules

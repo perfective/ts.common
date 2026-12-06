@@ -108,6 +108,7 @@ export function by<T, K extends keyof T>(property: K, order: Compare<T[K]>): Com
  *
  * @since v0.2.3
  */
+// eslint-disable-next-line unicorn/consistent-boolean-name -- public API: creates a predicate
 export function hasDefinedProperty<T, K extends keyof T>(
     property: K,
     ...properties: readonly K[]
@@ -125,6 +126,7 @@ export function hasDefinedProperty<T, K extends keyof T>(
  *
  * @since v0.2.3
  */
+// eslint-disable-next-line unicorn/consistent-boolean-name -- public API: creates a predicate
 export function hasUndefinedProperty<T, K extends keyof T>(
     property: K,
     ...properties: readonly K[]
@@ -142,6 +144,7 @@ export function hasUndefinedProperty<T, K extends keyof T>(
  *
  * @since v0.2.3
  */
+// eslint-disable-next-line unicorn/consistent-boolean-name -- public API: creates a predicate
 export function hasNotNullProperty<T, K extends keyof T>(
     property: K,
     ...properties: readonly K[]
@@ -159,6 +162,7 @@ export function hasNotNullProperty<T, K extends keyof T>(
  *
  * @since v0.2.3
  */
+// eslint-disable-next-line unicorn/consistent-boolean-name -- public API: creates a predicate
 export function hasNullProperty<T, K extends keyof T>(
     property: K,
     ...properties: readonly K[]
@@ -176,6 +180,7 @@ export function hasNullProperty<T, K extends keyof T>(
  *
  * @since v0.2.3
  */
+// eslint-disable-next-line unicorn/consistent-boolean-name -- public API: creates a predicate
 export function hasPresentProperty<T, K extends keyof T>(
     property: K,
     ...properties: readonly K[]
@@ -193,6 +198,7 @@ export function hasPresentProperty<T, K extends keyof T>(
  *
  * @since v0.2.3
  */
+// eslint-disable-next-line unicorn/consistent-boolean-name -- public API: creates a predicate
 export function hasAbsentProperty<T, K extends keyof T>(
     property: K,
     ...properties: readonly K[]

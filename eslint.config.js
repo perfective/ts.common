@@ -10,7 +10,6 @@ export default perfectiveEslintConfig([
             // Reports nothing on ESLint v10 and prints a warning on each run
             'import-x/no-unused-modules': 'off',
             // The fix changes the public API or the behavior of an export
-            'unicorn/consistent-boolean-name': 'off',
             // Existing rules that report more problems
             // New rules
         },

@@ -50,6 +50,7 @@ function isEmptyRecord(value: unknown): boolean {
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- low-level function to work with JS */
+// eslint-disable-next-line unicorn/consistent-boolean-name -- public API: creates a predicate
 function hasConstructor(name: string): (value: unknown) => boolean {
     return (value: unknown): boolean => {
         /* eslint-disable @typescript-eslint/no-unsafe-member-access -- check property presence */

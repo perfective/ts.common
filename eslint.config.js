@@ -32,7 +32,6 @@ export default perfectiveEslintConfig([
             'unicorn/prefer-math-abs': 'off',
             'unicorn/prefer-math-constants': 'off',
             'unicorn/prefer-number-coercion': 'off',
-            'unicorn/prefer-unicode-code-point-escapes': 'off',
             'unicorn/require-spread-parentheses': 'off',
         },
     },

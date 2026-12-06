@@ -70,12 +70,12 @@ describe(codePointAt, () => {
 
         describe('when UTF-16 surrogate pair is not available', () => {
             it('returns code unit at the given position', () => {
-                expect(codePointAt(0)('\u00A9')).toBe(0xA9);
+                expect(codePointAt(0)('\u{A9}')).toBe(0xA9);
                 expect(codePointAt(0)('©')).toBe(0xA9);
-                expect(codePointAt(0)('\uDDFA')).toBe(0xDDFA);
+                expect(codePointAt(0)('\u{DDFA}')).toBe(0xDDFA);
                 expect(codePointAt(1)('🇺')).toBe(0xDDFA);
                 expect(codePointAt(1)('🇺🇸')).toBe(0xDDFA);
-                expect(codePointAt(0)('\uDDF8')).toBe(0xDDF8);
+                expect(codePointAt(0)('\u{DDF8}')).toBe(0xDDF8);
                 expect(codePointAt(1)('🇸')).toBe(0xDDF8);
                 expect(codePointAt(3)('🇺🇸')).toBe(0xDDF8);
             });
@@ -293,44 +293,44 @@ describe(lowerCase, () => {
 describe(normalize, () => {
     describe('normalize()', () => {
         it('uses canonical equivalence normalization in composed form by default', () => {
-            expect(normalize()('\u00F1'))
-                .toStrictEqual(normalize()('\u006E\u0303'));
+            expect(normalize()('\u{F1}'))
+                .toStrictEqual(normalize()('\u006E\u{303}'));
         });
     });
 
     describe(`normalize('NFC')`, () => {
         it('normalizes a unicode string with canonical equivalence normalization in composed form', () => {
-            expect(normalize('NFC')('\u00F1'))
+            expect(normalize('NFC')('\u{F1}'))
                 .toHaveLength(1);
-            expect(normalize('NFC')('\u006E\u0303'))
+            expect(normalize('NFC')('\u006E\u{303}'))
                 .toHaveLength(1);
-            expect(normalize('NFC')('\u00F1'))
-                .toStrictEqual(normalize('NFC')('\u006E\u0303'));
+            expect(normalize('NFC')('\u{F1}'))
+                .toStrictEqual(normalize('NFC')('\u006E\u{303}'));
         });
     });
 
     describe(`normalize('NFD')`, () => {
         it('normalizes a unicode string with canonical equivalence normalization in decomposed form', () => {
-            expect(normalize('NFD')('\u00F1'))
+            expect(normalize('NFD')('\u{F1}'))
                 .toHaveLength(2);
-            expect(normalize('NFD')('\u006E\u0303'))
+            expect(normalize('NFD')('\u006E\u{303}'))
                 .toHaveLength(2);
-            expect(normalize('NFD')('\u00F1'))
-                .toStrictEqual(normalize('NFD')('\u006E\u0303'));
+            expect(normalize('NFD')('\u{F1}'))
+                .toStrictEqual(normalize('NFD')('\u006E\u{303}'));
         });
     });
 
     describe(`normalize('NFKC')`, () => {
         it('normalize a unicode string with compatibility-composed normalization', () => {
-            expect(normalize('NFKC')('\u1E9B\u0323'))
-                .toBe('\u1E69');
+            expect(normalize('NFKC')('\u{1E9B}\u{323}'))
+                .toBe('\u{1E69}');
         });
     });
 
     describe(`normalize('NFKD')`, () => {
         it('normalize a unicode string with compatibility-decomposed normalization', () => {
-            expect(normalize('NFKD')('\u1E9B\u0323'))
-                .toBe('\u0073\u0323\u0307');
+            expect(normalize('NFKD')('\u{1E9B}\u{323}'))
+                .toBe('\u0073\u{323}\u{307}');
         });
     });
 });
@@ -579,7 +579,7 @@ describe(startsWith, () => {
 
 describe(trim, () => {
     it('removes the leading and trailing white spaces, line terminators from a string', () => {
-        expect(trim(' \tabc\u00A0\n'))
+        expect(trim(' \tabc\u{A0}\n'))
             .toBe('abc');
     });
 });

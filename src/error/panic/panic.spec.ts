@@ -133,7 +133,9 @@ describe(rethrows, () => {
     describe('rethrows(Error, String, ExceptionTokens)', () => {
         it('throws an Exception with given previous error and tokenized message', () => {
             expect(() => rethrows(
-                rangeError('Invalid code point -1'), 'Failed to process input {{value}}', {
+                rangeError('Invalid code point -1'),
+                'Failed to process input {{value}}',
+                {
                     value: '-1',
                 },
             )).toThrow('Failed to process input `-1`');
@@ -143,9 +145,12 @@ describe(rethrows, () => {
     describe('rethrows(Error, String, ExceptionTokens, ExceptionContext)', () => {
         it('throws an Exception with given previous error, tokenized message and context', () => {
             expect(() => rethrows(
-                rangeError('Invalid code point -1'), 'Failed to process input {{value}}', {
+                rangeError('Invalid code point -1'),
+                'Failed to process input {{value}}',
+                {
                     value: 'None',
-                }, {
+                },
+                {
                     value: 0,
                 },
             )).toThrow(causedBy(rangeError('Invalid code point -1'), 'Failed to process input {{value}}', {

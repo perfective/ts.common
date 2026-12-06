@@ -18,7 +18,6 @@ export default perfectiveEslintConfig([
             'unicorn/prefer-options-parameter': 'off',
             // Existing rules that report more problems
             // New rules
-            '@stylistic/list-style': 'off',
             '@typescript-eslint/no-unsafe-class-instance-assignment': 'off',
             '@typescript-eslint/strict-void-return': 'off',
             'jsdoc/normalize-see-links': 'off',

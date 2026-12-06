@@ -119,7 +119,8 @@ export function which<T, U extends T>(typeGuard: TypeGuard<T, U>, error: Value<E
 export function which<T, U extends T>(typeGuard: TypeGuard<T, U>, message: Value<string>): Unary<Result<T>, Result<U>>;
 
 export function which<T, U extends T>(
-    first: TypeGuard<T, U>, second: Value<Error> | Value<string>,
+    first: TypeGuard<T, U>,
+    second: Value<Error> | Value<string>,
 ): Unary<Result<T>, Result<U>> {
     // Second argument always matches signature of the `Result.which()`, but TSC does not recognize it.
     return (result: Result<T>): Result<U> => result.which(first, second as Value<Error>);

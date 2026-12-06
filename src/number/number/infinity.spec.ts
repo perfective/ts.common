@@ -27,7 +27,7 @@ describe(isInfinity, () => {
 
     describe('when given a number', () => {
         it('returns false', () => {
-            expect(isInfinity(3.14)).toBe(false);
+            expect(isInfinity(Math.PI)).toBe(false);
         });
     });
 });
@@ -57,7 +57,7 @@ describe(isFinite, () => {
 
     describe('when given a finite number', () => {
         it('returns true', () => {
-            expect(isFinite(3.14)).toBe(true);
+            expect(isFinite(Math.PI)).toBe(true);
         });
     });
 });
@@ -93,7 +93,7 @@ describe(assertIsFinite, () => {
 
         describe('when given a finite number', () => {
             it('does not throw', () => {
-                expect(() => assertIsFinite(3.14)).not.toThrow();
+                expect(() => assertIsFinite(Math.PI)).not.toThrow();
                 expect(() => assertIsFinite(0)).not.toThrow();
                 expect(() => assertIsFinite(-42)).not.toThrow();
             });
@@ -130,7 +130,7 @@ describe(assertIsFinite, () => {
 
         describe('when given a finite number', () => {
             it('does not throw', () => {
-                expect(() => assertIsFinite('x', 3.14)).not.toThrow();
+                expect(() => assertIsFinite('x', Math.PI)).not.toThrow();
                 expect(() => assertIsFinite('x', 0)).not.toThrow();
                 expect(() => assertIsFinite('x', -42)).not.toThrow();
             });

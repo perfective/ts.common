@@ -47,7 +47,7 @@ describe(isNatural, () => {
 
     describe('when value is a float', () => {
         it('returns false', () => {
-            expect(isNatural(3.14))
+            expect(isNatural(Math.PI))
                 .toBe(false);
         });
     });

@@ -17,7 +17,7 @@ import { into, onto, or, otherwise, pick, that, through, to, when, which } from 
 import { just, Maybe, maybeFrom, nil, nothing } from './maybe';
 import { TypeGuardCheck } from './type-guard-check.mock';
 
-const list: Maybe<number>[] = [just(2.71), just(3.14), nothing(), nil()];
+const list: Maybe<number>[] = [just(2.71), just(Math.PI), nothing(), nil()];
 
 function maybeDecimal(value: number): Maybe<string> {
     return just(value).to<string>(decimal);
@@ -25,18 +25,18 @@ function maybeDecimal(value: number): Maybe<string> {
 
 const checkEuler: Maybe<TypeGuardCheck> = just<TypeGuardCheck>({
     required: 2.71,
-    optional: 2.71828,
+    optional: 2.5,
     option: undefined,
-    nullable: 2.718,
-    maybe: 2.7182,
+    nullable: 2.25,
+    maybe: 2.75,
 });
 
 const checkPi: Maybe<TypeGuardCheck> = just<TypeGuardCheck>({
-    required: 3.14,
-    option: 3.141,
+    required: Math.PI,
+    option: 3.5,
     nullable: null,
-    maybe: 3.1415,
-    possible: 3.14159,
+    maybe: 3.25,
+    possible: 3.75,
 });
 
 const checks: Maybe<TypeGuardCheck>[] = [checkEuler, checkPi, nothing(), nil()];
@@ -44,14 +44,14 @@ const checks: Maybe<TypeGuardCheck>[] = [checkEuler, checkPi, nothing(), nil()];
 describe('onto', () => {
     it('lifts the bind function to the Maybe.onto()', () => {
         expect(list.map(onto(maybeDecimal)))
-            .toStrictEqual([just('2.71'), just('3.14'), nothing(), nil()]);
+            .toStrictEqual([just('2.71'), just('3.141592653589793'), nothing(), nil()]);
     });
 });
 
 describe('to', () => {
     it('lifts the map function to the Maybe.to()', () => {
         expect(list.map(to<number, string>(decimal)))
-            .toStrictEqual([just('2.71'), just('3.14'), nothing(), nil()]);
+            .toStrictEqual([just('2.71'), just('3.141592653589793'), nothing(), nil()]);
         expect(list.map(to((): string | undefined => undefined)))
             .toStrictEqual([nothing(), nothing(), nothing(), nil()]);
         expect(list.map(to((): string | null => null)))
@@ -74,7 +74,7 @@ describe(into, () => {
 describe('that', () => {
     it('lifts the filter function to the Maybe.that()', () => {
         expect(list.map(that(isGreaterThan(3))))
-            .toStrictEqual([nothing(), just(3.14), nothing(), nil()]);
+            .toStrictEqual([nothing(), just(Math.PI), nothing(), nil()]);
     });
 });
 
@@ -82,27 +82,27 @@ describe('which', () => {
     it('lifts the filter function to the Maybe.which()', () => {
         /* eslint-disable jest/max-expects -- check all test properties */
         expect(checks.map(which(hasPresentProperty('required'))).map(pick('required')))
-            .toStrictEqual([just(2.71), just(3.14), nothing(), nil()]);
+            .toStrictEqual([just(2.71), just(Math.PI), nothing(), nil()]);
         expect(checks.map(which(hasAbsentProperty('required'))).map(pick('required')))
             .toStrictEqual([nothing(), nothing(), nothing(), nil()]);
         expect(checks.map(which(hasDefinedProperty('option'))).map(pick('required')))
-            .toStrictEqual([nothing(), just(3.14), nothing(), nil()]);
+            .toStrictEqual([nothing(), just(Math.PI), nothing(), nil()]);
         expect(checks.map(which(hasUndefinedProperty('option'))).map(pick('required')))
             .toStrictEqual([just(2.71), nothing(), nothing(), nil()]);
         expect(checks.map(which(hasDefinedProperty('optional'))).map(pick('required')))
             .toStrictEqual([just(2.71), nothing(), nothing(), nil()]);
         expect(checks.map(which(hasUndefinedProperty('optional'))).map(pick('required')))
-            .toStrictEqual([nothing(), just(3.14), nothing(), nil()]);
+            .toStrictEqual([nothing(), just(Math.PI), nothing(), nil()]);
         expect(checks.map(which(hasNotNullProperty('nullable'))).map(pick('required')))
             .toStrictEqual([just(2.71), nothing(), nothing(), nil()]);
         expect(checks.map(which(hasNullProperty('nullable'))).map(pick('required')))
-            .toStrictEqual([nothing(), just(3.14), nothing(), nil()]);
+            .toStrictEqual([nothing(), just(Math.PI), nothing(), nil()]);
         expect(checks.map(which(hasPresentProperty('maybe'))).map(pick('maybe')))
-            .toStrictEqual([just(2.7182), just(3.1415), nothing(), nil()]);
+            .toStrictEqual([just(2.75), just(3.25), nothing(), nil()]);
         expect(checks.map(which(hasAbsentProperty('maybe'))).map(pick('maybe')))
             .toStrictEqual([nothing(), nothing(), nothing(), nil()]);
         expect(checks.map(which(hasPresentProperty('possible'))).map(pick('required')))
-            .toStrictEqual([nothing(), just(3.14), nothing(), nil()]);
+            .toStrictEqual([nothing(), just(Math.PI), nothing(), nil()]);
         expect(checks.map(which(hasAbsentProperty('possible'))).map(pick('required')))
             .toStrictEqual([just(2.71), nothing(), nothing(), nil()]);
         /* eslint-enable jest/max-expects */
@@ -119,71 +119,71 @@ describe('when', () => {
 describe('pick', () => {
     it('lifts the property selector to the Maybe.pick()', () => {
         expect(checks.map(pick('maybe')))
-            .toStrictEqual([just(2.7182), just(3.1415), nothing(), nil()]);
+            .toStrictEqual([just(2.75), just(3.25), nothing(), nil()]);
         expect(checks.map(pick(() => 'maybe')))
-            .toStrictEqual([just(2.7182), just(3.1415), nothing(), nil()]);
+            .toStrictEqual([just(2.75), just(3.25), nothing(), nil()]);
         expect(checks.map(pick(constant<keyof TypeGuardCheck>('maybe'))))
-            .toStrictEqual([just(2.7182), just(3.1415), nothing(), nil()]);
+            .toStrictEqual([just(2.75), just(3.25), nothing(), nil()]);
     });
 });
 
 describe('otherwise', () => {
     it('lifts a fallback function to the Maybe.otherwise()', () => {
         expect(list.map(otherwise(constant(Number.NEGATIVE_INFINITY))).map(v => v.value))
-            .toStrictEqual([2.71, 3.14, Number.NEGATIVE_INFINITY, Number.NEGATIVE_INFINITY]);
+            .toStrictEqual([2.71, Math.PI, Number.NEGATIVE_INFINITY, Number.NEGATIVE_INFINITY]);
         expect(list.map(otherwise<number>(constant(null))).map(v => v.value))
-            .toStrictEqual([2.71, 3.14, null, null]);
+            .toStrictEqual([2.71, Math.PI, null, null]);
         expect(list.map(otherwise<number>(constant(undefined))).map(v => v.value))
-            .toStrictEqual([2.71, 3.14, undefined, undefined]);
+            .toStrictEqual([2.71, Math.PI, undefined, undefined]);
     });
 
     it('lifts a fallback constant to the Maybe.otherwise()', () => {
         expect(list.map(otherwise(Number.POSITIVE_INFINITY)).map(v => v.value))
-            .toStrictEqual([2.71, 3.14, Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY]);
+            .toStrictEqual([2.71, Math.PI, Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY]);
         expect(list.map(otherwise<number>(null)).map(v => v.value))
-            .toStrictEqual([2.71, 3.14, null, null]);
+            .toStrictEqual([2.71, Math.PI, null, null]);
         expect(list.map(otherwise<number>(undefined)).map(v => v.value))
-            .toStrictEqual([2.71, 3.14, undefined, undefined]);
+            .toStrictEqual([2.71, Math.PI, undefined, undefined]);
     });
 });
 
 describe('or', () => {
     it('lifts a fallback constant to the Maybe.or()', () => {
         expect(list.map(or(-0)))
-            .toStrictEqual([2.71, 3.14, -0, -0]);
+            .toStrictEqual([2.71, Math.PI, -0, -0]);
     });
 
     it('lifts a fallback function to the Maybe.or()', () => {
         expect(list.map(or(constant(Number.POSITIVE_INFINITY))))
-            .toStrictEqual([2.71, 3.14, Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY]);
+            .toStrictEqual([2.71, Math.PI, Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY]);
         expect(list.map(or<number>((): number | null | undefined => Number.POSITIVE_INFINITY)))
-            .toStrictEqual([2.71, 3.14, Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY]);
+            .toStrictEqual([2.71, Math.PI, Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY]);
         expect(list.map(or<number>((): number | null => Number.POSITIVE_INFINITY)))
-            .toStrictEqual([2.71, 3.14, Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY]);
+            .toStrictEqual([2.71, Math.PI, Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY]);
         expect(list.map(or<number>((): number | undefined => Number.POSITIVE_INFINITY)))
-            .toStrictEqual([2.71, 3.14, Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY]);
+            .toStrictEqual([2.71, Math.PI, Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY]);
     });
 
     it('lifts a fallback to null to the Maybe.or()', () => {
         expect(list.map(or<number>(null)))
-            .toStrictEqual([2.71, 3.14, null, null]);
+            .toStrictEqual([2.71, Math.PI, null, null]);
     });
 
     it('lifts a fallback that returns null to the Maybe.or()', () => {
         expect(list.map(or<number>((): null | undefined => null)))
-            .toStrictEqual([2.71, 3.14, null, null]);
+            .toStrictEqual([2.71, Math.PI, null, null]);
         expect(list.map(or<number>(() => null)))
-            .toStrictEqual([2.71, 3.14, null, null]);
+            .toStrictEqual([2.71, Math.PI, null, null]);
     });
 
     it('lifts a fallback to undefined to the Maybe.or()', () => {
         expect(list.map(or<number>(undefined)))
-            .toStrictEqual([2.71, 3.14, undefined, undefined]);
+            .toStrictEqual([2.71, Math.PI, undefined, undefined]);
     });
 
     it('lifts a fallback that returns undefined to the Maybe.or()', () => {
         expect(list.map(or<number>(() => undefined)))
-            .toStrictEqual([2.71, 3.14, undefined, undefined]);
+            .toStrictEqual([2.71, Math.PI, undefined, undefined]);
     });
 });
 
@@ -194,8 +194,8 @@ describe('through', () => {
         expect(list.map(through((v): void => {
             a.push(v);
         })))
-            .toStrictEqual([just(2.71), just(3.14), nothing(), nil()]);
+            .toStrictEqual([just(2.71), just(Math.PI), nothing(), nil()]);
         expect(a)
-            .toStrictEqual([2.71, 3.14]);
+            .toStrictEqual([2.71, Math.PI]);
     });
 });

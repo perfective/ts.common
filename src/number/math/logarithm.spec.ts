@@ -7,7 +7,7 @@ describe(log, () => {
         it('returns the natural logarithm of the given value', () => {
             expect(log(1)).toBe(0);
             expect(log(Math.E)).toBe(1);
-            expect(log(10)).toBeCloseTo(2.302_585_092_994_046);
+            expect(log(10)).toBeCloseTo(Math.LN10);
         });
     });
 
@@ -73,7 +73,7 @@ describe(log10, () => {
 describe(log1p, () => {
     describe('when input is a positive number', () => {
         it('returns the natural logarithm of 1 plus the given value', () => {
-            expect(log1p(1)).toBe(0.693_147_180_559_945_3);
+            expect(log1p(1)).toBe(Math.LN2);
             expect(log1p(2)).toBe(1.098_612_288_668_109_6);
         });
     });
@@ -86,7 +86,7 @@ describe(log1p, () => {
 
     describe('when input is a negative number greater than -1', () => {
         it('returns the natural logarithm of 1 plus the given value', () => {
-            expect(log1p(-0.5)).toBe(-0.693_147_180_559_945_3);
+            expect(log1p(-0.5)).toBe(-Math.LN2);
         });
     });
 

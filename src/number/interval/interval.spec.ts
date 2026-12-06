@@ -14,30 +14,30 @@ import {
 
 const segment: Interval = {
     min: 2.71,
-    max: 3.14,
+    max: Math.PI,
 };
 
 describe(interval, () => {
     describe('when the first argument is less or equal to the second argument', () => {
         it('returns an Interval', () => {
-            expect(interval(2.71, 3.14))
+            expect(interval(2.71, Math.PI))
                 .toStrictEqual({
                     min: 2.71,
-                    max: 3.14,
+                    max: Math.PI,
                 });
         });
     });
 
     describe('when the first argument is greater than the second argument', () => {
         it('returns null', () => {
-            expect(interval(3.14, 2.71))
+            expect(interval(Math.PI, 2.71))
                 .toBeNull();
         });
     });
 
     describe('when either argument is NaN', () => {
         it('returns null', () => {
-            expect(interval(Number.NaN, 3.14)).toBeNull();
+            expect(interval(Number.NaN, Math.PI)).toBeNull();
             expect(interval(2.71, Number.NaN)).toBeNull();
             expect(interval(Number.NaN, Number.NaN)).toBeNull();
         });
@@ -47,24 +47,24 @@ describe(interval, () => {
 describe(intervalFromPair, () => {
     describe('when the first element of the pair is less than or equal to the second element', () => {
         it('creates an Interval', () => {
-            expect(intervalFromPair([2.71, 3.14]))
+            expect(intervalFromPair([2.71, Math.PI]))
                 .toStrictEqual({
                     min: 2.71,
-                    max: 3.14,
+                    max: Math.PI,
                 });
         });
     });
 
     describe('when the first element of the pair is greater than the second element', () => {
         it('returns null', () => {
-            expect(intervalFromPair([3.14, 2.71]))
+            expect(intervalFromPair([Math.PI, 2.71]))
                 .toBeNull();
         });
     });
 
     describe('when either element of the pair is NaN', () => {
         it('returns null', () => {
-            expect(intervalFromPair([Number.NaN, 3.14])).toBeNull();
+            expect(intervalFromPair([Number.NaN, Math.PI])).toBeNull();
             expect(intervalFromPair([2.71, Number.NaN])).toBeNull();
         });
     });
@@ -141,15 +141,15 @@ describe(intervalFromNullable, () => {
     describe('intervalFromNullable(number, number)', () => {
         describe('when min is greater than max', () => {
             it('returns null', () => {
-                expect(intervalFromNullable(3.14, 2.71))
+                expect(intervalFromNullable(Math.PI, 2.71))
                     .toBeNull();
             });
         });
 
         describe('min is less or equal to max', () => {
             it('returns a bounded interval', () => {
-                expect(intervalFromNullable(2.71, 3.14))
-                    .toStrictEqual(interval(2.71, 3.14));
+                expect(intervalFromNullable(2.71, Math.PI))
+                    .toStrictEqual(interval(2.71, Math.PI));
             });
         });
     });
@@ -177,7 +177,7 @@ describe(isInInterval, () => {
 
         describe('when the value is equal to Interval.max', () => {
             it(`returns true`, () => {
-                expect(isInInterval(segment)(3.14)).toBe(true);
+                expect(isInInterval(segment)(Math.PI)).toBe(true);
             });
         });
 
@@ -211,7 +211,7 @@ describe(isInOpenInterval, () => {
 
         describe('when the value is equal to Interval.max', () => {
             it(`returns false`, () => {
-                expect(isInOpenInterval(segment)(3.14)).toBe(false);
+                expect(isInOpenInterval(segment)(Math.PI)).toBe(false);
             });
         });
 
@@ -245,7 +245,7 @@ describe(isInLeftOpenInterval, () => {
 
         describe('when the value is equal to Interval.max', () => {
             it(`returns true`, () => {
-                expect(isInLeftOpenInterval(segment)(3.14)).toBe(true);
+                expect(isInLeftOpenInterval(segment)(Math.PI)).toBe(true);
             });
         });
 
@@ -279,7 +279,7 @@ describe(isInRightOpenInterval, () => {
 
         describe('when the value is equal to Interval.max', () => {
             it(`returns false`, () => {
-                expect(isInRightOpenInterval(segment)(3.14)).toBe(false);
+                expect(isInRightOpenInterval(segment)(Math.PI)).toBe(false);
             });
         });
 

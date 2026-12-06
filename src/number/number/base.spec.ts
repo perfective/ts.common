@@ -9,8 +9,8 @@ describe(decimal, () => {
                 .toBe('0');
             expect(decimal(-1))
                 .toBe('-1');
-            expect(decimal(3.14))
-                .toBe('3.14');
+            expect(decimal(Math.PI))
+                .toBe('3.141592653589793');
         });
     });
 
@@ -64,7 +64,7 @@ describe(binary, () => {
         it('converts an integer part of a real number into its binary representation', () => {
             expect(binary(2.71))
                 .toStrictEqual(binary(2));
-            expect(binary(3.14))
+            expect(binary(Math.PI))
                 .toStrictEqual(binary(3));
         });
 
@@ -109,7 +109,7 @@ describe(octal, () => {
         it('converts an integer part of a real number into its octal representation', () => {
             expect(octal(2.71))
                 .toStrictEqual(octal(2));
-            expect(octal(3.14))
+            expect(octal(Math.PI))
                 .toStrictEqual(octal(3));
         });
 
@@ -152,7 +152,7 @@ describe(hexadecimal, () => {
         it('converts an integer part of a real number into its hexadecimal representation', () => {
             expect(hexadecimal(2.71))
                 .toStrictEqual(hexadecimal(2));
-            expect(hexadecimal(3.14))
+            expect(hexadecimal(Math.PI))
                 .toStrictEqual(hexadecimal(3));
         });
 

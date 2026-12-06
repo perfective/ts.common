@@ -102,11 +102,11 @@ describe(stringInput, () => {
 describe(numberInput, () => {
     describe('when a given value is a number', () => {
         it('returns the given value', () => {
-            const inputNumber: InputPrimitive<number> = input<number>(3.14);
+            const inputNumber: InputPrimitive<number> = input<number>(Math.PI);
             const validNumber: number | undefined = numberInput(inputNumber);
 
             expect(validNumber)
-                .toBe(3.14);
+                .toBe(Math.PI);
         });
     });
 

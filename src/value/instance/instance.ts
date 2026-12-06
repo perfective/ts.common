@@ -12,6 +12,7 @@ export type Instance<T, U extends any[] = any[]> = abstract new(...args: U) => T
  *
  * @since v0.3.0
  */
+// eslint-disable-next-line unicorn/consistent-boolean-name -- public API: creates a predicate
 export function isInstanceOf<T, U extends any[] = any[]>(
     type: Instance<T, U>,
 ): (value: unknown) => value is T {
@@ -23,6 +24,7 @@ export function isInstanceOf<T, U extends any[] = any[]>(
  *
  * @since v0.3.0
  */
+// eslint-disable-next-line unicorn/consistent-boolean-name -- public API: creates a predicate
 export function isNotInstanceOf<T, U extends any[] = any[], V = unknown>(
     type: Instance<T, U>,
 ): (value: T | V) => value is V {

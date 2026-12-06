@@ -138,6 +138,7 @@ export function typeOf<T>(value: T | null | undefined): TypeOf<T> & TsType {
  *
  * @since v0.3.0
  */
+// eslint-disable-next-line unicorn/consistent-boolean-name -- public API: creates a predicate
 export function isTypeOf(type: TsType): (value: unknown) => boolean {
     return (value: unknown): boolean => typeOf(value) as TsType === type;
 }
@@ -147,6 +148,7 @@ export function isTypeOf(type: TsType): (value: unknown) => boolean {
  *
  * @since v0.3.0
  */
+// eslint-disable-next-line unicorn/consistent-boolean-name -- public API: creates a predicate
 export function isNotTypeOf(type: TsType): (value: unknown) => boolean {
     return (value: unknown): boolean => typeOf(value) as TsType !== type;
 }

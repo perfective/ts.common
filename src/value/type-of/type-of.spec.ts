@@ -166,6 +166,7 @@ describe('typeof', () => {
 
     describe('typeOf(bigint)', () => {
         it('returns "bigint" when value is a BigInt', () => {
+            // eslint-disable-next-line unicorn/prefer-bigint-literals -- bigint literals require the ES2020 target
             const output: 'bigint' = typeOf(BigInt(0));
 
             expect(output).toBe('bigint');

@@ -21,7 +21,6 @@ export default perfectiveEslintConfig([
             '@typescript-eslint/no-unsafe-class-instance-assignment': 'off',
             '@typescript-eslint/strict-void-return': 'off',
             'unicorn/max-nested-calls': 'off',
-            'unicorn/no-return-array-push': 'off',
             'unicorn/prefer-math-constants': 'off',
         },
     },

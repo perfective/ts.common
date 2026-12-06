@@ -191,7 +191,9 @@ describe('through', () => {
     it('lifts a procedure to the Maybe.through()', () => {
         const a: (number | null | undefined)[] = [];
 
-        expect(list.map(through(v => a.push(v))))
+        expect(list.map(through((v): void => {
+            a.push(v);
+        })))
             .toStrictEqual([just(2.71), just(3.14), nothing(), nil()]);
         expect(a)
             .toStrictEqual([2.71, 3.14]);

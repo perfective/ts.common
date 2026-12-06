@@ -182,6 +182,7 @@ export function pop<T>(array: T[]): T | undefined {
  * @since v0.2.0
  */
 export function push<T>(...elements: T[]): Unary<T[], number> {
+    // eslint-disable-next-line unicorn/no-return-array-push -- wraps Array.prototype.push()
     return (array: T[]): number => array.push(...elements);
 }
 
@@ -191,6 +192,7 @@ export function push<T>(...elements: T[]): Unary<T[], number> {
  * @since v0.9.0
  */
 export function pushInto<T>(array: T[]): (...elements: T[]) => number {
+    // eslint-disable-next-line unicorn/no-return-array-push -- wraps Array.prototype.push()
     return (...elements: T[]): number => array.push(...elements);
 }
 
@@ -341,7 +343,7 @@ export function spliceWith<T>(start: number, count: number, ...elements: T[]): U
  * @since v0.2.0
  */
 export function unshift<T>(...elements: T[]): Unary<T[], number> {
-    // eslint-disable-next-line unicorn/no-array-front-mutation -- wraps Array.prototype.unshift()
+    // eslint-disable-next-line unicorn/no-array-front-mutation, unicorn/no-return-array-push -- wraps Array#unshift()
     return (array: T[]): number => array.unshift(...elements);
 }
 

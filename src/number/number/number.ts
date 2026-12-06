@@ -10,9 +10,17 @@ export type PositiveNumber = number;
 /**
  * A number that is less than or equal to 0.
  *
- * @since v0.11.0
+ * @since v0.11.1
  */
-export type NonPositiveNumer = number;
+export type NonPositiveNumber = number;
+
+/**
+ * A number that is less than or equal to 0.
+ *
+ * @since v0.11.0
+ * @deprecated Since v0.11.1. Use {@link NonPositiveNumber} instead.
+ */
+export type NonPositiveNumer = NonPositiveNumber;
 
 /**
  * A number that is less than 0.

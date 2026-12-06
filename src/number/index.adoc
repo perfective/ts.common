@@ -15,8 +15,11 @@ including the JavaScript
 — a number that is greater than or equal to 0.
 ** `NegativeNumber`
 — a number that is less than 0.
-** `NonPositiveNumer`
+** `NonPositiveNumber`
 — a number that is less than or equal to 0.
+** `NonPositiveNumer`
+— a deprecated alias of `NonPositiveNumber` (since v0.11.1).
+Use `NonPositiveNumber` instead.
 ** `type Sign = -1 | 1`
 — indicator of the sign of the number:
 `-1` for negative numbers, and `1` for positive numbers.

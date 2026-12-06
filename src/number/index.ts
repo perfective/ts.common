@@ -126,6 +126,8 @@ export {
     negative,
     NegativeNumber,
     NonNegativeNumber,
+    NonPositiveNumber,
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- kept for compatibility until its removal.
     NonPositiveNumer,
     PositiveNumber,
     Sign,

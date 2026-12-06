@@ -435,10 +435,10 @@ with the `min: number` and `max: number` properties.
 +
 ** `interval(min: number, max: number): Interval | null`
 — creates an `Interval` from given `min` and `max` numbers.
-If `min` is greater than `max`, returns `null`.
+If `min` is greater than `max`, or either of them is `NaN`, returns `null`.
 ** `intervalFromPair(pair: readonly [number, number]): Interval | null`
 — creates an `Interval` from a given pair of numbers, where the first number is `min` and the second is `max`.
-If `min` is greater than `max`, returns `null`.
+If `min` is greater than `max`, or either of them is `NaN`, returns `null`.
 ** `intervalFromValues(values: number[]): Interval | null`
 — creates an `Interval` from the minimum and maximum numbers in a given array of numbers.
 If the given array is empty, returns `null`.

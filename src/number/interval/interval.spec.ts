@@ -34,6 +34,14 @@ describe(interval, () => {
                 .toBeNull();
         });
     });
+
+    describe('when either argument is NaN', () => {
+        it('returns null', () => {
+            expect(interval(Number.NaN, 3.14)).toBeNull();
+            expect(interval(2.71, Number.NaN)).toBeNull();
+            expect(interval(Number.NaN, Number.NaN)).toBeNull();
+        });
+    });
 });
 
 describe(intervalFromPair, () => {
@@ -51,6 +59,13 @@ describe(intervalFromPair, () => {
         it('returns null', () => {
             expect(intervalFromPair([3.14, 2.71]))
                 .toBeNull();
+        });
+    });
+
+    describe('when either element of the pair is NaN', () => {
+        it('returns null', () => {
+            expect(intervalFromPair([Number.NaN, 3.14])).toBeNull();
+            expect(intervalFromPair([2.71, Number.NaN])).toBeNull();
         });
     });
 });

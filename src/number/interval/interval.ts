@@ -17,12 +17,13 @@ export interface Interval {
 /**
  * Creates an {@link Interval} from given `min` and `max` numbers.
  *
- * If `min` is greater than `max`, returns `null`.
+ * If `min` is greater than `max`, or either of them is `NaN`, returns `null`.
  *
  * @since v0.2.0
  */
 export function interval(min: number, max: number): Interval | null {
-    if (min > max) {
+    // Any comparison with NaN is false, so the negation also covers NaN.
+    if (!(min <= max)) {
         return null;
     }
     return {
@@ -34,7 +35,7 @@ export function interval(min: number, max: number): Interval | null {
 /**
  * Creates an {@link Interval} from a given pair of numbers, where the first number is `min` and the second is `max`.
  *
- * If `min` is greater than `max`, returns `null`.
+ * If `min` is greater than `max`, or either of them is `NaN`, returns `null`.
  *
  * @since v0.2.0
  */

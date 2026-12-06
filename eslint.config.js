@@ -28,7 +28,6 @@ export default perfectiveEslintConfig([
             'unicorn/no-unreadable-for-of-expression': 'off',
             'unicorn/prefer-early-return': 'off',
             'unicorn/prefer-includes-over-repeated-comparisons': 'off',
-            'unicorn/prefer-literal-ascii': 'off',
             'unicorn/prefer-math-abs': 'off',
             'unicorn/prefer-math-constants': 'off',
             'unicorn/prefer-number-coercion': 'off',

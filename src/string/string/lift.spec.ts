@@ -294,7 +294,7 @@ describe(normalize, () => {
     describe('normalize()', () => {
         it('uses canonical equivalence normalization in composed form by default', () => {
             expect(normalize()('\u{F1}'))
-                .toStrictEqual(normalize()('\u006E\u{303}'));
+                .toStrictEqual(normalize()('n\u{303}'));
         });
     });
 
@@ -302,10 +302,10 @@ describe(normalize, () => {
         it('normalizes a unicode string with canonical equivalence normalization in composed form', () => {
             expect(normalize('NFC')('\u{F1}'))
                 .toHaveLength(1);
-            expect(normalize('NFC')('\u006E\u{303}'))
+            expect(normalize('NFC')('n\u{303}'))
                 .toHaveLength(1);
             expect(normalize('NFC')('\u{F1}'))
-                .toStrictEqual(normalize('NFC')('\u006E\u{303}'));
+                .toStrictEqual(normalize('NFC')('n\u{303}'));
         });
     });
 
@@ -313,10 +313,10 @@ describe(normalize, () => {
         it('normalizes a unicode string with canonical equivalence normalization in decomposed form', () => {
             expect(normalize('NFD')('\u{F1}'))
                 .toHaveLength(2);
-            expect(normalize('NFD')('\u006E\u{303}'))
+            expect(normalize('NFD')('n\u{303}'))
                 .toHaveLength(2);
             expect(normalize('NFD')('\u{F1}'))
-                .toStrictEqual(normalize('NFD')('\u006E\u{303}'));
+                .toStrictEqual(normalize('NFD')('n\u{303}'));
         });
     });
 
@@ -330,7 +330,7 @@ describe(normalize, () => {
     describe(`normalize('NFKD')`, () => {
         it('normalize a unicode string with compatibility-decomposed normalization', () => {
             expect(normalize('NFKD')('\u{1E9B}\u{323}'))
-                .toBe('\u0073\u{323}\u{307}');
+                .toBe('s\u{323}\u{307}');
         });
     });
 });

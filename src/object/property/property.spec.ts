@@ -66,11 +66,11 @@ describe(by, () => {
 
 describe(hasDefinedProperty, () => {
     describe('hasDefinedProperty(property)', () => {
-        const typeGuard = hasDefinedProperty<Pair, 'first'>('first');
+        const hasDefinedFirst = hasDefinedProperty<Pair, 'first'>('first');
 
         describe('when a given argument has defined `property`', () => {
             it('returns true', () => {
-                expect(typeGuard({
+                expect(hasDefinedFirst({
                     first: null,
                 })).toBe(true);
             });
@@ -78,7 +78,7 @@ describe(hasDefinedProperty, () => {
 
         describe('when a given argument has undefined `property`', () => {
             it('returns false', () => {
-                expect(typeGuard({
+                expect(hasDefinedFirst({
                     first: undefined,
                 })).toBe(false);
             });
@@ -86,11 +86,11 @@ describe(hasDefinedProperty, () => {
     });
 
     describe('hasDefinedProperty(property, ...properties)', () => {
-        const typeGuard = hasDefinedProperty<Pair, 'first' | 'second'>('first', 'second');
+        const hasDefinedFirstAndSecond = hasDefinedProperty<Pair, 'first' | 'second'>('first', 'second');
 
         describe('when a given argument has all given `properties` defined', () => {
             it('returns true', () => {
-                expect(typeGuard({
+                expect(hasDefinedFirstAndSecond({
                     first: null,
                     second: null,
                 })).toBe(true);
@@ -99,7 +99,7 @@ describe(hasDefinedProperty, () => {
 
         describe('when a given argument has at least one of the `properties` undefined', () => {
             it('returns false', () => {
-                expect(typeGuard({
+                expect(hasDefinedFirstAndSecond({
                     first: null,
                 })).toBe(false);
             });
@@ -109,11 +109,11 @@ describe(hasDefinedProperty, () => {
 
 describe(hasUndefinedProperty, () => {
     describe('hasUndefinedProperty(property)', () => {
-        const typeGuard = hasUndefinedProperty<Pair, 'first'>('first');
+        const hasUndefinedFirst = hasUndefinedProperty<Pair, 'first'>('first');
 
         describe('when a given argument has undefined `property`', () => {
             it('returns true', () => {
-                expect(typeGuard({
+                expect(hasUndefinedFirst({
                     first: undefined,
                 })).toBe(true);
             });
@@ -121,7 +121,7 @@ describe(hasUndefinedProperty, () => {
 
         describe('when a given argument has defined `property`', () => {
             it('returns false', () => {
-                expect(typeGuard({
+                expect(hasUndefinedFirst({
                     first: null,
                 })).toBe(false);
             });
@@ -129,11 +129,11 @@ describe(hasUndefinedProperty, () => {
     });
 
     describe('hasUndefinedProperty(property, ...properties)', () => {
-        const typeGuard = hasUndefinedProperty<Pair, 'first' | 'second'>('first', 'second');
+        const hasUndefinedFirstAndSecond = hasUndefinedProperty<Pair, 'first' | 'second'>('first', 'second');
 
         describe('when a given argument has all `properties` undefined', () => {
             it('returns true', () => {
-                expect(typeGuard({
+                expect(hasUndefinedFirstAndSecond({
                     first: undefined,
                 })).toBe(true);
             });
@@ -141,7 +141,7 @@ describe(hasUndefinedProperty, () => {
 
         describe('when a given arguments has at least one of the `properties` defined', () => {
             it('returns false', () => {
-                expect(typeGuard({
+                expect(hasUndefinedFirstAndSecond({
                     first: null,
                 })).toBe(false);
             });
@@ -151,11 +151,11 @@ describe(hasUndefinedProperty, () => {
 
 describe(hasNotNullProperty, () => {
     describe('hasNotNullProperty(property)', () => {
-        const typeGuard = hasNotNullProperty<Pair, 'first'>('first');
+        const hasNotNullFirst = hasNotNullProperty<Pair, 'first'>('first');
 
         describe('when a given argument has the `property` not null', () => {
             it('returns true', () => {
-                expect(typeGuard({
+                expect(hasNotNullFirst({
                     first: undefined,
                 })).toBe(true);
             });
@@ -163,7 +163,7 @@ describe(hasNotNullProperty, () => {
 
         describe('when a given argument has the `property` equal null', () => {
             it('returns false', () => {
-                expect(typeGuard({
+                expect(hasNotNullFirst({
                     first: null,
                 })).toBe(false);
             });
@@ -171,11 +171,11 @@ describe(hasNotNullProperty, () => {
     });
 
     describe('hasNotNullProperty(property, ...properties)', () => {
-        const typeGuard = hasNotNullProperty<Pair, 'first' | 'second'>('first', 'second');
+        const hasNotNullFirstAndSecond = hasNotNullProperty<Pair, 'first' | 'second'>('first', 'second');
 
         describe('when a given argument has all `properties` not null', () => {
             it('returns true', () => {
-                expect(typeGuard({
+                expect(hasNotNullFirstAndSecond({
                     first: undefined,
                     second: '',
                 })).toBe(true);
@@ -184,7 +184,7 @@ describe(hasNotNullProperty, () => {
 
         describe('when a given argument has at least one of the `properties` equal null', () => {
             it('returns false', () => {
-                expect(typeGuard({
+                expect(hasNotNullFirstAndSecond({
                     first: 0,
                     second: null,
                 })).toBe(false);
@@ -195,11 +195,11 @@ describe(hasNotNullProperty, () => {
 
 describe(hasNullProperty, () => {
     describe('hasNullProperty(property)', () => {
-        const typeGuard = hasNullProperty<Pair, 'first'>('first');
+        const hasNullFirst = hasNullProperty<Pair, 'first'>('first');
 
         describe('when a given argument has the `property` equal null', () => {
             it('returns true', () => {
-                expect(typeGuard({
+                expect(hasNullFirst({
                     first: null,
                 })).toBe(true);
             });
@@ -207,7 +207,7 @@ describe(hasNullProperty, () => {
 
         describe('when a given argument has the `property` not null', () => {
             it('returns false', () => {
-                expect(typeGuard({
+                expect(hasNullFirst({
                     first: 0,
                 })).toBe(false);
             });
@@ -215,11 +215,11 @@ describe(hasNullProperty, () => {
     });
 
     describe('hasNullProperty(property, ...properties)', () => {
-        const typeGuard = hasNullProperty<Pair, 'first' | 'second'>('first', 'second');
+        const hasNullFirstAndSecond = hasNullProperty<Pair, 'first' | 'second'>('first', 'second');
 
         describe('when a given argument has all `properties` equal null', () => {
             it('returns true', () => {
-                expect(typeGuard({
+                expect(hasNullFirstAndSecond({
                     first: null,
                     second: null,
                 })).toBe(true);
@@ -228,7 +228,7 @@ describe(hasNullProperty, () => {
 
         describe('when a given argument has at least one of the `properties` not null', () => {
             it('returns false', () => {
-                expect(typeGuard({
+                expect(hasNullFirstAndSecond({
                     first: null,
                 })).toBe(false);
             });
@@ -238,11 +238,11 @@ describe(hasNullProperty, () => {
 
 describe(hasPresentProperty, () => {
     describe('hasPresentProperty(property)', () => {
-        const typeGuard = hasPresentProperty<Pair, 'first'>('first');
+        const hasPresentFirst = hasPresentProperty<Pair, 'first'>('first');
 
         describe('when a given argument has the `property` defined', () => {
             it('returns true', () => {
-                expect(typeGuard({
+                expect(hasPresentFirst({
                     first: 0,
                 })).toBe(true);
             });
@@ -250,7 +250,7 @@ describe(hasPresentProperty, () => {
 
         describe('when a given argument has the `property` undefined', () => {
             it('returns false', () => {
-                expect(typeGuard({
+                expect(hasPresentFirst({
                     first: undefined,
                 })).toBe(false);
             });
@@ -258,7 +258,7 @@ describe(hasPresentProperty, () => {
 
         describe('when a given argument has the `property` equal null', () => {
             it('returns false', () => {
-                expect(typeGuard({
+                expect(hasPresentFirst({
                     first: null,
                 })).toBe(false);
             });
@@ -266,11 +266,11 @@ describe(hasPresentProperty, () => {
     });
 
     describe('hasPresentProperty(property, ...properties)', () => {
-        const typeGuard = hasPresentProperty<Pair, 'first' | 'second'>('first', 'second');
+        const hasPresentFirstAndSecond = hasPresentProperty<Pair, 'first' | 'second'>('first', 'second');
 
         describe('when a given argument has all `properties` defined', () => {
             it('returns true', () => {
-                expect(typeGuard({
+                expect(hasPresentFirstAndSecond({
                     first: 0,
                     second: '',
                 })).toBe(true);
@@ -279,7 +279,7 @@ describe(hasPresentProperty, () => {
 
         describe('when a given argument has one of the `properties` undefined', () => {
             it('returns false', () => {
-                expect(typeGuard({
+                expect(hasPresentFirstAndSecond({
                     first: undefined,
                     second: '',
                 })).toBe(false);
@@ -288,7 +288,7 @@ describe(hasPresentProperty, () => {
 
         describe('when a given argument has one of the `properties` equal null', () => {
             it('returns false', () => {
-                expect(typeGuard({
+                expect(hasPresentFirstAndSecond({
                     first: null,
                     second: '',
                 })).toBe(false);
@@ -299,11 +299,11 @@ describe(hasPresentProperty, () => {
 
 describe(hasAbsentProperty, () => {
     describe('hasAbsentProperty(property)', () => {
-        const typeGuard = hasAbsentProperty<Pair, 'first'>('first');
+        const hasAbsentFirst = hasAbsentProperty<Pair, 'first'>('first');
 
         describe('when a given argument has the `property` undefined', () => {
             it('returns true', () => {
-                expect(typeGuard({
+                expect(hasAbsentFirst({
                     first: undefined,
                 })).toBe(true);
             });
@@ -311,7 +311,7 @@ describe(hasAbsentProperty, () => {
 
         describe('when a given argument has the `property` equal null', () => {
             it('returns true', () => {
-                expect(typeGuard({
+                expect(hasAbsentFirst({
                     first: null,
                 })).toBe(true);
             });
@@ -319,7 +319,7 @@ describe(hasAbsentProperty, () => {
 
         describe('when a given argument has the `property` defined', () => {
             it('returns false', () => {
-                expect(typeGuard({
+                expect(hasAbsentFirst({
                     first: 0,
                 })).toBe(false);
             });
@@ -327,11 +327,11 @@ describe(hasAbsentProperty, () => {
     });
 
     describe('hasAbsentProperty(property, ...properties)', () => {
-        const typeGuard = hasAbsentProperty<Pair, 'first' | 'second'>('first', 'second');
+        const hasAbsentFirstAndSecond = hasAbsentProperty<Pair, 'first' | 'second'>('first', 'second');
 
         describe('when a given argument has all the `properties` null or undefined', () => {
             it('returns true', () => {
-                expect(typeGuard({
+                expect(hasAbsentFirstAndSecond({
                     first: undefined,
                     second: null,
                 })).toBe(true);
@@ -340,11 +340,11 @@ describe(hasAbsentProperty, () => {
 
         describe('when a given argument has at least on of the `properties` defined and not null', () => {
             it('returns false', () => {
-                expect(typeGuard({
+                expect(hasAbsentFirstAndSecond({
                     first: undefined,
                     second: '',
                 })).toBe(false);
-                expect(typeGuard({
+                expect(hasAbsentFirstAndSecond({
                     first: 0,
                     second: null,
                 })).toBe(false);

@@ -59,6 +59,7 @@ export function raisedFlags<T extends number>(
  *
  * @since v0.6.0
  */
+// eslint-disable-next-line unicorn/consistent-boolean-name -- public API: creates a predicate
 export function hasFlagOn<T extends Flags | number>(flag: Bitmask<T>): Unary<Bitmask<T>, boolean> {
     return (bitmask: Bitmask<T>): boolean => isFlagOn(bitmask, flag);
 }

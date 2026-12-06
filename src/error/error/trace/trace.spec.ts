@@ -57,7 +57,7 @@ describe(trace, () => {
                     filename: '/error/src/exception/exception.ts',
                     line: 18,
                     column: 12,
-                } as Trace);
+                });
             expect(trace('Suite.<anonymous> (/error/src/chain/chained-error.spec.ts:5:34)'))
                 .toStrictEqual({
                     class: 'Suite',
@@ -65,7 +65,7 @@ describe(trace, () => {
                     filename: '/error/src/chain/chained-error.spec.ts',
                     line: 5,
                     column: 34,
-                } as Trace);
+                });
             expect(trace('Observable.example$ (/node_modules/@example/rxjs.js:42:84)'))
                 .toStrictEqual({
                     class: 'Observable',
@@ -73,7 +73,7 @@ describe(trace, () => {
                     filename: '/node_modules/@example/rxjs.js',
                     line: 42,
                     column: 84,
-                } as Trace);
+                });
             expect(trace('Runtime._execModule (/node_modules/jest-runtime/build/index.js:1217:24)'))
                 .toStrictEqual({
                     class: 'Runtime',
@@ -81,7 +81,7 @@ describe(trace, () => {
                     filename: '/node_modules/jest-runtime/build/index.js',
                     line: 1217,
                     column: 24,
-                } as Trace);
+                });
         });
     });
 
@@ -93,14 +93,14 @@ describe(trace, () => {
                     filename: '/node_modules/jest-jasmine2/build/queueRunner.js',
                     line: 30,
                     column: 19,
-                } as Trace);
+                });
             expect(trace('jasmine2 (/node_modules/jest-jasmine2/build/index.js:230:13)'))
                 .toStrictEqual({
                     method: 'jasmine2',
                     filename: '/node_modules/jest-jasmine2/build/index.js',
                     line: 230,
                     column: 13,
-                } as Trace);
+                });
         });
     });
 
@@ -111,13 +111,13 @@ describe(trace, () => {
                     filename: '/node_modules/jest-jasmine2/build/queueRunner.js',
                     line: 47,
                     column: 12,
-                } as Trace);
+                });
             expect(trace('<anonymous>:1:9'))
                 .toStrictEqual({
                     filename: '<anonymous>',
                     line: 1,
                     column: 9,
-                } as Trace);
+                });
         });
     });
 
@@ -127,7 +127,7 @@ describe(trace, () => {
                 .toStrictEqual({
                     class: 'Promise',
                     method: '<anonymous>',
-                } as Trace);
+                });
         });
     });
 
@@ -136,7 +136,7 @@ describe(trace, () => {
             expect(trace('<unknown>'))
                 .toStrictEqual({
                     method: '<unknown>',
-                } as Trace);
+                });
         });
     });
 });

@@ -60,26 +60,26 @@ describe('typeof', () => {
             // eslint-disable-next-line @typescript-eslint/no-explicit-any -- testing types
             const output: TsType = typeOf<any>({});
 
-            expect(output).toBe('object' as TsType);
+            expect(output).toBe('object');
         });
 
         it('is of type "unknown" for the "unknown" type', () => {
             const output: 'unknown' = typeOf<unknown>(null);
 
-            expect(output).toBe('null' as TsType);
+            expect(output).toBe('null');
         });
 
         it('returns a union type for a union type', () => {
             const output: 'undefined' | 'null' = typeOf<undefined | null>(undefined);
 
-            expect(output).toBe('undefined' as TsType);
+            expect(output).toBe('undefined');
         });
 
         it('cannot be assigned to a different Type', () => {
             // @ts-expect-error -- TS2322: Type '"undefined"' is not assignable to type '"null"'.
             const output: 'null' = typeOf(undefined);
 
-            expect(output).toBe('undefined' as TsType);
+            expect(output).toBe('undefined');
         });
     });
 
@@ -87,14 +87,14 @@ describe('typeof', () => {
         it('returns "undefined" when value is undefined', () => {
             const output: 'undefined' = typeOf(undefined);
 
-            expect(output).toBe('undefined' as TsType);
+            expect(output).toBe('undefined');
         });
 
         it('returns "undefined" when value is void', () => {
             // eslint-disable-next-line no-void -- testing undefined value
             const output: 'undefined' = typeOf(void 0);
 
-            expect(output).toBe('undefined' as TsType);
+            expect(output).toBe('undefined');
         });
     });
 
@@ -102,7 +102,7 @@ describe('typeof', () => {
         it('returns "null" when value is null', () => {
             const output: 'null' = typeOf(null);
 
-            expect(output).toBe('null' as TsType);
+            expect(output).toBe('null');
         });
     });
 
@@ -110,13 +110,13 @@ describe('typeof', () => {
         it('returns "boolean" when value is false', () => {
             const output: 'boolean' = typeOf(false);
 
-            expect(output).toBe('boolean' as TsType);
+            expect(output).toBe('boolean');
         });
 
         it('returns "boolean" when value is true', () => {
             const output: 'boolean' = typeOf(true);
 
-            expect(output).toBe('boolean' as TsType);
+            expect(output).toBe('boolean');
         });
     });
 
@@ -124,43 +124,43 @@ describe('typeof', () => {
         it('returns "number" when value is NaN', () => {
             const output: 'number' = typeOf(Number.NaN);
 
-            expect(output).toBe('number' as TsType);
+            expect(output).toBe('number');
         });
 
         it('returns "number" when value is a number', () => {
             const output: 'number' = typeOf(0);
 
-            expect(output).toBe('number' as TsType);
+            expect(output).toBe('number');
         });
 
         it('returns "number" when value is +Infinity', () => {
             const output: 'number' = typeOf(Number.POSITIVE_INFINITY);
 
-            expect(output).toBe('number' as TsType);
+            expect(output).toBe('number');
         });
 
         it('returns "number" when value is -Infinity', () => {
-            expect(typeOf(Number.NEGATIVE_INFINITY)).toBe('number' as TsType);
+            expect(typeOf(Number.NEGATIVE_INFINITY)).toBe('number');
         });
 
         it('returns "number" when value is MIN_SAFE_INTEGER', () => {
-            expect(typeOf(Number.MIN_SAFE_INTEGER)).toBe('number' as TsType);
+            expect(typeOf(Number.MIN_SAFE_INTEGER)).toBe('number');
         });
 
         it('returns "number" when value is MAX_SAFE_INTEGER', () => {
-            expect(typeOf(Number.MAX_SAFE_INTEGER)).toBe('number' as TsType);
+            expect(typeOf(Number.MAX_SAFE_INTEGER)).toBe('number');
         });
 
         it('returns "number" when value is MIN_VALUE', () => {
-            expect(typeOf(Number.MIN_VALUE)).toBe('number' as TsType);
+            expect(typeOf(Number.MIN_VALUE)).toBe('number');
         });
 
         it('returns "number" when value is MAX_VALUE', () => {
-            expect(typeOf(Number.MAX_VALUE)).toBe('number' as TsType);
+            expect(typeOf(Number.MAX_VALUE)).toBe('number');
         });
 
         it('returns "number" when value is EPSILON', () => {
-            expect(typeOf(Number.EPSILON)).toBe('number' as TsType);
+            expect(typeOf(Number.EPSILON)).toBe('number');
         });
     });
 
@@ -168,7 +168,7 @@ describe('typeof', () => {
         it('returns "bigint" when value is a BigInt', () => {
             const output: 'bigint' = typeOf(BigInt(0));
 
-            expect(output).toBe('bigint' as TsType);
+            expect(output).toBe('bigint');
         });
     });
 
@@ -176,7 +176,7 @@ describe('typeof', () => {
         it('returns "string" when value is a string', () => {
             const output: 'string' = typeOf('');
 
-            expect(output).toBe('string' as TsType);
+            expect(output).toBe('string');
         });
     });
 
@@ -184,7 +184,7 @@ describe('typeof', () => {
         it('returns "symbol" when value is a symbol', () => {
             const output: 'symbol' = typeOf(Symbol('TypeOf'));
 
-            expect(output).toBe('symbol' as TsType);
+            expect(output).toBe('symbol');
         });
     });
 
@@ -192,7 +192,7 @@ describe('typeof', () => {
         it('returns "function" when value is a function', () => {
             const output: 'function' = typeOf(typeOf);
 
-            expect(output).toBe('function' as TsType);
+            expect(output).toBe('function');
         });
     });
 
@@ -200,7 +200,7 @@ describe('typeof', () => {
         it('returns "array" when value is an array', () => {
             const output: 'array' = typeOf([]);
 
-            expect(output).toBe('array' as TsType);
+            expect(output).toBe('array');
         });
     });
 
@@ -208,13 +208,13 @@ describe('typeof', () => {
         it('returns "object" when value is not an array', () => {
             const output: 'object' = typeOf(new Date());
 
-            expect(output).toBe('object' as TsType);
+            expect(output).toBe('object');
         });
 
         it('returns TsType when value is a null object', () => {
             const output: TsType = typeOf(Object.create(null));
 
-            expect(output).toBe('object' as TsType);
+            expect(output).toBe('object');
         });
     });
 });

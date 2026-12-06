@@ -1,11 +1,11 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { hasLength, isEmpty, isNotEmpty, Length, length, toLongest, toShortest } from './length';
+import { hasLength, isEmpty, isNotEmpty, length, toLongest, toShortest } from './length';
 
 describe(isEmpty, () => {
     describe('when a given value length is less or equal to 0', () => {
         it('returns true', () => {
-            expect(isEmpty({ length: 0 } as Length))
+            expect(isEmpty({ length: 0 }))
                 .toBe(true);
             expect(isEmpty(() => null))
                 .toBe(true);
@@ -14,7 +14,7 @@ describe(isEmpty, () => {
 
     describe('when a given value length is greater than 0', () => {
         it('returns false', () => {
-            expect(isEmpty({ length: 1 } as Length))
+            expect(isEmpty({ length: 1 }))
                 .toBe(false);
             expect(isEmpty((value: number) => value))
                 .toBe(false);
@@ -25,7 +25,7 @@ describe(isEmpty, () => {
 describe(isNotEmpty, () => {
     describe('when a given value length is greater than 0', () => {
         it('returns true', () => {
-            expect(isNotEmpty({ length: 1 } as Length))
+            expect(isNotEmpty({ length: 1 }))
                 .toBe(true);
             expect(isNotEmpty((value: number) => value))
                 .toBe(true);
@@ -34,7 +34,7 @@ describe(isNotEmpty, () => {
 
     describe('when a given value length is less or equal to 0', () => {
         it('returns false', () => {
-            expect(isNotEmpty({ length: 0 } as Length))
+            expect(isNotEmpty({ length: 0 }))
                 .toBe(false);
             expect(isNotEmpty(() => null))
                 .toBe(false);

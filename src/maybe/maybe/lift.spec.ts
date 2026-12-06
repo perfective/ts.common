@@ -23,13 +23,13 @@ function maybeDecimal(value: number): Maybe<string> {
     return just(value).to<string>(decimal);
 }
 
-const checkEuler: Maybe<TypeGuardCheck> = just({
+const checkEuler: Maybe<TypeGuardCheck> = just<TypeGuardCheck>({
     required: 2.71,
     optional: 2.71828,
     option: undefined,
     nullable: 2.718,
     maybe: 2.7182,
-} as TypeGuardCheck);
+});
 
 const checkPi: Maybe<TypeGuardCheck> = just<TypeGuardCheck>({
     required: 3.14,

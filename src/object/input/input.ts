@@ -108,7 +108,7 @@ export function arrayInput<T>(input: unknown): Input<T>[] | undefined {
  */
 export function objectInput<T>(input: unknown): InputObject<T> | undefined {
     if (isObject(input) && !Array.isArray(input)) {
-        return input as InputObject<T>;
+        return input;
     }
     return undefined;
 }

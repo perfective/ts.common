@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { ExceptionMessage, exceptionMessage, exceptionMessageOutput } from './exception-message';
+import { exceptionMessage, exceptionMessageOutput } from './exception-message';
 
 describe(exceptionMessage, () => {
     describe('exceptionMessage(template)', () => {
@@ -9,7 +9,7 @@ describe(exceptionMessage, () => {
                 .toStrictEqual({
                     template: 'HTTP request failed',
                     tokens: {},
-                } as ExceptionMessage);
+                });
         });
     });
 
@@ -23,7 +23,7 @@ describe(exceptionMessage, () => {
                     tokens: {
                         method: 'GET',
                     },
-                } as ExceptionMessage);
+                });
         });
     });
 });

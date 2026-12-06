@@ -4,7 +4,7 @@ import { error } from '../error/error';
 import { typeError } from '../error/type-error';
 import { causedBy, exception } from '../exception/exception';
 
-import { Failure, failure } from './failure';
+import { failure } from './failure';
 
 describe(failure, () => {
     describe('when given an error', () => {
@@ -19,7 +19,7 @@ describe(failure, () => {
                     chain: [
                         'Error: Permission denied to access property "x"',
                     ],
-                } as Failure);
+                });
             expect(failure(typeError('e.toJSON is not a function')))
                 .toStrictEqual({
                     name: 'TypeError',
@@ -30,7 +30,7 @@ describe(failure, () => {
                     chain: [
                         'TypeError: e.toJSON is not a function',
                     ],
-                } as Failure);
+                });
         });
     });
 
@@ -50,7 +50,7 @@ describe(failure, () => {
                     chain: [
                         'Exception: Permission denied to access property `x`',
                     ],
-                } as Failure);
+                });
             expect(failure(exception('{{value}} is not a function', {
                 value: 'e.toJSON',
             }))).toStrictEqual({
@@ -64,7 +64,7 @@ describe(failure, () => {
                 chain: [
                     'Exception: `e.toJSON` is not a function',
                 ],
-            } as Failure);
+            });
         });
 
         it('unchains the list of previous errors as causes list', () => {
@@ -90,7 +90,7 @@ describe(failure, () => {
                     'Exception: Failed to add HTTP Header `x`',
                     'Error: Permission denied to access property "x"',
                 ],
-            } as Failure);
+            });
         });
     });
 });

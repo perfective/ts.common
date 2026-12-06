@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { Format, format, formatted } from './format';
+import { format, formatted } from './format';
 import { Tokens } from './tokens';
 
 describe(format, () => {
@@ -10,7 +10,7 @@ describe(format, () => {
                 .toStrictEqual({
                     template: 'Output string',
                     tokens: {},
-                } as Format);
+                });
         });
     });
 
@@ -23,7 +23,7 @@ describe(format, () => {
                         0: 'undefined',
                         1: 'null',
                     },
-                } as Format);
+                });
         });
     });
 
@@ -38,7 +38,7 @@ describe(format, () => {
                 .toStrictEqual({
                     template: 'Output values: {{first}}, {{second}}',
                     tokens,
-                } as Format);
+                });
         });
     });
 });

@@ -24,7 +24,7 @@ describe(interval, () => {
                 .toStrictEqual({
                     min: 2.71,
                     max: 3.14,
-                } as Interval);
+                });
         });
     });
 
@@ -51,7 +51,7 @@ describe(intervalFromPair, () => {
                 .toStrictEqual({
                     min: 2.71,
                     max: 3.14,
-                } as Interval);
+                });
         });
     });
 

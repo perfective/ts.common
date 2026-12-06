@@ -10,7 +10,7 @@ describe(tokens, () => {
                     0: 'first',
                     1: 'second',
                     2: 'third',
-                } as Tokens);
+                });
         });
     });
 

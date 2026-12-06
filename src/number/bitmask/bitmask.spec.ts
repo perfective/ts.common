@@ -94,14 +94,14 @@ describe(hasFlagOn, () => {
             it('returns true', () => {
                 expect(hasFlagOn(0b0000_0010)(0b0000_0010))
                     .toBe(true);
-                expect(hasFlagOn(0b0110_0010 as number)(0b0110_0011))
+                expect(hasFlagOn(0b0110_0010)(0b0110_0011))
                     .toBe(true);
             });
         });
 
         describe('when any the given flag is not raised on the bitmask', () => {
             it('returns false', () => {
-                expect(hasFlagOn(0b0000_0010 as number)(0b0000_0001))
+                expect(hasFlagOn(0b0000_0010)(0b0000_0001))
                     .toBe(false);
             });
         });

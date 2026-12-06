@@ -100,7 +100,7 @@ describe(pick, () => {
         expect(output).toStrictEqual({
             a: '',
             b: 0,
-        } as Omit<Example, 'c' | 'd'>);
+        });
     });
 });
 
@@ -112,7 +112,7 @@ describe(recordWithPicked, () => {
             expect(output).toStrictEqual({
                 a: '',
                 b: 0,
-            } as Omit<Example, 'c' | 'd'>);
+            });
         });
     });
 });
@@ -124,7 +124,7 @@ describe(omit, () => {
         expect(output).toStrictEqual({
             c: false,
             d: [],
-        } as Pick<Example, 'c' | 'd'>);
+        });
     });
 });
 
@@ -136,7 +136,7 @@ describe(recordWithOmitted, () => {
             expect(output).toStrictEqual({
                 c: false,
                 d: [],
-            } as Pick<Example, 'c' | 'd'>);
+            });
         });
     });
 });
@@ -148,7 +148,7 @@ describe(filter, () => {
         expect(output)
             .toStrictEqual({
                 d: [],
-            } as Partial<Example>);
+            });
     });
 });
 
@@ -160,7 +160,7 @@ describe(recordFiltered, () => {
             expect(output)
                 .toStrictEqual({
                     d: [],
-                } as Partial<Example>);
+                });
         });
     });
 });
@@ -183,7 +183,7 @@ describe(assigned, () => {
         expect(output).toStrictEqual({
             a: -1,
             b: 1,
-        } as ExampleA);
+        });
         expect(output).not.toBe(input);
     });
 
@@ -191,7 +191,7 @@ describe(assigned, () => {
         const output: Date & ExampleA = assigned(new Date(), {
             a: 0,
             b: 1,
-        } as ExampleA);
+        });
 
         expect(output).toBeInstanceOf(Object);
         expect(output).not.toBeInstanceOf(Date);
@@ -210,28 +210,28 @@ describe(assigned, () => {
         const output: ExampleA & ExampleB = assigned(input, {
             a: '0',
             c: '1',
-        } as ExampleB);
+        });
 
         expect(output).toStrictEqual({
             a: '0',
             b: 1,
             c: '1',
-        } as ExampleA & ExampleB);
+        });
     });
 
     it('extends a shallow copy of the given value with the given multiple overrides', () => {
         const output: ExampleA & ExampleB = assigned(input, {
             a: '0',
             c: '1',
-        } as ExampleB, {
+        }, {
             b: -1,
-        } as Partial<ExampleA>);
+        });
 
         expect(output).toStrictEqual({
             a: '0',
             b: -1,
             c: '1',
-        } as ExampleA & ExampleB);
+        });
     });
 });
 
@@ -254,7 +254,7 @@ describe(recordWithAssigned, () => {
             expect(output).toStrictEqual({
                 a: -1,
                 b: 1,
-            } as ExampleA);
+            });
             expect(output).not.toBe(input);
         });
 
@@ -267,28 +267,28 @@ describe(recordWithAssigned, () => {
             const output: ExampleA & ExampleB = recordWithAssigned<ExampleA, ExampleB>({
                 a: '0',
                 c: '1',
-            } as ExampleB)(input);
+            })(input);
 
             expect(output).toStrictEqual({
                 a: '0',
                 b: 1,
                 c: '1',
-            } as ExampleA & ExampleB);
+            });
         });
 
         it('extends a shallow copy of the given value with the given multiple overrides', () => {
             const output: ExampleA & ExampleB = recordWithAssigned<ExampleA, ExampleB>({
                 a: '0',
                 c: '1',
-            } as ExampleB, {
+            }, {
                 b: -1,
-            } as Partial<ExampleA>)(input);
+            })(input);
 
             expect(output).toStrictEqual({
                 a: '0',
                 b: -1,
                 c: '1',
-            } as ExampleA & ExampleB);
+            });
         });
     });
 });

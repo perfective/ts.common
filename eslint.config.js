@@ -12,7 +12,6 @@ export default perfectiveEslintConfig([
             // The fix changes the public API or the behavior of an export
             'unicorn/consistent-boolean-name': 'off',
             'unicorn/no-unsafe-string-replacement': 'off',
-            'unicorn/prefer-number-is-safe-integer': 'off',
             'unicorn/prefer-options-parameter': 'off',
             // Existing rules that report more problems
             // New rules

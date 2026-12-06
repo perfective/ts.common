@@ -25,6 +25,7 @@ export function concat<T>(...arrays: ConcatArray<T>[]): Unary<T[], T[]> {
  *
  * @since v0.2.0
  */
+// eslint-disable-next-line unicorn/prefer-options-parameter -- mirrors the parameters of Array#copyWithin()
 export function copyWithin<T>(target: number, start: number = 0, end?: number): Unary<T[], T[]> {
     return (array: T[]): T[] => array.copyWithin(target, start, end);
 }
@@ -53,6 +54,7 @@ export function every<T>(condition: Predicate<T>): Predicate<T[]> {
  *
  * @since v0.2.0
  */
+// eslint-disable-next-line unicorn/prefer-options-parameter -- mirrors the parameters of Array#fill()
 export function fill<T>(value: T, start?: number, end?: number): Unary<T[], T[]> {
     return (array: T[]): T[] => array.fill(value, start, end);
 }
@@ -274,6 +276,7 @@ export function shift<T>(array: T[]): T | undefined {
  *
  * @since v0.1.0
  */
+// eslint-disable-next-line unicorn/prefer-options-parameter -- mirrors the parameters of Array#slice()
 export function slice<T>(start?: number, end?: number): Unary<T[], T[]> {
     return (array: T[]): T[] => array.slice(start, end);
 }

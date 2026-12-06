@@ -73,4 +73,13 @@ describe(formatted, () => {
             },
         })).toBe('Formatted values: 1st, 2nd');
     });
+
+    it('outputs token values with replacement patterns as is', () => {
+        expect(formatted({
+            template: 'Price: {{price}}',
+            tokens: {
+                price: "$&5 $1 $$ $` $'",
+            },
+        })).toBe("Price: $&5 $1 $$ $` $'");
+    });
 });

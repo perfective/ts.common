@@ -52,4 +52,12 @@ describe(exceptionMessageOutput, () => {
             }))).toBe('Invalid argument `value`: `value` must be defined');
         });
     });
+
+    describe('when a token value has replacement patterns', () => {
+        it('outputs the token value as is', () => {
+            expect(exceptionMessageOutput(exceptionMessage('Price {{price}}', {
+                price: "$&5 $1 $$ $` $'",
+            }))).toBe("Price `$&5 $1 $$ $` $'`");
+        });
+    });
 });

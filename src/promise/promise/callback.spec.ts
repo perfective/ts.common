@@ -3,7 +3,7 @@ import { describe, expect, it } from '@jest/globals';
 import { Callback, settlement } from './callback';
 import { promise, Reject, Resolve } from './promise';
 
-function isError<T>(data: T | Error, callback: Callback<T>): void {
+function callbackWith<T>(data: T | Error, callback: Callback<T>): void {
     if (data instanceof Error) {
         callback(data, null as unknown as T);
         return;
@@ -13,7 +13,7 @@ function isError<T>(data: T | Error, callback: Callback<T>): void {
 
 async function isErrorPromise<T>(data: T | Error): Promise<T> {
     return promise<T>((resolve: Resolve<T>, reject: Reject): void => {
-        isError(data, settlement(resolve, reject));
+        callbackWith(data, settlement(resolve, reject));
     });
 }
 

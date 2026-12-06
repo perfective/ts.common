@@ -84,16 +84,20 @@ describe(successFrom, () => {
 describe(isSuccess, () => {
     describe('when a given `value` is a `Success`', () => {
         it('returns true', () => {
+            const failureError = error('Failure');
+
             expect(isSuccess(success(0))).toBe(true);
-            expect(isSuccess(success(error('Failure')))).toBe(true);
+            expect(isSuccess(success(failureError))).toBe(true);
         });
     });
 
     describe('when a given `value` is not a `Success`', () => {
         it('returns false', () => {
+            const failureError = error('Failure');
+
             expect(isSuccess(0)).toBe(false);
             expect(isSuccess(error('Failure'))).toBe(false);
-            expect(isSuccess(failure(error('Failure')))).toBe(false);
+            expect(isSuccess(failure(failureError))).toBe(false);
         });
     });
 });
@@ -101,16 +105,20 @@ describe(isSuccess, () => {
 describe(isNotSuccess, () => {
     describe('when a given `value` is not a `Success`', () => {
         it('returns true', () => {
+            const failureError = error('Failure');
+
             expect(isNotSuccess(0)).toBe(true);
             expect(isNotSuccess(error('Failure'))).toBe(true);
-            expect(isNotSuccess(failure(error('Failure')))).toBe(true);
+            expect(isNotSuccess(failure(failureError))).toBe(true);
         });
     });
 
     describe('when a given `value` is a `Success`', () => {
         it('returns false', () => {
+            const failureError = error('Failure');
+
             expect(isNotSuccess(success(0))).toBe(false);
-            expect(isNotSuccess(success(error('Failure')))).toBe(false);
+            expect(isNotSuccess(success(failureError))).toBe(false);
         });
     });
 });

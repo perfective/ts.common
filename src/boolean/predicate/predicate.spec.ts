@@ -116,6 +116,7 @@ describe(isTruthy, () => {
 
     describe('when the value is zero BigInt', () => {
         it('returns false', () => {
+            // eslint-disable-next-line unicorn/prefer-bigint-literals -- bigint literals require the ES2020 target
             expect(isTruthy(BigInt(0))).toBe(false);
         });
     });
@@ -207,6 +208,7 @@ describe(isFalsy, () => {
 
     describe('when the value is zero BigInt', () => {
         it('returns true', () => {
+            // eslint-disable-next-line unicorn/prefer-bigint-literals -- bigint literals require the ES2020 target
             expect(isFalsy(BigInt(0))).toBe(true);
         });
     });

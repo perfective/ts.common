@@ -26,7 +26,6 @@ export default perfectiveEslintConfig([
             'unicorn/no-unnecessary-parameters': 'off',
             'unicorn/no-unreadable-for-of-expression': 'off',
             'unicorn/prefer-includes-over-repeated-comparisons': 'off',
-            'unicorn/prefer-math-abs': 'off',
             'unicorn/prefer-math-constants': 'off',
             'unicorn/prefer-number-coercion': 'off',
         },

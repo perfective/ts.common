@@ -1,6 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { pushInto } from '../../array/array/lift';
 import { error } from '../../error/error/error';
 import { causedBy, chained, Exception, exception } from '../../error/exception/exception';
 import { panic } from '../../error/panic/panic';
@@ -8,7 +7,7 @@ import { isGreaterThan } from '../../number/number/order';
 import { isNotNull } from '../../value/value';
 
 import { Failure, failure, failureFrom, isFailure, isNotFailure, Result, Success, success } from './result';
-import { resultDecimal, strictErrorOutput, strictNumberOutput } from './result.mock';
+import { appendTo, resultDecimal, strictErrorOutput, strictNumberOutput } from './result.mock';
 
 describe(failure, () => {
     describe('when a given input is an instance of an Error', () => {
@@ -234,7 +233,7 @@ describe(Failure, () => {
                 const values: number[] = [];
                 const errors: string[] = [];
                 const input = failure<number>(error('Failure'));
-                const output: Failure<number> = input.through(pushInto(values), (error): void => {
+                const output: Failure<number> = input.through(appendTo(values), (error): void => {
                     errors.push(error.message);
                 });
 
@@ -250,7 +249,7 @@ describe(Failure, () => {
                 const errors: string[] = [];
                 const input = failure<number>(error('Failure'));
                 const output: Failure<number> = input.through([
-                    pushInto(values),
+                    appendTo(values),
                     (error: Error): void => {
                         errors.push(error.message);
                     },

@@ -39,7 +39,8 @@ export class Match<T> {
 
     public cases<U>(first: Case<T, U>[] | Case<T, U>, ...rest: Case<T, U>[]): Maybe<U> {
         const value: T = valueOf(this.value);
-        for (const caseValue of concatenate(first, ...rest)) {
+        const allCases: Case<T, U>[] = concatenate(first, ...rest);
+        for (const caseValue of allCases) {
             if (caseValue.condition(value)) {
                 return maybe(caseValue.statement(value));
             }

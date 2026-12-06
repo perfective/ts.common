@@ -24,7 +24,6 @@ export default perfectiveEslintConfig([
             'unicorn/no-array-front-mutation': 'off',
             'unicorn/no-return-array-push': 'off',
             'unicorn/no-unnecessary-parameters': 'off',
-            'unicorn/no-unreadable-for-of-expression': 'off',
             'unicorn/prefer-math-constants': 'off',
         },
     },

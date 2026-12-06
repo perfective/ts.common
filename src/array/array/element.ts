@@ -7,6 +7,7 @@ import { Unary } from '../../function/function/unary';
  *
  * @since v0.1.0
  */
+// eslint-disable-next-line @stylistic/no-extra-parens -- `infer` in an array type requires the parentheses
 export type Element<A> = A extends readonly (infer T)[] ? T : undefined;
 
 /**

@@ -111,8 +111,7 @@ export type TypeOf<T> = T extends undefined
                             // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type -- type check only
                             : T extends Function
                                 ? 'function'
-                                // eslint-disable-next-line @typescript-eslint/no-unused-vars -- inferring an array
-                                : T extends (infer _U)[]
+                                : T extends unknown[]
                                     ? 'array'
                                     // eslint-disable-next-line @typescript-eslint/no-restricted-types -- type check
                                     : T extends object

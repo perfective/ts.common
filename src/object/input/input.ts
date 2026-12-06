@@ -31,6 +31,7 @@ export type InputObject<T> = {
  *
  * @since v0.4.0
  */
+// eslint-disable-next-line @stylistic/no-extra-parens -- `infer` in an array type requires the parentheses
 export type Input<T> = (T extends (infer U)[]
     ? InputArray<U>
     // eslint-disable-next-line @typescript-eslint/no-restricted-types -- conditional type guard

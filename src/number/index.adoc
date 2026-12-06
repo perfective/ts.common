@@ -103,8 +103,8 @@ Throws `Exception` if any of the given values is `NaN`.
 `power(base: number): (exponent: number) => number`
 +
 — returns the result of raising a base to a given exponent.
-Returns -1 or 1 if the base is -1 or 1 and exponent is Infinity
-(overrides the default `Math.pow()` behavior to match IEEE 754).
+Returns 1 if the base is -1 or 1 and the exponent is `Infinity` or `-Infinity`
+(overrides the default `Math.pow()` result of `NaN` to match IEEE 754).
 Throws `Exception` if the base or exponent is `NaN`.
 +
 ** `powerOf(exponent: number): (base: number) => number`

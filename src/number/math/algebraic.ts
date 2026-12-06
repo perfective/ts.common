@@ -44,8 +44,8 @@ export function l2norm(arg1: number[] | number, ...arg2: number[]): number {
 
 /**
  * Returns the result of raising a base to a given exponent.
- * Returns -1 or 1 if the base is -1 or 1 and exponent is Infinity
- * (overrides the default behavior to match IEEE 754).
+ * Returns 1 if the base is -1 or 1 and the exponent is Infinity or -Infinity
+ * (overrides the default `NaN` result to match IEEE 754).
  *
  * @throws {Exception} - if the base or exponent is NaN.
  *
@@ -55,8 +55,8 @@ export function power(base: number, exponent: number): number;
 
 /**
  * Returns the result of raising a base to a given exponent.
- * Returns -1 or 1 if the base is -1 or 1 and exponent is Infinity
- * (overrides the default behavior to match IEEE 754).
+ * Returns 1 if the base is -1 or 1 and the exponent is Infinity or -Infinity
+ * (overrides the default `NaN` result to match IEEE 754).
  *
  * @throws {Exception} - if the base or exponent is NaN.
  *
@@ -82,10 +82,10 @@ export function power(arg1: number | [number, number], arg2?: number): number | 
     function powerOf(exponent: number): number {
         assertIsNotNaN('exponent', exponent);
 
-        // Override the default behavior to match IEEE 754.
+        // Override the default NaN result to match IEEE 754: pow(±1, ±∞) is 1.
         if (isInfinity(exponent)
             && (base === 1 || base === -1)) {
-            return base;
+            return 1;
         }
         return base ** exponent;
     }

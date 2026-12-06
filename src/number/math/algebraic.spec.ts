@@ -110,9 +110,9 @@ describe(power, () => {
         [0.5, Number.NEGATIVE_INFINITY, Number.POSITIVE_INFINITY],
         [-0.5, Number.NEGATIVE_INFINITY, Number.POSITIVE_INFINITY],
         [1, Number.POSITIVE_INFINITY, 1],
-        [-1, Number.POSITIVE_INFINITY, -1],
+        [-1, Number.POSITIVE_INFINITY, 1],
         [1, Number.NEGATIVE_INFINITY, 1],
-        [-1, Number.NEGATIVE_INFINITY, -1],
+        [-1, Number.NEGATIVE_INFINITY, 1],
         [2, Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY],
         [-2, Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY],
         [2, Number.NEGATIVE_INFINITY, 0],
@@ -131,7 +131,7 @@ describe(power, () => {
         });
 
         describe('when exponent is Infinity', () => {
-            it.each(infinityTests)('returns the base for base %d and exponent %d', (base, exponent, expected) => {
+            it.each(infinityTests)('returns %d raised to %d as IEEE 754 specifies', (base, exponent, expected) => {
                 expect(power(base, exponent)).toBe(expected);
             });
         });
@@ -163,7 +163,7 @@ describe(power, () => {
         });
 
         describe('when exponent is Infinity', () => {
-            it.each(infinityTests)('returns the base for base %d and exponent %d', (base, exponent, expected) => {
+            it.each(infinityTests)('returns %d raised to %d as IEEE 754 specifies', (base, exponent, expected) => {
                 expect(power([base, exponent])).toBe(expected);
             });
         });
@@ -195,7 +195,7 @@ describe(power, () => {
         });
 
         describe('when exponent is Infinity', () => {
-            it.each(infinityTests)('returns the base for base %d and exponent %d', (base, exponent, expected) => {
+            it.each(infinityTests)('returns %d raised to %d as IEEE 754 specifies', (base, exponent, expected) => {
                 expect(power(base)(exponent)).toBe(expected);
             });
         });

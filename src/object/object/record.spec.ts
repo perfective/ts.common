@@ -31,6 +31,15 @@ describe(recordFromArray, () => {
                     c: 2,
                 });
         });
+
+        it('creates an own property for the `__proto__` value', () => {
+            const output = recordFromArray(['__proto__', 'a']);
+
+            expect(Object.keys(output))
+                .toStrictEqual(['__proto__', 'a']);
+            expect(Object.getPrototypeOf(output))
+                .toBe(Object.prototype);
+        });
     });
 });
 
@@ -55,6 +64,17 @@ describe(recordFromEntries, () => {
                 null: null,
                 undefined,
             });
+        });
+    });
+
+    describe('when given an entry with the `__proto__` key', () => {
+        it('creates an own `__proto__` property and keeps the prototype', () => {
+            const output = recordFromEntries([['__proto__', { polluted: true }]]);
+
+            expect(Object.keys(output))
+                .toStrictEqual(['__proto__']);
+            expect(Object.getPrototypeOf(output))
+                .toBe(Object.prototype);
         });
     });
 });

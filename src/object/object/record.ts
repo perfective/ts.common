@@ -11,9 +11,7 @@ export function recordFromArray(array: string[]): Record<string, number> {
 }
 
 function indexByValue(record: Record<string, number>, value: string, index: number): Record<string, number> {
-    // eslint-disable-next-line security/detect-object-injection -- array index checked statically
-    record[value] = index;
-    return record;
+    return toRecordFromEntries(record, [value, index]) as Record<string, number>;
 }
 
 /**
@@ -40,7 +38,13 @@ export function recordFromEntries(entries: Entry[]): Record<string, unknown> {
  * @since v0.3.0
  */
 export function toRecordFromEntries(record: Record<string, unknown>, value: Entry): Record<string, unknown> {
-    record[value[0]] = value[1];
+    // Defines an own property, as an assignment to `__proto__` changes the prototype of the record.
+    Object.defineProperty(record, value[0], {
+        value: value[1],
+        writable: true,
+        enumerable: true,
+        configurable: true,
+    });
     return record;
 }
 

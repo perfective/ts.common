@@ -17,7 +17,6 @@ export default perfectiveEslintConfig([
             'unicorn/prefer-number-is-safe-integer': 'off',
             'unicorn/prefer-options-parameter': 'off',
             // Existing rules that report more problems
-            'unicorn/explicit-length-check': 'off',
             // New rules
             '@stylistic/list-style': 'off',
             '@typescript-eslint/no-unsafe-class-instance-assignment': 'off',

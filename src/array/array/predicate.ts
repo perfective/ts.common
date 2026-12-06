@@ -17,7 +17,7 @@ export function includedIn<T>(array: T[], from?: number): Predicate<T> {
  * @since v0.2.0
  */
 export function isEmpty(array: unknown[]): boolean {
-    return array.length <= 0;
+    return array.length === 0;
 }
 
 /**

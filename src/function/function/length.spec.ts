@@ -7,6 +7,8 @@ describe(isEmpty, () => {
         it('returns true', () => {
             expect(isEmpty({ length: 0 }))
                 .toBe(true);
+            expect(isEmpty({ length: -1 }))
+                .toBe(true);
             expect(isEmpty(() => null))
                 .toBe(true);
         });

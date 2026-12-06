@@ -31,7 +31,7 @@ export function hasLength(length: number): (value: Length) => boolean {
  * @since v0.6.0
  */
 export function isEmpty(value: Length): boolean {
-    return value.length <= 0;
+    return !isNotEmpty(value);
 }
 
 /**

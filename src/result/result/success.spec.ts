@@ -357,7 +357,9 @@ describe(Success, () => {
                 const values: number[] = [];
                 const errors: string[] = [];
                 const input = success(0);
-                const output: Success<number> = input.through(pushInto(values), error => errors.push(error.message));
+                const output: Success<number> = input.through(pushInto(values), (error): void => {
+                    errors.push(error.message);
+                });
 
                 expect(output).toBe(input);
                 expect(values).toStrictEqual([0]);
@@ -372,7 +374,9 @@ describe(Success, () => {
                 const input = success(0);
                 const output: Success<number> = input.through([
                     pushInto(values),
-                    (error: Error): number => errors.push(error.message),
+                    (error: Error): void => {
+                        errors.push(error.message);
+                    },
                 ]);
 
                 expect(output).toBe(input);

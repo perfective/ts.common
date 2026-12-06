@@ -222,7 +222,9 @@ describe(forEach, () => {
 
             // eslint-disable-next-line @stylistic/max-len -- eslint statement
             // eslint-disable-next-line @typescript-eslint/no-confusing-void-expression,jest/no-unnecessary-assertion -- testing void return
-            expect(forEach<number>(value => copy.push(value))(input))
+            expect(forEach<number>((value): void => {
+                copy.push(value);
+            })(input))
                 .toBeUndefined();
             expect(copy)
                 .toStrictEqual(input);

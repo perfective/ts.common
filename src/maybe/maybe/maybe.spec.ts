@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from '@jest/globals';
 
-import { constant, Void } from '../../function/function/nullary';
+import { constant } from '../../function/function/nullary';
 import { same, Unary } from '../../function/function/unary';
 import { isGreaterThan, isLessThan } from '../../number/number/order';
 import { hasAbsentProperty, hasPresentProperty, ObjectWithAbsent } from '../../object/property/property';
@@ -1081,10 +1081,8 @@ describe(Maybe, () => {
     describe('through', () => {
         let pi: number;
 
-        function assignPi(update: number): Void {
-            return (): void => {
-                pi = update;
-            };
+        function assignPi(): void {
+            pi = 3.1415;
         }
 
         beforeEach(() => {
@@ -1092,21 +1090,21 @@ describe(Maybe, () => {
         });
 
         it('must be assigned to Maybe', () => {
-            const output: Maybe<number> = maybe(unsafe(pi)).through(assignPi(3.1415));
+            const output: Maybe<number> = maybe(unsafe(pi)).through(assignPi);
 
             expect(output).toStrictEqual(just(3.14));
         });
 
         it('cannot be assign to Just', () => {
             // @ts-expect-error -- TS2322: Type 'Maybe' is not assignable to type 'Just'.
-            const output: Just<number> = maybe(unsafe(pi)).through(assignPi(3.1415));
+            const output: Just<number> = maybe(unsafe(pi)).through(assignPi);
 
             expect(output).toStrictEqual(just(3.14));
         });
 
         it('cannot be assigned to Nothing', () => {
             // @ts-expect-error -- TS2322: Type 'Maybe<number>' is not assignable to type 'Nothing<number>'.
-            const output: Nothing<number> = maybe(unsafe(pi)).through(assignPi(3.1415));
+            const output: Nothing<number> = maybe(unsafe(pi)).through(assignPi);
 
             expect(output).toStrictEqual(just(3.14));
         });

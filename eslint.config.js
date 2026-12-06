@@ -23,7 +23,6 @@ export default perfectiveEslintConfig([
             'unicorn/max-nested-calls': 'off',
             'unicorn/no-array-front-mutation': 'off',
             'unicorn/no-return-array-push': 'off',
-            'unicorn/no-unnecessary-parameters': 'off',
             'unicorn/prefer-math-constants': 'off',
         },
     },

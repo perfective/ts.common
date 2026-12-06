@@ -272,6 +272,7 @@ to a given `value`.
 * `splice<T>(start: number, count?: number): Unary<T[], T[]>`
 — creates a callback that removes (in-place) `count` number of elements of the input array from a given `start` index
 and returns an array of the removed elements.
+If `count` is not defined, it removes all elements from the `start` index to the end of the array.
 +
 * `spliceWith<T>(start: number, count: number, ...elements: T[]): Unary<T[], T[]>`
 — creates a callback that replaces (in-place) `count` number of elements of the input array from a given `start` index

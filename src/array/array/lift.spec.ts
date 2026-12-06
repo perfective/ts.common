@@ -669,6 +669,15 @@ describe(splice, () => {
             expect(splice(3)(copy))
                 .toStrictEqual([1.73, 2.23, 2.71, 3.14]);
         });
+
+        it('removes all elements from the input array when `start` is 0', () => {
+            const copy: number[] = input.map(same);
+
+            expect(splice(0)(copy))
+                .toStrictEqual(input);
+            expect(copy)
+                .toStrictEqual([]);
+        });
     });
 
     describe('splice(start, deleteCount)', () => {

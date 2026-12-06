@@ -311,14 +311,17 @@ export function sort<T>(order?: Compare<T>): Unary<T[], T[]> {
 /**
  * Creates a callback that removes (in-place) `count` number of elements of the input array from a given `start` index
  * and returns an array of the removed elements.
+ * If `count` is not defined, removes all elements from the `start` index to the end of the array.
  *
  * @since v0.2.0
  */
 export function splice<T>(start: number, count?: number): Unary<T[], T[]> {
-    return (array: T[]): T[] => array.splice(
-        start,
-        isDefined(count) ? count : array.length - 1,
-    );
+    return (array: T[]): T[] => {
+        if (isDefined(count)) {
+            return array.splice(start, count);
+        }
+        return array.splice(start);
+    };
 }
 
 /**

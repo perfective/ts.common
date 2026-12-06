@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unsafe-class-instance-assignment -- tests of assignments that TS rejects */
 import { beforeEach, describe, expect, it } from '@jest/globals';
 
 import { constant } from '../../function/function/nullary';
@@ -1110,3 +1111,4 @@ describe(Maybe, () => {
         });
     });
 });
+/* eslint-enable @typescript-eslint/no-unsafe-class-instance-assignment */

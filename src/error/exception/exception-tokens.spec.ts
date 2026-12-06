@@ -56,4 +56,16 @@ describe(exceptionToken, () => {
             expect(token.test('User ID {{id#}}')).toBe(true);
         });
     });
+
+    describe('when a given token contains regular expression syntax characters', () => {
+        it('creates a regular expression to find only the token', () => {
+            const token: RegExp = exceptionToken('a.b');
+
+            expect(token.test('Value {{a.b}}')).toBe(true);
+            expect(exceptionToken('a.b').test('Value {{axb}}')).toBe(false);
+            expect(exceptionToken('(a|b)*').test('Value {{(a|b)*}}')).toBe(true);
+            expect(exceptionToken('[a]\\^').test('Value {{[a]\\^}}')).toBe(true);
+            expect(exceptionToken('{a}?+').test('Value {{{a}?+}}')).toBe(true);
+        });
+    });
 });

@@ -27,6 +27,7 @@ export function tokens(tokens: unknown[] | Tokens): Tokens {
 
 /**
  * Creates a token RegExp from a key.
+ * Escapes the regular expression syntax characters in the given key.
  *
  * @protected
  *
@@ -35,7 +36,7 @@ export function tokens(tokens: unknown[] | Tokens): Tokens {
 export function tokenKey(key: string): RegExp {
     // eslint-disable-next-line security/detect-non-literal-regexp -- TODO(https://github.com/perfective/ts.common/issues/52)
     return new RegExp(
-        `\\{\\{${key.replace(/\$/gu, '\\$')}\\}\\}`,
+        `\\{\\{${key.replace(/[$()*+.?[\\\]^{|}]/gu, '\\$&')}\\}\\}`,
         'gu',
     );
 }

@@ -61,4 +61,16 @@ describe(tokenKey, () => {
             expect(value.test('User ID {{id$}}')).toBe(true);
         });
     });
+
+    describe('when key contains regular expression syntax characters', () => {
+        it('creates a regular expression to find only the token', () => {
+            const value: RegExp = tokenKey('a.b');
+
+            expect(value.test('Value {{a.b}}')).toBe(true);
+            expect(tokenKey('a.b').test('Value {{axb}}')).toBe(false);
+            expect(tokenKey('(a|b)*').test('Value {{(a|b)*}}')).toBe(true);
+            expect(tokenKey('[a]\\^').test('Value {{[a]\\^}}')).toBe(true);
+            expect(tokenKey('{a}?+').test('Value {{{a}?+}}')).toBe(true);
+        });
+    });
 });

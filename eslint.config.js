@@ -7,7 +7,6 @@ export default perfectiveEslintConfig([
     {
         rules: {
             // ES target is before ES2020
-            'unicorn/prefer-bigint-literals': 'off',
             // Reports nothing on ESLint v10 and prints a warning on each run
             'import-x/no-unused-modules': 'off',
             // The fix changes the public API or the behavior of an export

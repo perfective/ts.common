@@ -6,7 +6,7 @@
 npm install @perfective/common
 ```
 
-After the installation you can read the full compiled documentation in the `node_modules/@perfective/common/docs.html`.
+After the installation, you can read the full compiled documentation in the `node_modules/@perfective/common/docs.html`.
 
 ## Key Features
 
@@ -87,15 +87,15 @@ function fullName(name: Name): Maybe<string> {
 2. [`Maybe.onto()`](https://github.com/perfective/ts.common/blob/main/src/maybe/index.adoc#maybeonto)
    (flat) maps a `Maybe.value` to another `Maybe`.
 3. [`Maybe.or()`](https://github.com/perfective/ts.common/blob/main/src/maybe/index.adoc#maybeor)
-   extracts a `value` from the `Maybe` with a given fallback.
-   (or allows to throw an error).
+   extracts a `value` from the `Maybe` with a given fallback
+   (or throws an error).
 4. [`Maybe.that()`](https://github.com/perfective/ts.common/blob/main/src/maybe/index.adoc#maybethat)
    filters a value inside `Maybe`.
 5. [`Maybe.to()`](https://github.com/perfective/ts.common/blob/main/src/maybe/index.adoc#maybeto) maps a value
    inside `Maybe` using a given callback.
 
 In addition to these methods,
-the [`Maybe`](https://github.com/perfective/ts.common/tree/main/src/maybe/index.adoc) monad also has:
+the [`Maybe`](https://github.com/perfective/ts.common/tree/main/src/maybe/index.adoc) monad also provides
 [`Maybe.into()`](https://github.com/perfective/ts.common/blob/main/src/maybe/index.adoc#maybeinto),
 [`Maybe.which()`](https://github.com/perfective/ts.common/blob/main/src/maybe/index.adoc#maybewhich),
 [`Maybe.when()`](https://github.com/perfective/ts.common/blob/main/src/maybe/index.adoc#maybewhen),
@@ -111,7 +111,7 @@ in the [package documentation](https://github.com/perfective/ts.common/blob/main
 The [`@perfective/common/result`](https://github.com/perfective/ts.common/tree/main/src/result/index.adoc) package
 provides the `Result` monad implementation
 (as a concrete case of the Either monad).
-It allows developers to increase the reliability of their code by treating errors as valid part of a function output.
+It allows developers to increase the reliability of their code by treating errors as a valid part of a function output.
 
 A `Result` instance can be either a `Success` or a `Failure`.
 If a `Result` is a `Success`, a computation proceeds to the next step.
@@ -141,13 +141,13 @@ declare function hasAdminAccess(): boolean;
 declare function userByIdQuery(id: number): string;
 
 /** Sends a given `sql` to the database and returns a User. */
-declare function userQueryResult(sql: string): Promise<User>;
+declare function userForQuery(sql: string): Promise<User>;
 
 /** Logs a given error */
 declare function logError(error: Error): void;
 ```
 
-If you write regular imperative code you may have something like this:
+If you write regular imperative code, you may have something like this:
 
 ```typescript
 /** @throws Error if a given id is invalid. */
@@ -180,16 +180,16 @@ async function userResponseById(id: unknown): Promise<User> {
 }
 ```
 
-1. Note that `validUserId()` indicates that it throws an error only as a JSDoc.
-   TypeScript compiler does not check that the code should be wrapped into the `try-catch` block.
+1. Note that `validUserId()` indicates that it throws an error only in its JSDoc.
+   The TypeScript compiler does not check that the code should be wrapped into the `try-catch` block.
 
-**Using the `Result` monad and functions from the `@perfective/common` subpackages you can write the same code as**:
+**Using the `Result` monad and functions from the `@perfective/common` subpackages, you can write the same code as**:
 
 ```typescript
 import { isNotNull } from '@perfective/common';
 import { typeError } from '@perfective/common/error';
 import { naught } from '@perfective/common/function';
-import { decimal, isNonNegativeInteger } from '@perfective/common/number';
+import { decimal, isPositiveInteger } from '@perfective/common/number';
 import { rejected } from '@perfective/common/promise';
 import { Result, success } from '@perfective/common/result';
 import { isString } from '@perfective/common/string';
@@ -199,7 +199,7 @@ function validUserId(id: unknown): Result<number> {
         .which(isString, typeError('Input must be a string')) // (1)
         .to(decimal)
         .which(isNotNull, 'Failed to parse user ID') // (2)
-        .that(isNonNegativeInteger, 'Invalid user ID'); // (3)
+        .that(isPositiveInteger, 'Invalid user ID'); // (3)
 }
 
 async function userResponseById(id: unknown): Promise<User> {
@@ -226,7 +226,7 @@ async function userResponseById(id: unknown): Promise<User> {
    runs a given procedure
    (a no-op `naught()` function for the `Success`).
 7. [`Result.into()`](https://github.com/perfective/ts.common/tree/main/src/result/index.adoc#resultinto)
-   allows the completion (folding) of the `Result` chain computation and switch to a different type.
+   allows the completion (folding) of the `Result` chain computation and switches to a different type.
 
 In addition to the methods used in the example above,
 the `Result` monad also provides
@@ -240,8 +240,8 @@ Read more about the `Result` monad and other
 ### Chained Exceptions
 
 The ECMA `Error` class does not store a previous error.
-This is inconvenient, as it requires either manually adding a previous error message to a new error.
-Or worse, skip providing the previous error altogether.
+This is inconvenient, as it requires manually adding a previous error message to a new error,
+or, worse, dropping the previous error altogether.
 
 Chaining previous errors is helpful for debugging.
 Especially in async environments, when most of the stack trace is full of useless function calls like `next()`
@@ -256,9 +256,9 @@ It supports three features:
 - using a message template with string tokens (allows to localize and format messages);
 - storing additional context (simplifies logging and debugging).
 
-.Using the `Exception` class and its constructors.
+_Using the `Exception` class and its constructors_
 
-```
+```typescript
 import { caughtError, causedBy, chained, exception } from '@perfective/common/error';
 
 interface FetchRequest {
@@ -271,7 +271,8 @@ interface User {}
 function numberInput(input: string): number {
     const id = Number(input);
     if (Number.isNaN(id)) {
-        throw exception('Input {{value}} is not a number', { // <1>
+        throw exception('Input {{value}} is not a number', {
+            // <1>
             value: input,
         });
     }
@@ -285,8 +286,10 @@ function userRequest(id: string): FetchRequest {
             method: 'GET',
             url: `user/${userId}`,
         };
-    } catch (error: unknown) { // <2>
-        throw causedBy(caughtError(error), 'Invalid user id {{id}}', { // <3>
+    } catch (error: unknown) {
+        // <2>
+        throw causedBy(caughtError(error), 'Invalid user id {{id}}', {
+            // <3>
             id,
         });
     }
@@ -300,7 +303,8 @@ async function userResponse(request: FetchRequest): Promise<User> {
 
 async function user(id: string): Promise<User> {
     return Promise.resolve(id).then(userRequest).then(userResponse).catch(
-        chained('Failed to load user {{id}}', { // <4>
+        chained('Failed to load user {{id}}', {
+            // <4>
             id,
         }),
     );
@@ -318,7 +322,7 @@ When you want to output a chained `Exception`,
 you can use the `Exception.toString()` method.
 For the example above, the output may look like this:
 
-```
+```text
 Exception: Failed to load user `A`
     - Exception: Invalid user id `A`
     - Exception: Input `A` is not a number
@@ -372,6 +376,13 @@ Packages are organized and named around their primary type:
   [strings](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String).
 
 The packages have full unit test coverage.
+
+> [!IMPORTANT]
+> The code provided by this project relies on strict [TypeScript](https://www.typescriptlang.org) compiler checks.
+> Using these packages in regular JS projects may produce unexpected behavior and is undocumented.
+> For example,
+> a function that declares an argument as _required_ relies on strict TSC `null` checks
+> and may not additionally check the value for `null`.
 
 ## Roadmap
 

@@ -9,7 +9,7 @@
 npm install @perfective/common
 ----
 
-After the installation you can read the full compiled documentation in the `node_modules/@perfective/common/docs.html`.
+After the installation, you can read the full compiled documentation in the `node_modules/@perfective/common/docs.html`.
 
 == Key Features
 
@@ -92,15 +92,16 @@ function fullName(name: Name): Maybe<string> {
 provides a strictly typed "optional chaining" of the `Maybe.value` properties.
 <.> `link:{perfective-common}/src/maybe/index.adoc#maybeonto[Maybe.onto()]`
 (flat) maps a `Maybe.value` to another `Maybe`.
-<.> `{perfective-common}/src/maybe/index.adoc#maybeor[Maybe.or()]`
-extracts a `value` from the `Maybe` with a given fallback.
-(or allows to throw an error).
+<.> `link:{perfective-common}/src/maybe/index.adoc#maybeor[Maybe.or()]`
+extracts a `value` from the `Maybe` with a given fallback
+(or throws an error).
 <.> `link:{perfective-common}/src/maybe/index.adoc#maybethat[Maybe.that()]`
 filters a value inside `Maybe`.
-<.> `link:{perfective-common}/src/maybe/index.adoc#maybeto[Maybe.to()]` maps a value inside `Maybe` using a given callback.
+<.> `link:{perfective-common}/src/maybe/index.adoc#maybeto[Maybe.to()]`
+maps a value inside `Maybe` using a given callback.
 
 In addition to these methods,
-the `link:{perfective-common}/src/maybe/index.adoc[Maybe]` type also provides:
+the `link:{perfective-common}/src/maybe/index.adoc[Maybe]` monad also provides
 `link:{perfective-common}/src/maybe/index.adoc#maybeinto[Maybe.into()]`,
 `link:{perfective-common}/src/maybe/index.adoc#maybewhich[Maybe.which()]`,
 `link:{perfective-common}/src/maybe/index.adoc#maybewhen[Maybe.when()]`,
@@ -117,7 +118,7 @@ link:{perfective-common}/src/maybe/index.adoc[package documentation].
 The `link:{perfective-common}/src/result/index.adoc[@perfective/common/result]` package
 provides the `Result` monad implementation
 (as a concrete case of the Either monad).
-It allows developers to increase the reliability of their code by treating errors as valid part of a function output.
+It allows developers to increase the reliability of their code by treating errors as a valid part of a function output.
 
 A `Result` instance can be either a `Success` or a `Failure`.
 If a `Result` is a `Success`, a computation proceeds to the next step.
@@ -147,13 +148,13 @@ declare function hasAdminAccess(): boolean;
 declare function userByIdQuery(id: number): string;
 
 /** Sends a given `sql` to the database and returns a User. */
-declare function userQueryResult(sql: string): Promise<User>;
+declare function userForQuery(sql: string): Promise<User>;
 
 /** Logs a given error */
 declare function logError(error: Error): void;
 ----
 
-If you write regular imperative code you may have something like this:
+If you write regular imperative code, you may have something like this:
 
 [source,typescript]
 ----
@@ -186,17 +187,17 @@ async function userResponseById(id: unknown): Promise<User> {
     }
 }
 ----
-<.> Note that `validUserId()` indicates that it throws an error using a JSDoc.
-TypeScript compiler does not check that the code should be wrapped into the `try-catch` block.
+<.> Note that `validUserId()` indicates that it throws an error only in its JSDoc.
+The TypeScript compiler does not check that the code should be wrapped into the `try-catch` block.
 
-**Using the `Result` monad and functions from the `@perfective/common` subpackages you can write the same code as**:
+**Using the `Result` monad and functions from the `@perfective/common` subpackages, you can write the same code as**:
 
 [source,typescript]
 ----
 import { isNotNull } from '@perfective/common';
 import { typeError } from '@perfective/common/error';
 import { naught } from '@perfective/common/function';
-import { decimal, isNonNegativeInteger } from '@perfective/common/number';
+import { decimal, isPositiveInteger } from '@perfective/common/number';
 import { rejected } from '@perfective/common/promise';
 import { Result, success } from '@perfective/common/result';
 import { isString } from '@perfective/common/string';
@@ -206,7 +207,7 @@ function validUserId(id: unknown): Result<number> {
         .which(isString, typeError('Input must be a string')) // <.>
         .to(decimal)
         .which(isNotNull, 'Failed to parse user ID') // <.>
-        .that(isNonNegativeInteger, 'Invalid user ID'); // <.>
+        .that(isPositiveInteger, 'Invalid user ID'); // <.>
 }
 
 async function userResponseById(id: unknown): Promise<User> {
@@ -232,7 +233,7 @@ allows a different `Result` object to be returned
 runs a given procedure
 (a no-op `naught()` function for the `Success`).
 <.> `link:{perfective-common}/src/result/index.adoc#resultinto[Result.into()]`
-allows the completion (folding) of the `Result` chain computation and switch to a different type.
+allows the completion (folding) of the `Result` chain computation and switches to a different type.
 
 In addition to the methods used in the example above,
 the `Result` monad also provides
@@ -247,8 +248,8 @@ link:{perfective-common}/src/result/index.adoc[package documentation].
 === Chained Exceptions
 
 The ECMA `Error` class does not store a previous error.
-This is inconvenient, as it requires either manually adding a previous error message to a new error.
-Or worse, skip providing the previous error altogether.
+This is inconvenient, as it requires manually adding a previous error message to a new error,
+or, worse, dropping the previous error altogether.
 
 Chaining previous errors is helpful for debugging.
 Especially in async environments, when most of the stack trace is full of useless function calls like `next()`
@@ -358,7 +359,7 @@ link:{mdn-js-globals}/Array[arrays].
 +
 * `link:{perfective-common}/src/date/index.adoc[@perfective/common/date]`
 — functions and types to handle
-`link:{mdn-js-globals}/Date[Date]` object.
+`link:{mdn-js-globals}/Date[Date]` values.
 +
 * `link:{perfective-common}/src/error/index.adoc[@perfective/common/error]`
 — functions and types to handle
@@ -408,3 +409,19 @@ and may not additionally check the value for `null`.
 
 The `link:{perfective-common}/ROADMAP.adoc[ROADMAP.adoc]` file describes
 how built-in JavaScript objects and methods are covered by the `@perfective/common` package.
+
+== Versioning
+
+This package starts its versioning from `0.7.0`,
+as it continues versioning after the deprecated packages:
+
+* `@perfective/array` (`v0.4.0`);
+* `@perfective/error` (`v0.3.0`);
+* `@perfective/fp` (`v0.6.0`);
+* `@perfective/identity` (`v0.2.0`);
+* `@perfective/match` (`v0.3.0`);
+* `@perfective/maybe` (`v0.6.0`);
+* `@perfective/object` (`v0.4.0`);
+* `@perfective/real` (`v0.6.0`);
+* `@perfective/string` (`v0.3.0`);
+* `@perfective/value` (`v0.3.0`).

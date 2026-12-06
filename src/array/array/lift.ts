@@ -262,6 +262,7 @@ export function reverse<T>(array: T[]): T[] {
  * @since v0.2.0
  */
 export function shift<T>(array: T[]): T | undefined {
+    // eslint-disable-next-line unicorn/no-array-front-mutation -- wraps Array.prototype.shift()
     return array.shift();
 }
 
@@ -340,6 +341,7 @@ export function spliceWith<T>(start: number, count: number, ...elements: T[]): U
  * @since v0.2.0
  */
 export function unshift<T>(...elements: T[]): Unary<T[], number> {
+    // eslint-disable-next-line unicorn/no-array-front-mutation -- wraps Array.prototype.unshift()
     return (array: T[]): number => array.unshift(...elements);
 }
 

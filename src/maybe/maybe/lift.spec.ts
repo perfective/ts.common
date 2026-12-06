@@ -66,44 +66,61 @@ describe(into, () => {
     });
 
     it('can be used with into(maybeFrom) to lift values', () => {
-        expect(list.map(into(maybeFrom(isPresent))))
+        const intoMaybe = into<number, Maybe<boolean>>(maybeFrom(isPresent));
+
+        expect(list.map(intoMaybe))
             .toStrictEqual([just(true), just(true), just(false), just(false)]);
     });
 });
 
 describe('that', () => {
     it('lifts the filter function to the Maybe.that()', () => {
-        expect(list.map(that(isGreaterThan(3))))
+        const isGreaterThanThree = isGreaterThan(3);
+
+        expect(list.map(that(isGreaterThanThree)))
             .toStrictEqual([nothing(), just(3.14), nothing(), nil()]);
     });
 });
 
 describe('which', () => {
     it('lifts the filter function to the Maybe.which()', () => {
+        const presentRequired = checks.map(which(hasPresentProperty('required')));
+        const absentRequired = checks.map(which(hasAbsentProperty('required')));
+        const definedOption = checks.map(which(hasDefinedProperty('option')));
+        const undefinedOption = checks.map(which(hasUndefinedProperty('option')));
+        const definedOptional = checks.map(which(hasDefinedProperty('optional')));
+        const undefinedOptional = checks.map(which(hasUndefinedProperty('optional')));
+        const notNullNullable = checks.map(which(hasNotNullProperty('nullable')));
+        const nullNullable = checks.map(which(hasNullProperty('nullable')));
+        const presentMaybe = checks.map(which(hasPresentProperty('maybe')));
+        const absentMaybe = checks.map(which(hasAbsentProperty('maybe')));
+        const presentPossible = checks.map(which(hasPresentProperty('possible')));
+        const absentPossible = checks.map(which(hasAbsentProperty('possible')));
+
         /* eslint-disable jest/max-expects -- check all test properties */
-        expect(checks.map(which(hasPresentProperty('required'))).map(pick('required')))
+        expect(presentRequired.map(pick('required')))
             .toStrictEqual([just(2.71), just(3.14), nothing(), nil()]);
-        expect(checks.map(which(hasAbsentProperty('required'))).map(pick('required')))
+        expect(absentRequired.map(pick('required')))
             .toStrictEqual([nothing(), nothing(), nothing(), nil()]);
-        expect(checks.map(which(hasDefinedProperty('option'))).map(pick('required')))
+        expect(definedOption.map(pick('required')))
             .toStrictEqual([nothing(), just(3.14), nothing(), nil()]);
-        expect(checks.map(which(hasUndefinedProperty('option'))).map(pick('required')))
+        expect(undefinedOption.map(pick('required')))
             .toStrictEqual([just(2.71), nothing(), nothing(), nil()]);
-        expect(checks.map(which(hasDefinedProperty('optional'))).map(pick('required')))
+        expect(definedOptional.map(pick('required')))
             .toStrictEqual([just(2.71), nothing(), nothing(), nil()]);
-        expect(checks.map(which(hasUndefinedProperty('optional'))).map(pick('required')))
+        expect(undefinedOptional.map(pick('required')))
             .toStrictEqual([nothing(), just(3.14), nothing(), nil()]);
-        expect(checks.map(which(hasNotNullProperty('nullable'))).map(pick('required')))
+        expect(notNullNullable.map(pick('required')))
             .toStrictEqual([just(2.71), nothing(), nothing(), nil()]);
-        expect(checks.map(which(hasNullProperty('nullable'))).map(pick('required')))
+        expect(nullNullable.map(pick('required')))
             .toStrictEqual([nothing(), just(3.14), nothing(), nil()]);
-        expect(checks.map(which(hasPresentProperty('maybe'))).map(pick('maybe')))
+        expect(presentMaybe.map(pick('maybe')))
             .toStrictEqual([just(2.7182), just(3.1415), nothing(), nil()]);
-        expect(checks.map(which(hasAbsentProperty('maybe'))).map(pick('maybe')))
+        expect(absentMaybe.map(pick('maybe')))
             .toStrictEqual([nothing(), nothing(), nothing(), nil()]);
-        expect(checks.map(which(hasPresentProperty('possible'))).map(pick('required')))
+        expect(presentPossible.map(pick('required')))
             .toStrictEqual([nothing(), just(3.14), nothing(), nil()]);
-        expect(checks.map(which(hasAbsentProperty('possible'))).map(pick('required')))
+        expect(absentPossible.map(pick('required')))
             .toStrictEqual([just(2.71), nothing(), nothing(), nil()]);
         /* eslint-enable jest/max-expects */
     });
@@ -122,18 +139,25 @@ describe('pick', () => {
             .toStrictEqual([just(2.7182), just(3.1415), nothing(), nil()]);
         expect(checks.map(pick(() => 'maybe')))
             .toStrictEqual([just(2.7182), just(3.1415), nothing(), nil()]);
-        expect(checks.map(pick(constant<keyof TypeGuardCheck>('maybe'))))
+
+        const maybeKey = constant<keyof TypeGuardCheck>('maybe');
+
+        expect(checks.map(pick(maybeKey)))
             .toStrictEqual([just(2.7182), just(3.1415), nothing(), nil()]);
     });
 });
 
 describe('otherwise', () => {
     it('lifts a fallback function to the Maybe.otherwise()', () => {
-        expect(list.map(otherwise(constant(Number.NEGATIVE_INFINITY))).map(v => v.value))
+        const negativeInfinity = constant(Number.NEGATIVE_INFINITY);
+        const nullValue = constant(null);
+        const undefinedValue = constant(undefined);
+
+        expect(list.map(otherwise(negativeInfinity)).map(v => v.value))
             .toStrictEqual([2.71, 3.14, Number.NEGATIVE_INFINITY, Number.NEGATIVE_INFINITY]);
-        expect(list.map(otherwise<number>(constant(null))).map(v => v.value))
+        expect(list.map(otherwise<number>(nullValue)).map(v => v.value))
             .toStrictEqual([2.71, 3.14, null, null]);
-        expect(list.map(otherwise<number>(constant(undefined))).map(v => v.value))
+        expect(list.map(otherwise<number>(undefinedValue)).map(v => v.value))
             .toStrictEqual([2.71, 3.14, undefined, undefined]);
     });
 
@@ -154,7 +178,9 @@ describe('or', () => {
     });
 
     it('lifts a fallback function to the Maybe.or()', () => {
-        expect(list.map(or(constant(Number.POSITIVE_INFINITY))))
+        const positiveInfinity = constant(Number.POSITIVE_INFINITY);
+
+        expect(list.map(or(positiveInfinity)))
             .toStrictEqual([2.71, 3.14, Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY]);
         expect(list.map(or<number>((): number | null | undefined => Number.POSITIVE_INFINITY)))
             .toStrictEqual([2.71, 3.14, Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY]);

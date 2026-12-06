@@ -68,18 +68,18 @@ describe(failure, () => {
         });
 
         it('unchains the list of previous errors as causes list', () => {
-            expect(failure(
+            const input = causedBy(
                 causedBy(
-                    causedBy(
-                        error('Permission denied to access property "x"'),
-                        'Failed to add HTTP Header {{header}}',
-                        {
-                            header: 'x',
-                        },
-                    ),
-                    'Failed to create an HTTP request',
+                    error('Permission denied to access property "x"'),
+                    'Failed to add HTTP Header {{header}}',
+                    {
+                        header: 'x',
+                    },
                 ),
-            )).toStrictEqual({
+                'Failed to create an HTTP request',
+            );
+
+            expect(failure(input)).toStrictEqual({
                 name: 'Exception',
                 message: {
                     template: 'Failed to create an HTTP request',

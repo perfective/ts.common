@@ -105,8 +105,10 @@ describe(resultFrom, () => {
 describe(isResult, () => {
     describe('when a given `value` is a `Result`', () => {
         it('returns true', () => {
+            const failureError = error('Failure');
+
             expect(isResult(result(0))).toBe(true);
-            expect(isResult(result(error('Failure')))).toBe(true);
+            expect(isResult(result(failureError))).toBe(true);
         });
     });
 
@@ -128,8 +130,10 @@ describe(isNotResult, () => {
 
     describe('when a given `value` is a `Result`', () => {
         it('returns false', () => {
+            const failureError = error('Failure');
+
             expect(isNotResult(result(0))).toBe(false);
-            expect(isNotResult(result(error('Failure')))).toBe(false);
+            expect(isNotResult(result(failureError))).toBe(false);
         });
     });
 });

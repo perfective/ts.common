@@ -45,7 +45,9 @@ describe(failureFrom, () => {
 describe(isFailure, () => {
     describe('when a given `value` is a `Failure`', () => {
         it('returns true', () => {
-            expect(isFailure(failure(error('Failure')))).toBe(true);
+            const failureError = error('Failure');
+
+            expect(isFailure(failure(failureError))).toBe(true);
         });
     });
 
@@ -67,7 +69,9 @@ describe(isNotFailure, () => {
 
     describe('when a given `value` is a `Failure`', () => {
         it('returns true', () => {
-            expect(isNotFailure(failure(error('Failure')))).toBe(false);
+            const failureError = error('Failure');
+
+            expect(isNotFailure(failure(failureError))).toBe(false);
         });
     });
 });

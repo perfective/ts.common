@@ -83,7 +83,7 @@ export function first<T>(count: number = 1): Unary<T[], T[]> {
  * @since v0.1.0
  */
 export function last<T>(count: number = 1): Unary<T[], T[]> {
-    return (array: T[]): T[] => array.slice(-count);
+    return (array: T[]): T[] => array.slice(Math.max(array.length - count, 0));
 }
 
 /**

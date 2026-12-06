@@ -207,6 +207,13 @@ describe(last, () => {
                     .toStrictEqual([]);
             });
         });
+
+        describe('when a given `count` is 0', () => {
+            it('returns an empty array', () => {
+                expect(last(0)([0, 2.71, 3.14]))
+                    .toStrictEqual([]);
+            });
+        });
     });
 });
 

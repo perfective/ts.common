@@ -35,7 +35,7 @@ the following functions throw an `Exception` for invalid inputs:
 ** `sign()` with `Sign` nominal type.
 +
 Replacing `NaN` with `null` is a redundant idea,
-because it’s trivial to do use library functions with `Maybe` instead:
+because it’s trivial to use library functions with `Maybe` instead:
 +
 [source,typescript]
 ----
@@ -56,13 +56,12 @@ result(x).onto(resultFrom(arccos))
 with the `isInfinity()` type guard.
 +
 ** Added `FiniteNumber` nominal type
-with the `isFinite() type guard (link:{github-issues}/18[#18])
+with the `isFinite()` type guard (link:{github-issues}/18[#18])
 and `assertIsFinite()` assertion.
 +
-** Added the `PositiveNumber`, `NonPositiveNumber`, `NegativeNumber`, `NonNegativeNumber` nominal types.
-** Added `assertIsNonNegativeNumber()` type guard.
+** Added the `PositiveNumber`, `NonPositiveNumber`, `NegativeNumber`, and `NonNegativeNumber` nominal types.
 +
-* *Introduced assertion function*  (link:{github-issues}/53[#53]):
+* *Introduced assertion functions* (link:{github-issues}/53[#53]):
 +
 ** Added the `assertIsNotNaN()` and `assertIsNonNegativeNumber()` functions.
 ** Added the `typeException()` function.
@@ -101,7 +100,7 @@ This makes the function behavior safer and allows wider usage.
 `link:{perfective-common}/ROADMAP.adoc[ROADMAP.adoc]`
 now contains all built-in objects with their properties and methods.
 Some of the methods and properties already have a matching Perfective function,
-and some are marked as prohibited (e.g. `eval`) or not supported.
+and some are marked as prohibited (e.g., `eval`) or not supported.
 
 The Roadmap will document minimum support to tag `@perfective/common` `v1.0`.
 
@@ -135,24 +134,24 @@ as it is no longer supported.
 === Improvements
 
 * `@perfective/common/boolean`:
-** Added JsDocs for all types and functions.
+** Added JSDocs for all types and functions.
 ** Added ES Coverage documentation for the `Boolean` type.
 ** Added the `isBoolean()`/`isNotBoolean()` predicates.
 ** Moved the `isTruthy()`/`isFalsy()` functions from `@perfective/common/object`.
 +
 * `@perfective/common/error`:
 ** Added `Recovery` type.
-** Added JsDocs for all types and functions.
+** Added JSDocs for all types and functions.
 ** Added support for `cause` (previous) error to the `Panic` type and `panic()` function.
 +
 * `@perfective/common/maybe`:
 ** Changed the `nothing()`/`nil()` functions return type to `Nothing<Present<T>>` for TypeScript v5.3 compatibility.
 +
 * `@perfective/common/object`:
-** Added JsDocs for all types and functions.
+** Added JSDocs for all types and functions.
 +
 * `@perfective/common/string`:
-** Fixed `lines()` function: Use correct separator for Mac OS strings.
+** Fixed `lines()` function: Use correct separator for macOS strings.
 ** Deprecated the `stringFromCharCode()` and `stringFromCodePoint()` functions.
 Use the `String.fromCharCode()` and `String.fromCodePoint()` functions directly.
 
@@ -160,16 +159,16 @@ Use the `String.fromCharCode()` and `String.fromCodePoint()` functions directly.
 === Deprecations
 
 * `@perfective/common/function`:
-** Deprecated the `emtpy()` function.
+** Deprecated the `empty()` function.
 Use `naught()` as an empty no-op function instead.
 +
 * `@perfective/common/error`:
 ** Deprecated the `Rethrow` type. Use `Panic` instead.
 ** Deprecated the `rethrow()` function. Use `panic()` instead.
-** Renamed the `unknownError()` function into `caughtError()`.
+** Renamed the `unknownError()` function to `caughtError()`.
 +
 * `@perfective/common/maybe`:
-** Renamed the `naught()` function into `nil()`.
+** Renamed the `naught()` function to `nil()`.
 +
 * `@perfective/common/object`:
 ** Moved the `isTruthy()`/`isFalsy()` functions into `@perfective/common/boolean`.
@@ -189,7 +188,7 @@ to cover all existing packages.
 ** Supported string input parsing in the `timestamp()` function.
 +
 * `@perfective/common/string`:
-** Fixed `lines()` function: Use correct separator for Mac OS strings.
+** Fixed `lines()` function: Use correct separator for macOS strings.
 ** Deprecated the `stringFromCharCode()` and `stringFromCodePoint()` functions.
 Use the `String.fromCharCode()` and `String.fromCodePoint()` functions directly.
 
@@ -210,7 +209,7 @@ Use the `String.fromCharCode()` and `String.fromCodePoint()` functions directly.
 `link:{perfective-common}/ROADMAP.adoc[ROADMAP.adoc]`
 now contains all built-in objects with their properties and methods.
 Some of the methods and properties already have a matching Perfective function,
-and some are marked as prohibited (e.g. `eval`) or not supported.
+and some are marked as prohibited (e.g., `eval`) or not supported.
 
 The Roadmap will document minimum support to tag `@perfective/common` `v1.0`.
 
@@ -252,16 +251,16 @@ This makes the function behavior safer and allows wider usage.
 === Deprecations
 
 * `@perfective/common/function`:
-** Deprecated the `emtpy()` function.
+** Deprecated the `empty()` function.
 Use `naught()` as an empty no-op function instead.
 +
 * `@perfective/common/error`:
 ** Deprecated the `Rethrow` type. Use `Panic` instead.
 ** Deprecated the `rethrow()` function. Use `panic()` instead.
-** Renamed the `unknownError()` function into `caughtError()`.
+** Renamed the `unknownError()` function to `caughtError()`.
 +
 * `@perfective/common/maybe`:
-** Renamed the `naught()` function into `nil()`.
+** Renamed the `naught()` function to `nil()`.
 +
 * `@perfective/common/object`:
 ** Moved the `isTruthy()`/`isFalsy()` functions into `@perfective/common/boolean`.
@@ -273,18 +272,18 @@ Use `Result.otherwise()` instead.
 === Improvements
 
 * `@perfective/common/boolean`:
-** Added JsDocs for all types and functions.
+** Added JSDocs for all types and functions.
 ** Added ES Coverage documentation for the `Boolean` type.
 ** Added the `isBoolean()`/`isNotBoolean()` predicates.
 ** Moved the `isTruthy()`/`isFalsy()` functions from `@perfective/common/object`.
 +
 * `@perfective/common/error`:
 ** Added `Recovery` type.
-** Added JsDocs for all types and functions.
+** Added JSDocs for all types and functions.
 ** Added support for `cause` (previous) error to the `Panic` type and `panic()` function.
 +
 * `@perfective/common/object`:
-** Added JsDocs for all types and functions.
+** Added JSDocs for all types and functions.
 
 
 == v0.9.0
@@ -337,14 +336,14 @@ To migrate:
 ** Merged the `arrayFromIterable()` and `arrayFromArrayLike()` functions into the new `elements()` function.
 +
 * `@perfective/common/match`:
-** Renamed the `Match.that()` and `Match.to()` methods into `Match.cases()`.
-** Renamed the `When.then()` method into `When.to()`.
-** Renamed the `Statement` type into `Case`.
-** Renamed the `StatementEntry` type into `CaseEntry`.
-** Renamed the `statements()` function into `fromEntries()`.
+** Renamed the `Match.that()` and `Match.to()` methods to `Match.cases()`.
+** Renamed the `When.then()` method to `When.to()`.
+** Renamed the `Statement` type to `Case`.
+** Renamed the `StatementEntry` type to `CaseEntry`.
+** Renamed the `statements()` function to `fromEntries()`.
 +
 * `@perfective/common/maybe`:
-** Renamed the `Maybe.run()` method into the `Maybe.through()` method.
+** Renamed the `Maybe.run()` method to the `Maybe.through()` method.
 ** Deprecated the `Nullable` and `Optional` types.
 +
 Both types cover specific edge cases for the `Maybe` type.
@@ -361,11 +360,11 @@ so there is no good reason to maintain them.
 Use the `Maybe.into()` method with the `maybeFrom()` function instead.
 +
 * `@perfective/common/promise`:
-** Renamed the `Run` type into `Executor`.
+** Renamed the `Run` type to `Executor`.
 +
-ECMA specification uses the term `executor`.
+The ECMA specification uses the term `executor`.
 +
-** Renamed the `result()` function into `settlement()`.
+** Renamed the `result()` function to `settlement()`.
 +
 * `@perfective/common/string`:
 ** Deprecated the `Output` interface.
@@ -381,7 +380,7 @@ Use the `String()` function for native string coercion instead.
 `mock.ts` files are only imported in tests.
 +
 * `@perfective/common`:
-** Added support of abstract classes to the `isInstanceOf()`/`isNotInstanceOf()` type guards.
+** Added support for abstract classes to the `isInstanceOf()`/`isNotInstanceOf()` type guards.
 ** Added the `Voidable<T>` type.
 ** Added the `ecmaType()` and `isEcmaType()` functions.
 ** Added the `tsType()` and `isTsType()` functions.
@@ -392,7 +391,7 @@ Use the `String()` function for native string coercion instead.
 +
 * `@perfective/common/array`:
 ** Added the `pushInto()` function.
-
++
 * `@perfective/common/error`:
 ** Fixed the `Exception` class prototype for
 the https://www.typescriptlang.org/docs/handbook/2/classes.html#inheriting-built-in-types[ES5 compilation].
@@ -415,11 +414,12 @@ the https://www.typescriptlang.org/docs/handbook/2/classes.html#inheriting-built
 When a function is given an always present value, it will return `Just<T>`,
 and for always absent values, it will return `Nothing<T>`.
 +
-Otherwise, the `Maybe` type is compiled as an interface and cannot be checked with the `instance of` in runtime.
-+
 ** Added JSDocs for the `Maybe` type methods.
 ** Changed error messages for absent values in `Just`.
-** Switch to `extends` instead of `implements` in `Maybe`
+** Switched to `extends` instead of `implements` in `Maybe`.
++
+Otherwise, the `Maybe` type is compiled as an interface and cannot be checked with `instanceof` at runtime.
++
 ** Added type guards:
 *** `isMaybe()`/`isNotMaybe()`,
 *** `isJust()`/`isNotJust()`,
@@ -428,12 +428,13 @@ Otherwise, the `Maybe` type is compiled as an interface and cannot be checked wi
 * `@perfective/common/object`:
 ** Added the `hasMethod()` and `hasNoMethod()` functions.
 ** Changed the `isRecord()` predicate to be a type guard.
++
+The type guard is not yet strict enough, but it is better than just a predicate.
++
 ** Marked property definition in the `ObjectWithUndefined` type as optional.
 +
 Required to work with `exactOptionalPropertyTypes: true`.
 Otherwise, an object with a never defined property cannot be assigned to an object with a property set to undefined.
-+
-The type guard is not yet strict enough, but it is better than just a predicate.
 +
 * `@perfective/common/promise`:
 ** Added the `Resolvable` shortcut type.
@@ -456,13 +457,13 @@ The type guard is not yet strict enough, but it is better than just a predicate.
 ** Merged the `arrayFromIterable()` and `arrayFromArrayLike()` functions into the new `elements()` function.
 +
 * `@perfective/common/maybe`:
-** Renamed the `Maybe.run()` method into the `Maybe.through()` method.
+** Renamed the `Maybe.run()` method to the `Maybe.through()` method.
 
 
 === Improvements
 
 * `@perfective/common`:
-** Added support of abstract classes to the `isInstanceOf()`/`isNotInstanceOf()` type guards.
+** Added support for abstract classes to the `isInstanceOf()`/`isNotInstanceOf()` type guards.
 +
 * `@perfective/common/error`:
 ** Fixed the `Exception` class prototype for
@@ -512,11 +513,11 @@ To migrate:
 === Deprecations
 
 * `@perfective/common/match`:
-** Renamed the `Match.that()` and `Match.to()` methods into `Match.cases()`.
-** Renamed the `When.then()` method into `When.to()`.
-** Renamed the `Statement` type into `Case`.
-** Renamed the `StatementEntry` type into `CaseEntry`.
-** Renamed the `statements()` function into `fromEntries()`.
+** Renamed the `Match.that()` and `Match.to()` methods to `Match.cases()`.
+** Renamed the `When.then()` method to `When.to()`.
+** Renamed the `Statement` type to `Case`.
+** Renamed the `StatementEntry` type to `CaseEntry`.
+** Renamed the `statements()` function to `fromEntries()`.
 +
 * `@perfective/common/maybe`:
 ** Deprecated the `Nullable` and `Optional` types.
@@ -535,11 +536,11 @@ so there is no good reason to maintain them.
 Use the `Maybe.into()` method with the `maybeFrom()` function instead.
 +
 * `@perfective/common/promise`:
-** Renamed the `Run` type into `Executor`.
+** Renamed the `Run` type to `Executor`.
 +
-ECMA specification uses the term `executor`.
+The ECMA specification uses the term `executor`.
 +
-** Renamed the `result()` function into `settlement()`.
+** Renamed the `result()` function to `settlement()`.
 +
 * `@perfective/common/string`:
 ** Deprecated the `Output` interface.
@@ -565,7 +566,7 @@ Use the `String()` function for native string coercion instead.
 +
 * `@perfective/common/array`:
 ** Added the `pushInto()` function.
-
++
 * `@perfective/common/error`:
 ** Added the `chained()` function.
 ** Included a non-error value output into an `unknownError()` message.
@@ -588,19 +589,20 @@ and for always absent values, it will return `Nothing<T>`.
 +
 ** Added JSDocs for the `Maybe` type methods.
 ** Changed error messages for absent values in `Just`.
-** Switch to `extends` instead of `implements` in `Maybe`
+** Switched to `extends` instead of `implements` in `Maybe`.
 +
-Otherwise, the `Maybe` type is compiled as an interface and cannot be checked with the `instance of` in runtime.
+Otherwise, the `Maybe` type is compiled as an interface and cannot be checked with `instanceof` at runtime.
 +
 * `@perfective/common/object`:
 ** Added the `hasMethod()` and `hasNoMethod()` functions.
 ** Changed the `isRecord()` predicate to be a type guard.
++
+The type guard is not yet strict enough, but it is better than just a predicate.
++
 ** Marked property definition in the `ObjectWithUndefined` type as optional.
 +
 Required to work with `exactOptionalPropertyTypes: true`.
 Otherwise, an object with a never defined property cannot be assigned to an object with a property set to undefined.
-+
-The type guard is not yet strict enough, but it is better than just a predicate.
 +
 * `@perfective/common/promise`:
 ** Added the `Resolvable` shortcut type.
@@ -609,14 +611,14 @@ The type guard is not yet strict enough, but it is better than just a predicate.
 ** Added the `settled()` function.
 
 
-== v8.0.3
+== v0.8.3
 
 === Fixes
 
-* Update `@perfective/common/maybe` package {perfective-common}/src/maybe/index.adoc[documentation].
+* Update `@perfective/common/maybe` package link:{perfective-common}/src/maybe/index.adoc[documentation].
 
 
-== v8.0.2
+== v0.8.2
 
 === Fixes
 
@@ -625,13 +627,13 @@ The type guard is not yet strict enough, but it is better than just a predicate.
 https://devblogs.microsoft.com/typescript/announcing-typescript-4-7/#package-json-exports-imports-and-self-referencing[`"types"` condition should be first in `"exports"`].
 
 
-== v8.0.1
+== v0.8.1
 
 === Fixes
 
 * Add type definitions files for sub-packages.
 +
-Types definitions https://devblogs.microsoft.com/typescript/announcing-typescript-4-7/#package-json-exports-imports-and-self-referencing[have to be provided] since TypeScript 4.7.
+Type definitions https://devblogs.microsoft.com/typescript/announcing-typescript-4-7/#package-json-exports-imports-and-self-referencing[have to be provided] since TypeScript 4.7.
 
 
 == v0.8.0

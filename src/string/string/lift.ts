@@ -187,6 +187,7 @@ export function repeat(count: number): Unary<string, string> {
  * @since v0.2.0
  */
 export function replace(search: string | RegExp, replacement: string): Unary<string, string> {
+    // eslint-disable-next-line unicorn/no-unsafe-string-replacement -- wraps String#replace()
     return (value: string): string => value.replace(search, replacement);
 }
 
@@ -206,6 +207,7 @@ export type Replacement = (substring: string, ...args: unknown[]) => string;
  * @since v0.2.0
  */
 export function replaceWith(search: string | RegExp, replacement: Replacement): Unary<string, string> {
+    // eslint-disable-next-line unicorn/no-unsafe-string-replacement -- wraps String#replace()
     return (value: string): string => value.replace(search, replacement);
 }
 

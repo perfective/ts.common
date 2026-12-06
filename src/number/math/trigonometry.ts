@@ -15,7 +15,7 @@ export type Radians = number;
  * @since v0.11.0
  */
 
-export function arccos(cosine: number): Radians | null {
+export function arccos(cosine: number): Radians {
     assertIsNotNaN('cosine', cosine, '[-1, 1]');
     if (cosine < -1 || cosine > 1) {
         throw typeException('cosine', '[-1, 1]', String(cosine));
@@ -30,7 +30,7 @@ export function arccos(cosine: number): Radians | null {
  *
  * @since v0.11.0
  */
-export function arccosh(value: number): NonNegativeNumber | null {
+export function arccosh(value: number): NonNegativeNumber {
     assertIsNotNaN(value, '>= 1');
     if (value < 1) {
         throw typeException('value', '>= 1', String(value));
@@ -46,7 +46,7 @@ export function arccosh(value: number): NonNegativeNumber | null {
  * @since v0.11.0
  */
 
-export function arcsin(sine: number): Radians | null {
+export function arcsin(sine: number): Radians {
     assertIsNotNaN('sine', sine, '[-1, 1]');
     if (sine < -1 || sine > 1) {
         throw typeException('sine', '[-1, 1]', String(sine));

@@ -4,14 +4,4 @@ import { jestConfig, jestTypescriptConfig } from '@perfective/eslint-config/jest
 export default perfectiveEslintConfig([
     jestConfig,
     jestTypescriptConfig,
-    {
-        rules: {
-            // ES target is before ES2020
-            // Reports nothing on ESLint v10 and prints a warning on each run
-            'import-x/no-unused-modules': 'off',
-            // The fix changes the public API or the behavior of an export
-            // Existing rules that report more problems
-            // New rules
-        },
-    },
 ]);

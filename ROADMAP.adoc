@@ -44,16 +44,16 @@ this package tries to close the gap between existing ECMAScript functions.
 The general approach is the following:
 
 * Static unary functions and methods from JavaScript should be used as is,
-_unless_ they return some odd values for edge cases (e.g. `NaN`, `Infinity`, `-1`).
+_unless_ they return some odd values for edge cases (e.g., `NaN`, `Infinity`, `-1`).
 In such cases, a corresponding function is added, to return `null` (or `undefined`).
 * Unary instance methods should have a corresponding function that can be used as a callback.
 For example, for the `String.prototype.split()` method, there is a corresponding `split()` function.
-So the code like `.then(v => v.split(';'))` can be just `.then(split(';'))`.
+So code like `.then(v => v.split(';'))` can be just `.then(split(';'))`.
 +
 At the moment, most of the functions have the same name as the method,
 but that may change later before v1.0.
 +
-* Unary function or method with an optional argument may have a corresponding function (or two)
+* A unary function or method with an optional argument may have a corresponding function (or two)
 with strict parameters.
 +
 For example, `new Date()` has a corresponding `now()` function.
@@ -129,9 +129,9 @@ Verify these rows again when ES2027 is published:
 * Must target https://262.ecma-international.org/6.0/[ECMAScript 6].
 ** Only versions starting from ECMAScript 2015 (`ES6`) are considered.
 ** The version `ES6` means that the feature is available in `ES6`, even if it was introduced earlier.
-** All versions after `ES6` are written in their year-based format (e.g. `ES2016`).
+** All versions after `ES6` are written in their year-based format (e.g., `ES2016`).
 * May support newer versions of ECMAScript if they have wide browser and TypeScript support.
-* Legacy browsers support may be provided using `@babel`.
+* Legacy browser support may be provided using `@babel`.
 
 == Version 2.0
 
@@ -313,7 +313,7 @@ Use `concatenated()` to concatenate arrays.
 | Widely available (2015)
 | v4.0.0
 a|
-* Use `elements()` to create an array from `Iterable` and `ArrayLike`
+* Use `elements()` to create an array from `Iterable` and `ArrayLike`.
 * Use `copy()` to copy an array.
 
 | `link:{mdn-js-globals}/Array/fromAsync[fromAsync()]`
@@ -385,7 +385,7 @@ a|
 | v0.10.0
 a|
 * Use `push()`/`pushInto()` to create a callback.
-* Use `append()`  as a callback to create a shallow copy.
+* Use `append()` as a callback to create a shallow copy.
 
 | `link:{mdn-js-globals}/Array/reduce[reduce()]`
 | `link:{ecma-es6}/#sec-array.prototype.reduce[ES6]`
@@ -918,7 +918,7 @@ The `link:{perfective-common}/boolean/index.adoc[@perfective/common/boolean]` pa
 | Widely available (2015)
 | v0.10.0
 | *Prohibited*.
-Use ESLint the `link:{eslint-rules}/no-new-wrappers[no-new-wrappers]` to enforce.
+Use the ESLint `link:{eslint-rules}/no-new-wrappers[no-new-wrappers]` rule to enforce.
 
 In conditional statements, `new Boolean(false)` evaluates to `true`,
 so using the `Boolean` object is strongly discouraged.
@@ -942,7 +942,7 @@ so using the `Boolean` object is strongly discouraged.
 | Widely available (2015)
 | v0.10.0
 | *Not Supported*. As the `new Boolean()` constructor is _disallowed_,
-there is no need in using the `valueOf()` method.
+there is no need to use the `valueOf()` method.
 
 When a primitive value is expected, JavaScript invokes `valueOf()` automatically.
 
@@ -1122,7 +1122,7 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 
 === `link:{mdn-js-globals}/Date[Date]`
 
-The `link:{perfective-common}/date/index.adoc[@perfective/common/date]` package covers the  link:{ecma-es6}/#sec-date-objects[ES6 Date objects].
+The `link:{perfective-common}/date/index.adoc[@perfective/common/date]` package covers the link:{ecma-es6}/#sec-date-objects[ES6 Date objects].
 
 [cols="~,1,1,1,~"]
 |===
@@ -1975,7 +1975,7 @@ a|
 | Widely available (2015)
 | v0.10.0
 | *Prohibited*. Prefer `Number.POSITIVE_INFINITY` over `Infinity`
-(Use `unicorn/prefer-number-properties` ESLint rule to enforce).
+(Use the `unicorn/prefer-number-properties` ESLint rule to enforce).
 
 |===
 
@@ -2388,7 +2388,7 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 | Widely available (2015)
 | v0.10.0
 | *Prohibited*. Use `Number.isFinite` instead.
-Use `unicorn/prefer-number-properties` ESLint rule to enforce.
+Use the `unicorn/prefer-number-properties` ESLint rule to enforce.
 
 |===
 
@@ -2403,7 +2403,7 @@ Use `unicorn/prefer-number-properties` ESLint rule to enforce.
 | Widely available (2015)
 | v0.10.0
 | *Prohibited*. Use `Number.isNaN` instead.
-Use `unicorn/prefer-number-properties` ESLint rule to enforce.
+Use the `unicorn/prefer-number-properties` ESLint rule to enforce.
 
 |===
 
@@ -3275,7 +3275,7 @@ The `link:{perfective-common}/object/index.adoc[@perfective/common/object]` pack
 | Widely available (2020)
 | v12.0.0
 a|
-* Use `Object.fromEntries()` directly for ES2019+
+* Use `Object.fromEntries()` directly for ES2019+.
 * Use `recordFromEntries()` for versions before ES2019.
 
 
@@ -3460,7 +3460,7 @@ a|
 a| *Prohibited*. Use `decimal()`, `binary()`, `octal()`, and `hexadecimal()` from `@perfective/common/number` instead.
 
 Use `Number.parseInt()`, if a custom `radix` is required.
-Use `unicorn/prefer-number-properties` ESLint rule to enforce.
+Use the `unicorn/prefer-number-properties` ESLint rule to enforce.
 
 |===
 
@@ -5147,7 +5147,7 @@ Not planned for the v1.0 as it is a low-level (binary data) functionality.
 | Widely available (2015)
 | v0.10.0
 a|
-* `isDefined()`/`isUndefined()` to check for `undefined` values.
+* Use `isDefined()`/`isUndefined()` to check for `undefined` values,
 or `isPresent()`/`isAbsent()` to check for `undefined \| null` values.
 * Use `Maybe` from `link:{perfective-common}/maybe/index.adoc[@perfective/common/maybe]` to avoid `undefined`.
 
@@ -5836,20 +5836,20 @@ Use `voidable()` from `link:{perfective-common}/value/index.adoc#handling-void[@
 * https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference[MDN JavaScript Reference]
 * https://en.wikipedia.org/wiki/ECMAScript[ECMAScript Wikipedia]
 +
-* ECMA Script Specification
-** link:{ecma-es6}[ECMA Script 2015 (ES6) Specification]
-** link:{ecma-es2016}[ECMA Script 2016 (ES7) Specification]
-** link:{ecma-es2017}[ECMA Script 2017 (ES8) Specification]
-** link:{ecma-es2018}[ECMA Script 2018 (ES9) Specification]
-** link:{ecma-es2019}[ECMA Script 2019 (ES10) Specification]
-** link:{ecma-es2020}[ECMA Script 2020 (ES11) Specification]
-** link:{ecma-es2021}[ECMA Script 2021 (ES12) Specification]
-** link:{ecma-es2022}[ECMA Script 2022 (ES13) Specification]
-** link:{ecma-es2023}[ECMA Script 2023 (ES14) Specification]
-** link:{ecma-es2024}[ECMA Script 2024 (ES15) Specification]
-** link:{ecma-es2025}[ECMA Script 2025 (ES16) Specification]
-** link:{ecma-es2026}[ECMA Script 2026 (ES17) Specification]
-** link:{ecma-es2027}[ECMA Script 2027 (ESNext) Specification]
+* ECMAScript Specification
+** link:{ecma-es6}[ECMAScript 2015 (ES6) Specification]
+** link:{ecma-es2016}[ECMAScript 2016 (ES7) Specification]
+** link:{ecma-es2017}[ECMAScript 2017 (ES8) Specification]
+** link:{ecma-es2018}[ECMAScript 2018 (ES9) Specification]
+** link:{ecma-es2019}[ECMAScript 2019 (ES10) Specification]
+** link:{ecma-es2020}[ECMAScript 2020 (ES11) Specification]
+** link:{ecma-es2021}[ECMAScript 2021 (ES12) Specification]
+** link:{ecma-es2022}[ECMAScript 2022 (ES13) Specification]
+** link:{ecma-es2023}[ECMAScript 2023 (ES14) Specification]
+** link:{ecma-es2024}[ECMAScript 2024 (ES15) Specification]
+** link:{ecma-es2025}[ECMAScript 2025 (ES16) Specification]
+** link:{ecma-es2026}[ECMAScript 2026 (ES17) Specification]
+** link:{ecma-es2027}[ECMAScript 2027 (ESNext) Specification]
 +
 * ECMAScript Internationalization API Specification
 ** link:{ecma-intl-2015}[ECMAScript 2015 Internationalization API Specification]

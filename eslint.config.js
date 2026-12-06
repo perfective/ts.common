@@ -6,13 +6,8 @@ export default perfectiveEslintConfig([
     jestTypescriptConfig,
     {
         rules: {
-            // ES target is before ES2020
-            // Reports nothing on ESLint v10 and prints a warning on each run
-            'import-x/no-unused-modules': 'off',
-            // The fix changes the public API or the behavior of an export
+            // Not compatible with functional programming (to be turned off in @perfective/eslint-config)
             'unicorn/consistent-boolean-name': 'off',
-            // Existing rules that report more problems
-            // New rules
             'unicorn/max-nested-calls': 'off',
         },
     },

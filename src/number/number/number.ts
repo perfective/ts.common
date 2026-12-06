@@ -139,9 +139,11 @@ export function assertIsNotNaN(arg1: string | number, arg2: number | string = 'n
         // eslint-disable-next-line no-nested-ternary -- arguments mapping
         typeof arg3 === 'string' ? arg3 : typeof arg2 === 'string' ? arg2 : 'number',
     ];
-    if (Number.isNaN(value)) {
-        throw typeException(name, expected, 'NaN');
+    if (!Number.isNaN(value)) {
+        return;
     }
+
+    throw typeException(name, expected, 'NaN');
 }
 
 /**
@@ -179,7 +181,9 @@ export function assertIsNonNegativeNumber(arg1: string | number, arg2?: number):
         typeof arg1 === 'number' ? arg1 : arg2!,
     ];
     assertIsNotNaN(name, value, '>= 0');
-    if (value < 0) {
-        throw typeException(name, '>= 0', String(value));
+    if (value >= 0) {
+        return;
     }
+
+    throw typeException(name, '>= 0', String(value));
 }

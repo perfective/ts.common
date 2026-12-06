@@ -468,9 +468,11 @@ export class Failure<T> extends Result<T> {
         public readonly value: Error,
     ) {
         super();
-        if (isNotError(this.value)) {
-            throw new TypeError('The value of `Failure` must be an instance of an `Error`');
+        if (isError(this.value)) {
+            return;
         }
+
+        throw new TypeError('The value of `Failure` must be an instance of an `Error`');
     }
 
     /**

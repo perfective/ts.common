@@ -4,7 +4,7 @@ import { isTrue, Proposition } from '../../boolean/proposition/proposition';
 import { Value, valueOf } from '../../function/function/nullary';
 import { Unary } from '../../function/function/unary';
 import { TypeGuard } from '../../value/type-guard/type-guard';
-import { isNull, isPresent, isUndefined, Present } from '../../value/value';
+import { isAbsent, isDefined, isNull, isPresent, Present } from '../../value/value';
 
 /**
  * Type {@linkcode Maybe} contains a defined and non-null value `T`
@@ -214,9 +214,11 @@ export class Just<T> extends Maybe<T> {
         if (isNull(this.value)) {
             throw new TypeError('The value of `Just` must not be `null`');
         }
-        if (isUndefined(this.value)) {
-            throw new TypeError('The value of `Just` must not be `undefined`');
+        if (isDefined(this.value)) {
+            return;
         }
+
+        throw new TypeError('The value of `Just` must not be `undefined`');
     }
 
     /**
@@ -427,9 +429,11 @@ export class Nothing<T> extends Maybe<T> {
         public readonly value: null | undefined,
     ) {
         super();
-        if (isPresent(this.value)) {
-            throw new TypeError('Nothing value must be absent');
+        if (isAbsent(this.value)) {
+            return;
         }
+
+        throw new TypeError('Nothing value must be absent');
     }
 
     /**

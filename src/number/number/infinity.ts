@@ -68,7 +68,9 @@ export function assertIsFinite(name: string, value: number): asserts value is Fi
 export function assertIsFinite(arg1: number | string, arg2?: number): void {
     const [name, value] = typeof arg1 === 'string' ? [arg1, arg2] : ['value', arg1];
 
-    if (!Number.isFinite(value)) {
-        throw typeException(name, 'FiniteNumber', String(value));
+    if (Number.isFinite(value)) {
+        return;
     }
+
+    throw typeException(name, 'FiniteNumber', String(value));
 }

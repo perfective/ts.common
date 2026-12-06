@@ -21,6 +21,7 @@ export function decimal(value: string): number | null;
 
 export function decimal(value: number | string): string | number | null {
     if (typeof value === 'string') {
+        // eslint-disable-next-line unicorn/prefer-number-coercion -- parses only decimal notation and a leading number
         const float: number = Number.parseFloat(value);
         return isNumber(float) ? float : null;
     }

@@ -82,8 +82,8 @@ function objectTrace(line: string): Trace | null {
             class: matches[1],
             method: matches[2],
             filename: matches[3],
-            line: Number.parseInt(matches[4], 10),
-            column: Number.parseInt(matches[5], 10),
+            line: Number(matches[4]),
+            column: Number(matches[5]),
         };
     }
     return null;
@@ -97,8 +97,8 @@ function functionTrace(line: string): Trace | null {
         return {
             method: matches[1],
             filename: matches[2],
-            line: Number.parseInt(matches[3], 10),
-            column: Number.parseInt(matches[4], 10),
+            line: Number(matches[3]),
+            column: Number(matches[4]),
         };
     }
     return null;
@@ -111,8 +111,8 @@ function fileTrace(line: string): Trace | null {
     if (matches !== null) {
         return {
             filename: matches[1],
-            line: Number.parseInt(matches[2], 10),
-            column: Number.parseInt(matches[3], 10),
+            line: Number(matches[2]),
+            column: Number(matches[3]),
         };
     }
     return null;

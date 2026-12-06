@@ -124,6 +124,7 @@ export function sorted<T>(order?: Compare<T>): Unary<T[], T[]>;
  */
 export function sorted<T>(array: T[], order?: Compare<T>): T[];
 
+// eslint-disable-next-line unicorn/prefer-options-parameter -- mirrors the parameters of Array#sort()
 export function sorted<T>(first?: T[] | Compare<T>, second?: Compare<T>): Unary<T[], T[]> | T[] {
     if (Array.isArray(first)) {
         return Array.from(first).sort(second);

@@ -11,6 +11,7 @@ export type Integer = number;
  * @since v0.6.0
  */
 export function isInteger(value: number): value is Integer {
+    // eslint-disable-next-line unicorn/prefer-number-is-safe-integer -- isSafeInteger() checks for a safe integer
     return Number.isInteger(value);
 }
 

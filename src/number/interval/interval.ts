@@ -5,7 +5,7 @@ import { isNumber } from '../number/number';
 /**
  * Two fixed endpoints of a numbers interval.
  *
- * @see https://en.wikipedia.org/wiki/Interval_(mathematics)
+ * @see {@link https://en.wikipedia.org/wiki/Interval_(mathematics)}
  *
  * @since v0.2.0
  */

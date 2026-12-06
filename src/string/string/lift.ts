@@ -117,8 +117,8 @@ export function lowerCase(value: string): string {
 /**
  * Normalization form canonical composition and decomposition.
  *
- * @see https://en.wikipedia.org/wiki/Unicode_equivalence
- * @see https://unicode.org/reports/tr15/
+ * @see {@link https://en.wikipedia.org/wiki/Unicode_equivalence}
+ * @see {@link https://unicode.org/reports/tr15/}
  *
  * @since v0.2.0
  */
@@ -127,8 +127,8 @@ export type UnicodeCanonicalEquivalenceNormalization = 'NFC' | 'NFD';
 /**
  * Normalization form compatibility composition and decomposition.
  *
- * @see https://en.wikipedia.org/wiki/Unicode_equivalence
- * @see https://unicode.org/reports/tr15/
+ * @see {@link https://en.wikipedia.org/wiki/Unicode_equivalence}
+ * @see {@link https://unicode.org/reports/tr15/}
  *
  * @since v0.2.0
  */
@@ -137,8 +137,8 @@ export type UnicodeCompatibilityNormalization = 'NFKC' | 'NFKD';
 /**
  * Unicode normalization forms.
  *
- * @see https://en.wikipedia.org/wiki/Unicode_equivalence
- * @see https://unicode.org/reports/tr15/
+ * @see {@link https://en.wikipedia.org/wiki/Unicode_equivalence}
+ * @see {@link https://unicode.org/reports/tr15/}
  *
  * @since v0.2.0
  */
@@ -193,7 +193,7 @@ export function replace(search: string | RegExp, replacement: string): Unary<str
 /**
  * A function to be invoked for every match in the {@link String#replace} method.
  *
- * @see https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/replace
+ * @see {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/replace}
  *
  * @since v0.2.0
  */

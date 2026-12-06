@@ -3,8 +3,8 @@ import { isNull } from '../value';
 /**
  * A name of an ECMAScript type that the `typeof` operator returns.
  *
- * @see https://262.ecma-international.org/7.0/#sec-typeof-operator
- * @see https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/typeof
+ * @see {@link https://262.ecma-international.org/7.0/#sec-typeof-operator}
+ * @see {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/typeof}
  *
  * @since v0.6.0
  */
@@ -50,7 +50,7 @@ export function isEcmaType(input: string): input is EcmaType {
  *
  * Does not include "any", or "never", as these types cannot be checked in runtime.
  *
- * @see https://www.typescriptlang.org/docs/handbook/2/everyday-types.html
+ * @see {@link https://www.typescriptlang.org/docs/handbook/2/everyday-types.html}
  *
  * @since v0.6.0
  */
@@ -90,7 +90,7 @@ export function isTsType(input: string): input is TsType {
 /**
  * A conditional type to determine a TypeScript type of a given value.
  *
- * @see https://www.typescriptlang.org/docs/handbook/2/conditional-types.html
+ * @see {@link https://www.typescriptlang.org/docs/handbook/2/conditional-types.html}
  *
  * @since v0.3.0
  */

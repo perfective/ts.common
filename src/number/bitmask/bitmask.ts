@@ -18,7 +18,7 @@ export type Flag<T extends Flags> = T[keyof T] & number;
 /**
  * A bitmask consisting of one or more {@link Flags}.
  *
- * @see https://en.wikipedia.org/wiki/Mask_(computing)
+ * @see {@link https://en.wikipedia.org/wiki/Mask_(computing)}
  *
  * @since v0.6.0
  */

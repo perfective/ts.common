@@ -64,7 +64,7 @@ export async function promise<T, E extends Error = Error>(executor: Executor<T, 
  * and a TSC error: "TS2322: Type 'unknown' is not assignable to type 'T'".
  *
  * @see Promise.resolve()
- * @see https://typescript-eslint.io/rules/unbound-method/
+ * @see {@link https://typescript-eslint.io/rules/unbound-method/}
  *
  * @since v0.9.0
  */
@@ -82,7 +82,7 @@ export async function fulfilled<T>(value: Resolvable<T>): Promise<Awaited<T>> {
  * Using the {@linkcode Promise.reject} directly causes the `@typescript-eslint/unbound-method` linting error.
  *
  * @see Promise.reject()
- * @see https://typescript-eslint.io/rules/unbound-method/
+ * @see {@link https://typescript-eslint.io/rules/unbound-method/}
  *
  * @since v0.9.0
  *

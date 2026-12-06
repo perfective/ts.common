@@ -17,7 +17,7 @@ export function isInteger(value: number): value is Integer {
 /**
  * An integer from `-(2^53 - 1)` to `2^53 - 1`, inclusive.
  *
- * @see https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isSafeInteger
+ * @see {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isSafeInteger}
  *
  * @since v0.6.0
  */
@@ -26,7 +26,7 @@ export type SafeInteger = number;
 /**
  * Returns `true` if a given number is from `-(2^53 - 1)` to `2^53 - 1`, inclusive.
  *
- * @see https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isSafeInteger
+ * @see {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isSafeInteger}
  *
  * @since v0.6.0
  */

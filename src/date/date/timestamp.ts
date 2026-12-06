@@ -12,7 +12,7 @@ export type Timestamp = number;
  *
  * If the given `date` is "Invalid Date", returns `null`.
  *
- * @see https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/getTime
+ * @see {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/getTime}
  *
  * @since v0.10.0
  */
@@ -28,8 +28,8 @@ export function timestamp(date: Date): Timestamp | null;
  *
  * @param input - A string in the date/time string format.
  *
- * @see https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/parse
- * @see https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date#date_time_string_format
+ * @see {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/parse}
+ * @see {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date#date_time_string_format}
  *
  * @since v0.10.0
  */

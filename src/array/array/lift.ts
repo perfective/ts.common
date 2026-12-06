@@ -293,7 +293,7 @@ export function some<T>(condition: Predicate<T>): Predicate<T[]> {
  * - positive number, if `a` is greater than `b`;
  * - zero or `NaN`, if `a` equals `b`.
  *
- * @see https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort
+ * @see {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort}
  *
  * @since v0.2.0
  */

@@ -2,7 +2,7 @@
  * A generic type that recursively marks all properties of a given type `T` as optional.
  *
  * @see Partial
- * @see https://stackoverflow.com/questions/41980195/recursive-partialt-in-typescript
+ * @see {@link https://stackoverflow.com/questions/41980195/recursive-partialt-in-typescript}
  *
  * @since v0.3.0
  */

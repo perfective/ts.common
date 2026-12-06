@@ -4,7 +4,7 @@ import { isNumber } from './number';
 /**
  * A non-negative integer, according to the ISO 80000-2.
  *
- * @see https://en.wikipedia.org/wiki/Natural_number
+ * @see {@link https://en.wikipedia.org/wiki/Natural_number}
  *
  * @since v0.5.0
  */

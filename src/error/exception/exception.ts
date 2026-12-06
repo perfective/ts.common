@@ -128,7 +128,7 @@ export function causedBy(
  *
  * Since v0.2.1 as `unknownError`.
  *
- * @see https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String#string_coercion
+ * @see {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String#string_coercion}
  *
  * @since v0.10.0
  */

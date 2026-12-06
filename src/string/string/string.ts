@@ -46,7 +46,7 @@ export function length(value: string): number {
 /**
  * A integer between `0` and `65535` (`0xFFFF`) representing a UTF-16 code unit.
  *
- * @see https://en.wikipedia.org/wiki/UTF-16
+ * @see {@link https://en.wikipedia.org/wiki/UTF-16}
  *
  * @since v0.2.0
  */
@@ -55,7 +55,7 @@ export type Utf16CodeUnit = number;
 /**
  * An integer between `0` and `0x10FFFF` (inclusive) representing a Unicode code point.
  *
- * @see https://en.wikipedia.org/wiki/UTF-16
+ * @see {@link https://en.wikipedia.org/wiki/UTF-16}
  *
  * @since v0.2.0
  */

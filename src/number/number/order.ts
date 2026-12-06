@@ -59,7 +59,7 @@ export function isLessThanOrEqualTo(value: number): Predicate<number> {
  *
  * Can be used as a callback for the `Array.prototype.sort()` method to sort numbers in ascending order.
  *
- * @see https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort
+ * @see {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort}
  *
  * @since v0.2.0
  */
@@ -72,7 +72,7 @@ export function ascending(a: number, b: number): number {
  *
  * Can be used as a callback for the `Array.prototype.sort()` method to sort numbers in descending order.
  *
- * @see https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort
+ * @see {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort}
  *
  * @since v0.2.0
  */

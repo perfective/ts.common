@@ -20,7 +20,6 @@ export default perfectiveEslintConfig([
             // New rules
             '@typescript-eslint/no-unsafe-class-instance-assignment': 'off',
             '@typescript-eslint/strict-void-return': 'off',
-            'jsdoc/normalize-see-links': 'off',
             'unicorn/max-nested-calls': 'off',
             'unicorn/no-array-front-mutation': 'off',
             'unicorn/no-return-array-push': 'off',

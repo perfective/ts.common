@@ -30,7 +30,7 @@ export function isNotBoolean<T>(value: T | boolean): value is T {
  * Returns true when the value is none of undefined, null, false, NaN, 0, -0, 0n (a `BigInt` zero),
  * "" (an empty string), or the `document.all` builtin.
  *
- * @see https://developer.mozilla.org/en-US/docs/Glossary/Truthy
+ * @see {@link https://developer.mozilla.org/en-US/docs/Glossary/Truthy}
  *
  * @since v0.3.0
  */
@@ -43,7 +43,7 @@ export function isTruthy(value: unknown): boolean {
  * Returns true when the value is undefined, null, false, NaN, 0, -0, 0n (a `BigInt` zero), "" (an empty string),
  * or the `document.all` builtin.
  *
- * @see https://developer.mozilla.org/en-US/docs/Glossary/Falsy
+ * @see {@link https://developer.mozilla.org/en-US/docs/Glossary/Falsy}
  *
  * @since v0.3.0
  */

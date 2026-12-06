@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unsafe-class-instance-assignment -- tests of assignments that TS rejects */
 import { beforeEach, describe, expect, it } from '@jest/globals';
 
 import { panic } from '../../error/panic/panic';
@@ -860,3 +861,4 @@ describe(Nothing, () => {
         });
     });
 });
+/* eslint-enable @typescript-eslint/no-unsafe-class-instance-assignment */

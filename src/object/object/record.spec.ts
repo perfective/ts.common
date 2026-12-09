@@ -93,6 +93,10 @@ const input: Example = {
     d: [],
 };
 
+function isNonBlank(value: string): boolean {
+    return value.trim().length > 0;
+}
+
 describe(pick, () => {
     it('creates a copy of a record with the given properties', () => {
         const output: Pick<Example, 'a' | 'b'> = pick(input, 'a', 'b');
@@ -150,6 +154,12 @@ describe(filter, () => {
                 d: [],
             });
     });
+
+    it('requires a condition that accepts the value of each property', () => {
+        // @ts-expect-error -- TS2345: Argument of type '(value: string) => boolean' is not assignable.
+        expect(() => filter(input, isNonBlank))
+            .toThrow(TypeError);
+    });
 });
 
 describe(recordFiltered, () => {
@@ -161,6 +171,12 @@ describe(recordFiltered, () => {
                 .toStrictEqual({
                     d: [],
                 });
+        });
+
+        it('requires a condition that accepts the value of each property', () => {
+            // @ts-expect-error -- TS2345: Argument of type '(value: string) => boolean' is not assignable.
+            expect(() => recordFiltered<Example>(isNonBlank)(input))
+                .toThrow(TypeError);
         });
     });
 });

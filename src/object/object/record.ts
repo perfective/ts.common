@@ -99,11 +99,14 @@ export function recordWithOmitted<T, K extends keyof T>(...property: readonly K[
 /**
  * Creates a copy of a given `record` only with properties that satisfy a given `condition`.
  *
+ * Calls the `condition` for each own enumerable string-keyed property (as `Object.entries()` returns them),
+ * so the `condition` must accept the value of each of these properties.
+ *
  * @since v0.3.0
  */
-export function filter<T, K extends keyof T>(record: NonNullable<T>, condition: Predicate<T[K]>): Partial<T> {
+export function filter<T>(record: NonNullable<T>, condition: Predicate<T[Exclude<keyof T, symbol>]>): Partial<T> {
     return Object.entries(record)
-        .filter(([, value]: Entry) => condition(value as T[K]))
+        .filter(([, value]: Entry) => condition(value as T[Exclude<keyof T, symbol>]))
         .reduce(toRecordFromEntries, {}) as Partial<T>;
 }
 
@@ -114,8 +117,8 @@ export function filter<T, K extends keyof T>(record: NonNullable<T>, condition: 
  *
  * @since v0.3.0
  */
-export function recordFiltered<T, K extends keyof T = keyof T>(
-    condition: Predicate<T[K]>,
+export function recordFiltered<T>(
+    condition: Predicate<T[Exclude<keyof T, symbol>]>,
 ): Unary<NonNullable<T>, Partial<T>> {
     return (record: NonNullable<T>): Partial<T> => filter(record, condition);
 }

@@ -38,9 +38,10 @@ The `@perfective/common/object` package provides functions to work with the stan
 ** `recordWithOmitted<T, K extends keyof T>(...property: readonly K[]): Unary<NonNullable<T>, Omit<T, K>>`
 — creates a function to `omit()` given `properties` from its argument.
 +
-** `filter<T, K extends keyof T>(record: NonNullable<T>, condition: Predicate<T[K]>): Partial<T>`
+** `filter<T>(record: NonNullable<T>, condition: Predicate<T[Exclude<keyof T, symbol>]>): Partial<T>`
 — creates a copy of a given `record` only with properties that meet a given `condition`.
-** `recordFiltered<T, K extends keyof T = keyof T>(condition: Predicate<T[K]>): Unary<NonNullable<T>, Partial<T>>`
+The `condition` gets the value of each string-keyed property, so it must accept each of these values.
+** `recordFiltered<T>(condition: Predicate<T[Exclude<keyof T, symbol>]>): Unary<NonNullable<T>, Partial<T>>`
 — creates a function to `filter()` properties that satisfy a given `condition` from its argument.
 +
 ** `assigned<T, V = Partial<T>>(value: T, ...overrides: (V | Partial<T>)[]): T & V`

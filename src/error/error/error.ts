@@ -29,13 +29,20 @@ export function isNotError<T>(value: Error | T): value is T {
 
 /**
  * A generic output for an {@linkcode Error}.
+ * Omits an empty {@linkcode Error.name} or {@linkcode Error.message} and the ": " separator.
  *
- * @returns The same string as {@linkcode Error.toString} in Node.js.
+ * @returns The same string as {@linkcode Error.toString}.
  *
  * @since v0.2.0
  */
 export function errorOutput(error: Error): string {
-    return `${error.name}: ${error.message}`.replace(/: $/u, '');
+    if (error.name === '') {
+        return error.message;
+    }
+    if (error.message === '') {
+        return error.name;
+    }
+    return `${error.name}: ${error.message}`;
 }
 
 /**

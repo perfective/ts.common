@@ -25,6 +25,27 @@ enum MixedDirection {
 }
 /* eslint-enable @typescript-eslint/no-mixed-enums */
 
+/* eslint-disable @typescript-eslint/naming-convention -- testing enum keys that are not in PascalCase */
+enum Mode {
+    '3D' = 'model',
+    'Other' = 'other',
+}
+
+enum Factor {
+    'A' = 1,
+    '2FA' = 2,
+}
+
+enum Limit {
+    Infinity = 1,
+    B = 2,
+}
+
+enum Zero {
+    Negative = -0,
+}
+/* eslint-enable @typescript-eslint/naming-convention */
+
 describe(members, () => {
     it('returns keys of a numeric enum', () => {
         const directions: Member<NumericDirection>[] = members(NumericDirection);
@@ -43,4 +64,31 @@ describe(members, () => {
 
         expect(directions).toStrictEqual(['Up', 'Right', 'Down', 'Left']);
     });
+
+    /* eslint-disable @typescript-eslint/naming-convention -- testing enum-like objects with enum keys */
+    it('keeps keys that start with a number', () => {
+        expect(members(Mode)).toStrictEqual(['3D', 'Other']);
+        expect(members(Factor)).toStrictEqual(['A', '2FA']);
+        expect(members({ '2xx': 'Success', '4xx': 'ClientError', 'Ok': 'ok' }))
+            .toStrictEqual(['2xx', '4xx', 'Ok']);
+    });
+
+    it('keeps the Infinity and NaN keys of members', () => {
+        expect(members(Limit)).toStrictEqual(['Infinity', 'B']);
+        expect(members({ NaN: 'nan', Infinity: 'infinity' })).toStrictEqual(['NaN', 'Infinity']);
+    });
+
+    it('skips the NaN reverse-mapping key', () => {
+        expect(members({ A: Number.NaN, NaN: 'A' })).toStrictEqual(['A']);
+    });
+
+    it('skips the reverse-mapping key of a negative zero member', () => {
+        expect(members(Zero)).toStrictEqual(['Negative']);
+    });
+
+    it('keeps numeric keys that are not reverse mappings', () => {
+        expect(members({ 0: 'A', 1: 'toString', A: 1, B: 0 })).toStrictEqual(['0', '1', 'A', 'B']);
+        expect(members({ '01': 'A', 'A': 1 })).toStrictEqual(['01', 'A']);
+    });
+    /* eslint-enable @typescript-eslint/naming-convention */
 });

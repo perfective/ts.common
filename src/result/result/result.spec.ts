@@ -4,7 +4,7 @@ import { describe, expect, it } from '@jest/globals';
 import { array } from '../../array/array/array';
 import { error } from '../../error/error/error';
 import { typeError } from '../../error/error/type-error';
-import { chained, exception } from '../../error/exception/exception';
+import { chained, Exception, exception } from '../../error/exception/exception';
 import { panic } from '../../error/panic/panic';
 import { same, Unary } from '../../function/function/unary';
 import { present } from '../../value/value';
@@ -84,6 +84,19 @@ describe(resultOf, () => {
             expect(output).toStrictEqual(failure(exception('Failure')));
         });
     });
+
+    describe('given a callback that throws a value that cannot be coerced to a string', () => {
+        it('returns a `Failure` with an `Exception` that keeps the value in the context', () => {
+            const reason: unknown = Object.create(null);
+            const output: Result<unknown> = resultOf(() => {
+                // eslint-disable-next-line @typescript-eslint/only-throw-error -- tests a non-Error value
+                throw reason;
+            });
+
+            expect(output).toStrictEqual(failure(exception('Caught {{error}}', { error: '[object Object]' })));
+            expect((output.value as Exception).context).toStrictEqual({ error: reason });
+        });
+    });
 });
 
 describe(resultFrom, () => {
@@ -99,6 +112,19 @@ describe(resultFrom, () => {
         it('returns a Failure', () => {
             expect(output(null)).toStrictEqual(failure(typeError('Value is null')));
             expect(output(undefined)).toStrictEqual(failure(typeError('Value is undefined')));
+        });
+    });
+
+    describe('when a given callback throws a value that cannot be coerced to a string', () => {
+        it('returns a Failure with an Exception that keeps the value in the context', () => {
+            const reason: unknown = Object.create(null);
+            const output: Result<number> = resultFrom((): number => {
+                // eslint-disable-next-line @typescript-eslint/only-throw-error -- tests a non-Error value
+                throw reason;
+            })(123);
+
+            expect(output).toStrictEqual(failure(exception('Caught {{error}}', { error: '[object Object]' })));
+            expect((output.value as Exception).context).toStrictEqual({ error: reason });
         });
     });
 });

@@ -495,6 +495,8 @@ Otherwise, returns a `Failure` with a given `error`.
 Otherwise, returns a `Failure` with an `Exception` created with a given `message`,
 a `{\{value\}}` token created from the `Success.value`,
 and the `Success.value` passed into the `ExceptionContext`.
+When the `Success.value` cannot be coerced to a string (for example, `Object.create(null)`),
+the token is its `Object.prototype.toString()` output (for example, `[object Object]`).
 ** For a `Failure`, ignores both arguments and returns itself.
 +
 * Lifts:
@@ -545,6 +547,8 @@ returns itself with the type narrowed down by the `typeGuard`.
 Otherwise, returns a `Failure` with an `Exception` created with a given `message`,
 a `{\{value\}}` token created from the `Success.value`,
 and the `Success.value` passed into the `ExceptionContext`.
+When the `Success.value` cannot be coerced to a string (for example, `Object.create(null)`),
+the token is its `Object.prototype.toString()` output (for example, `[object Object]`).
 +
 * Lifts:
 ** `which<T, U extends T>(typeGuard: TypeGuard<T, U>, error: Value<Error>): Unary<Result<T>, Result<U>>`

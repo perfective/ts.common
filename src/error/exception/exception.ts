@@ -128,6 +128,7 @@ export function causedBy(
  * and contains the caught `value` coerced to a string.
  * When the `value` cannot be coerced to a string (for example, `Object.create(null)`),
  * the message contains its `Object.prototype.toString()` output (for example, `[object Object]`).
+ * When that also throws (for example, for a revoked `Proxy`), the message contains the `typeof` of the `value`.
  * The {@linkcode Exception.context} keeps the original `value` as the `error` property.
  *
  * Returns a given {@linkcode Error} `value` as is.

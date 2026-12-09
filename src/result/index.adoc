@@ -497,6 +497,7 @@ a `{\{value\}}` token created from the `Success.value`,
 and the `Success.value` passed into the `ExceptionContext`.
 When the `Success.value` cannot be coerced to a string (for example, `Object.create(null)`),
 the token is its `Object.prototype.toString()` output (for example, `[object Object]`).
+When that also throws (for example, for a revoked `Proxy`), the token is the `typeof` of the `Success.value`.
 ** For a `Failure`, ignores both arguments and returns itself.
 +
 * Lifts:
@@ -549,6 +550,7 @@ a `{\{value\}}` token created from the `Success.value`,
 and the `Success.value` passed into the `ExceptionContext`.
 When the `Success.value` cannot be coerced to a string (for example, `Object.create(null)`),
 the token is its `Object.prototype.toString()` output (for example, `[object Object]`).
+When that also throws (for example, for a revoked `Proxy`), the token is the `typeof` of the `Success.value`.
 +
 * Lifts:
 ** `which<T, U extends T>(typeGuard: TypeGuard<T, U>, error: Value<Error>): Unary<Result<T>, Result<U>>`

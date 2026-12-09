@@ -65,6 +65,7 @@ Each token value is wrapped in backticks.
 The `Exception.message` starts with `Caught` and contains the caught `value` coerced to a string.
 When the `value` cannot be coerced to a string (for example, `Object.create(null)`),
 the message contains its `Object.prototype.toString()` output (for example, `[object Object]`).
+When that also throws (for example, for a revoked `Proxy`), the message contains the `typeof` of the `value`.
 The `Exception.context` keeps the original `value` as the `error` property.
 +
 If given an `Error`, returns it as is.

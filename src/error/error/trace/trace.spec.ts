@@ -82,6 +82,14 @@ describe(trace, () => {
                     line: 1217,
                     column: 24,
                 });
+            expect(trace('$Class.$method (file.js:1:2)'))
+                .toStrictEqual({
+                    class: '$Class',
+                    method: '$method',
+                    filename: 'file.js',
+                    line: 1,
+                    column: 2,
+                });
         });
     });
 
@@ -100,6 +108,30 @@ describe(trace, () => {
                     filename: '/node_modules/jest-jasmine2/build/index.js',
                     line: 230,
                     column: 13,
+                });
+        });
+
+        it('parses out a method name that contains $', () => {
+            expect(trace('$foo (file.js:1:2)'))
+                .toStrictEqual({
+                    method: '$foo',
+                    filename: 'file.js',
+                    line: 1,
+                    column: 2,
+                });
+            expect(trace('foo$bar (/a/b.js:1:2)'))
+                .toStrictEqual({
+                    method: 'foo$bar',
+                    filename: '/a/b.js',
+                    line: 1,
+                    column: 2,
+                });
+            expect(trace('foo$ (file.js:1:2)'))
+                .toStrictEqual({
+                    method: 'foo$',
+                    filename: 'file.js',
+                    line: 1,
+                    column: 2,
                 });
         });
     });

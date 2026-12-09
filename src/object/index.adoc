@@ -87,7 +87,9 @@ Thus, a key with a union type narrows only to one of the keys of the union.
 For example, for `key: 'a' | 'b'`, `hasPresentProperty(key)` narrows to
 `ObjectWithPresent<T, 'a'> | ObjectWithPresent<T, 'b'>`,
 and `hasPresentProperty('a', 'b')` narrows to both `a` and `b`.
-An explicit `hasPresentProperty<T, 'a' | 'b'>()` is now `hasPresentProperty<T, ['a', 'b']>()`.
+Explicit type arguments are now a tuple with one element for each argument.
+For one union key, `hasPresentProperty<T, 'a' | 'b'>(key)` is now `hasPresentProperty<T, ['a' | 'b']>(key)`.
+For two literal keys, `hasPresentProperty<T, 'a' | 'b'>('a', 'b')` is now `hasPresentProperty<T, ['a', 'b']>('a', 'b')`.
 ====
 +
 * Predicates:

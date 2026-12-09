@@ -82,4 +82,18 @@ describe(formatted, () => {
             },
         })).toBe("Price: $&5 $1 $$ $` $'");
     });
+
+    it('does not replace the tokens in the token values', () => {
+        expect(formatted(format('{{a}} {{b}}', { a: '{{b}}', b: 'x' })))
+            .toBe('{{b}} x');
+        expect(formatted(format('{{a}} {{b}}', { b: 'x', a: '{{b}}' })))
+            .toBe('{{b}} x');
+        expect(formatted(format('{{0}} and {{1}}', ['{{1}}', 'b'])))
+            .toBe('{{1}} and b');
+    });
+
+    it('keeps the tokens of the inherited keys', () => {
+        expect(formatted(format('{{constructor}}')))
+            .toBe('{{constructor}}');
+    });
 });

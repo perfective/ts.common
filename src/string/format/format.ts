@@ -1,4 +1,4 @@
-import { tokenKey, Tokens, tokens as prepared } from './tokens';
+import { replacedTokens, Tokens, tokens as prepared } from './tokens';
 
 /**
  * Represents a template with tokens that can be turned into a string.
@@ -27,13 +27,11 @@ export function format(template: string, tokens: Tokens | unknown[] = {}): Forma
  *
  * Each token is wrapped in the double curly braces.
  * For example, a template with a token `{{foo}}` will be replaced by the string value of the token `foo`.
+ * Replaces all tokens in one pass, so the tokens in the token values stay as they are.
+ * Keeps the tokens that are not own keys of {@link Format.tokens} as they are.
  *
  * @since v0.3.0
  */
 export function formatted(input: Format): string {
-    return Object.entries(input.tokens)
-        .reduce((formatted, [key, value]) => formatted.replace(
-            tokenKey(key),
-            () => value,
-        ), input.template);
+    return replacedTokens(input.template, input.tokens);
 }

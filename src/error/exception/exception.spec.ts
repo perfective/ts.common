@@ -123,6 +123,11 @@ describe(typeException, () => {
         expect(exception.message).toBe(errorMessage);
     });
 
+    it('does not replace the tokens in a given name', () => {
+        expect(typeException('{{actual}}', 'number', 'NaN').message)
+            .toBe('`{{actual}}` must be `number`, but was `NaN`');
+    });
+
     it('has the correct template', () => {
         const template = '{{name}} must be {{expected}}, but was {{actual}}';
 

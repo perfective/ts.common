@@ -78,6 +78,10 @@ Do not use them until they are reimplemented.
 — returns `true` when the value is not null and is not a primitive (or a function).
 ** `isRecord<T>(value: T): value is T & Record<string, unknown>`
 — returns `true` when the value is an object created from the `Object` class (not an `Array`, `Date`, etc.).
+It checks the prototype of the value, not its `constructor` property,
+so an own `constructor` property does not change the result,
+and an object from another realm (for example, `vm`) is a record.
+A null-prototype object (`Object.create(null)`) is not a record.
 ** `isEmpty(value: unknown): boolean`
 — returns `true` when the value is falsy, an empty array or a `Record` without properties.
 ** `hasMethod(value: unknown, method: string): boolean`

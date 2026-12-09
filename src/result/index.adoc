@@ -129,20 +129,25 @@ to wrap a `reason` into a `Failure`.
 +
 * `result<T>(value: Error): Failure<T>`
 * `result<T>(value: T): Success<T>`
-* `result<T>(value: T | Error): Result<T>`
+* `result<T>(value: T | Error): Result<Exclude<T, Error>>`
 — creates a `Failure` if a given value is an `Error`,
 otherwise creates a `Success`.
 +
+If the type of a given `value` is a union with an `Error` type (for example, `number | Error`),
+the return type is a `Result` of the other types (`Result<number>`) instead of a `Success`,
+so the code must handle both outcomes.
++
 [WARNING]
 ====
-TypeScript compiler does not exclude an `Error` type from the `T` automatically.
+TypeScript compares types structurally,
+while `result()` checks the `value` with `instanceof Error` at runtime.
 
-If you pass a `value` of type `T | Error` to the `result()`,
-the return type will be `Success<T | Error>`.
-
-You have to cast the type parameter manually
-(e.g., `result<string>(...)`)
-to get the return type as `Result<T>`.
+An object literal that has the `Error` properties
+(for example, `result({ name: 'Error', message: 'Error' })`)
+has the `Failure` return type,
+but `result()` returns a `Success` for it,
+because the object is not an instance of an `Error`.
+Use the `success()` or the `failure()` function for such values.
 ====
 +
 * `resultOf<T>(callback: Nullary<T>): Result<T>`

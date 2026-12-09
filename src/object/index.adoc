@@ -19,6 +19,8 @@ The `@perfective/common/object` package provides functions to work with the stan
 — an object of type `T` with an absent value of property `K`.
 ** `RecursivePartial<T>`
 — a generic type that recursively marks all properties of a given type `T` as optional.
+Recurses through the object members of a union property type (for example, an optional or a nullable property),
+and keeps the `null` and `undefined` members.
 ** `Entry<K = string, V = unknown>`
 — a key-value pair (array).
 +

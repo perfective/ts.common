@@ -115,10 +115,13 @@ function ownPropertyKey(property: PropertyKey): string | symbol {
  * Creates a copy of a given `record` only with given own `keys`.
  */
 function copyOf<T>(record: NonNullable<T>, keys: readonly (string | symbol)[]): Record<PropertyKey, unknown> {
+    // Boxes a primitive (for example, a string), as `Reflect.get()` throws for a primitive.
+    // For an object, `new Object()` returns the same object.
+    const source: Record<PropertyKey, unknown> = new Object(record) as Record<PropertyKey, unknown>;
     return keys.reduce<Record<PropertyKey, unknown>>((copy: Record<PropertyKey, unknown>, key: string | symbol) => {
         // Defines an own property, as an assignment to `__proto__` changes the prototype of the copy.
         Object.defineProperty(copy, key, {
-            value: Reflect.get(record as Record<PropertyKey, unknown>, key),
+            value: Reflect.get(source, key),
             writable: true,
             enumerable: true,
             configurable: true,

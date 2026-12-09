@@ -127,6 +127,10 @@ describe(pick, () => {
         expect(pick<Record<string | symbol, number>, string | symbol>(record, key, 'a')).toStrictEqual({});
     });
 
+    it('picks the indexes of a string', () => {
+        expect(pick('ab', 0)).toStrictEqual({ 0: 'a' });
+    });
+
     it('creates an own `__proto__` property and keeps the prototype', () => {
         const record = recordFromEntries([['__proto__', { polluted: true }]]);
         const output = pick(record, '__proto__');
@@ -179,6 +183,10 @@ describe(omit, () => {
         Object.defineProperty(record, hidden, { value: 3, enumerable: false });
 
         expect(omit(record, 'a')).toStrictEqual({ [key]: 1 });
+    });
+
+    it('keeps the indexes of a string', () => {
+        expect(omit('ab')).toStrictEqual({ 0: 'a', 1: 'b' });
     });
 });
 

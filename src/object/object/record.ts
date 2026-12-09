@@ -97,6 +97,14 @@ export function recordWithOmitted<T, K extends keyof T>(...property: readonly K[
 }
 
 /**
+ * The value type of each string-keyed or number-keyed property of each member of a given type `T`.
+ *
+ * Distributes over a union `T`,
+ * so it includes the value types of the properties that only some members of the union have.
+ */
+type FilteredValue<T> = T extends unknown ? T[Exclude<keyof T, symbol>] : never;
+
+/**
  * Creates a copy of a given `record` only with properties that satisfy a given `condition`.
  *
  * Calls the `condition` for each own enumerable string-keyed property (as `Object.entries()` returns them),
@@ -104,9 +112,9 @@ export function recordWithOmitted<T, K extends keyof T>(...property: readonly K[
  *
  * @since v0.3.0
  */
-export function filter<T>(record: NonNullable<T>, condition: Predicate<T[Exclude<keyof T, symbol>]>): Partial<T> {
+export function filter<T>(record: NonNullable<T>, condition: Predicate<FilteredValue<T>>): Partial<T> {
     return Object.entries(record)
-        .filter(([, value]: Entry) => condition(value as T[Exclude<keyof T, symbol>]))
+        .filter(([, value]: Entry) => condition(value as FilteredValue<T>))
         .reduce(toRecordFromEntries, {}) as Partial<T>;
 }
 
@@ -117,9 +125,7 @@ export function filter<T>(record: NonNullable<T>, condition: Predicate<T[Exclude
  *
  * @since v0.3.0
  */
-export function recordFiltered<T>(
-    condition: Predicate<T[Exclude<keyof T, symbol>]>,
-): Unary<NonNullable<T>, Partial<T>> {
+export function recordFiltered<T>(condition: Predicate<FilteredValue<T>>): Unary<NonNullable<T>, Partial<T>> {
     return (record: NonNullable<T>): Partial<T> => filter(record, condition);
 }
 

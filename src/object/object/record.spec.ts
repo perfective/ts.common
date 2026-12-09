@@ -97,6 +97,8 @@ function isNonBlank(value: string): boolean {
     return value.trim().length > 0;
 }
 
+type UnionRow = { name: string; } | { name: string; count: number; };
+
 describe(pick, () => {
     it('creates a copy of a record with the given properties', () => {
         const output: Pick<Example, 'a' | 'b'> = pick(input, 'a', 'b');
@@ -160,6 +162,14 @@ describe(filter, () => {
         expect(() => filter(input, isNonBlank))
             .toThrow(TypeError);
     });
+
+    it('requires a condition that accepts the value of each property of each union member', () => {
+        const row = { name: 'Ada', count: 1 } as UnionRow;
+
+        // @ts-expect-error -- TS2345: Argument of type '(value: string) => boolean' is not assignable.
+        expect(() => filter(row, isNonBlank))
+            .toThrow(TypeError);
+    });
 });
 
 describe(recordFiltered, () => {
@@ -176,6 +186,14 @@ describe(recordFiltered, () => {
         it('requires a condition that accepts the value of each property', () => {
             // @ts-expect-error -- TS2345: Argument of type '(value: string) => boolean' is not assignable.
             expect(() => recordFiltered<Example>(isNonBlank)(input))
+                .toThrow(TypeError);
+        });
+
+        it('requires a condition that accepts the value of each property of each union member', () => {
+            const row = { name: 'Ada', count: 1 } as UnionRow;
+
+            // @ts-expect-error -- TS2345: Argument of type '(value: string) => boolean' is not assignable.
+            expect(() => recordFiltered<UnionRow | null>(isNonBlank)(row))
                 .toThrow(TypeError);
         });
     });

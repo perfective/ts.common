@@ -308,6 +308,19 @@ describe(replace, () => {
                     .toStrictEqual([Math.PI, 1, 2, 3]);
             });
         });
+
+        describe('when the `index` is not an integer', () => {
+            it('truncates the `index` to an integer, as `insert()` does', () => {
+                expect(replace(-1.5, Math.PI)([1, 2, 3]))
+                    .toStrictEqual([1, 2, Math.PI]);
+                expect(replace(-0.5, Math.PI)([1, 2, 3]))
+                    .toStrictEqual([Math.PI, 2, 3]);
+                expect(replace(1.5, Math.PI)([1, 2, 3]))
+                    .toStrictEqual([1, Math.PI, 3]);
+                expect(replace(Number.NaN, Math.PI)([1, 2, 3]))
+                    .toStrictEqual([Math.PI, 2, 3]);
+            });
+        });
     });
 });
 
@@ -337,6 +350,19 @@ describe(remove, () => {
                     .toStrictEqual([]);
                 expect(remove(-4)([1, 2, 3]))
                     .toStrictEqual([1, 2, 3]);
+            });
+        });
+
+        describe('when the `index` is not an integer', () => {
+            it('truncates the `index` to an integer, as `insert()` does', () => {
+                expect(remove(-1.5)([1, 2, 3]))
+                    .toStrictEqual([1, 2]);
+                expect(remove(-0.5)([1, 2, 3]))
+                    .toStrictEqual([2, 3]);
+                expect(remove(1.5)([1, 2, 3]))
+                    .toStrictEqual([1, 3]);
+                expect(remove(Number.NaN)([1, 2, 3]))
+                    .toStrictEqual([2, 3]);
             });
         });
     });

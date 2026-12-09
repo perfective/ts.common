@@ -20,10 +20,11 @@ export type RecursivePartial<T> = {
  * A generic type that applies {@link RecursivePartial} to each object member of a given type `T`.
  *
  * Distributes over a union type `T`, so the `null`, `undefined`, and other primitive members stay as they are.
- * A tuple member stays as it is, so it keeps its length.
+ * A tuple member (also a tuple with a rest element) stays as it is, so it keeps its length and its element types.
  */
-type RecursivePartialMember<T> = T extends readonly unknown[]
-    ? number extends T['length'] ? RecursivePartialArray<T> : T
+// eslint-disable-next-line @stylistic/no-extra-parens -- `infer` in an array type requires the parentheses
+type RecursivePartialMember<T> = T extends readonly (infer U)[]
+    ? U[] extends T ? RecursivePartialArray<T> : T
     // eslint-disable-next-line @typescript-eslint/no-restricted-types -- object for correct type determination
     : T extends object ? RecursivePartial<T> : T;
 

@@ -16,6 +16,8 @@ interface Example {
     mixedList: string[] | Nested[];
     optionalTuple?: [number, number];
     nullableTuple: [number, number] | null;
+    optionalRestTuple?: [number, ...string[]];
+    nullableRestTuple: [number, ...string[]] | null;
     value: number;
 }
 
@@ -75,6 +77,27 @@ describe('RecursivePartial', () => {
         const tuple: [number, number] | null | undefined = output.nullableTuple;
 
         expect(tuple).toStrictEqual([1, 2]);
+    });
+
+    it('keeps the element types of an optional tuple with a rest element', () => {
+        const output: RecursivePartial<Example> = { optionalRestTuple: [1, 'one'] };
+        const tuple: [number, ...string[]] | undefined = output.optionalRestTuple;
+
+        expect(tuple).toStrictEqual([1, 'one']);
+    });
+
+    it('keeps the element types of a nullable tuple with a rest element', () => {
+        const output: RecursivePartial<Example> = { nullableRestTuple: [1, 'one'] };
+        const tuple: [number, ...string[]] | null | undefined = output.nullableRestTuple;
+
+        expect(tuple).toStrictEqual([1, 'one']);
+    });
+
+    it('does not allow a tuple without the required elements for an optional tuple with a rest element', () => {
+        // @ts-expect-error -- TS2322: Type '[]' is not assignable to type '[number, ...string[]]'.
+        const output: RecursivePartial<Example> = { optionalRestTuple: [] };
+
+        expect(output).toStrictEqual({ optionalRestTuple: [] });
     });
 
     it('does not allow a tuple of a different length for an optional tuple', () => {

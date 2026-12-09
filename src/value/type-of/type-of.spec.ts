@@ -63,16 +63,41 @@ describe('typeof', () => {
             expect(output).toBe('object');
         });
 
-        it('is of type "unknown" for the "unknown" type', () => {
-            const output: 'unknown' = typeOf<unknown>(null);
+        it('is of type TsType without "unknown" for the "unknown" type', () => {
+            const output: Exclude<TsType, 'unknown'> = typeOf<unknown>(null);
 
             expect(output).toBe('null');
+        });
+
+        it('cannot be assigned to a single type name for the "unknown" type', () => {
+            const value: unknown = 42;
+            // @ts-expect-error -- TS2322: Type 'Exclude<TsType, "unknown">' is not assignable to type '"unknown"'.
+            const output: 'unknown' = typeOf(value);
+
+            expect(output).toBe('number');
         });
 
         it('returns a union type for a union type', () => {
             const output: 'undefined' | 'null' = typeOf<undefined | null>(undefined);
 
             expect(output).toBe('undefined');
+        });
+
+        it('keeps null and undefined of the inferred type', () => {
+            const value = null as string | null | undefined;
+            const output: 'string' | 'null' | 'undefined' = typeOf(value);
+            // @ts-expect-error -- TS2322: Type '"string" | "null" | "undefined"' is not assignable to type '"string"'.
+            const nonNullable: 'string' = typeOf(value);
+
+            expect(output).toBe('null');
+            expect(nonNullable).toBe('null');
+        });
+
+        it('does not compile with null for a non-nullable type argument', () => {
+            // @ts-expect-error -- TS2345: Argument of type 'null' is not assignable to parameter of type 'string'.
+            const output: 'string' = typeOf<string>(null);
+
+            expect(output).toBe('null');
         });
 
         it('cannot be assigned to a different Type', () => {
@@ -200,6 +225,19 @@ describe('typeof', () => {
     describe('typeOf(array)', () => {
         it('returns "array" when value is an array', () => {
             const output: 'array' = typeOf([]);
+
+            expect(output).toBe('array');
+        });
+
+        it('returns "array" when value is a readonly array', () => {
+            const value: readonly number[] = [1, 2];
+            const output: 'array' = typeOf(value);
+
+            expect(output).toBe('array');
+        });
+
+        it('returns "array" when value is a readonly tuple', () => {
+            const output: 'array' = typeOf([1, 2] as const);
 
             expect(output).toBe('array');
         });

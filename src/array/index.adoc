@@ -17,8 +17,13 @@ The `@perfective/common/array` package provides functions for the standard JS
 +
 * `concatenated<T>(arrays: T[][]): T[]`
 — concatenates given `arrays` in order they are given.
+A single argument is always the list of arrays to concatenate.
 * `concatenated<T>(initial: T[], ...arrays: T[][]): T[]`
 — concatenates given arrays in order they are given.
+Deprecated since v0.11.1: use `concatenated([initial, ...arrays])` instead.
+When `arrays` is empty, the call has a single argument,
+so `initial` is concatenated as the list of arrays
+(for example, `concatenated([[1], [2]], ...[])` returns `[1, 2]`, not `[[1], [2]]`).
 +
 * `intersection<T>(array1: T[], array2: T[]): T[]`
 — returns an array of unique elements that are included in both given arrays.

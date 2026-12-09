@@ -17,6 +17,13 @@ The `@perfective/common/object` package provides functions to work with the stan
 — an object of type `T` with a present value of property `K`.
 ** `ObjectWithAbsent<T, K extends keyof T>`
 — an object of type `T` with an absent value of property `K`.
+** `PropertyCondition`
+— a condition that a property type guard checks for each of its properties:
+`'defined'`, `'undefined'`, `'notNull'`, `'null'`, `'present'`, or `'absent'`.
+** `ObjectWithPropertiesThat<T, Keys extends readonly (keyof T)[], Condition extends PropertyCondition>`
+— an object of type `T` with each property of a `Keys` tuple that satisfies a given `Condition`
+(for example, `ObjectWithPresent<T, K>` for `'present'`).
+A key with a union type narrows only to one of the keys of the union, not to all of them.
 ** `RecursivePartial<T>`
 — a generic type that recursively marks all properties of a given type `T` as optional.
 ** `Entry<K = string, V = unknown>`
@@ -60,18 +67,28 @@ Do not use them until they are reimplemented.
 ====
 +
 * Type guards:
-** `hasDefinedProperty<T, K extends keyof T>(property: K, ...properties: readonly K[]): (value: T) => value is ObjectWithDefined<T, K>`
-— returns a type guard that returns `true` if its argument has a defined `property` and all given `properties`.
-** `hasUndefinedProperty<T, K extends keyof T>(property: K, ...properties: readonly K[]): (value: T) => value is ObjectWithUndefined<T, K>`
-— returns a type guard that returns `true` if its argument has an undefined `property` and all given `properties`.
-** `hasNotNullProperty<T, K extends keyof T>(property: K, ...properties: readonly K[]): (value: T) => value is ObjectWithNotNull<T, K>`
-— returns a type guard that returns `true` if its argument has a non-null `property` and all given `properties`.
-** `hasNullProperty<T, K extends keyof T>(property: K, ...properties: readonly K[]): (value: T) => value is ObjectWithNull<T, K>`
-— returns a type guard that returns `true` if its argument has a null `property` and all given `properties`.
-** `hasPresentProperty<T, K extends keyof T>(property: K, ...properties: readonly K[]): (value: T) => value is ObjectWithPresent<T, K>`
-— returns a type guard that returns `true` if its argument has a present `property` and all given `properties`.
-** `hasAbsentProperty<T, K extends keyof T>(property: K, ...properties: readonly K[]): (value: T) => value is ObjectWithAbsent<T, K>`
-— returns a type guard that returns `true` if its argument has an absent `property` and all given `properties`.
+** `hasDefinedProperty<T, const Keys extends readonly [keyof T, ...(keyof T)[]]>(...properties: Keys): (value: T) => value is T & ObjectWithPropertiesThat<T, Keys, 'defined'>`
+— returns a type guard that returns `true` if its argument has a defined value of each given property.
+** `hasUndefinedProperty<T, const Keys extends readonly [keyof T, ...(keyof T)[]]>(...properties: Keys): (value: T) => value is T & ObjectWithPropertiesThat<T, Keys, 'undefined'>`
+— returns a type guard that returns `true` if its argument has an undefined value of each given property.
+** `hasNotNullProperty<T, const Keys extends readonly [keyof T, ...(keyof T)[]]>(...properties: Keys): (value: T) => value is T & ObjectWithPropertiesThat<T, Keys, 'notNull'>`
+— returns a type guard that returns `true` if its argument has a non-null value of each given property.
+** `hasNullProperty<T, const Keys extends readonly [keyof T, ...(keyof T)[]]>(...properties: Keys): (value: T) => value is T & ObjectWithPropertiesThat<T, Keys, 'null'>`
+— returns a type guard that returns `true` if its argument has a null value of each given property.
+** `hasPresentProperty<T, const Keys extends readonly [keyof T, ...(keyof T)[]]>(...properties: Keys): (value: T) => value is T & ObjectWithPropertiesThat<T, Keys, 'present'>`
+— returns a type guard that returns `true` if its argument has a present value of each given property.
+** `hasAbsentProperty<T, const Keys extends readonly [keyof T, ...(keyof T)[]]>(...properties: Keys): (value: T) => value is T & ObjectWithPropertiesThat<T, Keys, 'absent'>`
+— returns a type guard that returns `true` if its argument has an absent value of each given property.
++
+[NOTE]
+====
+A property type guard checks only the runtime value of each key.
+Thus, a key with a union type narrows only to one of the keys of the union.
+For example, for `key: 'a' | 'b'`, `hasPresentProperty(key)` narrows to
+`ObjectWithPresent<T, 'a'> | ObjectWithPresent<T, 'b'>`,
+and `hasPresentProperty('a', 'b')` narrows to both `a` and `b`.
+An explicit `hasPresentProperty<T, 'a' | 'b'>()` is now `hasPresentProperty<T, ['a', 'b']>()`.
+====
 +
 * Predicates:
 ** `isObject<T>(value: T | null): value is T & object`

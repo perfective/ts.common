@@ -21,6 +21,29 @@ interface Pair {
     second?: string | null;
 }
 
+interface Options {
+    a?: string;
+    b?: string;
+}
+
+/**
+ * Returns a key with a union type, as a function parameter has.
+ */
+function key(): 'a' | 'b' {
+    return 'a';
+}
+
+/**
+ * Reads the `b` property after a union key guard (the example of the issue #142).
+ */
+function upperB(value: Options): string | undefined {
+    if (hasPresentProperty<Options, ['a' | 'b']>(key())(value)) {
+        // @ts-expect-error -- TS18048: 'value.b' is possibly 'undefined'.
+        return value.b.toUpperCase();
+    }
+    return undefined;
+}
+
 describe(property, () => {
     describe('property(property)', () => {
         const output: Unary<Pair, number | null | undefined> = property<Pair, 'first'>('first');
@@ -66,7 +89,7 @@ describe(by, () => {
 
 describe(hasDefinedProperty, () => {
     describe('hasDefinedProperty(property)', () => {
-        const typeGuard = hasDefinedProperty<Pair, 'first'>('first');
+        const typeGuard = hasDefinedProperty<Pair, ['first']>('first');
 
         describe('when a given argument has defined `property`', () => {
             it('returns true', () => {
@@ -86,7 +109,7 @@ describe(hasDefinedProperty, () => {
     });
 
     describe('hasDefinedProperty(property, ...properties)', () => {
-        const typeGuard = hasDefinedProperty<Pair, 'first' | 'second'>('first', 'second');
+        const typeGuard = hasDefinedProperty<Pair, ['first', 'second']>('first', 'second');
 
         describe('when a given argument has all given `properties` defined', () => {
             it('returns true', () => {
@@ -109,7 +132,7 @@ describe(hasDefinedProperty, () => {
 
 describe(hasUndefinedProperty, () => {
     describe('hasUndefinedProperty(property)', () => {
-        const typeGuard = hasUndefinedProperty<Pair, 'first'>('first');
+        const typeGuard = hasUndefinedProperty<Pair, ['first']>('first');
 
         describe('when a given argument has undefined `property`', () => {
             it('returns true', () => {
@@ -129,7 +152,7 @@ describe(hasUndefinedProperty, () => {
     });
 
     describe('hasUndefinedProperty(property, ...properties)', () => {
-        const typeGuard = hasUndefinedProperty<Pair, 'first' | 'second'>('first', 'second');
+        const typeGuard = hasUndefinedProperty<Pair, ['first', 'second']>('first', 'second');
 
         describe('when a given argument has all `properties` undefined', () => {
             it('returns true', () => {
@@ -151,7 +174,7 @@ describe(hasUndefinedProperty, () => {
 
 describe(hasNotNullProperty, () => {
     describe('hasNotNullProperty(property)', () => {
-        const typeGuard = hasNotNullProperty<Pair, 'first'>('first');
+        const typeGuard = hasNotNullProperty<Pair, ['first']>('first');
 
         describe('when a given argument has the `property` not null', () => {
             it('returns true', () => {
@@ -171,7 +194,7 @@ describe(hasNotNullProperty, () => {
     });
 
     describe('hasNotNullProperty(property, ...properties)', () => {
-        const typeGuard = hasNotNullProperty<Pair, 'first' | 'second'>('first', 'second');
+        const typeGuard = hasNotNullProperty<Pair, ['first', 'second']>('first', 'second');
 
         describe('when a given argument has all `properties` not null', () => {
             it('returns true', () => {
@@ -195,7 +218,7 @@ describe(hasNotNullProperty, () => {
 
 describe(hasNullProperty, () => {
     describe('hasNullProperty(property)', () => {
-        const typeGuard = hasNullProperty<Pair, 'first'>('first');
+        const typeGuard = hasNullProperty<Pair, ['first']>('first');
 
         describe('when a given argument has the `property` equal null', () => {
             it('returns true', () => {
@@ -215,7 +238,7 @@ describe(hasNullProperty, () => {
     });
 
     describe('hasNullProperty(property, ...properties)', () => {
-        const typeGuard = hasNullProperty<Pair, 'first' | 'second'>('first', 'second');
+        const typeGuard = hasNullProperty<Pair, ['first', 'second']>('first', 'second');
 
         describe('when a given argument has all `properties` equal null', () => {
             it('returns true', () => {
@@ -238,7 +261,7 @@ describe(hasNullProperty, () => {
 
 describe(hasPresentProperty, () => {
     describe('hasPresentProperty(property)', () => {
-        const typeGuard = hasPresentProperty<Pair, 'first'>('first');
+        const typeGuard = hasPresentProperty<Pair, ['first']>('first');
 
         describe('when a given argument has the `property` defined', () => {
             it('returns true', () => {
@@ -266,7 +289,7 @@ describe(hasPresentProperty, () => {
     });
 
     describe('hasPresentProperty(property, ...properties)', () => {
-        const typeGuard = hasPresentProperty<Pair, 'first' | 'second'>('first', 'second');
+        const typeGuard = hasPresentProperty<Pair, ['first', 'second']>('first', 'second');
 
         describe('when a given argument has all `properties` defined', () => {
             it('returns true', () => {
@@ -295,11 +318,66 @@ describe(hasPresentProperty, () => {
             });
         });
     });
+
+    describe('hasPresentProperty(property) with a union `property` type', () => {
+        const values: readonly Options[] = [{ a: 'a' }, { b: 'b' }, {}];
+
+        it('narrows only one of the keys of the union', () => {
+            const output: (Options & ({ a: string; } | { b: string; }))[] = values.filter(hasPresentProperty(key()));
+
+            expect(output).toStrictEqual([{ a: 'a' }]);
+        });
+
+        it('does not narrow all the keys of the union', () => {
+            // @ts-expect-error -- TS2322: Type '...' is not assignable to type '{ a: string; b: string; }[]'.
+            const output: { a: string; b: string; }[] = values.filter(hasPresentProperty(key()));
+
+            expect(output).toStrictEqual([{ a: 'a' }]);
+        });
+
+        it('does not narrow a key of the union that the guard did not check', () => {
+            expect(hasPresentProperty<Options, ['a' | 'b']>(key())({ a: 'a' })).toBe(true);
+            expect(() => upperB({ a: 'a' })).toThrow(TypeError);
+            expect(upperB({})).toBeUndefined();
+        });
+    });
+
+    describe('hasPresentProperty(property, ...properties) with literal `properties`', () => {
+        const values: readonly Options[] = [{ a: 'a', b: 'b' }, { a: 'a' }, {}];
+
+        it('narrows all given `properties`', () => {
+            const output: { a: string; b: string; }[] = values.filter(hasPresentProperty('a', 'b'));
+
+            expect(output).toStrictEqual([{ a: 'a', b: 'b' }]);
+        });
+
+        it('narrows only the given `properties`', () => {
+            const output: { a: string; }[] = values.filter(hasPresentProperty('a'));
+
+            expect(output).toStrictEqual([{ a: 'a', b: 'b' }, { a: 'a' }]);
+
+            // @ts-expect-error -- TS2322: Type '...' is not assignable to type '{ a: string; b: string; }[]'.
+            const invalid: { a: string; b: string; }[] = values.filter(hasPresentProperty('a'));
+
+            expect(invalid).toStrictEqual(output);
+        });
+
+        it('narrows a literal property and one of the keys of a union property', () => {
+            const output: { a: string; }[] = values.filter(hasPresentProperty('a', key()));
+
+            expect(output).toStrictEqual([{ a: 'a', b: 'b' }, { a: 'a' }]);
+
+            // @ts-expect-error -- TS2322: Type '...' is not assignable to type '{ a: string; b: string; }[]'.
+            const invalid: { a: string; b: string; }[] = values.filter(hasPresentProperty('a', key()));
+
+            expect(invalid).toStrictEqual(output);
+        });
+    });
 });
 
 describe(hasAbsentProperty, () => {
     describe('hasAbsentProperty(property)', () => {
-        const typeGuard = hasAbsentProperty<Pair, 'first'>('first');
+        const typeGuard = hasAbsentProperty<Pair, ['first']>('first');
 
         describe('when a given argument has the `property` undefined', () => {
             it('returns true', () => {
@@ -327,7 +405,7 @@ describe(hasAbsentProperty, () => {
     });
 
     describe('hasAbsentProperty(property, ...properties)', () => {
-        const typeGuard = hasAbsentProperty<Pair, 'first' | 'second'>('first', 'second');
+        const typeGuard = hasAbsentProperty<Pair, ['first', 'second']>('first', 'second');
 
         describe('when a given argument has all the `properties` null or undefined', () => {
             it('returns true', () => {

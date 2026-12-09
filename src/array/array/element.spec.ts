@@ -290,6 +290,24 @@ describe(replace, () => {
             expect(replace(2, Math.PI)([1, 2, 3]))
                 .toStrictEqual([1, 2, Math.PI]);
         });
+
+        describe('when the `index` is negative', () => {
+            it('replaces the element counted back from the end of the array', () => {
+                expect(replace(-1, Math.PI)([1, 2, 3]))
+                    .toStrictEqual([1, 2, Math.PI]);
+                expect(replace(-2, Math.PI)([1, 2, 3]))
+                    .toStrictEqual([1, Math.PI, 3]);
+                expect(replace(-3, Math.PI)([1, 2, 3]))
+                    .toStrictEqual([Math.PI, 2, 3]);
+            });
+
+            it('adds the `element` as the first element when the `index` is before the start of the array', () => {
+                expect(replace(-1, Math.PI)([]))
+                    .toStrictEqual([Math.PI]);
+                expect(replace(-4, Math.PI)([1, 2, 3]))
+                    .toStrictEqual([Math.PI, 1, 2, 3]);
+            });
+        });
     });
 });
 
@@ -302,6 +320,24 @@ describe(remove, () => {
                 .toStrictEqual([]);
             expect(remove(1)([2.23, 2.71, Math.PI]))
                 .toStrictEqual([2.23, Math.PI]);
+        });
+
+        describe('when the `index` is negative', () => {
+            it('removes the element counted back from the end of the array', () => {
+                expect(remove(-1)([1, 2, 3]))
+                    .toStrictEqual([1, 2]);
+                expect(remove(-2)([1, 2, 3]))
+                    .toStrictEqual([1, 3]);
+                expect(remove(-3)([1, 2, 3]))
+                    .toStrictEqual([2, 3]);
+            });
+
+            it('returns a copy of the input `array` when the `index` is before the start of the array', () => {
+                expect(remove(-1)([]))
+                    .toStrictEqual([]);
+                expect(remove(-4)([1, 2, 3]))
+                    .toStrictEqual([1, 2, 3]);
+            });
         });
     });
 });

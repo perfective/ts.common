@@ -247,9 +247,14 @@ at a given `index`.
 * `replace<T>(index: number, element: T): Unary<T[], T[]>`
 — creates a callback that returns a shallow copy of the input `array` with a given `element` replacing
 the input array element at a given `index`.
+A negative `index` counts back from the end of the array (`-1` is the last element), as in `insert()`.
+An `index` before the start of the array adds the `element` as the first element,
+and an `index` past the end of the array adds the `element` as the last element.
 +
 * `remove<T>(index: number): Unary<T[], T[]>`
 — creates a callback that returns a shallow copy of the input `array` without an element at a given `index`.
+A negative `index` counts back from the end of the array (`-1` is the last element), as in `insert()`.
+An `index` before the start or past the end of the array returns a copy of the input `array`.
 +
 * `concat<T>(...arrays: ConcatArray<T>[]): Unary<T[], T[]>`
 — creates a callback that merges given `arrays` to the input `array`.

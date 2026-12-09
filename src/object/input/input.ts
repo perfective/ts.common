@@ -1,3 +1,4 @@
+import { isNumber } from '../../number/number/number';
 import { isNull } from '../../value/value';
 import { isObject } from '../object/predicate';
 
@@ -64,11 +65,12 @@ export function stringInput(input: unknown): string | undefined {
 /**
  * If a given `input` is a number, returns the `input`.
  * Otherwise, returns `undefined`.
+ * Returns `undefined` for `NaN`.
  *
  * @since v0.4.0
  */
 export function numberInput(input: unknown): number | undefined {
-    if (typeof input === 'number') {
+    if (isNumber(input)) {
         return input;
     }
     return undefined;

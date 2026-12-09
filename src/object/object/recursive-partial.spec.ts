@@ -12,6 +12,10 @@ interface Example {
     optional?: Nested;
     nullable: Nested | null;
     list: Nested[];
+    optionalList?: Nested[];
+    mixedList: string[] | Nested[];
+    optionalTuple?: [number, number];
+    nullableTuple: [number, number] | null;
     value: number;
 }
 
@@ -44,6 +48,40 @@ describe('RecursivePartial', () => {
         const output: RecursivePartial<Example> = { list: [{ second: 'two' }] };
 
         expect(output).toStrictEqual({ list: [{ second: 'two' }] });
+    });
+
+    it('marks the properties of the elements of an optional array as optional', () => {
+        const output: RecursivePartial<Example> = { optionalList: [{ first: 'one' }] };
+
+        expect(output).toStrictEqual({ optionalList: [{ first: 'one' }] });
+    });
+
+    it('allows an array with the elements of each member of a union of array types', () => {
+        const list: (string | Nested)[] = ['one', { first: 'one', second: 'two' }];
+        const output: RecursivePartial<Example> = { mixedList: list };
+
+        expect(output).toStrictEqual({ mixedList: ['one', { first: 'one', second: 'two' }] });
+    });
+
+    it('keeps the length of an optional tuple', () => {
+        const output: RecursivePartial<Example> = { optionalTuple: [1, 2] };
+        const tuple: [number, number] | undefined = output.optionalTuple;
+
+        expect(tuple).toStrictEqual([1, 2]);
+    });
+
+    it('keeps the length of a nullable tuple', () => {
+        const output: RecursivePartial<Example> = { nullableTuple: [1, 2] };
+        const tuple: [number, number] | null | undefined = output.nullableTuple;
+
+        expect(tuple).toStrictEqual([1, 2]);
+    });
+
+    it('does not allow a tuple of a different length for an optional tuple', () => {
+        // @ts-expect-error -- TS2322: Type '[number, number, number]' is not assignable to type '[number, number]'.
+        const output: RecursivePartial<Example> = { optionalTuple: [1, 2, 3] };
+
+        expect(output).toStrictEqual({ optionalTuple: [1, 2, 3] });
     });
 
     it('does not allow null for a property that is not nullable', () => {

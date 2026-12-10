@@ -133,6 +133,8 @@ To reduce this complexity, the package provides the `typeOf<T>()` function and t
 — is one of `EcmaType` or `null`, `array`, and `unknown`.
 ** `TypeOf<T>`
 — a conditional type that returns `TsType` dynamically.
+For a type that none of its checks match (for example, `unknown`),
+it is the union of all `TsType` names except `unknown`.
 +
 * Unit functions:
 ** `ecmaType(type: EcmaType): EcmaType`
@@ -143,7 +145,7 @@ Throws a `TypeError` when the value in runtime is not an `EcmaType`.
 — Type guards a `TsType` value in compile time
 (unlike the `as` operator which allows to type cast any string as `TsType`).
 Throws a `TypeError` when the value in runtime is not a `TsType`.
-** `typeOf<T>(value: T | null | undefined): TypeOf<T> & TsType`
+** `typeOf<T>(value: T): TypeOf<T> & TsType`
 — returns the name of a TypeScript type of a given `value`.
 +
 * Type guards:

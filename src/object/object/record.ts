@@ -56,9 +56,8 @@ export function toRecordFromEntries(record: Record<string, unknown>, value: Entr
  * @since v0.3.0
  */
 export function pick<T, K extends keyof T>(record: NonNullable<T>, ...properties: readonly K[]): Pick<T, K> {
-    return Object.entries(record)
-        .filter(([key]: Entry) => properties.includes(key as K))
-        .reduce(toRecordFromEntries, {}) as Pick<T, K>;
+    const keys: Set<PropertyKey> = new Set(properties.map(ownPropertyKey));
+    return copyOf(record, ownEnumerableKeys(record).filter((key: string | symbol) => keys.has(key))) as Pick<T, K>;
 }
 
 /**
@@ -80,9 +79,8 @@ export function recordWithPicked<T, K extends keyof T>(...properties: readonly K
  * @since v0.3.0
  */
 export function omit<T, K extends keyof T>(record: NonNullable<T>, ...properties: readonly K[]): Omit<T, K> {
-    return Object.entries(record)
-        .filter(([key]: Entry) => !properties.includes(key as K))
-        .reduce(toRecordFromEntries, {}) as Omit<T, K>;
+    const keys: Set<PropertyKey> = new Set(properties.map(ownPropertyKey));
+    return copyOf(record, ownEnumerableKeys(record).filter((key: string | symbol) => !keys.has(key))) as Omit<T, K>;
 }
 
 /**
@@ -94,6 +92,42 @@ export function omit<T, K extends keyof T>(record: NonNullable<T>, ...properties
  */
 export function recordWithOmitted<T, K extends keyof T>(...property: readonly K[]): Unary<NonNullable<T>, Omit<T, K>> {
     return (value: NonNullable<T>): Omit<T, K> => omit<T, K>(value, ...property);
+}
+
+/**
+ * Returns the own enumerable string and symbol keys of a given `record`.
+ * The spread operator copies the same keys.
+ */
+function ownEnumerableKeys<T>(record: NonNullable<T>): (string | symbol)[] {
+    const symbols: symbol[] = Object.getOwnPropertySymbols(record)
+        .filter((symbol: symbol) => Object.prototype.propertyIsEnumerable.call(record, symbol));
+    return [...Object.keys(record), ...symbols];
+}
+
+/**
+ * Returns a given `property` as an own property key: converts a number to a string.
+ */
+function ownPropertyKey(property: PropertyKey): string | symbol {
+    return typeof property === 'number' ? String(property) : property;
+}
+
+/**
+ * Creates a copy of a given `record` only with given own `keys`.
+ */
+function copyOf<T>(record: NonNullable<T>, keys: readonly (string | symbol)[]): Record<PropertyKey, unknown> {
+    // Boxes a primitive (for example, a string), as `Reflect.get()` throws for a primitive.
+    // For an object, `new Object()` returns the same object.
+    const source: Record<PropertyKey, unknown> = new Object(record) as Record<PropertyKey, unknown>;
+    return keys.reduce<Record<PropertyKey, unknown>>((copy: Record<PropertyKey, unknown>, key: string | symbol) => {
+        // Defines an own property, as an assignment to `__proto__` changes the prototype of the copy.
+        Object.defineProperty(copy, key, {
+            value: Reflect.get(source, key),
+            writable: true,
+            enumerable: true,
+            configurable: true,
+        });
+        return copy;
+    }, {});
 }
 
 /**

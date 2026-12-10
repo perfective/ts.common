@@ -1,4 +1,4 @@
-import { BiFold } from '../../function';
+import { BiFold } from '../../function/arguments/bi-fold';
 
 /**
  * A value that can be passed into {@link Promise.resolve}.

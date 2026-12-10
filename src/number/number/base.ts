@@ -107,5 +107,5 @@ function base(base: Base, value: Integer | string): string | Integer | null {
         const integer: number = Number.parseInt(value, base);
         return isNumber(integer) ? integer : null;
     }
-    return Math.floor(value).toString(base);
+    return Math.trunc(value).toString(base);
 }

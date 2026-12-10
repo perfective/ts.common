@@ -116,6 +116,13 @@ describe(numberInput, () => {
                 .toBeUndefined();
         });
     });
+
+    describe('when a given value is NaN', () => {
+        it('returns undefined', () => {
+            expect(numberInput(Number.NaN))
+                .toBeUndefined();
+        });
+    });
 });
 
 describe(booleanInput, () => {

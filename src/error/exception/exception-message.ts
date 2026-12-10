@@ -1,4 +1,6 @@
-import { exceptionToken, ExceptionTokens } from './exception-tokens';
+import { replacedTokens } from '../../string/format/tokens';
+
+import { ExceptionTokens } from './exception-tokens';
 
 /**
  * A tokenized exception message.
@@ -35,14 +37,12 @@ export function exceptionMessage(template: string, tokens: ExceptionTokens = {})
 
 /**
  * Inlines tokens into the template of a given {@linkcode ExceptionMessage}.
+ * Wraps each token value in backticks.
+ * Replaces all tokens in one pass, so the tokens in the token values stay as they are.
  * Returns the final string.
  *
  * @since v0.2.0
  */
 export function exceptionMessageOutput(message: ExceptionMessage): string {
-    return Object.keys(message.tokens).reduce(
-        // eslint-disable-next-line security/detect-object-injection -- reading property only
-        (template, key) => template.replace(exceptionToken(key), () => `\`${message.tokens[key]}\``),
-        message.template,
-    );
+    return replacedTokens(message.template, message.tokens, value => `\`${value}\``);
 }

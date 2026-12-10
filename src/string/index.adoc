@@ -120,6 +120,8 @@ for a given normalization `form`.
 +
 Each token is wrapped in the double curly braces.
 For example, a template with a token `{\{foo}}` will be replaced by the string value of the token `foo`.
+All tokens are replaced in one pass, so the tokens in the token values stay as they are.
+A token that is not an own key of `Format.tokens` stays as it is.
 +
 * `Tokens`
 — a mapping between a token and its string value.

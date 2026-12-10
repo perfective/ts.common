@@ -14,6 +14,13 @@ enum CharBool {
     False = 'f',
 }
 
+/* eslint-disable @typescript-eslint/naming-convention -- testing an enum key that starts with a number */
+enum Factor {
+    'A' = 1,
+    '2FA' = 2,
+}
+/* eslint-enable @typescript-eslint/naming-convention */
+
 enum Style {
     None = 0,
     Dotted = 1,
@@ -60,6 +67,11 @@ describe(raisedFlags, () => {
     it('returns flags that are raised on the given bitmask', () => {
         expect(raisedFlags(Style, 0b0100_1001))
             .toStrictEqual(['Dotted', 'Double', 'Inset']);
+    });
+
+    it('returns flags with keys that start with a number', () => {
+        expect(raisedFlags(Factor, 0b11))
+            .toStrictEqual(['A', '2FA']);
     });
 });
 

@@ -287,7 +287,8 @@ Otherwise, the `chain` has only the given `error`.
 === Output and stack trace
 
 * `errorOutput(error: Error): string`
-— returns the same string as `Error.toString()` in Node.js.
+— returns the same string as `Error.prototype.toString()`.
+It omits an empty `name` or `message` and the `": "` separator.
 +
 * `stack(error: Error): string`
 — returns the `Error.stack` value if it is defined.

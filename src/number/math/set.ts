@@ -16,7 +16,7 @@ export function maximum(values: readonly number[]): number | null {
     if (numbers.length === 0) {
         return null;
     }
-    return Math.max(...numbers);
+    return numbers.reduce((result, value) => Math.max(result, value));
 }
 
 /**
@@ -35,5 +35,5 @@ export function minimum(values: readonly number[]): number | null {
     if (numbers.length === 0) {
         return null;
     }
-    return Math.min(...numbers);
+    return numbers.reduce((result, value) => Math.min(result, value));
 }

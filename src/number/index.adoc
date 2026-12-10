@@ -31,7 +31,7 @@ Use `NonPositiveNumber` instead.
 ** `isNotNumber<T>(value: number | T): value is T`
 — returns `true` if a given `value` is not a number or is a `NaN`.
 +
-** `isNonNegativeNumber(value: number): value is NonNegativeNumber`
+** `isNonNegativeNumber(value: number): boolean`
 — returns `true` if a given `value` is greater than or equal to 0.
 Returns `false` if the value is less than 0 or is `NaN`.
 +
@@ -288,17 +288,22 @@ Use this function instead of `Math.min`, as it returns `Infinity` or `NaN` for e
 — an integer that is less than 0.
 +
 * Predicates:
-** `isInteger(value: number): value is Integer`
++
+These predicates return `boolean`, not a type guard:
+the integer types are aliases of `number`,
+so a type guard would narrow a `false` result to `never`.
++
+** `isInteger(value: number): boolean`
 — returns `true` if a given number is an integer.
-** `isSafeInteger(value: number): value is SafeInteger`
+** `isSafeInteger(value: number): boolean`
 — returns `true` if a given number is from `-(2^53 - 1)` to `2^53 - 1`, inclusive.
-** `isNonNegativeInteger(value: number): value is NonNegativeInteger`
+** `isNonNegativeInteger(value: number): boolean`
 — returns `true` if a given number is an integer and is greater than or equal to 0.
-** `isPositiveInteger(value: number): value is PositiveInteger`
+** `isPositiveInteger(value: number): boolean`
 — returns `true` if a given number is an integer and is greater than 0.
-** `isNonPositiveInteger(value: number): value is NonPositiveInteger`
+** `isNonPositiveInteger(value: number): boolean`
 — returns `true` if a given number is an integer and is less than or equal to 0.
-** `isNegativeInteger(value: number): value is NegativeInteger`
+** `isNegativeInteger(value: number): boolean`
 — returns `true` if a given number is an integer and is less than 0.
 
 
@@ -309,10 +314,12 @@ Use this function instead of `Math.min`, as it returns `Infinity` or `NaN` for e
 ** `Natural`
 — a non-negative integer, according to the ISO 80000-2.
 +
-* Type Guards:
+* Predicates:
 +
-** `isNatural(value: unknown): value is Natural`
-— returns `true` if a given number is a non-negative integer.
+** `isNatural(value: unknown): boolean`
+— returns `true` if a given value is a number and is a non-negative integer.
+It does not narrow the type of the value:
+a `false` result can still be a number (for example, `1.5` or `-1`).
 
 
 == Infinity
@@ -328,11 +335,11 @@ Use this function instead of `Math.min`, as it returns `Infinity` or `NaN` for e
 ** `FiniteNumber`
 — a number that is not `Infinity`, nor `NaN`.
 +
-* Type guards:
+* Predicates:
 +
-** `isInfinity(value: number): value is Infinity`
+** `isInfinity(value: number): boolean`
 — returns `true` if the given value is an `Infinity`.
-** `isFinite(value: number): value is FiniteNumber`
+** `isFinite(value: number): boolean`
 — returns `true` if the given value is not `Infinity` and is not `NaN`.
 +
 * Assertions:

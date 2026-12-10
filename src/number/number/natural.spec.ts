@@ -2,6 +2,19 @@ import { describe, expect, it } from '@jest/globals';
 
 import { isNatural } from './natural';
 
+// Uses a number in the false branch of the predicate.
+// A type guard on the `Natural` alias removes `number` from the false branch,
+// so `typeof value === 'number'` narrows the value to `never`, and `toFixed()` does not compile.
+function notNatural(value: number | string): string {
+    if (isNatural(value)) {
+        return 'natural';
+    }
+    if (typeof value === 'number') {
+        return value.toFixed(1);
+    }
+    return value;
+}
+
 describe(isNatural, () => {
     describe('when value is a positive integer', () => {
         it('returns true', () => {
@@ -49,6 +62,11 @@ describe(isNatural, () => {
         it('returns false', () => {
             expect(isNatural(Math.PI))
                 .toBe(false);
+        });
+
+        it('keeps the number type in the false branch of a union', () => {
+            expect(notNatural(1.5))
+                .toBe('1.5');
         });
     });
 

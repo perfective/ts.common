@@ -63,6 +63,7 @@ describe(copy, () => {
     });
 });
 
+// eslint-disable-next-line @typescript-eslint/no-deprecated -- only one overload is deprecated.
 describe(concatenated, () => {
     describe('concatenated(initial)', () => {
         it('creates an empty array', () => {
@@ -73,11 +74,21 @@ describe(concatenated, () => {
 
     describe('concatenated(initial, arrays)', () => {
         it('concatenates given arrays in order they were given', () => {
+            // eslint-disable-next-line @typescript-eslint/no-deprecated -- tests the deprecated overload.
             expect(concatenated(['a', 'b', 'c'], ['d', 'e'], ['f']))
                 .toStrictEqual(['a', 'b', 'c', 'd', 'e', 'f']);
 
+            // eslint-disable-next-line @typescript-eslint/no-deprecated -- tests the deprecated overload.
             expect(concatenated([['a'], ['b'], ['c']], []))
                 .toStrictEqual([['a'], ['b'], ['c']]);
+        });
+
+        it('concatenates `initial` as the list of arrays when `arrays` is empty', () => {
+            const rest: string[][][] = [];
+
+            // eslint-disable-next-line @typescript-eslint/no-deprecated -- tests the deprecated overload.
+            expect(concatenated([['a'], ['b'], ['c']], ...rest))
+                .toStrictEqual(['a', 'b', 'c']);
         });
     });
 
@@ -85,6 +96,11 @@ describe(concatenated, () => {
         it('concatenates given arrays in order they were given', () => {
             expect(concatenated([['a', 'b'], ['c', 'd'], ['e', 'f']]))
                 .toStrictEqual(['a', 'b', 'c', 'd', 'e', 'f']);
+        });
+
+        it('concatenates a single array of arrays of arrays one level deep', () => {
+            expect(concatenated<string[]>([[['a'], ['b']], [['c']]]))
+                .toStrictEqual([['a'], ['b'], ['c']]);
         });
     });
 });

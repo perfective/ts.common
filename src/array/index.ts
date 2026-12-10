@@ -1,5 +1,6 @@
 export {
     array,
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- only one overload is deprecated.
     concatenated,
     copy,
     elements,

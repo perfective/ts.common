@@ -126,6 +126,10 @@ export function causedBy(
  * Wraps a non-{@linkcode Error} `value` into an {@linkcode Exception}.
  * The {@linkcode Exception.message} starts with `Caught`
  * and contains the caught `value` coerced to a string.
+ * When the `value` cannot be coerced to a string (for example, `Object.create(null)`),
+ * the message contains its `Object.prototype.toString()` output (for example, `[object Object]`).
+ * When that also throws (for example, for a revoked `Proxy`), the message contains the `typeof` of the `value`.
+ * The {@linkcode Exception.context} keeps the original `value` as the `error` property.
  *
  * Returns a given {@linkcode Error} `value` as is.
  *
@@ -140,9 +144,31 @@ export function caughtError(value: unknown): Error | Exception {
         return value;
     }
     return exception('Caught {{error}}', {
-        // eslint-disable-next-line @typescript-eslint/no-base-to-string -- generic function
-        error: String(value),
+        error: valueOutput(value),
     }, { error: value });
+}
+
+/**
+ * Coerces a given `value` to a string for an {@linkcode Exception} message token.
+ * When `String()` throws (for example, for `Object.create(null)`),
+ * returns the `Object.prototype.toString()` output (for example, `[object Object]`).
+ * When that also throws (for example, for a revoked `Proxy`), returns the `typeof` of the `value`.
+ *
+ * Internal: not a part of the public API.
+ */
+export function valueOutput(value: unknown): string {
+    try {
+        // eslint-disable-next-line @typescript-eslint/no-base-to-string -- generic function
+        return String(value);
+    }
+    catch {
+        try {
+            return Object.prototype.toString.call(value);
+        }
+        catch {
+            return typeof value;
+        }
+    }
 }
 
 /**

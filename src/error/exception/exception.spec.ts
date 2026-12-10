@@ -6,6 +6,7 @@ import { syntaxError } from '../error/syntax-error';
 import { typeError } from '../error/type-error';
 
 import {
+    caughtError,
     causedBy,
     chained,
     chainStack,
@@ -16,6 +17,7 @@ import {
     isNotException,
     typeException,
     unchained,
+    valueOutput,
 } from './exception';
 
 describe(exception, () => {
@@ -304,6 +306,68 @@ describe(causedBy, () => {
                     id: 42,
                 },
             });
+        });
+    });
+});
+
+describe(caughtError, () => {
+    describe('when given an Error', () => {
+        it('returns the given Error as is', () => {
+            const input = typeError('Type error');
+
+            expect(caughtError(input)).toBe(input);
+        });
+    });
+
+    describe('when given a value that can be coerced to a string', () => {
+        it('returns an Exception with the value in the message and the context', () => {
+            const output = caughtError(42) as Exception;
+
+            expect(output).toBeInstanceOf(Exception);
+            expect(output.message).toBe('Caught `42`');
+            expect(output.tokens).toStrictEqual({ error: '42' });
+            expect(output.context).toStrictEqual({ error: 42 });
+        });
+    });
+
+    describe('when given a value that cannot be coerced to a string', () => {
+        it('returns an Exception with the Object.prototype.toString() output and the original value', () => {
+            const input: unknown = Object.create(null);
+            const output = caughtError(input) as Exception;
+
+            expect(output).toBeInstanceOf(Exception);
+            expect(output.message).toBe('Caught `[object Object]`');
+            expect(output.context).toStrictEqual({ error: input });
+        });
+    });
+});
+
+describe(valueOutput, () => {
+    describe('when a given value can be coerced to a string', () => {
+        it('returns the String() output', () => {
+            expect(valueOutput(0)).toBe('0');
+            expect(valueOutput(null)).toBe('null');
+            expect(valueOutput(Symbol('symbol'))).toBe('Symbol(symbol)');
+        });
+    });
+
+    describe('when String() throws for a given value', () => {
+        it('returns the Object.prototype.toString() output', () => {
+            expect(valueOutput(Object.create(null))).toBe('[object Object]');
+            expect(valueOutput({
+                toString: (): never => {
+                    throw new TypeError('Failed');
+                },
+            })).toBe('[object Object]');
+        });
+    });
+
+    describe('when String() and Object.prototype.toString() throw for a given value', () => {
+        it('returns the typeof of the value', () => {
+            const proxy = Proxy.revocable({}, {});
+            proxy.revoke();
+
+            expect(valueOutput(proxy.proxy)).toBe('object');
         });
     });
 });

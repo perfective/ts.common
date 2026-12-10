@@ -1,5 +1,4 @@
 import { isFalsy } from '../../boolean/predicate/predicate';
-import { isPresent } from '../../value/value';
 
 /**
  * Returns true when the value is not null and is not a primitive (or a function).
@@ -15,6 +14,10 @@ export function isObject<T>(value: T | null): value is T & object {
 /**
  * Returns true when the value is an object created from the Object class (not an Array, Date, etc.).
  *
+ * Checks the prototype of the value, not its `constructor` property,
+ * so an own `constructor` property does not change the result,
+ * and an object from another realm is a record.
+ *
  * At the moment, the type guard does not narrow down the object types.
  *  - when isRecord() returns true, it is possible to assign the checked value to non-Object value (e.g. Date);
  *  - when isRecord() returns false, it is possible to assign the value to a Record value.
@@ -23,7 +26,7 @@ export function isObject<T>(value: T | null): value is T & object {
  */
 export function isRecord<T>(value: T): value is T & Record<string, unknown> {
     return isObject(value)
-        && hasConstructor(Object.name)(value);
+        && isObjectPrototype(Object.getPrototypeOf(value));
 }
 
 /**
@@ -49,15 +52,11 @@ function isEmptyRecord(value: unknown): boolean {
         && Object.keys(value).length === 0;
 }
 
-/* eslint-disable @typescript-eslint/no-explicit-any -- low-level function to work with JS */
-function hasConstructor(name: string): (value: unknown) => boolean {
-    return (value: unknown): boolean => {
-        /* eslint-disable @typescript-eslint/no-unsafe-member-access -- check property presence */
-        if (isPresent((value as any).constructor)) {
-            return (value as any).constructor.name === name;
-        }
-        /* eslint-enable @typescript-eslint/no-unsafe-member-access */
-        return false;
-    };
+/**
+ * Returns true when the prototype is the `Object.prototype` of any realm,
+ * that is, an object without a prototype.
+ */
+function isObjectPrototype(prototype: unknown): boolean {
+    return prototype !== null
+        && Object.getPrototypeOf(prototype) === null;
 }
-/* eslint-enable @typescript-eslint/no-explicit-any */

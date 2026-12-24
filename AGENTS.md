@@ -177,7 +177,7 @@ Common setup:
   and it pins the actions in the `npm` job.
   `Cursor Review`, `Workflow Change`, and `Issue Queue` call reusable workflows
   and do not check out the repository.
-- The Claude, Dependency Review, Cursor Fix, and Publish PR jobs use Node.js `26.14.0`,
+- The Claude, Dependency Review, Cursor Fix, and Publish PR jobs use Node.js `26.15.1`,
   the `CLAUDE_CODE_OAUTH_TOKEN` organization secret of `perfective`, and the Claude GitHub App.
   Each caller passes that secret by name.
   It stays an organization secret.
@@ -190,8 +190,8 @@ Common setup:
   That suppresses lifecycle hooks such as `pretest`, `posttest`, `prepare`, and `postinstall`.
   An invoked script still runs: `npm test` runs `test`, and `npm run lint` runs `lint`.
   Each checkout sets `persist-credentials: false`.
-  Each npm command of a workflow step runs through `isolated_npm`
-  (`env -i` with only `PATH`, `HOME`, `CI`, and `npm_config_ignore_scripts`).
+  Each npm command of a workflow step runs through `isolatedEnv`
+  (only `PATH`, `HOME`, `CI`, and `npm_config_ignore_scripts`).
   Each of those jobs sets `--permission-mode default`, so only the allowed tools run.
 - npm publishing uses trusted publishing (OIDC). There is no npm token.
 - `main` requires signed commits.
@@ -276,7 +276,7 @@ The maintainer examines it.
 
 `publish.yaml` calls `reusable-publish.yaml` of `perfective/ts.build` for `verify` and `build`.
 The `package` job grants only `contents: read`.
-It passes `run-tests: true` and leaves `node-version` at the default (Node.js 26.14.0).
+It passes `run-tests: true` and leaves `node-version` at the default (Node.js 26.15.1).
 It sets no concurrency group and does not use `secrets: inherit`.
 `verify` reads `vars.RELEASE_SIGNING_KEYS` and `vars.RELEASE_SIGNING_GPG_KEYS` of this repository.
 A called workflow uses the `vars` of the caller, so these are not inputs.
@@ -383,8 +383,8 @@ The caller has no `pull_request_review` or `pull_request_review_comment` trigger
 The caller grants `contents: read`, `pull-requests: write`, and `issues: write`.
 The check is `flag / Flag workflow changes`.
 `watched_path` in the reusable workflow is the only list of watched paths:
-`.github/workflows/**`, `.claude/**`, `.agents/**`, `.cursor/**`, `AGENTS.md`, `CLAUDE.md`, `.mcp.json`,
-`renovate.json`, and `.github/CODEOWNERS`.
+`.github/workflows/**`, `.github/actions/**`, `.claude/**`, `.agents/**`, `.cursor/**`, `AGENTS.md`, `CLAUDE.md`,
+`.mcp.json`, `renovate.json`, and `.github/CODEOWNERS`.
 The job passes when the head changes none of them.
 It runs on each pull request.
 A pull request from a branch in this repository runs its own version of its `pull_request` workflows,

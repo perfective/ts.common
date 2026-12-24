@@ -286,6 +286,9 @@ It is a copy of the `npm` job in `publish.yaml` of `perfective/ts.build`.
 A later change to that job needs the same change here,
 until the job moves into `reusable-publish.yaml`
 (see the roadmap of `perfective/ts.build`).
+That job calls `perfective/ts.build/.github/actions/npm-publish`
+at the same pin as the reusable workflows.
+The `$/` form cannot be used here: in this caller it would load this repository, not `perfective/ts.build`.
 Only the `npm` job has `id-token: write`.
 It also has `actions: write`,
 so it can list, download, and delete a pending publish, and record one.
@@ -657,13 +660,16 @@ Release procedure:
       for up to 40 minutes.
       npm can accept a publish and show it only after its publish-time scan,
       and the next publish must select its dist-tag from the state after this one.
-      The job writes the pending record as soon as `npm publish` returns.
+      The job writes the pending record before `npm publish` starts,
+      so a cancellation during the publish, when npm may already have accepted the version, still leaves it.
+      A cancellation after the write and before npm starts also leaves it, for a version that npm never got.
       A 4xx rejection removes it
       (`E401`, `ENEEDAUTH`, `E404`, `E403`, `E400`, and `E422`),
       except `E403` for "cannot publish over the previously published versions",
       which means npm already has the version.
       A lost response keeps the record
       (`ETIMEDOUT`, `ECONNRESET`, `EAI_AGAIN`, and `E5xx`).
+      So does npm that cannot start: the step exits 127 or 126, as bash did.
       The upload uses `if: always()`, so a cancellation still uploads the record.
       The record is removed when the registry shows the version and its dist-tag.
       When a lost response kept a record that starts a new line,
@@ -724,6 +730,8 @@ Release procedure:
       until it moves into `reusable-publish.yaml` (see the roadmap of `perfective/ts.build`).
       The `npm` job here is a copy of the `npm` job in `publish.yaml` of `perfective/ts.build`.
       A later change there needs the same change here.
+      The publish step uses `perfective/ts.build/.github/actions/npm-publish`
+      at the same commit SHA as the reusable workflows.
 5. The maintainer makes the GitHub Release manually from the signed tag.
    For a prerelease, the maintainer marks the GitHub Release as a prerelease.
    GitHub Actions must not make the release (`GITHUB_TOKEN` releases are not part of this procedure;

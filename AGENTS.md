@@ -177,7 +177,7 @@ Common setup:
   and it pins the actions in the `npm` job.
   `Cursor Review`, `Workflow Change`, and `Issue Queue` call reusable workflows
   and do not check out the repository.
-- The Claude, Dependency Review, Cursor Fix, and Publish PR jobs use Node.js `26.14.0`,
+- The Claude, Dependency Review, Cursor Fix, and Publish PR jobs use Node.js `26.15.1`,
   the `CLAUDE_CODE_OAUTH_TOKEN` organization secret of `perfective`, and the Claude GitHub App.
   Each caller passes that secret by name.
   It stays an organization secret.
@@ -190,8 +190,8 @@ Common setup:
   That suppresses lifecycle hooks such as `pretest`, `posttest`, `prepare`, and `postinstall`.
   An invoked script still runs: `npm test` runs `test`, and `npm run lint` runs `lint`.
   Each checkout sets `persist-credentials: false`.
-  Each npm command of a workflow step runs through `isolated_npm`
-  (`env -i` with only `PATH`, `HOME`, `CI`, and `npm_config_ignore_scripts`).
+  Each npm command of a workflow step runs through `isolatedEnv`
+  (only `PATH`, `HOME`, `CI`, and `npm_config_ignore_scripts`).
   Each of those jobs sets `--permission-mode default`, so only the allowed tools run.
 - npm publishing uses trusted publishing (OIDC). There is no npm token.
 - `main` requires signed commits.
@@ -276,7 +276,7 @@ The maintainer examines it.
 
 `publish.yaml` calls `reusable-publish.yaml` of `perfective/ts.build` for `verify` and `build`.
 The `package` job grants only `contents: read`.
-It passes `run-tests: true` and leaves `node-version` at the default (Node.js 26.14.0).
+It passes `run-tests: true` and leaves `node-version` at the default (Node.js 26.15.1).
 It sets no concurrency group and does not use `secrets: inherit`.
 `verify` reads `vars.RELEASE_SIGNING_KEYS` and `vars.RELEASE_SIGNING_GPG_KEYS` of this repository.
 A called workflow uses the `vars` of the caller, so these are not inputs.
@@ -286,6 +286,9 @@ It is a copy of the `npm` job in `publish.yaml` of `perfective/ts.build`.
 A later change to that job needs the same change here,
 until the job moves into `reusable-publish.yaml`
 (see the roadmap of `perfective/ts.build`).
+That job calls `perfective/ts.build/.github/actions/npm-publish`
+at the same pin as the reusable workflows.
+The `$/` form cannot be used here: in this caller it would load this repository, not `perfective/ts.build`.
 Only the `npm` job has `id-token: write`.
 It also has `actions: write`,
 so it can list, download, and delete a pending publish, and record one.
@@ -383,8 +386,8 @@ The caller has no `pull_request_review` or `pull_request_review_comment` trigger
 The caller grants `contents: read`, `pull-requests: write`, and `issues: write`.
 The check is `flag / Flag workflow changes`.
 `watched_path` in the reusable workflow is the only list of watched paths:
-`.github/workflows/**`, `.claude/**`, `.agents/**`, `.cursor/**`, `AGENTS.md`, `CLAUDE.md`, `.mcp.json`,
-`renovate.json`, and `.github/CODEOWNERS`.
+`.github/workflows/**`, `.github/actions/**`, `.claude/**`, `.agents/**`, `.cursor/**`, `AGENTS.md`, `CLAUDE.md`,
+`.mcp.json`, `renovate.json`, and `.github/CODEOWNERS`.
 The job passes when the head changes none of them.
 It runs on each pull request.
 A pull request from a branch in this repository runs its own version of its `pull_request` workflows,
@@ -657,13 +660,16 @@ Release procedure:
       for up to 40 minutes.
       npm can accept a publish and show it only after its publish-time scan,
       and the next publish must select its dist-tag from the state after this one.
-      The job writes the pending record as soon as `npm publish` returns.
+      The job writes the pending record before `npm publish` starts,
+      so a cancellation during the publish, when npm may already have accepted the version, still leaves it.
+      A cancellation after the write and before npm starts also leaves it, for a version that npm never got.
       A 4xx rejection removes it
       (`E401`, `ENEEDAUTH`, `E404`, `E403`, `E400`, and `E422`),
       except `E403` for "cannot publish over the previously published versions",
       which means npm already has the version.
       A lost response keeps the record
       (`ETIMEDOUT`, `ECONNRESET`, `EAI_AGAIN`, and `E5xx`).
+      So does npm that cannot start: the step exits 127 or 126, as bash did.
       The upload uses `if: always()`, so a cancellation still uploads the record.
       The record is removed when the registry shows the version and its dist-tag.
       When a lost response kept a record that starts a new line,
@@ -724,6 +730,8 @@ Release procedure:
       until it moves into `reusable-publish.yaml` (see the roadmap of `perfective/ts.build`).
       The `npm` job here is a copy of the `npm` job in `publish.yaml` of `perfective/ts.build`.
       A later change there needs the same change here.
+      The publish step uses `perfective/ts.build/.github/actions/npm-publish`
+      at the same commit SHA as the reusable workflows.
 5. The maintainer makes the GitHub Release manually from the signed tag.
    For a prerelease, the maintainer marks the GitHub Release as a prerelease.
    GitHub Actions must not make the release (`GITHUB_TOKEN` releases are not part of this procedure;

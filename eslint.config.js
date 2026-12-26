@@ -5,8 +5,9 @@ export default perfectiveEslintConfig([
     jestConfig,
     jestTypescriptConfig,
     {
+        files: ['src/string/string/lift.spec.ts'],
         rules: {
-            // Reports Unicode escape sequences in the string tests
+            // Unicode escapes distinguish code points from UTF-16 code units and combining characters
             'unicorn/no-magic-escape-sequences': 'off',
         },
     },

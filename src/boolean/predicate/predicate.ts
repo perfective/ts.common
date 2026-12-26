@@ -34,7 +34,6 @@ export function isNotBoolean<T>(value: T | boolean): value is T {
  *
  * @since v0.3.0
  */
-// eslint-disable-next-line unicorn/prefer-native-coercion-functions -- function name increases readability
 export function isTruthy(value: unknown): boolean {
     return Boolean(value);
 }

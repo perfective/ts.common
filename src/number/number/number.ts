@@ -151,7 +151,7 @@ export function assertIsNotNaN(arg1: string | number, arg2: number | string = 'n
  *
  * @since v0.11.0
  */
-export function isNonNegativeNumber(value: number): value is NonNegativeNumber {
+export function isNonNegativeNumber(value: number): boolean {
     return isNumber(value) && value >= 0;
 }
 

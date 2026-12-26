@@ -15,7 +15,7 @@ export type Natural = number;
  *
  * @since v0.5.0
  */
-export function isNatural(value: unknown): value is Natural {
+export function isNatural(value: unknown): boolean {
     if (isNumber(value)) {
         return isNonNegativeInteger(value);
     }

@@ -10,7 +10,7 @@ export type Integer = number;
  *
  * @since v0.6.0
  */
-export function isInteger(value: number): value is Integer {
+export function isInteger(value: number): boolean {
     // eslint-disable-next-line unicorn/prefer-number-is-safe-integer -- true for integers above MAX_SAFE_INTEGER
     return Number.isInteger(value);
 }
@@ -31,7 +31,7 @@ export type SafeInteger = number;
  *
  * @since v0.6.0
  */
-export function isSafeInteger(value: number): value is SafeInteger {
+export function isSafeInteger(value: number): boolean {
     return Number.isSafeInteger(value);
 }
 
@@ -47,7 +47,7 @@ export type NonNegativeInteger = number;
  *
  * @since v0.6.0
  */
-export function isNonNegativeInteger(value: number): value is NonNegativeInteger {
+export function isNonNegativeInteger(value: number): boolean {
     return value >= 0 && isInteger(value);
 }
 
@@ -63,7 +63,7 @@ export type PositiveInteger = number;
  *
  * @since v0.6.0
  */
-export function isPositiveInteger(value: number): value is PositiveInteger {
+export function isPositiveInteger(value: number): boolean {
     return value > 0 && isInteger(value);
 }
 
@@ -79,7 +79,7 @@ export type NonPositiveInteger = number;
  *
  * @since v0.6.0
  */
-export function isNonPositiveInteger(value: number): value is NonPositiveInteger {
+export function isNonPositiveInteger(value: number): boolean {
     return value <= 0 && isInteger(value);
 }
 
@@ -95,6 +95,6 @@ export type NegativeInteger = number;
  *
  * @since v0.6.0
  */
-export function isNegativeInteger(value: number): value is NegativeInteger {
+export function isNegativeInteger(value: number): boolean {
     return value < 0 && isInteger(value);
 }

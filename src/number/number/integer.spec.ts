@@ -9,6 +9,17 @@ import {
     isSafeInteger,
 } from './integer';
 
+// Each callback uses a number in the false branch of a predicate.
+// A type guard on a `number` alias narrows that branch to `never`, and `toFixed()` does not compile.
+const falseBranches: ((value: number) => string)[] = [
+    (value: number): string => (isInteger(value) ? 'integer' : value.toFixed(1)),
+    (value: number): string => (isSafeInteger(value) ? 'integer' : value.toFixed(1)),
+    (value: number): string => (isNonNegativeInteger(value) ? 'integer' : value.toFixed(1)),
+    (value: number): string => (isPositiveInteger(value) ? 'integer' : value.toFixed(1)),
+    (value: number): string => (isNonPositiveInteger(value) ? 'integer' : value.toFixed(1)),
+    (value: number): string => (isNegativeInteger(value) ? 'integer' : value.toFixed(1)),
+];
+
 describe(isInteger, () => {
     describe('when the value is an integer', () => {
         it('returns true', () => {
@@ -31,6 +42,11 @@ describe(isInteger, () => {
             expect(isInteger(Math.PI)).toBe(false);
             expect(isInteger(-2.71)).toBe(false);
             expect(isInteger(Number.EPSILON)).toBe(false);
+        });
+
+        it('keeps the number type in the false branch', () => {
+            expect(falseBranches.map(falseBranch => falseBranch(1.5)))
+                .toStrictEqual(['1.5', '1.5', '1.5', '1.5', '1.5', '1.5']);
         });
     });
 

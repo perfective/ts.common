@@ -10,6 +10,12 @@ import {
     sign,
 } from './number';
 
+// Uses a number in the false branch of the predicate.
+// A type guard on the `NonNegativeNumber` alias narrows that branch to `never`, and `toFixed()` does not compile.
+function notNonNegativeNumber(value: number): string {
+    return isNonNegativeNumber(value) ? 'non-negative' : value.toFixed(1);
+}
+
 describe(isNumber, () => {
     describe('when value is a number', () => {
         it('returns true', () => {
@@ -225,6 +231,10 @@ describe(isNonNegativeNumber, () => {
         it('returns false', () => {
             expect(isNonNegativeNumber(-1)).toBe(false);
             expect(isNonNegativeNumber(-Math.PI)).toBe(false);
+        });
+
+        it('keeps the number type in the false branch', () => {
+            expect(notNonNegativeNumber(-1.5)).toBe('-1.5');
         });
     });
 

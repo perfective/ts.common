@@ -2,6 +2,16 @@ import { describe, expect, it } from '@jest/globals';
 
 import { assertIsFinite, isFinite, isInfinity } from './infinity';
 
+// These functions use a number in the false branch of a predicate.
+// A type guard on a `number` alias narrows that branch to `never`, and `toString()` does not compile.
+function notInfinity(value: number): string {
+    return isInfinity(value) ? 'infinity' : value.toString();
+}
+
+function notFinite(value: number): string {
+    return isFinite(value) ? 'finite' : value.toString();
+}
+
 describe(isInfinity, () => {
     describe('when given a positive infinity', () => {
         it('returns true', () => {
@@ -29,6 +39,10 @@ describe(isInfinity, () => {
         it('returns false', () => {
             expect(isInfinity(Math.PI)).toBe(false);
         });
+
+        it('keeps the number type in the false branch', () => {
+            expect(notInfinity(1.5)).toBe('1.5');
+        });
     });
 });
 
@@ -52,6 +66,12 @@ describe(isFinite, () => {
     describe('when given NaN', () => {
         it('returns true', () => {
             expect(isFinite(Number.NaN)).toBe(false);
+        });
+    });
+
+    describe('when given an infinity', () => {
+        it('keeps the number type in the false branch', () => {
+            expect(notFinite(Number.POSITIVE_INFINITY)).toBe('Infinity');
         });
     });
 

@@ -62,6 +62,8 @@ export {
     ObjectWithNotNull,
     ObjectWithNull,
     ObjectWithPresent,
+    ObjectWithPropertiesThat,
     ObjectWithUndefined,
     property,
+    PropertyCondition,
 } from './property/property';

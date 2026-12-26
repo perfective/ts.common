@@ -30,11 +30,13 @@ The `@perfective/common/object` package provides functions to work with the stan
 +
 ** `pick<T, K extends keyof T>(record: NonNullable<T>, ...properties: readonly K[]): Pick<T, K>`
 — creates a copy of a given `record` only with given `properties`.
+Copies the own enumerable string, number, and symbol keys, like the spread operator.
 ** `recordWithPicked<T, K extends keyof T>(...properties: readonly K[]): Unary<NonNullable<T>, Pick<T, K>>`
 — creates a function to `pick()` given `properties` from its argument.
 +
 ** `omit<T, K extends keyof T>(record: NonNullable<T>, ...properties: readonly K[]): Omit<T, K>`
 — creates a copy of a given `record` without given `properties`.
+Copies the other own enumerable string, number, and symbol keys, like the spread operator.
 ** `recordWithOmitted<T, K extends keyof T>(...property: readonly K[]): Unary<NonNullable<T>, Omit<T, K>>`
 — creates a function to `omit()` given `properties` from its argument.
 +

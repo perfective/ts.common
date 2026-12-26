@@ -102,6 +102,42 @@ describe(pick, () => {
             b: 0,
         });
     });
+
+    it('picks number keys', () => {
+        const output = pick<Record<number | 'b', unknown>, 1 | 'b'>({ 1: 'a', 2: 'c', b: 2 }, 1, 'b');
+
+        expect(output).toStrictEqual({ 1: 'a', b: 2 });
+    });
+
+    it('picks symbol keys', () => {
+        const key = Symbol('key');
+        const output = pick({ [key]: 1, a: 2 }, key);
+
+        expect(output).toStrictEqual({ [key]: 1 });
+    });
+
+    it('skips non-enumerable keys', () => {
+        const key = Symbol('key');
+        const record: Record<string | symbol, number> = {};
+        Object.defineProperties(record, {
+            [key]: { value: 1, enumerable: false },
+            a: { value: 2, enumerable: false },
+        });
+
+        expect(pick<Record<string | symbol, number>, string | symbol>(record, key, 'a')).toStrictEqual({});
+    });
+
+    it('picks the indexes of a string', () => {
+        expect(pick('ab', 0)).toStrictEqual({ 0: 'a' });
+    });
+
+    it('creates an own `__proto__` property and keeps the prototype', () => {
+        const record = recordFromEntries([['__proto__', { polluted: true }]]);
+        const output = pick(record, '__proto__');
+
+        expect(Object.keys(output)).toStrictEqual(['__proto__']);
+        expect(Object.getPrototypeOf(output)).toBe(Object.prototype);
+    });
 });
 
 describe(recordWithPicked, () => {
@@ -125,6 +161,32 @@ describe(omit, () => {
             c: false,
             d: [],
         });
+    });
+
+    it('omits number keys', () => {
+        const output = omit<Record<number | 'b', unknown>, 1>({ 1: 'a', b: 2 }, 1);
+
+        expect(output).toStrictEqual({ b: 2 });
+    });
+
+    it('omits symbol keys', () => {
+        const key = Symbol('key');
+        const output = omit({ [key]: 1, a: 2 }, key);
+
+        expect(output).toStrictEqual({ a: 2 });
+    });
+
+    it('keeps enumerable symbol keys and skips non-enumerable keys', () => {
+        const key = Symbol('key');
+        const hidden = Symbol('hidden');
+        const record: Record<string | symbol, number> = { [key]: 1, a: 2 };
+        Object.defineProperty(record, hidden, { value: 3, enumerable: false });
+
+        expect(omit(record, 'a')).toStrictEqual({ [key]: 1 });
+    });
+
+    it('keeps the indexes of a string', () => {
+        expect(omit('ab')).toStrictEqual({ 0: 'a', 1: 'b' });
     });
 });
 

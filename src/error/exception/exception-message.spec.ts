@@ -60,4 +60,24 @@ describe(exceptionMessageOutput, () => {
             }))).toBe("Price `$&5 $1 $$ $` $'`");
         });
     });
+
+    describe('when a token value has a token', () => {
+        it('does not replace the token in the token value', () => {
+            expect(exceptionMessageOutput(exceptionMessage('{{a}} {{b}}', {
+                a: '{{b}}',
+                b: 'x',
+            }))).toBe('`{{b}}` `x`');
+            expect(exceptionMessageOutput(exceptionMessage('{{a}} {{b}}', {
+                b: 'x',
+                a: '{{b}}',
+            }))).toBe('`{{b}}` `x`');
+        });
+    });
+
+    describe('when the template has a token of an inherited key', () => {
+        it('keeps the token', () => {
+            expect(exceptionMessageOutput(exceptionMessage('Invalid {{constructor}}', {})))
+                .toBe('Invalid {{constructor}}');
+        });
+    });
 });

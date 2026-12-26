@@ -44,6 +44,8 @@ but may be useful in applications.
 ** `exceptionMessageOutput(message: ExceptionMessage): string`
 — inlines the tokens into the template of a given `ExceptionMessage` and returns the final string.
 Each token value is wrapped in backticks.
+All tokens are replaced in one pass, so the tokens in the token values stay as they are.
+A token that is not an own key of the `tokens` stays as it is.
 +
 * `ExceptionTokens extends Record<string, string>`
 — a map of `Exception` tokens and their (string) values.

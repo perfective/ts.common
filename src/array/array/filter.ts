@@ -14,9 +14,14 @@ export type Filter<T, S extends T> = (value: T, index: number, array: T[]) => va
  *
  * Otherwise, returns `false`.
  *
+ * Compares the values with SameValueZero, so `NaN` is equal to `NaN`.
+ *
  * @since v0.3.0
  */
 export function isFirstOccurrence<T>(value: T, index: number, array: T[]): boolean {
+    if (Number.isNaN(value)) {
+        return array.findIndex(element => Number.isNaN(element)) === index;
+    }
     return array.indexOf(value) === index;
 }
 
@@ -25,10 +30,30 @@ export function isFirstOccurrence<T>(value: T, index: number, array: T[]): boole
  *
  * Otherwise, returns `false`.
  *
+ * Compares the values with SameValueZero, so `NaN` is equal to `NaN`.
+ *
  * @since v0.3.0
  */
 export function isLastOccurrence<T>(value: T, index: number, array: T[]): boolean {
+    if (Number.isNaN(value)) {
+        return lastNanIndex(array) === index;
+    }
     return array.lastIndexOf(value) === index;
+}
+
+/**
+ * Returns the index of the last `NaN` in a given `array`.
+ *
+ * Returns `-1`, if the `array` has no `NaN`.
+ */
+function lastNanIndex(array: unknown[]): number {
+    for (let index = array.length - 1; index >= 0; index--) {
+        // eslint-disable-next-line security/detect-object-injection -- array index.
+        if (Number.isNaN(array[index])) {
+            return index;
+        }
+    }
+    return -1;
 }
 
 /**

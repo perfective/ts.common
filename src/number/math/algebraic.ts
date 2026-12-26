@@ -39,7 +39,32 @@ export function l2norm(arg1: number[] | number, ...arg2: number[]): number {
     if (values.some(Number.isNaN)) {
         throw exception('Argument `values` must be `number[]`, but contains `NaN`');
     }
-    return Math.hypot(...values);
+    return hypotenuse(values);
+}
+
+/**
+ * The largest number of arguments that {@link hypotenuse} passes to one {@link Math.hypot} call.
+ */
+const hypotenuseChunkLength = 10000;
+
+/**
+ * Returns the {@link Math.hypot} of given values
+ * without passing more than {@link hypotenuseChunkLength} arguments to one call.
+ *
+ * A longer array is split into chunks, and the chunk results replace the array until it fits into one call.
+ * The result is the {@link Math.hypot} of the chunk results,
+ * so it keeps the overflow and underflow protection of {@link Math.hypot}.
+ */
+function hypotenuse(values: readonly number[]): number {
+    let norms: readonly number[] = values;
+    while (norms.length > hypotenuseChunkLength) {
+        const chunks: number[] = [];
+        for (let start = 0; start < norms.length; start += hypotenuseChunkLength) {
+            chunks.push(Math.hypot(...norms.slice(start, start + hypotenuseChunkLength)));
+        }
+        norms = chunks;
+    }
+    return Math.hypot(...norms);
 }
 
 /**

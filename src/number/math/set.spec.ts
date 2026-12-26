@@ -60,6 +60,16 @@ describe(maximum, () => {
                 .toStrictEqual(Number.MAX_SAFE_INTEGER);
         });
     });
+
+    describe('when given a large array', () => {
+        it('returns the maximum element', () => {
+            const values = Array.from({ length: 200_000 }, (_, index) => index);
+            values[100_000] = Number.NaN;
+
+            expect(maximum(values))
+                .toBe(199_999);
+        });
+    });
 });
 
 describe(minimum, () => {
@@ -119,6 +129,16 @@ describe(minimum, () => {
         it('returns 0', () => {
             expect(minimum([Number.MIN_VALUE, 0]))
                 .toBe(0);
+        });
+    });
+
+    describe('when given a large array', () => {
+        it('returns the minimum element', () => {
+            const values = Array.from({ length: 200_000 }, (_, index) => index);
+            values[0] = Number.NaN;
+
+            expect(minimum(values))
+                .toBe(1);
         });
     });
 });

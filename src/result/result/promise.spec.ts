@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { error } from '../../error/error/error';
-import { exception } from '../../error/exception/exception';
+import { Exception, exception } from '../../error/exception/exception';
 
 import { promisedResult, rejection, settledResult } from './promise';
 import { Failure, failure, Result, Success, success } from './result';
@@ -69,6 +69,17 @@ describe(promisedResult, () => {
             const output: Result<number> = await promisedResult(rejected);
 
             expect(output).toStrictEqual(failure(reason));
+        });
+    });
+
+    describe('when Promise is rejected with a reason that cannot be coerced to a string', () => {
+        it('creates a `Failure` with an `Exception` that keeps the reason in the context', async () => {
+            const input: unknown = Object.create(null);
+            // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- tests a non-Error reason
+            const output: Result<number> = await promisedResult(Promise.reject<number>(input));
+
+            expect(output).toStrictEqual(failure(exception('Caught {{error}}', { error: '[object Object]' })));
+            expect((output.value as Exception).context).toStrictEqual({ error: input });
         });
     });
 });

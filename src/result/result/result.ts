@@ -190,7 +190,7 @@ export abstract class Result<T> {
      *
      * @since v0.9.0
      */
-    public abstract through(valueProcedure: UnaryVoid<T>, errorProcedure?: UnaryVoid<Error>): this;
+    public abstract through(valueProcedure: UnaryVoid<T>, errorProcedure: UnaryVoid<Error>): this;
 
     /**
      * If the instance is a {@linkcode Success},

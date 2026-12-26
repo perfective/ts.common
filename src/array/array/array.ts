@@ -34,6 +34,8 @@ export function copy<T>(array: T[]): T[] {
 /**
  * Concatenates given `arrays` in order they are given.
  *
+ * A single argument is always the list of arrays to concatenate.
+ *
  * @since v0.9.0
  */
 export function concatenated<T>(arrays: T[][]): T[];
@@ -41,7 +43,12 @@ export function concatenated<T>(arrays: T[][]): T[];
 /**
  * Concatenates given arrays in order they are given.
  *
+ * When `arrays` is empty, the call has a single argument,
+ * so `initial` is concatenated as the list of arrays (as `concatenated(arrays)`).
+ * For example, `concatenated([[1], [2]], ...[])` returns `[1, 2]`, not `[[1], [2]]`.
+ *
  * @since v0.1.0
+ * @deprecated Since v0.11.1. Use `concatenated([initial, ...arrays])` instead.
  */
 export function concatenated<T>(initial: T[], ...arrays: T[][]): T[];
 

@@ -55,6 +55,15 @@ describe(l2norm, () => {
             });
         });
 
+        describe('when input is empty', () => {
+            it('returns 0', () => {
+                const values: number[] = [];
+
+                expect(l2norm()).toBe(0);
+                expect(l2norm(...values)).toBe(0);
+            });
+        });
+
         describe('when input contains Infinity', () => {
             it('returns Infinity', () => {
                 expect(l2norm(Number.POSITIVE_INFINITY, 1)).toBe(Number.POSITIVE_INFINITY);
@@ -78,6 +87,12 @@ describe(l2norm, () => {
                 expect(l2norm([3, 4])).toBe(5);
                 expect(l2norm([1, 2, 2])).toBe(3);
                 expect(l2norm([0, 0, 0])).toBe(0);
+            });
+        });
+
+        describe('when input is empty', () => {
+            it('returns 0', () => {
+                expect(l2norm([])).toBe(0);
             });
         });
 

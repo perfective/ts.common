@@ -41,6 +41,8 @@ Both throw a `RangeError` when a given `count` is negative or is not an integer.
 * `unique<T>(array: T[]): T[]`
 — returns an array with only the first occurrence of each value in a given `array`.
 +
+`intersection()` and `unique()` compare the values with SameValueZero, so they keep one `NaN`.
++
 * `wrapped<T>(value: T | T[]): T[]`
 — returns an array that consists only of a given `value`.
 If a given `value` is an array, returns the original `value`.
@@ -114,6 +116,8 @@ Otherwise, returns `false`.
 * `isLastOccurrence<T>(value: T, index: number, array: T[]): boolean`
 — returns `true`, if a given `value` has its last occurrence at given `index` in a given `array`.
 Otherwise, returns `false`.
++
+Both compare the values with SameValueZero, so `NaN` is equal to `NaN`.
 
 
 == Map

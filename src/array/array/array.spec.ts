@@ -97,6 +97,13 @@ describe(intersection, () => {
         )).toStrictEqual([3, 2, 1]);
     });
 
+    it('keeps NaN when both arrays include it', () => {
+        expect(intersection([Number.NaN, 1], [Number.NaN, 1]))
+            .toStrictEqual([Number.NaN, 1]);
+        expect(intersection([Number.NaN, Number.NaN, 1], [1, Number.NaN]))
+            .toStrictEqual([Number.NaN, 1]);
+    });
+
     describe('when one of the inputs is empty', () => {
         it('returns an empty array', () => {
             expect(intersection(
@@ -228,6 +235,13 @@ describe(unique, () => {
             .toStrictEqual([0]);
         expect(unique(['a', 'b', 'c', 'd', 'd', 'c', 'b', 'a']))
             .toStrictEqual(['a', 'b', 'c', 'd']);
+    });
+
+    it('keeps the first NaN', () => {
+        expect(unique([Number.NaN]))
+            .toStrictEqual([Number.NaN]);
+        expect(unique([Number.NaN, Number.NaN, 1]))
+            .toStrictEqual([Number.NaN, 1]);
     });
 
     it('filters values using a strict equality check', () => {

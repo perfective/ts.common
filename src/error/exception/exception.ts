@@ -154,7 +154,7 @@ export function caughtError(value: unknown): Error | Exception {
  * returns the `Object.prototype.toString()` output (for example, `[object Object]`).
  * When that also throws (for example, for a revoked `Proxy`), returns the `typeof` of the `value`.
  *
- * Internal: not a part of the public API.
+ * @protected
  */
 export function valueOutput(value: unknown): string {
     try {

@@ -282,13 +282,15 @@ describe(insertInto, () => {
 
 describe(replace, () => {
     describe('replace(index, element)', () => {
-        it('creates a new array with a given `index` replaced by a given `element`', () => {
-            expect(replace(1, Math.PI)([]))
-                .toStrictEqual([Math.PI]);
-            expect(replace(1, Math.PI)([1, 2, 3]))
-                .toStrictEqual([1, Math.PI, 3]);
-            expect(replace(2, Math.PI)([1, 2, 3]))
-                .toStrictEqual([1, 2, Math.PI]);
+        describe('when the `index` is non-negative', () => {
+            it('creates a new array with a given `index` replaced by a given `element`', () => {
+                expect(replace(1, Math.PI)([]))
+                    .toStrictEqual([Math.PI]);
+                expect(replace(1, Math.PI)([1, 2, 3]))
+                    .toStrictEqual([1, Math.PI, 3]);
+                expect(replace(2, Math.PI)([1, 2, 3]))
+                    .toStrictEqual([1, 2, Math.PI]);
+            });
         });
 
         describe('when the `index` is negative', () => {
@@ -326,13 +328,15 @@ describe(replace, () => {
 
 describe(remove, () => {
     describe('remove(index)', () => {
-        it('creates a new array without an element at a given `index`', () => {
-            expect(remove(1)([]))
-                .toStrictEqual([]);
-            expect(remove(0)([Math.PI]))
-                .toStrictEqual([]);
-            expect(remove(1)([2.23, 2.71, Math.PI]))
-                .toStrictEqual([2.23, Math.PI]);
+        describe('when the `index` is non-negative', () => {
+            it('creates a new array without an element at a given `index`', () => {
+                expect(remove(1)([]))
+                    .toStrictEqual([]);
+                expect(remove(0)([Math.PI]))
+                    .toStrictEqual([]);
+                expect(remove(1)([2.23, 2.71, Math.PI]))
+                    .toStrictEqual([2.23, Math.PI]);
+            });
         });
 
         describe('when the `index` is negative', () => {

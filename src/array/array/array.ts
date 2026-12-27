@@ -48,7 +48,7 @@ export function concatenated<T>(arrays: T[][]): T[];
  * For example, `concatenated([[1], [2]], ...[])` returns `[1, 2]`, not `[[1], [2]]`.
  *
  * @since v0.1.0
- * @deprecated Since v0.11.1. Use `concatenated([initial, ...arrays])` instead.
+ * @deprecated Since v0.12.0. Use `concatenated([initial, ...arrays])` instead.
  */
 export function concatenated<T>(initial: T[], ...arrays: T[][]): T[];
 

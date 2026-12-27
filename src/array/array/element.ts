@@ -183,8 +183,12 @@ export function remove<T>(index: number): Unary<T[], T[]> {
  *
  * Truncates the `index` to an integer, as `Array.prototype.slice()` does (`NaN` is `0`).
  * For the last element (`-1`), `index + 1` is `0`, and `slice(0)` would copy the whole array.
+ *
+ * @protected
+ *
+ * @since v0.12.0
  */
-function indexAfter(index: number, length: number): number {
+export function indexAfter(index: number, length: number): number {
     const integer = Math.trunc(index);
     if (integer === -1) {
         return length;

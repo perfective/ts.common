@@ -14,6 +14,6 @@ permissions:
 
 jobs:
     build:
-        uses: perfective/ts.build/.github/workflows/reusable-ci.yaml@0ffff8c6fac0a7a383e4b01e51ed1d17e5afd713 # v0.24.0
+        uses: perfective/ts.build/.github/workflows/reusable-ci.yaml@0df2a29497ed2e9178f24c3e524ba819dff8e3c8 # v0.25.0
         with:
             run-tests: true

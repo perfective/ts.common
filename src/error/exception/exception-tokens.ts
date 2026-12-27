@@ -11,7 +11,7 @@ export interface ExceptionTokens
  * Escapes the regular expression syntax characters in the given `token`.
  *
  * @since v0.2.0
- * @deprecated Since v0.11.1. Use `exceptionMessageOutput()` instead.
+ * @deprecated Since v0.12.0. Use `exceptionMessageOutput()` instead.
  */
 export function exceptionToken(token: string): RegExp {
     // eslint-disable-next-line security/detect-non-literal-regexp -- TODO(https://github.com/perfective/ts.common/issues/52)

@@ -42,6 +42,14 @@ describe(isNotError, () => {
     });
 });
 
+/**
+ * Creates an {@linkcode Error} with an empty name, to test the output without the name.
+ */
+function unnamedError(message?: string): Error {
+    // eslint-disable-next-line unicorn/no-error-property-assignment -- testing an empty name
+    return Object.assign(new Error(message), { name: '' });
+}
+
 describe(errorOutput, () => {
     describe('when a given error has no message', () => {
         it('returns only the error name', () => {
@@ -57,6 +65,37 @@ describe(errorOutput, () => {
                 .toBe('Error: Failure!');
             expect(errorOutput(new TypeError('Invalid type')))
                 .toBe('TypeError: Invalid type');
+        });
+
+        it('keeps a message that ends with the ": " separator', () => {
+            const output = new Error('Expected: ');
+
+            expect(errorOutput(output))
+                .toBe('Error: Expected: ');
+            expect(errorOutput(output))
+                .toBe(String(output));
+        });
+    });
+
+    describe('when a given error has an empty name', () => {
+        it('returns only the error message', () => {
+            const output = unnamedError('boom');
+
+            expect(errorOutput(output))
+                .toBe('boom');
+            expect(errorOutput(output))
+                .toBe(String(output));
+        });
+    });
+
+    describe('when a given error has an empty name and no message', () => {
+        it('returns an empty string', () => {
+            const output = unnamedError();
+
+            expect(errorOutput(output))
+                .toBe('');
+            expect(errorOutput(output))
+                .toBe(String(output));
         });
     });
 });

@@ -63,7 +63,6 @@ describe(copy, () => {
     });
 });
 
-// eslint-disable-next-line @typescript-eslint/no-deprecated -- only one overload is deprecated.
 describe(concatenated, () => {
     describe('concatenated(initial)', () => {
         it('creates an empty array', () => {

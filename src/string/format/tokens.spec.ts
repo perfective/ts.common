@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { replacedTokens, Tokens, tokens } from './tokens';
+import { replacedTokens, tokenKey, Tokens, tokens } from './tokens';
 
 describe(tokens, () => {
     describe('tokens(string[])', () => {
@@ -26,6 +26,56 @@ describe(tokens, () => {
         });
     });
 });
+
+/* eslint-disable @typescript-eslint/no-deprecated -- tests the deprecated function until its removal */
+describe(tokenKey, () => {
+    it('creates a regular expression to find a token', () => {
+        const value: RegExp = tokenKey('id');
+
+        expect(value).toStrictEqual(/\{\{id\}\}/gu);
+        expect(value.test('User ID {{id}}')).toBe(true);
+    });
+
+    describe('when key has a dash', () => {
+        it('creates a regular expression to find a token', () => {
+            const value: RegExp = tokenKey('user-id');
+
+            expect(value).toStrictEqual(/\{\{user-id\}\}/gu);
+            expect(value.test('User ID {{user-id}}')).toBe(true);
+        });
+    });
+
+    describe('when key has an underscore', () => {
+        it('creates a regular expression to find a token', () => {
+            const value: RegExp = tokenKey('user_id');
+
+            expect(value).toStrictEqual(/\{\{user_id\}\}/gu);
+            expect(value.test('User ID {{user_id}}')).toBe(true);
+        });
+    });
+
+    describe('when key has a $ symbol', () => {
+        it('create a regular expression to find a token', () => {
+            const value: RegExp = tokenKey('id$');
+
+            expect(value).toStrictEqual(/\{\{id\$\}\}/gu);
+            expect(value.test('User ID {{id$}}')).toBe(true);
+        });
+    });
+
+    describe('when key contains regular expression syntax characters', () => {
+        it('creates a regular expression to find only the token', () => {
+            const value: RegExp = tokenKey('a.b');
+
+            expect(value.test('Value {{a.b}}')).toBe(true);
+            expect(tokenKey('a.b').test('Value {{axb}}')).toBe(false);
+            expect(tokenKey('(a|b)*').test('Value {{(a|b)*}}')).toBe(true);
+            expect(tokenKey('[a]\\^').test('Value {{[a]\\^}}')).toBe(true);
+            expect(tokenKey('{a}?+').test('Value {{{a}?+}}')).toBe(true);
+        });
+    });
+});
+/* eslint-enable @typescript-eslint/no-deprecated */
 
 describe(replacedTokens, () => {
     it('replaces each token with its value', () => {

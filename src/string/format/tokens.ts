@@ -26,6 +26,23 @@ export function tokens(tokens: unknown[] | Tokens): Tokens {
 }
 
 /**
+ * Creates a token RegExp from a key.
+ * Escapes the regular expression syntax characters in the given key.
+ *
+ * @protected
+ *
+ * @since v0.3.0
+ * @deprecated Since v0.11.1. Use {@link replacedTokens} instead.
+ */
+export function tokenKey(key: string): RegExp {
+    // eslint-disable-next-line security/detect-non-literal-regexp -- TODO(https://github.com/perfective/ts.common/issues/52)
+    return new RegExp(
+        `\\{\\{${key.replace(/[$()*+.?[\\\]^{|}]/gu, '\\$&')}\\}\\}`,
+        'gu',
+    );
+}
+
+/**
  * Replaces each token in a given `template` with the `output` of its value, in one pass.
  * A token is a key of the given `tokens` wrapped in the double curly braces (for example, `{{id}}`).
  * A key cannot contain curly braces.

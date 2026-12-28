@@ -81,6 +81,8 @@ describe(l2norm, () => {
             });
         });
 
+        // 200,000 values are above the argument limit of a call in V8 and JavaScriptCore,
+        // so a spread of the array into one Math.hypot() call throws RangeError.
         describe('when input is a large array', () => {
             it('returns the L2 norm of the given values', () => {
                 expect(l2norm(Array.from({ length: 200_000 }, () => 1)))

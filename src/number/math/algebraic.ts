@@ -44,6 +44,19 @@ export function l2norm(arg1: number[] | number, ...arg2: number[]): number {
 
 /**
  * The largest number of arguments that {@link hypotenuse} passes to one {@link Math.hypot} call.
+ *
+ * Each engine limits the number of arguments of one call,
+ * and a spread over the limit throws `RangeError`:
+ *
+ * - JavaScriptCore (Safari) has a fixed limit of 65,536 arguments
+ *   (see the `Function.prototype.apply()` page on MDN).
+ * - V8 (Node.js, Chrome) puts the arguments on the stack, so its limit depends on the stack size.
+ *   With the default stack, a spread of 125,000 arguments throws on Node.js 26.
+ *
+ * 10,000 is far below the lowest of these limits,
+ * so a call has room on the stack also when it starts from a deep call stack.
+ * The specs use arrays of 200,000 values: above the limits of these engines,
+ * so `Math.hypot(...values)` throws `RangeError` for them.
  */
 const hypotenuseChunkLength = 10000;
 

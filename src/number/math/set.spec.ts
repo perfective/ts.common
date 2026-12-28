@@ -61,6 +61,8 @@ describe(maximum, () => {
         });
     });
 
+    // 200,000 values are above the argument limit of a call in V8 and JavaScriptCore,
+    // so a spread of the array into one Math.max() call throws RangeError.
     describe('when given a large array', () => {
         it('returns the maximum element', () => {
             const values = Array.from({ length: 200_000 }, (_, index) => index);
@@ -132,6 +134,8 @@ describe(minimum, () => {
         });
     });
 
+    // 200,000 values are above the argument limit of a call in V8 and JavaScriptCore,
+    // so a spread of the array into one Math.min() call throws RangeError.
     describe('when given a large array', () => {
         it('returns the minimum element', () => {
             const values = Array.from({ length: 200_000 }, (_, index) => index);

@@ -35,7 +35,7 @@ export function l2norm(...values: number[]): number;
 export function l2norm(values: number[]): number;
 
 export function l2norm(arg1?: number[] | number, ...arg2: number[]): number {
-    const values = Array.isArray(arg1) ? arg1 : variadicValues(arg1, arg2);
+    const values = Array.isArray(arg1) ? arg1 : l2normVarArgs(arg1, arg2);
     if (values.some(Number.isNaN)) {
         throw exception('Argument `values` must be `number[]`, but contains `NaN`');
     }
@@ -43,10 +43,15 @@ export function l2norm(arg1?: number[] | number, ...arg2: number[]): number {
 }
 
 /**
- * Returns the list of the variadic arguments.
+ * Returns the list of the variadic arguments of {@link l2norm}.
  * Returns an empty list when there are no arguments (the first argument is `undefined`).
+ *
+ * @protected
+ *
+ * @since v0.11.1
  */
-function variadicValues(first: number | undefined, rest: number[]): number[] {
+// eslint-disable-next-line unicorn/name-replacements -- "VarArgs" is the established term for variadic arguments
+export function l2normVarArgs(first: number | undefined, rest: number[]): number[] {
     if (isDefined(first)) {
         return [first, ...rest];
     }

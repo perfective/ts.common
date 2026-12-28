@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { Member, members } from './enum';
+import { isReverseMapping, Member, members } from './enum';
 
 enum NumericDirection {
     Up = 0,
@@ -89,6 +89,51 @@ describe(members, () => {
     it('keeps numeric keys that are not reverse mappings', () => {
         expect(members({ 0: 'A', 1: 'toString', A: 1, B: 0 })).toStrictEqual(['0', '1', 'A', 'B']);
         expect(members({ '01': 'A', 'A': 1 })).toStrictEqual(['01', 'A']);
+    });
+    /* eslint-enable @typescript-eslint/naming-convention */
+});
+
+describe(isReverseMapping, () => {
+    it('returns true for the reverse-mapping keys of numeric members', () => {
+        expect(isReverseMapping(NumericDirection, '0')).toBe(true);
+        expect(isReverseMapping(NumericDirection, '3')).toBe(true);
+        expect(isReverseMapping(MixedDirection, '1')).toBe(true);
+        expect(isReverseMapping(MixedDirection, '-1')).toBe(true);
+    });
+
+    it('returns false for the keys of members', () => {
+        expect(isReverseMapping(NumericDirection, 'Up')).toBe(false);
+        expect(isReverseMapping(StringDirection, 'Up')).toBe(false);
+        expect(isReverseMapping(MixedDirection, 'Right')).toBe(false);
+        expect(isReverseMapping(Factor, '2FA')).toBe(false);
+        expect(isReverseMapping(Limit, 'Infinity')).toBe(false);
+    });
+
+    it('returns false for a key that is not in the enum', () => {
+        expect(isReverseMapping(NumericDirection, '4')).toBe(false);
+        expect(isReverseMapping(NumericDirection, 'Center')).toBe(false);
+    });
+
+    it('returns true for the reverse-mapping key of a negative zero member', () => {
+        expect(isReverseMapping(Zero, '0')).toBe(true);
+    });
+
+    /* eslint-disable @typescript-eslint/naming-convention -- testing enum-like objects with enum keys */
+    it('returns true for the NaN reverse-mapping key', () => {
+        expect(isReverseMapping({ A: Number.NaN, NaN: 'A' }, 'NaN')).toBe(true);
+    });
+
+    it('returns false when the number value does not convert to the key', () => {
+        expect(isReverseMapping({ '01': 'A', 'A': 1 }, '01')).toBe(false);
+        expect(isReverseMapping({ 0: 'A', A: 1 }, '0')).toBe(false);
+    });
+
+    it('returns false when the value names a member with a string value', () => {
+        expect(isReverseMapping({ 0: 'A', A: 'a' }, '0')).toBe(false);
+    });
+
+    it('returns false when the value names an inherited property', () => {
+        expect(isReverseMapping({ 1: 'toString', A: 1 }, '1')).toBe(false);
     });
     /* eslint-enable @typescript-eslint/naming-convention */
 });

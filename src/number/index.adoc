@@ -264,7 +264,7 @@ Throws `Exception` if the given value is `NaN`.
 ** `maximum(values: readonly number[]): number | null`
 — returns the largest of given numbers (ignores `NaN`).
 If the given `values` array is empty or contains only `NaN`, returns `null`.
-Use this function instead of `Math.max`, as it returns `Infinity` or `NaN` for edge cases.
+Use this function instead of `Math.max`, as it returns `-Infinity` or `NaN` for edge cases.
 +
 ** `minimum(values: readonly number[]): number | null`
 — returns the smallest of given numbers (ignores `NaN`).

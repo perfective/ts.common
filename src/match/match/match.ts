@@ -66,3 +66,21 @@ function concatenate<T, U>(first: Case<T, U>[] | Case<T, U>, ...rest: Case<T, U>
 export function match<T>(value: T | Nullary<T>): Match<T> {
     return new Match<T>(value);
 }
+
+/**
+ * Returns true if a given value is a {@linkcode Match}.
+ *
+ * @since v0.12.0
+ */
+export function isMatch<T>(value: unknown): value is Match<T> {
+    return value instanceof Match;
+}
+
+/**
+ * Returns true if a given value is not a {@linkcode Match}.
+ *
+ * @since v0.12.0
+ */
+export function isNotMatch<T, U>(value: Match<T> | U): value is U {
+    return !(value instanceof Match);
+}

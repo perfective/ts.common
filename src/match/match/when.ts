@@ -41,3 +41,21 @@ export class When<T> {
 export function when<T>(condition: T | Predicate<T>): When<T> {
     return new When<T>(isFunction(condition) ? condition : is(condition));
 }
+
+/**
+ * Returns true if a given value is a {@linkcode When}.
+ *
+ * @since v0.12.0
+ */
+export function isWhen<T>(value: unknown): value is When<T> {
+    return value instanceof When;
+}
+
+/**
+ * Returns true if a given value is not a {@linkcode When}.
+ *
+ * @since v0.12.0
+ */
+export function isNotWhen<T, U>(value: When<T> | U): value is U {
+    return !(value instanceof When);
+}

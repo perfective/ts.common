@@ -24,7 +24,10 @@ export type Flag<T extends Flags> = T[keyof T] & number;
  * The bit-31 flag is negative (`1 << 31` is `-2147483648`).
  * Declare it as `1 << 31`, not as the positive `2 ** 31`,
  * which does not match the signed result.
- * A flag above bit 31 (for example, `2 ** 32`) becomes `0`.
+ * A value above bit 31 wraps: only its low 32 bits remain.
+ * Thus, `2 ** 32` (and each higher power of two) becomes `0`,
+ * but `2 ** 32 + 1` becomes `1`.
+ * A shift count is taken modulo 32, so `1 << 32` is `1` (the bit-0 flag).
  *
  * @see {@link https://en.wikipedia.org/wiki/Mask_(computing)}
  *

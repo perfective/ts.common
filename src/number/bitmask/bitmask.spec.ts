@@ -70,9 +70,19 @@ describe(bitmask, () => {
             .toBe(-2_147_483_648);
     });
 
-    it('drops the flags above bit 31', () => {
+    it('keeps only the low 32 bits of a value above bit 31', () => {
         expect(bitmask([2 ** 32]))
             .toBe(0);
+        expect(bitmask([2 ** 32 + 1]))
+            .toBe(1);
+        expect(bitmask([2 ** 32 + 1, 2]))
+            .toBe(3);
+    });
+
+    it('takes a shift count modulo 32', () => {
+        // eslint-disable-next-line no-bitwise -- the shift count wraps to 0
+        expect(bitmask([1 << 32]))
+            .toBe(1);
     });
 });
 

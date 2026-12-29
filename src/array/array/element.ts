@@ -7,7 +7,6 @@ import { Unary } from '../../function/function/unary';
  *
  * @since v0.1.0
  */
-// eslint-disable-next-line @stylistic/no-extra-parens -- `infer` in an array type requires the parentheses
 export type Element<A> = A extends readonly (infer T)[] ? T : undefined;
 
 /**
@@ -146,24 +145,55 @@ export function insertInto<T>(array: T[], index: number): Unary<T, T[]> {
  * Creates a callback that returns a shallow copy of the input `array` with a given `element` replacing
  * the input array element at a given `index`.
  *
+ * A negative `index` counts back from the end of the array (`-1` is the last element), as in `insert()`.
+ * A non-integer `index` is truncated to an integer, as in `insert()`.
+ * An `index` before the start of the array adds the `element` as the first element,
+ * and an `index` past the end of the array adds the `element` as the last element.
+ *
  * @since v0.2.0
  */
 export function replace<T>(index: number, element: T): Unary<T[], T[]> {
     return (array: T[]): T[] => [
         ...array.slice(0, index),
         element,
-        ...array.slice(index + 1),
+        ...array.slice(indexAfter(index, array.length)),
     ];
 }
 
 /**
  * Creates a callback that returns a shallow copy of the input `array` without an element at a given `index`.
  *
+ * A negative `index` counts back from the end of the array (`-1` is the last element), as in `insert()`.
+ * A non-integer `index` is truncated to an integer, as in `insert()`.
+ * An `index` before the start or past the end of the array returns a copy of the input `array`.
+ *
  * @since v0.2.0
  */
 export function remove<T>(index: number): Unary<T[], T[]> {
     return (array: T[]): T[] => [
         ...array.slice(0, index),
-        ...array.slice(index + 1),
+        ...array.slice(indexAfter(index, array.length)),
     ];
+}
+
+/**
+ * Returns the `Array.prototype.slice()` start of the elements after a given `index`
+ * in an array with a given `length`.
+ *
+ * Truncates the `index` to an integer, as `Array.prototype.slice()` does (`NaN` is `0`).
+ * For the last element (`-1`), `index + 1` is `0`, and `slice(0)` would copy the whole array.
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
+export function indexAfter(index: number, length: number): number {
+    const integer = Math.trunc(index);
+    if (integer === -1) {
+        return length;
+    }
+    if (Number.isNaN(integer)) {
+        return 1;
+    }
+    return integer + 1;
 }

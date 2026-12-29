@@ -68,6 +68,15 @@ describe(binary, () => {
                 .toStrictEqual(binary(3));
         });
 
+        it('converts an integer part of a negative real number into its binary representation', () => {
+            expect(binary(-2.5))
+                .toBe('-10');
+            expect(binary(-1.5))
+                .toBe('-1');
+            expect(binary(-0.5))
+                .toBe('0');
+        });
+
         it('parses a sequence of characters "0", "1", or "-" into an integer', () => {
             expect(binary('10'))
                 .toBe(2);
@@ -113,6 +122,13 @@ describe(octal, () => {
                 .toStrictEqual(octal(3));
         });
 
+        it('converts an integer part of a negative real number into its octal representation', () => {
+            expect(octal(-8.5))
+                .toBe('-10');
+            expect(octal(-0.5))
+                .toBe('0');
+        });
+
         it('parses a sequence of characters from "0" to "7" or "-" into an integer', () => {
             expect(octal('10'))
                 .toBe(8);
@@ -154,6 +170,13 @@ describe(hexadecimal, () => {
                 .toStrictEqual(hexadecimal(2));
             expect(hexadecimal(Math.PI))
                 .toStrictEqual(hexadecimal(3));
+        });
+
+        it('converts an integer part of a negative real number into its hexadecimal representation', () => {
+            expect(hexadecimal(-31.9))
+                .toBe('-1f');
+            expect(hexadecimal(-0.5))
+                .toBe('0');
         });
 
         it('parses a sequence of characters from "0" to "f" or "-" into an integer', () => {

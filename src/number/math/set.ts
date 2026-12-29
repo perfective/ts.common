@@ -5,7 +5,7 @@ import { isNumber } from '../number/number';
  *
  * If the given `values` array is empty or contains only {@link NaN}, returns `null`.
  *
- * Use this function instead of {@link Math.max}, as it returns `Infinity` or `NaN` for edge cases.
+ * Use this function instead of {@link Math.max}, as it returns `-Infinity` or `NaN` for edge cases.
  *
  * @see Math.max
  *

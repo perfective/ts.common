@@ -21,7 +21,6 @@ export type RecursivePartial<T> = {
  * Distributes over a union type `T`, so the `null`, `undefined`, and other primitive members stay as they are.
  * A tuple member (also a tuple with a rest element) stays as it is, so it keeps its length and its element types.
  */
-// eslint-disable-next-line @stylistic/no-extra-parens -- `infer` in an array type requires the parentheses
 type RecursivePartialMember<T> = T extends readonly (infer U)[]
     ? U[] extends T ? RecursivePartialArray<T> : T
     // eslint-disable-next-line @typescript-eslint/no-restricted-types -- object for correct type determination
@@ -30,5 +29,4 @@ type RecursivePartialMember<T> = T extends readonly (infer U)[]
 /**
  * A generic type that applies {@link RecursivePartial} to the elements of a given array type `T`.
  */
-// eslint-disable-next-line @stylistic/no-extra-parens -- `infer` in an array type requires the parentheses
 type RecursivePartialArray<T> = T extends (infer U)[] ? RecursivePartial<U>[] : RecursivePartial<T>;

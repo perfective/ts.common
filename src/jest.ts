@@ -2,8 +2,6 @@
  * @file Defines internal functions for the Jest tests. This file is not distributed with the package.
  */
 
-import { isUndefined } from './value/value';
-
 /**
  * A generic object that can be passed into the Jest `describe.each()` function as a test data.
  *
@@ -28,19 +26,21 @@ export function testCase<T, U>(input: T, output: U): TestCase<T, U>;
  */
 export function testCase<T, U>(name: string, input: T, output: U): TestCase<T, U>;
 
-export function testCase<T, U>(first: string | T, second: T | U, third?: U): TestCase<T, U> {
-    if (isUndefined(third)) {
+export function testCase<T, U>(...parameters: [T, U] | [string, T, U]): TestCase<T, U> {
+    if (parameters.length === 2) {
+        const [input, output] = parameters;
         return {
             // eslint-disable-next-line @typescript-eslint/no-base-to-string -- generic function
-            name: String(first),
-            input: first as T,
-            output: second as U,
+            name: String(input),
+            input,
+            output,
         };
     }
+    const [name, input, output] = parameters;
     return {
-        name: first as string,
-        input: second as T,
-        output: third,
+        name,
+        input,
+        output,
     };
 }
 

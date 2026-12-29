@@ -1,5 +1,4 @@
 import { isNonNegativeInteger } from './integer';
-import { isNumber } from './number';
 
 /**
  * A non-negative integer, according to the ISO 80000-2.
@@ -15,9 +14,6 @@ export type Natural = number;
  *
  * @since v0.5.0
  */
-export function isNatural(value: unknown): boolean {
-    if (isNumber(value)) {
-        return isNonNegativeInteger(value);
-    }
-    return false;
+export function isNatural(value: number): boolean {
+    return isNonNegativeInteger(value);
 }

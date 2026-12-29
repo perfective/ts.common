@@ -350,8 +350,8 @@ so a type guard would narrow a `false` result to `never`.
 +
 * Predicates:
 +
-** `isNatural(value: unknown): boolean`
-— returns `true` if a given value is a number and is a non-negative integer.
+** `isNatural(value: number): boolean`
+— returns `true` if a given number is a non-negative integer.
 It does not narrow the type of the value:
 a `false` result can still be a number (for example, `1.5` or `-1`).
 

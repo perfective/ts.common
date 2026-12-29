@@ -81,6 +81,29 @@ describe(l2norm, () => {
             });
         });
 
+        // 200,000 values are above the argument limit of a call in V8 and JavaScriptCore,
+        // so a spread of the array into one Math.hypot() call throws RangeError.
+        describe('when input is a large array', () => {
+            it('returns the L2 norm of the given values', () => {
+                expect(l2norm(Array.from({ length: 200_000 }, () => 1)))
+                    .toBeCloseTo(Math.sqrt(200_000), 10);
+            });
+
+            it('does not overflow or underflow', () => {
+                expect(l2norm(Array.from({ length: 200_000 }, () => 1e300)) / 1e300)
+                    .toBeCloseTo(Math.sqrt(200_000), 10);
+                expect(l2norm(Array.from({ length: 200_000 }, () => 1e-300)) / 1e-300)
+                    .toBeCloseTo(Math.sqrt(200_000), 10);
+            });
+
+            it('returns Infinity when the array contains Infinity', () => {
+                const values = Array.from({ length: 200_000 }, () => 1);
+                values[150_000] = Number.NEGATIVE_INFINITY;
+
+                expect(l2norm(values)).toBe(Number.POSITIVE_INFINITY);
+            });
+        });
+
         describe('when input contains Infinity', () => {
             it('returns Infinity', () => {
                 expect(l2norm([Number.POSITIVE_INFINITY, 1])).toBe(Number.POSITIVE_INFINITY);

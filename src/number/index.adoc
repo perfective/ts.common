@@ -514,11 +514,11 @@ Thus, a bitmask has at most 32 flags, from `1 << 0` to `1 << 31`.
 
 * The bit-31 flag is negative: `1 << 31` is `-2147483648`.
 Declare it as `1 << 31`.
-The positive `2 ** 31` does not match the signed result,
+The positive `+2 ** 31+` does not match the signed result,
 so `isFlagOn()`, `hasFlagOn()`, and `raisedFlags()` report it as not raised.
 * A value above bit 31 wraps: only its low 32 bits remain.
-`bitmask([2 ** 32])` is `0` (as for each higher power of two),
-but `bitmask([2 ** 32 + 1])` is `1`.
+`+bitmask([2 ** 32])+` is `0` (as for each higher power of two),
+but `+bitmask([2 ** 32 + 1])+` is `1`.
 * A shift count is taken modulo 32: `1 << 32` is `1`, the bit-0 flag.
 
 [source,typescript]

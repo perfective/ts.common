@@ -142,7 +142,19 @@ At the same time, server side cannot just use the plain `unknown` type,
 as any access to properties will be prohibited (with strict compiler settings).
 
 To resolve this issue, the `Input<T>` type is introduced.
-It recursively adds `unknown`, `null`, and `undefined` to the type of every field or value.
+It recursively expands the type of every field or value, and adds `null` and `undefined` to it:
+
+* An array type `U[]` becomes an array of `Input<U>` elements.
+* An object type becomes an object with optional properties,
+and each property type `T[P]` becomes `Input<T[P]> | null`.
+* A `string`, `number`, `boolean`, `null`, or `undefined` type
+becomes the union of all these primitive types (`string | number | boolean | null | undefined`).
+* Any other type (for example, `bigint` or `symbol`) becomes only `null | undefined`.
+
+`Input<T>` does not add `unknown`,
+so a value of type `unknown` is not assignable to `Input<T>` without a type cast
+(for example, with the `input()` function).
+
 That allows to enforce validation of input data,
 while the original type `T` can be declared in strict mode for the client side.
 
@@ -156,9 +168,12 @@ Validation functions and additional input types cover default https://www.json.o
 ** `InputArray<T> = Input<T>[]`
 — an array of unvalidated elements.
 ** `InputObject<T>`
-— an object with optional unvalidated properties.
+— an object with optional unvalidated properties (`Input<T[P]> | null`).
 ** `InputPrimitive<T>`
-— an unvalidated primitive (JSON) value.
+— an unvalidated primitive (JSON) value:
+`T | string | number | boolean | null | undefined`
+when `T` is a `string`, `number`, `boolean`, `null`, or `undefined`.
+Otherwise, `never`.
 +
 * Unit function:
 ** `input<T>(value: unknown): Input<T>`

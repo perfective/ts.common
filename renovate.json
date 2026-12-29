@@ -12,7 +12,8 @@
     "osvVulnerabilityAlerts": true,
     "lockFileMaintenance": {
         "enabled": true,
-        "commitMessageAction": "Refresh the lockfile"
+        "dependencyDashboardApproval": true,
+        "commitMessageAction": "Update package-lock.json dependencies"
     },
     "vulnerabilityAlerts": {
         "labels": ["dependencies", "vulnerability"]

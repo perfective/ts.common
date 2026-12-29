@@ -290,8 +290,10 @@ describe(Success, () => {
                     expect(output).toStrictEqual(failure(exception('The value is {{value}}', {
                         value: '0',
                     }, {
-                        context: 0,
+                        value: 0,
                     })));
+                    expect((output.value as Exception).tokens).toStrictEqual({ value: '0' });
+                    expect((output.value as Exception).context).toStrictEqual({ value: 0 });
                 });
             });
 

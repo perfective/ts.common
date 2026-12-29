@@ -41,8 +41,8 @@ export function binary(value: Integer): string;
  * Returns an {@link Integer} `number` parsed from a given string in binary notation (base 2).
  * If the string cannot be parsed, returns `null`.
  *
- * This function is convenient in the `Maybe` chain, because `decimal` returns `null`
- * while {@link Number.parseFloat} and {@link Number.parseInt} return {@link NaN}.
+ * This function is convenient in the `Maybe` chain, because `binary` returns `null`
+ * while {@link Number.parseInt} returns {@link NaN}.
  *
  * @since v0.1.0
  */
@@ -65,8 +65,8 @@ export function octal(value: Integer): string;
  * Returns an {@link Integer} `number` parsed from a given string in octal notation (base 8).
  * If the string cannot be parsed, returns `null`.
  *
- * This function is convenient in the `Maybe` chain, because `decimal` returns `null`
- * while {@link Number.parseFloat} and {@link Number.parseInt} return {@link NaN}.
+ * This function is convenient in the `Maybe` chain, because `octal` returns `null`
+ * while {@link Number.parseInt} returns {@link NaN}.
  *
  * @since v0.1.0
  */
@@ -89,8 +89,8 @@ export function hexadecimal(value: Integer): string;
  * Returns an {@link Integer} `number` parsed from a given string in hexadecimal notation (base 16).
  * If the string cannot be parsed, returns `null`.
  *
- * This function is convenient in the `Maybe` chain, because `decimal` returns `null`
- * while {@link Number.parseFloat} and {@link Number.parseInt} return {@link NaN}.
+ * This function is convenient in the `Maybe` chain, because `hexadecimal` returns `null`
+ * while {@link Number.parseInt} returns {@link NaN}.
  *
  * @since v0.1.0
  */

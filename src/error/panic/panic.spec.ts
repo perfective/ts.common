@@ -4,9 +4,21 @@ import { error } from '../error/error';
 import { rangeError } from '../error/range-error';
 import { referenceError } from '../error/reference-error';
 import { typeError } from '../error/type-error';
-import { causedBy, exception } from '../exception/exception';
+import { causedBy, Exception, exception } from '../exception/exception';
 
 import { panic, rethrows, throws } from './panic';
+
+/**
+ * Returns the error that a given `callback` throws.
+ */
+function thrown(callback: () => never): unknown {
+    try {
+        return callback();
+    }
+    catch (error: unknown) {
+        return error;
+    }
+}
 
 describe(throws, () => {
     describe('throws(String)', () => {
@@ -71,10 +83,20 @@ describe(panic, () => {
         });
 
         describe('when `cause` is null', () => {
-            it('throws an Exception with a message and the previous unknown error', () => {
-                expect(() => input(null)).toThrow(causedBy(exception('Unknown error {{error}}', {
-                    error: 'null',
-                }), 'Failure', {}, {}));
+            const output = thrown(() => input(null)) as Exception;
+
+            it('throws an Exception with a message', () => {
+                expect(output).toBeInstanceOf(Exception);
+                expect(output.message).toBe('Failure');
+            });
+
+            it('sets the caught `null` as the previous error', () => {
+                const previous = output.previous as Exception;
+
+                expect(previous).toBeInstanceOf(Exception);
+                expect(previous.message).toBe('Caught `null`');
+                expect(previous.tokens).toStrictEqual({ error: 'null' });
+                expect(previous.context).toStrictEqual({ error: null });
             });
         });
     });

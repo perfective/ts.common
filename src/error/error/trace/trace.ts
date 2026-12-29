@@ -85,7 +85,7 @@ function traceFrame(line: string): string {
         .replace(aliasPattern, '');
 }
 
-const promiseTracePattern: RegExp = /^new (\w+) \(([\w<>]+)\)$/u;
+const promiseTracePattern: RegExp = /^new (Promise) \((<anonymous>)\)$/u;
 
 function promiseTrace(line: string): Trace | null {
     const matches: RegExpExecArray | null = promiseTracePattern.exec(line);

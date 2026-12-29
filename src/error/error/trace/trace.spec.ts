@@ -235,6 +235,24 @@ describe(trace, () => {
                     line: 1,
                 });
         });
+
+        it('parses out class and filename from a location without a line', () => {
+            expect(trace('new Foo (<anonymous>)'))
+                .toStrictEqual({
+                    class: 'Foo',
+                    filename: '<anonymous>',
+                });
+            expect(trace('new Foo (native)'))
+                .toStrictEqual({
+                    class: 'Foo',
+                    filename: 'native',
+                });
+            expect(trace('new $Foo (<anonymous>)'))
+                .toStrictEqual({
+                    class: '$Foo',
+                    filename: '<anonymous>',
+                });
+        });
     });
 
     describe('when given an error trace with an alias', () => {

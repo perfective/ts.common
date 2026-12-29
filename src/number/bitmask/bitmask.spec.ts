@@ -69,9 +69,11 @@ describe(raisedFlags, () => {
             .toStrictEqual(['Dotted', 'Double', 'Inset']);
     });
 
-    it('returns flags with keys that start with a number', () => {
-        expect(raisedFlags(Factor, 0b11))
-            .toStrictEqual(['A', '2FA']);
+    describe('when the flag keys start with a number', () => {
+        it('returns the raised flags', () => {
+            expect(raisedFlags(Factor, 0b11))
+                .toStrictEqual(['A', '2FA']);
+        });
     });
 });
 

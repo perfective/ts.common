@@ -293,18 +293,19 @@ Use this function instead of `Math.min`, as it returns `Infinity` or `NaN` for e
 These predicates return `boolean`, not a type guard:
 the integer types are aliases of `number`,
 so a type guard would narrow a `false` result to `never`.
+Each predicate accepts `undefined` and returns `false` for it.
 +
-** `isInteger(value: number): boolean`
+** `isInteger(value: number | undefined): boolean`
 — returns `true` if a given number is an integer.
-** `isSafeInteger(value: number): boolean`
+** `isSafeInteger(value: number | undefined): boolean`
 — returns `true` if a given number is from `-(2^53 - 1)` to `2^53 - 1`, inclusive.
-** `isNonNegativeInteger(value: number): boolean`
+** `isNonNegativeInteger(value: number | undefined): boolean`
 — returns `true` if a given number is an integer and is greater than or equal to 0.
-** `isPositiveInteger(value: number): boolean`
+** `isPositiveInteger(value: number | undefined): boolean`
 — returns `true` if a given number is an integer and is greater than 0.
-** `isNonPositiveInteger(value: number): boolean`
+** `isNonPositiveInteger(value: number | undefined): boolean`
 — returns `true` if a given number is an integer and is less than or equal to 0.
-** `isNegativeInteger(value: number): boolean`
+** `isNegativeInteger(value: number | undefined): boolean`
 — returns `true` if a given number is an integer and is less than 0.
 
 

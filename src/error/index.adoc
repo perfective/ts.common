@@ -304,7 +304,13 @@ Otherwise, creates a similar stack line from the `Error.message` and the `at <un
 — one line of a stack trace,
 with the optional `class`, `method`, `filename`, `line`, and `column` properties.
 ** `trace(line: string): Trace`
-— creates a `Trace` by parsing a given `line` with a function, object, file, or promise tracer.
+— creates a `Trace` by parsing a given `line` with a promise, constructor, object, function, or file tracer.
+It ignores an `async` prefix and an `[as alias]` suffix.
+The `column` (and the `line`) are present only when the location has them.
+A location without a line (for example, `<anonymous>`) is returned as the `filename`,
+and an `index N` location (for example, in `async Promise.all (index 0)`) is omitted.
+A `new Name (location)` line is returned with `Name` as the `class`,
+except `new Promise (<anonymous>)`, which is returned with `<anonymous>` as the `method`.
 If the `line` cannot be parsed, returns the same `line` as the `Trace.method`.
 ** `stackTrace(error: Error): Trace[]`
 — parses the stack trace of a given `Error` into a list of `Trace` lines.

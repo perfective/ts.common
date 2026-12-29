@@ -16,6 +16,7 @@ export {
     TypeOf,
     typeOf,
 } from './value/type-of/type-of';
+export { IsUnion } from './value/union/union';
 export {
     Absent,
     Defined,

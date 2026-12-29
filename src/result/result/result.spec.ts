@@ -18,6 +18,7 @@ import {
     Result,
     result,
     resultFrom,
+    ResultOf,
     resultOf,
     Success,
     success,
@@ -31,6 +32,44 @@ import {
     strictNumberOutput,
     successErrorMessage,
 } from './result.mock';
+
+/**
+ * Returns a given `value` with the declared type `T`, so TSC does not narrow it down.
+ */
+function unionOf<T>(value: T): T {
+    return value;
+}
+
+describe('ResultOf', () => {
+    it('resolves to a Result of the non-error types for a union with an Error type', () => {
+        const output: ResultOf<number | Error> = failure<number>(error('Failure'));
+
+        expect(output).toStrictEqual(failure(error('Failure')));
+    });
+
+    it('cannot be a Success of a union with an Error type', () => {
+        const input: ResultOf<number | Error> = success(0);
+        // @ts-expect-error -- TS2322:
+        //  Type 'Result<number>' is not assignable to type 'Success<number | Error>'.
+        const output: Success<number | Error> = input;
+
+        expect(output).toStrictEqual(success(0));
+    });
+
+    it('resolves to a Success for a union without an Error type', () => {
+        const input: ResultOf<string | number> = success<string | number>(0);
+        const output: Success<string | number> = input;
+
+        expect(output).toStrictEqual(success(0));
+    });
+
+    it('resolves to a Success for a non-union type', () => {
+        const input: ResultOf<boolean> = success<boolean>(true);
+        const output: Success<boolean> = input;
+
+        expect(output).toStrictEqual(success(true));
+    });
+});
 
 describe(result, () => {
     describe('when a given value is either an Error or not an Error', () => {
@@ -49,6 +88,29 @@ describe(result, () => {
 
             expect(output).toStrictEqual(failure(error('Failure')));
         });
+
+        it('infers a Result of the non-error types without a type argument', () => {
+            const value = unionOf<number | Error>(error('Failure'));
+            const output: Result<number> = result(value);
+
+            expect(output).toStrictEqual(failure(error('Failure')));
+        });
+
+        it('cannot be assigned to type Success without a type argument', () => {
+            const value = unionOf<number | Error>(0);
+            // @ts-expect-error -- TS2322:
+            //  Type 'Result<number>' is not assignable to type 'Success<number | Error>'.
+            const output: Success<number | Error> = result(value);
+
+            expect(output).toStrictEqual(success(0));
+        });
+
+        it('infers a Result of the non-error types for a union with an Error subtype', () => {
+            const value = unionOf<TypeError | boolean>(true);
+            const output: Result<boolean> = result(value);
+
+            expect(output).toStrictEqual(success(true));
+        });
     });
 
     describe('when a given value is not an Error', () => {
@@ -57,11 +119,37 @@ describe(result, () => {
 
             expect(output).toStrictEqual(success('Success'));
         });
+
+        it('returns an instance of type Success for a union without an Error', () => {
+            const value = unionOf<string | number>(0);
+            const output: Success<string | number> = result(value);
+
+            expect(output).toStrictEqual(success(0));
+        });
+
+        it('returns an instance of type Success for a boolean', () => {
+            const value = unionOf<boolean>(true);
+            const output: Success<boolean> = result(value);
+
+            expect(output).toStrictEqual(success(true));
+        });
     });
 
     describe('when a given value is an Error', () => {
         it('returns an instance of type Failure', () => {
             const output: Failure<unknown> = result(error('Failure'));
+
+            expect(output).toStrictEqual(failure(error('Failure')));
+        });
+
+        it('returns an instance of type Failure for an Error subtype', () => {
+            const output: Failure<unknown> = result(typeError('Failure'));
+
+            expect(output).toStrictEqual(failure(typeError('Failure')));
+        });
+
+        it('returns an instance of type Failure with a given type argument', () => {
+            const output: Failure<string> = result<string>(error('Failure'));
 
             expect(output).toStrictEqual(failure(error('Failure')));
         });

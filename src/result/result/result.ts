@@ -7,6 +7,7 @@ import { caughtError, exception, valueOutput } from '../../error/exception/excep
 import { Nullary, Value, valueOf } from '../../function/function/nullary';
 import { Unary, UnaryVoid } from '../../function/function/unary';
 import { TypeGuard } from '../../value/type-guard/type-guard';
+import { IsUnion } from '../../value/union/union';
 import { defined, isDefined } from '../../value/value';
 
 import { BiFoldResult, BiMapResult, BiVoidResult } from './arguments';
@@ -650,6 +651,21 @@ export class Failure<T> extends Result<T> {
 }
 
 /**
+ * Resolves to a {@linkcode Result} of the non-error types,
+ * if a given type `T` is a union that has an {@linkcode Error} type.
+ * Otherwise, resolves to a {@linkcode Success} of `T`.
+ *
+ * It is the return type of the {@linkcode result} function for a non-error value.
+ *
+ * @since v0.12.0
+ */
+export type ResultOf<T> = IsUnion<T> extends true
+    ? Extract<T, Error> extends never
+        ? Success<T>
+        : Result<Exclude<T, Error>>
+    : Success<T>;
+
+/**
  * Creates a {@linkcode Failure} from a given error value.
  *
  * Use the `success` function if you need to return an {@linkcode Error} as a {@linkcode Success}.
@@ -663,9 +679,12 @@ export function result<T>(value: Error): Failure<T>;
 /**
  * Creates a {@linkcode Success} from a given non-error value.
  *
+ * If the type of a given `value` is a union with an {@linkcode Error} type (for example, `number | Error`),
+ * returns a {@linkcode Result} of the non-error types.
+ *
  * @since v0.9.0
  */
-export function result<T>(value: T): Success<T>;
+export function result<T>(value: T): ResultOf<T>;
 
 /**
  * Creates a {@linkcode Failure} if the `value` is an {@linkcode Error}
@@ -673,7 +692,7 @@ export function result<T>(value: T): Success<T>;
  *
  * @since v0.9.0
  */
-export function result<T>(value: T | Error): Result<T>;
+export function result<T>(value: T | Error): Result<Exclude<T, Error>>;
 
 /**
  * Creates a {@linkcode Failure} if the `value` is an {@linkcode Error}

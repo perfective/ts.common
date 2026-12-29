@@ -34,6 +34,7 @@ export {
     Result,
     result,
     resultFrom,
+    ResultOf,
     resultOf,
     Success,
     success,

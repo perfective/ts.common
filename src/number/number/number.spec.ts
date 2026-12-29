@@ -1,19 +1,37 @@
 import { describe, expect, it } from '@jest/globals';
 
 import {
+    assertIsNegativeNumber,
     assertIsNonNegativeNumber,
+    assertIsNonPositiveNumber,
     assertIsNotNaN,
+    assertIsPositiveNumber,
+    isNegativeNumber,
     isNonNegativeNumber,
+    isNonPositiveNumber,
     isNotNumber,
     isNumber,
+    isPositiveNumber,
     negative,
     sign,
 } from './number';
 
-// Uses a number in the false branch of the predicate.
-// A type guard on the `NonNegativeNumber` alias narrows that branch to `never`, and `toFixed()` does not compile.
+// Each function uses a number in the false branch of the predicate.
+// A type guard on a number alias narrows that branch to `never`, and `toFixed()` does not compile.
 function notNonNegativeNumber(value: number): string {
     return isNonNegativeNumber(value) ? 'non-negative' : value.toFixed(1);
+}
+
+function notPositiveNumber(value: number): string {
+    return isPositiveNumber(value) ? 'positive' : value.toFixed(1);
+}
+
+function notNegativeNumber(value: number): string {
+    return isNegativeNumber(value) ? 'negative' : value.toFixed(1);
+}
+
+function notNonPositiveNumber(value: number): string {
+    return isNonPositiveNumber(value) ? 'non-positive' : value.toFixed(1);
 }
 
 describe(isNumber, () => {
@@ -302,6 +320,250 @@ describe(assertIsNonNegativeNumber, () => {
             it('throws an exception', () => {
                 expect(() => assertIsNonNegativeNumber('argument', Number.NaN))
                     .toThrow('`argument` must be `>= 0`, but was `NaN`');
+            });
+        });
+    });
+});
+
+describe(isPositiveNumber, () => {
+    describe('when value is greater than 0', () => {
+        it('returns true', () => {
+            expect(isPositiveNumber(Math.PI)).toBe(true);
+            expect(isPositiveNumber(Number.POSITIVE_INFINITY)).toBe(true);
+        });
+    });
+
+    describe('when value is equal to 0', () => {
+        it('returns false', () => {
+            expect(isPositiveNumber(0)).toBe(false);
+            expect(isPositiveNumber(-0)).toBe(false);
+        });
+    });
+
+    describe('when value is less than 0', () => {
+        it('returns false', () => {
+            expect(isPositiveNumber(-Math.PI)).toBe(false);
+        });
+
+        it('keeps the number type in the false branch', () => {
+            expect(notPositiveNumber(-1.5)).toBe('-1.5');
+        });
+    });
+
+    describe('when value is NaN', () => {
+        it('returns false', () => {
+            expect(isPositiveNumber(Number.NaN)).toBe(false);
+        });
+    });
+});
+
+describe(assertIsPositiveNumber, () => {
+    describe('assertIsPositiveNumber(value)', () => {
+        describe('when value is greater than 0', () => {
+            it('does not throw an exception', () => {
+                expect(() => assertIsPositiveNumber(Math.PI)).not.toThrow();
+            });
+        });
+
+        describe('when value is less than or equal to 0', () => {
+            it('throws an exception', () => {
+                expect(() => assertIsPositiveNumber(0))
+                    .toThrow('`value` must be `> 0`, but was `0`');
+                expect(() => assertIsPositiveNumber(-1))
+                    .toThrow('`value` must be `> 0`, but was `-1`');
+            });
+        });
+
+        describe('when value is NaN', () => {
+            it('throws an exception', () => {
+                expect(() => assertIsPositiveNumber(Number.NaN))
+                    .toThrow('`value` must be `> 0`, but was `NaN`');
+            });
+        });
+    });
+
+    describe('assertIsPositiveNumber(argument, value)', () => {
+        describe('when value is greater than 0', () => {
+            it('does not throw an exception', () => {
+                expect(() => assertIsPositiveNumber('argument', Math.PI)).not.toThrow();
+            });
+        });
+
+        describe('when value is less than or equal to 0', () => {
+            it('throws an exception', () => {
+                expect(() => assertIsPositiveNumber('argument', 0))
+                    .toThrow('`argument` must be `> 0`, but was `0`');
+                expect(() => assertIsPositiveNumber('argument', -Math.PI))
+                    .toThrow('`argument` must be `> 0`, but was `-3.141592653589793`');
+            });
+        });
+
+        describe('when value is NaN', () => {
+            it('throws an exception', () => {
+                expect(() => assertIsPositiveNumber('argument', Number.NaN))
+                    .toThrow('`argument` must be `> 0`, but was `NaN`');
+            });
+        });
+    });
+});
+
+describe(isNonPositiveNumber, () => {
+    describe('when value is less than 0', () => {
+        it('returns true', () => {
+            expect(isNonPositiveNumber(-Math.PI)).toBe(true);
+            expect(isNonPositiveNumber(Number.NEGATIVE_INFINITY)).toBe(true);
+        });
+    });
+
+    describe('when value is equal to 0', () => {
+        it('returns true', () => {
+            expect(isNonPositiveNumber(0)).toBe(true);
+            expect(isNonPositiveNumber(-0)).toBe(true);
+        });
+    });
+
+    describe('when value is greater than 0', () => {
+        it('returns false', () => {
+            expect(isNonPositiveNumber(Math.PI)).toBe(false);
+        });
+
+        it('keeps the number type in the false branch', () => {
+            expect(notNonPositiveNumber(1.5)).toBe('1.5');
+        });
+    });
+
+    describe('when value is NaN', () => {
+        it('returns false', () => {
+            expect(isNonPositiveNumber(Number.NaN)).toBe(false);
+        });
+    });
+});
+
+describe(assertIsNonPositiveNumber, () => {
+    describe('assertIsNonPositiveNumber(value)', () => {
+        describe('when value is less than or equal to 0', () => {
+            it('does not throw an exception', () => {
+                expect(() => assertIsNonPositiveNumber(0)).not.toThrow();
+                expect(() => assertIsNonPositiveNumber(-Math.PI)).not.toThrow();
+            });
+        });
+
+        describe('when value is greater than 0', () => {
+            it('throws an exception', () => {
+                expect(() => assertIsNonPositiveNumber(1))
+                    .toThrow('`value` must be `<= 0`, but was `1`');
+            });
+        });
+
+        describe('when value is NaN', () => {
+            it('throws an exception', () => {
+                expect(() => assertIsNonPositiveNumber(Number.NaN))
+                    .toThrow('`value` must be `<= 0`, but was `NaN`');
+            });
+        });
+    });
+
+    describe('assertIsNonPositiveNumber(argument, value)', () => {
+        describe('when value is less than or equal to 0', () => {
+            it('does not throw an exception', () => {
+                expect(() => assertIsNonPositiveNumber('argument', 0)).not.toThrow();
+                expect(() => assertIsNonPositiveNumber('argument', -Math.PI)).not.toThrow();
+            });
+        });
+
+        describe('when value is greater than 0', () => {
+            it('throws an exception', () => {
+                expect(() => assertIsNonPositiveNumber('argument', Math.PI))
+                    .toThrow('`argument` must be `<= 0`, but was `3.141592653589793`');
+            });
+        });
+
+        describe('when value is NaN', () => {
+            it('throws an exception', () => {
+                expect(() => assertIsNonPositiveNumber('argument', Number.NaN))
+                    .toThrow('`argument` must be `<= 0`, but was `NaN`');
+            });
+        });
+    });
+});
+
+describe(isNegativeNumber, () => {
+    describe('when value is less than 0', () => {
+        it('returns true', () => {
+            expect(isNegativeNumber(-Math.PI)).toBe(true);
+            expect(isNegativeNumber(Number.NEGATIVE_INFINITY)).toBe(true);
+        });
+    });
+
+    describe('when value is equal to 0', () => {
+        it('returns false', () => {
+            expect(isNegativeNumber(0)).toBe(false);
+            expect(isNegativeNumber(-0)).toBe(false);
+        });
+    });
+
+    describe('when value is greater than 0', () => {
+        it('returns false', () => {
+            expect(isNegativeNumber(Math.PI)).toBe(false);
+        });
+
+        it('keeps the number type in the false branch', () => {
+            expect(notNegativeNumber(1.5)).toBe('1.5');
+        });
+    });
+
+    describe('when value is NaN', () => {
+        it('returns false', () => {
+            expect(isNegativeNumber(Number.NaN)).toBe(false);
+        });
+    });
+});
+
+describe(assertIsNegativeNumber, () => {
+    describe('assertIsNegativeNumber(value)', () => {
+        describe('when value is less than 0', () => {
+            it('does not throw an exception', () => {
+                expect(() => assertIsNegativeNumber(-Math.PI)).not.toThrow();
+            });
+        });
+
+        describe('when value is greater than or equal to 0', () => {
+            it('throws an exception', () => {
+                expect(() => assertIsNegativeNumber(0))
+                    .toThrow('`value` must be `< 0`, but was `0`');
+                expect(() => assertIsNegativeNumber(1))
+                    .toThrow('`value` must be `< 0`, but was `1`');
+            });
+        });
+
+        describe('when value is NaN', () => {
+            it('throws an exception', () => {
+                expect(() => assertIsNegativeNumber(Number.NaN))
+                    .toThrow('`value` must be `< 0`, but was `NaN`');
+            });
+        });
+    });
+
+    describe('assertIsNegativeNumber(argument, value)', () => {
+        describe('when value is less than 0', () => {
+            it('does not throw an exception', () => {
+                expect(() => assertIsNegativeNumber('argument', -Math.PI)).not.toThrow();
+            });
+        });
+
+        describe('when value is greater than or equal to 0', () => {
+            it('throws an exception', () => {
+                expect(() => assertIsNegativeNumber('argument', 0))
+                    .toThrow('`argument` must be `< 0`, but was `0`');
+                expect(() => assertIsNegativeNumber('argument', Math.PI))
+                    .toThrow('`argument` must be `< 0`, but was `3.141592653589793`');
+            });
+        });
+
+        describe('when value is NaN', () => {
+            it('throws an exception', () => {
+                expect(() => assertIsNegativeNumber('argument', Number.NaN))
+                    .toThrow('`argument` must be `< 0`, but was `NaN`');
             });
         });
     });

@@ -118,11 +118,17 @@ export {
     Natural,
 } from './number/natural';
 export {
+    assertIsNegativeNumber,
     assertIsNonNegativeNumber,
+    assertIsNonPositiveNumber,
     assertIsNotNaN,
+    assertIsPositiveNumber,
+    isNegativeNumber,
     isNonNegativeNumber,
+    isNonPositiveNumber,
     isNotNumber,
     isNumber,
+    isPositiveNumber,
     negative,
     NegativeNumber,
     NonNegativeNumber,

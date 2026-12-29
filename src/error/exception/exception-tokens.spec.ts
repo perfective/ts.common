@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-deprecated -- tests the deprecated function until its removal */
 import { describe, expect, it } from '@jest/globals';
 
 import { exceptionToken } from './exception-tokens';
@@ -69,3 +70,4 @@ describe(exceptionToken, () => {
         });
     });
 });
+/* eslint-enable @typescript-eslint/no-deprecated */

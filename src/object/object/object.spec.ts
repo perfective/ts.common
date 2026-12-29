@@ -49,6 +49,14 @@ describe(copy, () => {
         expect(output.array).toBe(input.array);
     });
 
+    it('creates a shallow copy of a plain object with an own `constructor` property', () => {
+        const input: Record<string, unknown> = JSON.parse('{"constructor":"x"}') as Record<string, unknown>;
+        const output: Record<string, unknown> = copy(input);
+
+        expect(output).not.toBe(input);
+        expect(output).toStrictEqual(input);
+    });
+
     it('returns a copy of a string', () => {
         let input: string = '3.14';
         const output: string = copy(input);
@@ -181,6 +189,16 @@ describe(clone, () => {
         input.array.pop();
 
         expect(output.array).not.toStrictEqual(input.array);
+    });
+
+    it('creates a deep copy of a plain object with an own `constructor` property', () => {
+        const input: Record<string, unknown> = JSON.parse('{"constructor":{"name":"x"}}') as Record<string, unknown>;
+        const output: Record<string, unknown> = clone(input);
+
+        expect(output).not.toBe(input);
+        expect(Object.keys(output)).toStrictEqual(['constructor']);
+        expect(output.constructor).toStrictEqual({ name: 'x' });
+        expect(output.constructor).not.toBe(input.constructor);
     });
 });
 

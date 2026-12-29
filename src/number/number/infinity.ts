@@ -27,7 +27,7 @@ export type Infinity = PositiveInfinity | NegativeInfinity;
  *
  * @since v0.11.0
  */
-export function isInfinity(value: number): value is Infinity {
+export function isInfinity(value: number): boolean {
     return [Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY].includes(value);
 }
 
@@ -41,7 +41,7 @@ export type FiniteNumber = number;
  *
  * @since v0.11.0
  */
-export function isFinite(value: number): value is FiniteNumber {
+export function isFinite(value: number): boolean {
     return Number.isFinite(value);
 }
 

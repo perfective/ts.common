@@ -77,12 +77,10 @@ export function successErrorMessage(error: Error): Success<string> {
     return success(error.message);
 }
 
-// eslint-disable-next-line unicorn/prefer-native-coercion-functions -- a strict number-to-string function for testing.
 export function strictNumberOutput(input: number): string {
     return String(input);
 }
 
-// eslint-disable-next-line unicorn/prefer-native-coercion-functions -- a custom function signature for testing.
 export function safeNumberOutput(input: number | Error): string {
     return String(input);
 }

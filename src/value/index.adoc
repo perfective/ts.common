@@ -71,6 +71,12 @@ while TS compiler keeps checks `typeof value === 'undefined'` and `value === und
 * `type TypeGuard<T, V extends T> = (value: T) => value is V`
 — a function type to check if the value is of a certain type.
 +
+* `type IsUnion<T, C = T> = T extends C ? [C] extends [T] ? false : true : never`
+— resolves to `true` if a given type `T` is a union type, otherwise resolves to `false`.
++
+The `boolean` type is a union of `true` and `false`, so `IsUnion<boolean>` is `true`.
+`IsUnion<never>` is `never`.
++
 * `type Instance<T, U extends any[] = any[]> = abstract new(...args: U) => T`
 — definition for class type reference:
 ** `isInstanceOf<T, U extends any[] = any[]>(type: Instance<T, U>): (value: unknown) => value is T`

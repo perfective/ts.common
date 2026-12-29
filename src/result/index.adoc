@@ -93,6 +93,12 @@ then a `Promise` is rejected.
 +
 * `BiVoidResult<T> = [UnaryVoid<T>, UnaryVoid<Error>]`
 — a pair of procedures for the `Result.through()` method argument.
++
+* `ResultOf<T>`
+— resolves to `Result<Exclude<T, Error>>`,
+if a given type `T` is a union with an `Error` type (for example, `number | Error`).
+Otherwise, resolves to `Success<T>`.
+It is the return type of the `result()` function for a non-error value.
 
 
 === Functions
@@ -128,7 +134,7 @@ Pass `rejection` into `Promise.catch()` or `Promise.then()` as an `onRejected` c
 to wrap a `reason` into a `Failure`.
 +
 * `result<T>(value: Error): Failure<T>`
-* `result<T>(value: T): Success<T>`
+* `result<T>(value: T): ResultOf<T>`
 * `result<T>(value: T | Error): Result<Exclude<T, Error>>`
 — creates a `Failure` if a given value is an `Error`,
 otherwise creates a `Success`.

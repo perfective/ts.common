@@ -7,6 +7,7 @@ import { caughtError, exception } from '../../error/exception/exception';
 import { Nullary, Value, valueOf } from '../../function/function/nullary';
 import { Unary, UnaryVoid } from '../../function/function/unary';
 import { TypeGuard } from '../../value/type-guard/type-guard';
+import { IsUnion } from '../../value/union/union';
 import { defined, isDefined } from '../../value/value';
 
 import { BiFoldResult, BiMapResult, BiVoidResult } from './arguments';
@@ -652,17 +653,15 @@ export class Failure<T> extends Result<T> {
 }
 
 /**
- * Resolves to `true` if a given type `T` is a union type.
- * Otherwise, resolves to `false`.
- */
-type IsUnion<T, C = T> = T extends C ? [C] extends [T] ? false : true : never;
-
-/**
  * Resolves to a {@linkcode Result} of the non-error types,
  * if a given type `T` is a union that has an {@linkcode Error} type.
  * Otherwise, resolves to a {@linkcode Success} of `T`.
+ *
+ * It is the return type of the {@linkcode result} function for a non-error value.
+ *
+ * @since v0.12.0
  */
-type ResultOf<T> = IsUnion<T> extends true
+export type ResultOf<T> = IsUnion<T> extends true
     ? Extract<T, Error> extends never
         ? Success<T>
         : Result<Exclude<T, Error>>

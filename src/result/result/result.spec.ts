@@ -18,6 +18,7 @@ import {
     Result,
     result,
     resultFrom,
+    ResultOf,
     resultOf,
     Success,
     success,
@@ -38,6 +39,37 @@ import {
 function unionOf<T>(value: T): T {
     return value;
 }
+
+describe('ResultOf', () => {
+    it('resolves to a Result of the non-error types for a union with an Error type', () => {
+        const output: ResultOf<number | Error> = failure<number>(error('Failure'));
+
+        expect(output).toStrictEqual(failure(error('Failure')));
+    });
+
+    it('cannot be a Success of a union with an Error type', () => {
+        const input: ResultOf<number | Error> = success(0);
+        // @ts-expect-error -- TS2322:
+        //  Type 'Result<number>' is not assignable to type 'Success<number | Error>'.
+        const output: Success<number | Error> = input;
+
+        expect(output).toStrictEqual(success(0));
+    });
+
+    it('resolves to a Success for a union without an Error type', () => {
+        const input: ResultOf<string | number> = success<string | number>(0);
+        const output: Success<string | number> = input;
+
+        expect(output).toStrictEqual(success(0));
+    });
+
+    it('resolves to a Success for a non-union type', () => {
+        const input: ResultOf<boolean> = success<boolean>(true);
+        const output: Success<boolean> = input;
+
+        expect(output).toStrictEqual(success(true));
+    });
+});
 
 describe(result, () => {
     describe('when a given value is either an Error or not an Error', () => {

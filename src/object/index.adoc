@@ -26,6 +26,10 @@ The `@perfective/common/object` package provides functions to work with the stan
 A key with a union type narrows only to one of the keys of the union, not to all of them.
 ** `RecursivePartial<T>`
 — a generic type that recursively marks all properties of a given type `T` as optional.
+Recurses through the object members of a union property type (for example, an optional or a nullable property),
+and keeps the `null` and `undefined` members.
+A tuple member of a union (also a tuple with a rest element) stays as it is,
+so it keeps its length and its element types.
 ** `Entry<K = string, V = unknown>`
 — a key-value pair (array).
 +

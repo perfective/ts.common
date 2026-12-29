@@ -94,6 +94,7 @@ Throws `Exception` if the given value is `NaN`.
 `l2norm(values: number[]): number`
 +
 — returns the L2 norm (Euclidean norm) of a list of numbers.
+Returns `0` for an empty list.
 Throws `Exception` if any of the given values is `NaN`.
 +
 ** `power(base: number, exponent: number): number`

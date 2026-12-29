@@ -1,6 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { cubeRoot, l2norm, power, powerOf, squareRoot } from './algebraic';
+// eslint-disable-next-line unicorn/name-replacements -- "VarArgs" is the established term for variadic arguments
+import { cubeRoot, l2norm, l2normVarArgs, power, powerOf, squareRoot } from './algebraic';
 
 describe(cubeRoot, () => {
     describe('when input is a positive number', () => {
@@ -55,6 +56,15 @@ describe(l2norm, () => {
             });
         });
 
+        describe('when input is empty', () => {
+            it('returns 0', () => {
+                const values: number[] = [];
+
+                expect(l2norm()).toBe(0);
+                expect(l2norm(...values)).toBe(0);
+            });
+        });
+
         describe('when input contains Infinity', () => {
             it('returns Infinity', () => {
                 expect(l2norm(Number.POSITIVE_INFINITY, 1)).toBe(Number.POSITIVE_INFINITY);
@@ -78,6 +88,12 @@ describe(l2norm, () => {
                 expect(l2norm([3, 4])).toBe(5);
                 expect(l2norm([1, 2, 2])).toBe(3);
                 expect(l2norm([0, 0, 0])).toBe(0);
+            });
+        });
+
+        describe('when input is empty', () => {
+            it('returns 0', () => {
+                expect(l2norm([])).toBe(0);
             });
         });
 
@@ -118,6 +134,23 @@ describe(l2norm, () => {
                 expect(() => l2norm([1, Number.NaN]))
                     .toThrow('`values` must be `number[]`, but contains `NaN`');
             });
+        });
+    });
+});
+
+describe(l2normVarArgs, () => {
+    describe('when the first argument is defined', () => {
+        it('returns the list of the first argument and the rest of the arguments', () => {
+            expect(l2normVarArgs(3, [])).toStrictEqual([3]);
+            expect(l2normVarArgs(3, [4])).toStrictEqual([3, 4]);
+            expect(l2normVarArgs(1, [2, 2])).toStrictEqual([1, 2, 2]);
+            expect(l2normVarArgs(0, [0])).toStrictEqual([0, 0]);
+        });
+    });
+
+    describe('when the first argument is undefined', () => {
+        it('returns an empty list', () => {
+            expect(l2normVarArgs(undefined, [])).toStrictEqual([]);
         });
     });
 });

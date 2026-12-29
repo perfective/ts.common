@@ -35,32 +35,6 @@ function notNegativeInteger(value: number): string {
     return isNegativeInteger(value) ? 'negative integer' : value.toFixed(1);
 }
 
-// These functions use an optional number in the false branch of a predicate.
-// A failed check must not narrow a number to `undefined`, so `toFixed()` must compile.
-function optionalInteger(value: number | undefined): string {
-    return isInteger(value) ? 'integer' : String(value?.toFixed(1));
-}
-
-function optionalSafeInteger(value: number | undefined): string {
-    return isSafeInteger(value) ? 'safe integer' : String(value?.toFixed(1));
-}
-
-function optionalNonNegativeInteger(value: number | undefined): string {
-    return isNonNegativeInteger(value) ? 'non-negative integer' : String(value?.toFixed(1));
-}
-
-function optionalPositiveInteger(value: number | undefined): string {
-    return isPositiveInteger(value) ? 'positive integer' : String(value?.toFixed(1));
-}
-
-function optionalNonPositiveInteger(value: number | undefined): string {
-    return isNonPositiveInteger(value) ? 'non-positive integer' : String(value?.toFixed(1));
-}
-
-function optionalNegativeInteger(value: number | undefined): string {
-    return isNegativeInteger(value) ? 'negative integer' : String(value?.toFixed(1));
-}
-
 describe(isInteger, () => {
     describe('when the value is an integer', () => {
         it('returns true', () => {
@@ -106,17 +80,6 @@ describe(isInteger, () => {
         it('returns false', () => {
             expect(isInteger(Number.NEGATIVE_INFINITY)).toBe(false);
             expect(isInteger(Number.POSITIVE_INFINITY)).toBe(false);
-        });
-    });
-
-    describe('when the value is undefined', () => {
-        it('returns false', () => {
-            expect(isInteger(undefined)).toBe(false);
-        });
-
-        it('keeps the optional number type in the false branch', () => {
-            expect(optionalInteger(undefined)).toBe('undefined');
-            expect(optionalInteger(1.5)).toBe('1.5');
         });
     });
 });
@@ -175,17 +138,6 @@ describe(isSafeInteger, () => {
             expect(isSafeInteger(Number.POSITIVE_INFINITY)).toBe(false);
         });
     });
-
-    describe('when value is undefined', () => {
-        it('returns false', () => {
-            expect(isSafeInteger(undefined)).toBe(false);
-        });
-
-        it('keeps the optional number type in the false branch', () => {
-            expect(optionalSafeInteger(undefined)).toBe('undefined');
-            expect(optionalSafeInteger(3.1)).toBe('3.1');
-        });
-    });
 });
 
 describe(isNonNegativeInteger, () => {
@@ -220,17 +172,6 @@ describe(isNonNegativeInteger, () => {
     describe('when value is a negative float', () => {
         it('returns false', () => {
             expect(isNonNegativeInteger(-2.71)).toBe(false);
-        });
-    });
-
-    describe('when value is undefined', () => {
-        it('returns false', () => {
-            expect(isNonNegativeInteger(undefined)).toBe(false);
-        });
-
-        it('keeps the optional number type in the false branch', () => {
-            expect(optionalNonNegativeInteger(undefined)).toBe('undefined');
-            expect(optionalNonNegativeInteger(1.5)).toBe('1.5');
         });
     });
 });
@@ -269,17 +210,6 @@ describe(isPositiveInteger, () => {
             expect(isPositiveInteger(-2.71)).toBe(false);
         });
     });
-
-    describe('when value is undefined', () => {
-        it('returns false', () => {
-            expect(isPositiveInteger(undefined)).toBe(false);
-        });
-
-        it('keeps the optional number type in the false branch', () => {
-            expect(optionalPositiveInteger(undefined)).toBe('undefined');
-            expect(optionalPositiveInteger(1.5)).toBe('1.5');
-        });
-    });
 });
 
 describe(isNonPositiveInteger, () => {
@@ -316,17 +246,6 @@ describe(isNonPositiveInteger, () => {
             expect(notNonPositiveInteger(-1.5)).toBe('-1.5');
         });
     });
-
-    describe('when value is undefined', () => {
-        it('returns false', () => {
-            expect(isNonPositiveInteger(undefined)).toBe(false);
-        });
-
-        it('keeps the optional number type in the false branch', () => {
-            expect(optionalNonPositiveInteger(undefined)).toBe('undefined');
-            expect(optionalNonPositiveInteger(-1.5)).toBe('-1.5');
-        });
-    });
 });
 
 describe(isNegativeInteger, () => {
@@ -361,17 +280,6 @@ describe(isNegativeInteger, () => {
 
         it('keeps the number type in the false branch', () => {
             expect(notNegativeInteger(-1.5)).toBe('-1.5');
-        });
-    });
-
-    describe('when value is undefined', () => {
-        it('returns false', () => {
-            expect(isNegativeInteger(undefined)).toBe(false);
-        });
-
-        it('keeps the optional number type in the false branch', () => {
-            expect(optionalNegativeInteger(undefined)).toBe('undefined');
-            expect(optionalNegativeInteger(-1.5)).toBe('-1.5');
         });
     });
 });

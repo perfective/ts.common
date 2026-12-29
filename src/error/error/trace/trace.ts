@@ -79,7 +79,12 @@ export function trace(line: string): Trace {
 const asyncPrefixPattern: RegExp = /^async /u;
 const aliasPattern: RegExp = / \[as [^\]]+\](?= \()/u;
 
-function traceFrame(line: string): string {
+/**
+ * Returns a given trace `line` without an `async` prefix and without an `[as alias]` suffix.
+ *
+ * @protected
+ */
+export function traceFrame(line: string): string {
     return line
         .replace(asyncPrefixPattern, '')
         .replace(aliasPattern, '');
@@ -87,7 +92,14 @@ function traceFrame(line: string): string {
 
 const promiseTracePattern: RegExp = /^new (Promise) \((<anonymous>)\)$/u;
 
-function promiseTrace(line: string): Trace | null {
+/**
+ * Parses a `new Promise (<anonymous>)` trace `line` into a {@linkcode Trace}
+ * with the `Promise` class and the `<anonymous>` method.
+ * Returns null for any other line.
+ *
+ * @protected
+ */
+export function promiseTrace(line: string): Trace | null {
     const matches: RegExpExecArray | null = promiseTracePattern.exec(line);
     if (matches !== null) {
         return {
@@ -100,7 +112,14 @@ function promiseTrace(line: string): Trace | null {
 
 const constructorTracePattern: RegExp = /^new ([\w$]+) \((.+)\)$/u;
 
-function constructorTrace(line: string): Trace | null {
+/**
+ * Parses a `new Name (location)` trace `line` into a {@linkcode Trace}
+ * with the `Name` class and the parsed location.
+ * Returns null when the line is not a constructor trace.
+ *
+ * @protected
+ */
+export function constructorTrace(line: string): Trace | null {
     const matches: RegExpExecArray | null = constructorTracePattern.exec(line);
     if (matches !== null) {
         return {
@@ -113,7 +132,14 @@ function constructorTrace(line: string): Trace | null {
 
 const objectTracePattern: RegExp = /^([\w$]+)\.([\w$<>]+) \((.+)\)$/u;
 
-function objectTrace(line: string): Trace | null {
+/**
+ * Parses a `Class.method (location)` trace `line` into a {@linkcode Trace}
+ * with the class, the method, and the parsed location.
+ * Returns null when the line is not an object trace.
+ *
+ * @protected
+ */
+export function objectTrace(line: string): Trace | null {
     const matches: RegExpExecArray | null = objectTracePattern.exec(line);
     if (matches !== null) {
         return {
@@ -127,7 +153,14 @@ function objectTrace(line: string): Trace | null {
 
 const functionTracePattern: RegExp = /^([\w$<>]+) \((.+)\)$/u;
 
-function functionTrace(line: string): Trace | null {
+/**
+ * Parses a `method (location)` trace `line` into a {@linkcode Trace}
+ * with the method and the parsed location.
+ * Returns null when the line is not a function trace.
+ *
+ * @protected
+ */
+export function functionTrace(line: string): Trace | null {
     const matches: RegExpExecArray | null = functionTracePattern.exec(line);
     if (matches !== null) {
         return {
@@ -143,8 +176,10 @@ const indexPattern: RegExp = /^index \d+$/u;
 /**
  * Parses a location inside the parentheses of a trace.
  * A location without a line is a filename, except an `index N` location, which is omitted.
+ *
+ * @protected
  */
-function location(input: string): Trace {
+export function location(input: string): Trace {
     const trace: Trace | null = position(input);
     if (trace !== null) {
         return trace;
@@ -161,8 +196,11 @@ const positionPattern: RegExp = /^(.+):(\d+)$/u;
 
 /**
  * Parses a `filename:line:column` or a `filename:line` position.
+ * Returns null when the input does not end with a line.
+ *
+ * @protected
  */
-function position(input: string): Trace | null {
+export function position(input: string): Trace | null {
     const last: RegExpExecArray | null = positionPattern.exec(input);
     if (last === null) {
         return null;
@@ -183,7 +221,13 @@ function position(input: string): Trace | null {
 
 const traceLinePattern: RegExp = /^ {4}at (.*)$/u;
 
-function traceLine(line: string): string | null {
+/**
+ * Returns the trace of a given stack `line` that starts with four spaces and `at `.
+ * Returns null for any other line (for example, the error message).
+ *
+ * @protected
+ */
+export function traceLine(line: string): string | null {
     const trace: RegExpExecArray | null = traceLinePattern.exec(line);
     if (trace !== null) {
         return trace[1];

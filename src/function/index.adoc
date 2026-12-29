@@ -104,9 +104,13 @@ These functions can be used as a callback for `Array.prototype.reduce`.
 +
 ** `toShortest<T extends Length>(first: T, second: T): T`
 — returns the shortest of two given values.
+When both values have the same length, returns the `second` value,
+so `reduce()` returns the last of the shortest values.
 +
 ** `toLongest<T extends Length>(first: T, second: T): T`
 — returns the longest of two given values.
+When both values have the same length, returns the `second` value,
+so `reduce()` returns the last of the longest values.
 
 
 == Arguments

@@ -121,6 +121,14 @@ describe(toLongest, () => {
         ].reduce(toLongest, [0, 1, 2, 3])).toStrictEqual([0, 1, 2, 3]);
     });
 
+    it('returns the second value when both values have the same length', () => {
+        expect(toLongest('ab', 'cd')).toBe('cd');
+    });
+
+    it('reduces an array to the last of the longest values', () => {
+        expect(['a', 'bc', 'de', 'f'].reduce(toLongest)).toBe('de');
+    });
+
     it('reduces an empty array to the given initial value', () => {
         const numbers: number[][] = [];
         const strings: string[] = [];
@@ -149,6 +157,14 @@ describe(toShortest, () => {
             [0, 1],
             [0],
         ].reduce(toShortest, [])).toStrictEqual([]);
+    });
+
+    it('returns the second value when both values have the same length', () => {
+        expect(toShortest('ab', 'cd')).toBe('cd');
+    });
+
+    it('reduces an array to the last of the shortest values', () => {
+        expect(['abc', 'd', 'ef', 'g'].reduce(toShortest)).toBe('g');
     });
 
     it('reduces an empty array to the given initial value', () => {

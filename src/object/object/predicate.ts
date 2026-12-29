@@ -55,8 +55,12 @@ function isEmptyRecord(value: unknown): boolean {
 /**
  * Returns true when the prototype is the `Object.prototype` of any realm,
  * that is, an object without a prototype.
+ *
+ * @protected
+ *
+ * @since v0.12.0
  */
-function isObjectPrototype(prototype: unknown): boolean {
+export function isObjectPrototype(prototype: unknown): boolean {
     return prototype !== null
         && Object.getPrototypeOf(prototype) === null;
 }

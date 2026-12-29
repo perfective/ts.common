@@ -3,7 +3,7 @@ import { describe, expect, it } from '@jest/globals';
 import { constant, isNullary, naught, valueOf } from './nullary';
 
 describe(isNullary, () => {
-    describe('when the given function accepts three arguments', () => {
+    describe('when the given function accepts no arguments', () => {
         it('returns true', () => {
             expect(isNullary(() => null))
                 .toBe(true);

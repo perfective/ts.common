@@ -73,11 +73,21 @@ describe(concatenated, () => {
 
     describe('concatenated(initial, arrays)', () => {
         it('concatenates given arrays in order they were given', () => {
+            // eslint-disable-next-line @typescript-eslint/no-deprecated -- tests the deprecated overload.
             expect(concatenated(['a', 'b', 'c'], ['d', 'e'], ['f']))
                 .toStrictEqual(['a', 'b', 'c', 'd', 'e', 'f']);
 
+            // eslint-disable-next-line @typescript-eslint/no-deprecated -- tests the deprecated overload.
             expect(concatenated([['a'], ['b'], ['c']], []))
                 .toStrictEqual([['a'], ['b'], ['c']]);
+        });
+
+        it('concatenates `initial` as the list of arrays when `arrays` is empty', () => {
+            const rest: string[][][] = [];
+
+            // eslint-disable-next-line @typescript-eslint/no-deprecated -- tests the deprecated overload.
+            expect(concatenated([['a'], ['b'], ['c']], ...rest))
+                .toStrictEqual(['a', 'b', 'c']);
         });
     });
 
@@ -85,6 +95,11 @@ describe(concatenated, () => {
         it('concatenates given arrays in order they were given', () => {
             expect(concatenated([['a', 'b'], ['c', 'd'], ['e', 'f']]))
                 .toStrictEqual(['a', 'b', 'c', 'd', 'e', 'f']);
+        });
+
+        it('concatenates a single array of arrays of arrays one level deep', () => {
+            expect(concatenated<string[]>([[['a'], ['b']], [['c']]]))
+                .toStrictEqual([['a'], ['b'], ['c']]);
         });
     });
 });
@@ -95,6 +110,13 @@ describe(intersection, () => {
             [0, 1, 2, 3],
             [5, 4, 3, 2, 1, 2, 3, 4, 5],
         )).toStrictEqual([3, 2, 1]);
+    });
+
+    it('keeps NaN when both arrays include it', () => {
+        expect(intersection([Number.NaN, 1], [Number.NaN, 1]))
+            .toStrictEqual([Number.NaN, 1]);
+        expect(intersection([Number.NaN, Number.NaN, 1], [1, Number.NaN]))
+            .toStrictEqual([Number.NaN, 1]);
     });
 
     describe('when one of the inputs is empty', () => {
@@ -228,6 +250,13 @@ describe(unique, () => {
             .toStrictEqual([0]);
         expect(unique(['a', 'b', 'c', 'd', 'd', 'c', 'b', 'a']))
             .toStrictEqual(['a', 'b', 'c', 'd']);
+    });
+
+    it('keeps the first NaN', () => {
+        expect(unique([Number.NaN]))
+            .toStrictEqual([Number.NaN]);
+        expect(unique([Number.NaN, Number.NaN, 1]))
+            .toStrictEqual([Number.NaN, 1]);
     });
 
     it('filters values using a strict equality check', () => {

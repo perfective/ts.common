@@ -17,8 +17,13 @@ The `@perfective/common/array` package provides functions for the standard JS
 +
 * `concatenated<T>(arrays: T[][]): T[]`
 — concatenates given `arrays` in order they are given.
+A single argument is always the list of arrays to concatenate.
 * `concatenated<T>(initial: T[], ...arrays: T[][]): T[]`
 — concatenates given arrays in order they are given.
+Deprecated since v0.12.0: use `concatenated([initial, ...arrays])` instead.
+When `arrays` is empty, the call has a single argument,
+so `initial` is concatenated as the list of arrays
+(for example, `concatenated([[1], [2]], ...[])` returns `[1, 2]`, not `[[1], [2]]`).
 +
 * `intersection<T>(array1: T[], array2: T[]): T[]`
 — returns an array of unique elements that are included in both given arrays.
@@ -40,6 +45,8 @@ Both throw a `RangeError` when a given `count` is negative or is not an integer.
 +
 * `unique<T>(array: T[]): T[]`
 — returns an array with only the first occurrence of each value in a given `array`.
++
+`intersection()` and `unique()` compare the values with SameValueZero, so they keep one `NaN`.
 +
 * `wrapped<T>(value: T | T[]): T[]`
 — returns an array that consists only of a given `value`.
@@ -114,6 +121,8 @@ Otherwise, returns `false`.
 * `isLastOccurrence<T>(value: T, index: number, array: T[]): boolean`
 — returns `true`, if a given `value` has its last occurrence at given `index` in a given `array`.
 Otherwise, returns `false`.
++
+Both compare the values with SameValueZero, so `NaN` is equal to `NaN`.
 
 
 == Map
@@ -247,9 +256,16 @@ at a given `index`.
 * `replace<T>(index: number, element: T): Unary<T[], T[]>`
 — creates a callback that returns a shallow copy of the input `array` with a given `element` replacing
 the input array element at a given `index`.
+A negative `index` counts back from the end of the array (`-1` is the last element), as in `insert()`.
+A non-integer `index` is truncated to an integer, as in `insert()`.
+An `index` before the start of the array adds the `element` as the first element,
+and an `index` past the end of the array adds the `element` as the last element.
 +
 * `remove<T>(index: number): Unary<T[], T[]>`
 — creates a callback that returns a shallow copy of the input `array` without an element at a given `index`.
+A negative `index` counts back from the end of the array (`-1` is the last element), as in `insert()`.
+A non-integer `index` is truncated to an integer, as in `insert()`.
+An `index` before the start or past the end of the array returns a copy of the input `array`.
 +
 * `concat<T>(...arrays: ConcatArray<T>[]): Unary<T[], T[]>`
 — creates a callback that merges given `arrays` to the input `array`.

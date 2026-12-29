@@ -60,6 +60,18 @@ describe(maximum, () => {
                 .toStrictEqual(Number.MAX_SAFE_INTEGER);
         });
     });
+
+    // 200,000 values are above the argument limit of a call in V8 and JavaScriptCore,
+    // so a spread of the array into one Math.max() call throws RangeError.
+    describe('when given a large array', () => {
+        it('returns the maximum element', () => {
+            const values = Array.from({ length: 200_000 }, (_, index) => index);
+            values[100_000] = Number.NaN;
+
+            expect(maximum(values))
+                .toBe(199_999);
+        });
+    });
 });
 
 describe(minimum, () => {
@@ -119,6 +131,18 @@ describe(minimum, () => {
         it('returns 0', () => {
             expect(minimum([Number.MIN_VALUE, 0]))
                 .toBe(0);
+        });
+    });
+
+    // 200,000 values are above the argument limit of a call in V8 and JavaScriptCore,
+    // so a spread of the array into one Math.min() call throws RangeError.
+    describe('when given a large array', () => {
+        it('returns the minimum element', () => {
+            const values = Array.from({ length: 200_000 }, (_, index) => index);
+            values[0] = Number.NaN;
+
+            expect(minimum(values))
+                .toBe(1);
         });
     });
 });

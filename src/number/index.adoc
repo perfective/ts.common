@@ -505,3 +505,25 @@ and is less than the given `interval` maximum.
 +
 ** `raisedFlags<T extends number>(type: object, bitmask: Bitmask<T>): Member<T>[]`
 — returns flags that are raised on the given bitmask.
+
+[NOTE]
+====
+The bitmask functions use the `|` and `&` operators,
+which convert their operands to signed 32-bit integers.
+Thus, a bitmask has at most 32 flags, from `1 << 0` to `1 << 31`.
+
+* The bit-31 flag is negative: `1 << 31` is `-2147483648`.
+Declare it as `1 << 31`.
+The positive `2 ** 31` does not match the signed result,
+so `isFlagOn()`, `hasFlagOn()`, and `raisedFlags()` report it as not raised.
+* A flag above bit 31 becomes `0`: `bitmask([2 ** 32])` is `0`.
+
+[source,typescript]
+----
+import { bitmask, isFlagOn } from '@perfective/common/number';
+
+const flag = 1 << 31; // -2147483648
+isFlagOn(bitmask([flag]), flag); // true
+isFlagOn(bitmask([2 ** 31]), 2 ** 31); // false
+----
+====

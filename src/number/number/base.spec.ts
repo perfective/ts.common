@@ -58,9 +58,7 @@ describe(binary, () => {
             expect(binary(-3))
                 .toBe('-11');
         });
-    });
 
-    describe('binary(string)', () => {
         it('converts an integer part of a real number into its binary representation', () => {
             expect(binary(2.71))
                 .toStrictEqual(binary(2));
@@ -76,7 +74,9 @@ describe(binary, () => {
             expect(binary(-0.5))
                 .toBe('0');
         });
+    });
 
+    describe('binary(string)', () => {
         it('parses a sequence of characters "0", "1", or "-" into an integer', () => {
             expect(binary('10'))
                 .toBe(2);
@@ -112,9 +112,7 @@ describe(octal, () => {
             expect(octal(-16))
                 .toBe('-20');
         });
-    });
 
-    describe('octal(string)', () => {
         it('converts an integer part of a real number into its octal representation', () => {
             expect(octal(2.71))
                 .toStrictEqual(octal(2));
@@ -128,7 +126,9 @@ describe(octal, () => {
             expect(octal(-0.5))
                 .toBe('0');
         });
+    });
 
+    describe('octal(string)', () => {
         it('parses a sequence of characters from "0" to "7" or "-" into an integer', () => {
             expect(octal('10'))
                 .toBe(8);
@@ -162,9 +162,7 @@ describe(hexadecimal, () => {
             expect(hexadecimal(-31))
                 .toBe('-1f');
         });
-    });
 
-    describe('hexadecimal(string)', () => {
         it('converts an integer part of a real number into its hexadecimal representation', () => {
             expect(hexadecimal(2.71))
                 .toStrictEqual(hexadecimal(2));
@@ -178,7 +176,9 @@ describe(hexadecimal, () => {
             expect(hexadecimal(-0.5))
                 .toBe('0');
         });
+    });
 
+    describe('hexadecimal(string)', () => {
         it('parses a sequence of characters from "0" to "f" or "-" into an integer', () => {
             expect(hexadecimal('10'))
                 .toBe(16);

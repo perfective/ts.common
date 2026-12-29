@@ -250,6 +250,16 @@ describe(Success, () => {
                         })));
                 });
             });
+
+            describe('when the Success.value cannot be coerced to a string', () => {
+                const value: unknown = Object.create(null);
+                const output: Result<unknown> = success(value).that(() => false, 'Invalid {{value}}');
+
+                it('returns a Failure with an Exception that keeps the value in the context', () => {
+                    expect(output).toStrictEqual(failure(exception('Invalid {{value}}', { value: '[object Object]' })));
+                    expect((output.value as Exception).context).toStrictEqual({ value });
+                });
+            });
         });
     });
 
@@ -282,6 +292,16 @@ describe(Success, () => {
                     }, {
                         context: 0,
                     })));
+                });
+            });
+
+            describe('when the Success.value cannot be coerced to a string', () => {
+                const value: unknown = Object.create(null);
+                const output: Result<null> = success(value).which(isNull, 'Invalid {{value}}');
+
+                it('returns a Failure with an Exception that keeps the value in the context', () => {
+                    expect(output).toStrictEqual(failure(exception('Invalid {{value}}', { value: '[object Object]' })));
+                    expect((output.value as Exception).context).toStrictEqual({ value });
                 });
             });
         });

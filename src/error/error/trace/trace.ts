@@ -73,7 +73,7 @@ export function trace(line: string): Trace {
     };
 }
 
-const objectTracePattern: RegExp = /^([\w$]+)\.?([\w$<>]+) \((.*)(?::(\d+))(?::(\d+))\)$/u;
+const objectTracePattern: RegExp = /^([\w$]+)\.([\w$<>]+) \((.*)(?::(\d+))(?::(\d+))\)$/u;
 
 function objectTrace(line: string): Trace | null {
     const matches: RegExpExecArray | null = objectTracePattern.exec(line);
@@ -89,7 +89,7 @@ function objectTrace(line: string): Trace | null {
     return null;
 }
 
-const functionTracePattern: RegExp = /^([\w<>]+) \((.*)(?::(\d+))(?::(\d+))\)$/u;
+const functionTracePattern: RegExp = /^([\w$<>]+) \((.*)(?::(\d+))(?::(\d+))\)$/u;
 
 function functionTrace(line: string): Trace | null {
     const matches: RegExpExecArray | null = functionTracePattern.exec(line);

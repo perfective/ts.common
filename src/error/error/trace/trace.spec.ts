@@ -45,7 +45,29 @@ describe(stackTrace, () => {
                 },
             ] as Trace[]);
     });
+
+    it('parses the location of an async frame', async () => {
+        const traces: Trace[] = await outer();
+
+        expect(traces.find(line => line.method === 'outer'))
+            .toStrictEqual({
+                method: 'outer',
+                filename: expect.stringMatching(/trace\.spec\.ts$/u),
+                line: expect.any(Number),
+                column: expect.any(Number),
+            });
+    });
 });
+
+async function inner(): Promise<Error> {
+    await Promise.resolve();
+    return new Error('example');
+}
+
+async function outer(): Promise<Trace[]> {
+    const output: Error = await inner();
+    return stackTrace(output);
+}
 
 describe(trace, () => {
     describe('when given an error trace from an object method caller', () => {
@@ -159,6 +181,132 @@ describe(trace, () => {
                 .toStrictEqual({
                     class: 'Promise',
                     method: '<anonymous>',
+                });
+        });
+    });
+
+    describe('when given an error trace with an async prefix', () => {
+        it('parses out the trace without the prefix', () => {
+            expect(trace('async Object.foo (/error/src/exception/exception.ts:18:12)'))
+                .toStrictEqual({
+                    class: 'Object',
+                    method: 'foo',
+                    filename: '/error/src/exception/exception.ts',
+                    line: 18,
+                    column: 12,
+                });
+            expect(trace('async foo (file.js:1:2)'))
+                .toStrictEqual({
+                    method: 'foo',
+                    filename: 'file.js',
+                    line: 1,
+                    column: 2,
+                });
+            expect(trace('async file.js:1:2'))
+                .toStrictEqual({
+                    filename: 'file.js',
+                    line: 1,
+                    column: 2,
+                });
+        });
+
+        it('parses out class and method from an index location', () => {
+            expect(trace('async Promise.all (index 0)'))
+                .toStrictEqual({
+                    class: 'Promise',
+                    method: 'all',
+                });
+        });
+    });
+
+    describe('when given an error trace from a constructor call', () => {
+        it('parses out class, filename, line, and column', () => {
+            expect(trace('new Foo (/path/file.ts:10:5)'))
+                .toStrictEqual({
+                    class: 'Foo',
+                    filename: '/path/file.ts',
+                    line: 10,
+                    column: 5,
+                });
+            expect(trace('new $Foo (file.js:1)'))
+                .toStrictEqual({
+                    class: '$Foo',
+                    filename: 'file.js',
+                    line: 1,
+                });
+        });
+    });
+
+    describe('when given an error trace with an alias', () => {
+        it('parses out the trace without the alias', () => {
+            expect(trace('Foo.bar [as baz] (file.js:1:2)'))
+                .toStrictEqual({
+                    class: 'Foo',
+                    method: 'bar',
+                    filename: 'file.js',
+                    line: 1,
+                    column: 2,
+                });
+            expect(trace('foo [as bar] (file.js:1:2)'))
+                .toStrictEqual({
+                    method: 'foo',
+                    filename: 'file.js',
+                    line: 1,
+                    column: 2,
+                });
+        });
+    });
+
+    describe('when given an error trace without a column', () => {
+        it('parses out filename and line', () => {
+            expect(trace('fn (/foo.js:10)'))
+                .toStrictEqual({
+                    method: 'fn',
+                    filename: '/foo.js',
+                    line: 10,
+                });
+            expect(trace('Foo.bar (/foo.js:10)'))
+                .toStrictEqual({
+                    class: 'Foo',
+                    method: 'bar',
+                    filename: '/foo.js',
+                    line: 10,
+                });
+            expect(trace('/foo.js:10'))
+                .toStrictEqual({
+                    filename: '/foo.js',
+                    line: 10,
+                });
+        });
+
+        it('keeps a port number in the filename', () => {
+            expect(trace('fn (http://localhost:8080/foo.js:10:2)'))
+                .toStrictEqual({
+                    method: 'fn',
+                    filename: 'http://localhost:8080/foo.js',
+                    line: 10,
+                    column: 2,
+                });
+            expect(trace('http://localhost:8080/foo.js:10'))
+                .toStrictEqual({
+                    filename: 'http://localhost:8080/foo.js',
+                    line: 10,
+                });
+        });
+    });
+
+    describe('when given an error trace with a location that has no line', () => {
+        it('parses out the location as a filename', () => {
+            expect(trace('Array.map (<anonymous>)'))
+                .toStrictEqual({
+                    class: 'Array',
+                    method: 'map',
+                    filename: '<anonymous>',
+                });
+            expect(trace('foo (native)'))
+                .toStrictEqual({
+                    method: 'foo',
+                    filename: 'native',
                 });
         });
     });

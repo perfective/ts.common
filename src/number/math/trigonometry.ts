@@ -186,7 +186,7 @@ export function sinh(value: number): number {
  *
  * @since v0.11.0
  */
-export function tan(angle: number): number {
+export function tan(angle: Radians): number {
     assertIsFinite('angle', angle);
     return Math.tan(angle);
 }

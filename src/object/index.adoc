@@ -136,6 +136,7 @@ Validation functions and additional input types cover default https://www.json.o
 — returns a given `input` if it is a string. Otherwise, returns `undefined`.
 ** `numberInput(input: unknown): number | undefined`
 — returns a given `input` if it is a number. Otherwise, returns `undefined`.
+Returns `undefined` for `NaN`.
 ** `booleanInput(input: unknown): boolean | undefined`
 — returns a given `input` if it is a boolean. Otherwise, returns `undefined`.
 ** `arrayInput<T>(input: unknown): Input<T>[] | undefined`

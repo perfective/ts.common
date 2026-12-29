@@ -248,6 +248,20 @@ describe(isObjectPrototype, () => {
         });
     });
 
+    describe('when the prototype is undefined', () => {
+        it('returns false', () => {
+            expect(isObjectPrototype(undefined)).toBe(false);
+        });
+    });
+
+    describe('when the prototype is a primitive', () => {
+        it('returns false', () => {
+            expect(isObjectPrototype(0)).toBe(false);
+            expect(isObjectPrototype('')).toBe(false);
+            expect(isObjectPrototype(false)).toBe(false);
+        });
+    });
+
     describe('when the prototype has a prototype', () => {
         it('returns false', () => {
             expect(isObjectPrototype({})).toBe(false);

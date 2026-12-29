@@ -56,9 +56,8 @@ export function toRecordFromEntries(record: Record<string, unknown>, value: Entr
  * @since v0.3.0
  */
 export function pick<T, K extends keyof T>(record: NonNullable<T>, ...properties: readonly K[]): Pick<T, K> {
-    return Object.entries(record)
-        .filter(([key]: Entry) => properties.includes(key as K))
-        .reduce(toRecordFromEntries, {}) as Pick<T, K>;
+    const keys: Set<PropertyKey> = new Set(properties.map(ownPropertyKey));
+    return copyOf(record, ownEnumerableKeys(record).filter((key: string | symbol) => keys.has(key))) as Pick<T, K>;
 }
 
 /**
@@ -80,9 +79,8 @@ export function recordWithPicked<T, K extends keyof T>(...properties: readonly K
  * @since v0.3.0
  */
 export function omit<T, K extends keyof T>(record: NonNullable<T>, ...properties: readonly K[]): Omit<T, K> {
-    return Object.entries(record)
-        .filter(([key]: Entry) => !properties.includes(key as K))
-        .reduce(toRecordFromEntries, {}) as Omit<T, K>;
+    const keys: Set<PropertyKey> = new Set(properties.map(ownPropertyKey));
+    return copyOf(record, ownEnumerableKeys(record).filter((key: string | symbol) => !keys.has(key))) as Omit<T, K>;
 }
 
 /**
@@ -97,13 +95,72 @@ export function recordWithOmitted<T, K extends keyof T>(...property: readonly K[
 }
 
 /**
+ * Returns the own enumerable string and symbol keys of a given `record`.
+ * The spread operator copies the same keys.
+ *
+ * @protected
+ *
+ * @since v0.11.1
+ */
+export function ownEnumerableKeys<T>(record: NonNullable<T>): (string | symbol)[] {
+    const symbols: symbol[] = Object.getOwnPropertySymbols(record)
+        .filter((symbol: symbol) => Object.prototype.propertyIsEnumerable.call(record, symbol));
+    return [...Object.keys(record), ...symbols];
+}
+
+/**
+ * Returns a given `property` as an own property key: converts a number to a string.
+ *
+ * @protected
+ *
+ * @since v0.11.1
+ */
+export function ownPropertyKey(property: PropertyKey): string | symbol {
+    return typeof property === 'number' ? String(property) : property;
+}
+
+/**
+ * Creates a copy of a given `record` only with given own `keys`.
+ *
+ * @protected
+ *
+ * @since v0.11.1
+ */
+export function copyOf<T>(record: NonNullable<T>, keys: readonly (string | symbol)[]): Record<PropertyKey, unknown> {
+    // Boxes a primitive (for example, a string), as `Reflect.get()` throws for a primitive.
+    // For an object, `new Object()` returns the same object.
+    const source: Record<PropertyKey, unknown> = new Object(record) as Record<PropertyKey, unknown>;
+    return keys.reduce<Record<PropertyKey, unknown>>((copy: Record<PropertyKey, unknown>, key: string | symbol) => {
+        // Defines an own property, as an assignment to `__proto__` changes the prototype of the copy.
+        Object.defineProperty(copy, key, {
+            value: Reflect.get(source, key),
+            writable: true,
+            enumerable: true,
+            configurable: true,
+        });
+        return copy;
+    }, {});
+}
+
+/**
+ * The value type of each string-keyed or number-keyed property of each member of a given type `T`.
+ *
+ * Distributes over a union `T`,
+ * so it includes the value types of the properties that only some members of the union have.
+ */
+type FilteredValue<T> = T extends unknown ? T[Exclude<keyof T, symbol>] : never;
+
+/**
  * Creates a copy of a given `record` only with properties that satisfy a given `condition`.
+ *
+ * Calls the `condition` for each own enumerable string-keyed property (as `Object.entries()` returns them),
+ * so the `condition` must accept the value of each of these properties.
  *
  * @since v0.3.0
  */
-export function filter<T, K extends keyof T>(record: NonNullable<T>, condition: Predicate<T[K]>): Partial<T> {
+export function filter<T>(record: NonNullable<T>, condition: Predicate<FilteredValue<T>>): Partial<T> {
     return Object.entries(record)
-        .filter(([, value]: Entry) => condition(value as T[K]))
+        .filter(([, value]: Entry) => condition(value as FilteredValue<T>))
         .reduce(toRecordFromEntries, {}) as Partial<T>;
 }
 
@@ -114,9 +171,7 @@ export function filter<T, K extends keyof T>(record: NonNullable<T>, condition: 
  *
  * @since v0.3.0
  */
-export function recordFiltered<T, K extends keyof T = keyof T>(
-    condition: Predicate<T[K]>,
-): Unary<NonNullable<T>, Partial<T>> {
+export function recordFiltered<T>(condition: Predicate<FilteredValue<T>>): Unary<NonNullable<T>, Partial<T>> {
     return (record: NonNullable<T>): Partial<T> => filter(record, condition);
 }
 

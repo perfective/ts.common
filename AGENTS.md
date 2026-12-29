@@ -843,7 +843,8 @@ move with the `@perfective/build` update.
 These rules also stop the vulnerability-fix PRs for those packages.
 The rules list the packages by name:
 when `@perfective/eslint-config` or `@perfective/build` adds or removes a peer, update the list in the same commit.
-Each week, Renovate also opens a lock file maintenance PR (`lockFileMaintenance`),
+Lock file maintenance (`lockFileMaintenance`) waits for approval in the Dependency Dashboard.
+After approval, Renovate opens a lock file maintenance PR,
 titled `Refresh the lockfile`, on the `renovate/lock-file-maintenance` branch.
 This PR regenerates `package-lock.json` and is the only path for transitive dependency updates.
 

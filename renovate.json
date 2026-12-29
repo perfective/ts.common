@@ -12,6 +12,7 @@
     "osvVulnerabilityAlerts": true,
     "lockFileMaintenance": {
         "enabled": true,
+        "dependencyDashboardApproval": true,
         "commitMessageAction": "Refresh the lockfile"
     },
     "vulnerabilityAlerts": {

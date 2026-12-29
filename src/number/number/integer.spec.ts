@@ -9,16 +9,31 @@ import {
     isSafeInteger,
 } from './integer';
 
-// Each callback uses a number in the false branch of a predicate.
+// These functions use a number in the false branch of a predicate.
 // A type guard on a `number` alias narrows that branch to `never`, and `toFixed()` does not compile.
-const falseBranches: ((value: number) => string)[] = [
-    (value: number): string => (isInteger(value) ? 'integer' : value.toFixed(1)),
-    (value: number): string => (isSafeInteger(value) ? 'integer' : value.toFixed(1)),
-    (value: number): string => (isNonNegativeInteger(value) ? 'integer' : value.toFixed(1)),
-    (value: number): string => (isPositiveInteger(value) ? 'integer' : value.toFixed(1)),
-    (value: number): string => (isNonPositiveInteger(value) ? 'integer' : value.toFixed(1)),
-    (value: number): string => (isNegativeInteger(value) ? 'integer' : value.toFixed(1)),
-];
+function notInteger(value: number): string {
+    return isInteger(value) ? 'integer' : value.toFixed(1);
+}
+
+function notSafeInteger(value: number): string {
+    return isSafeInteger(value) ? 'safe integer' : value.toFixed(1);
+}
+
+function notNonNegativeInteger(value: number): string {
+    return isNonNegativeInteger(value) ? 'non-negative integer' : value.toFixed(1);
+}
+
+function notPositiveInteger(value: number): string {
+    return isPositiveInteger(value) ? 'positive integer' : value.toFixed(1);
+}
+
+function notNonPositiveInteger(value: number): string {
+    return isNonPositiveInteger(value) ? 'non-positive integer' : value.toFixed(1);
+}
+
+function notNegativeInteger(value: number): string {
+    return isNegativeInteger(value) ? 'negative integer' : value.toFixed(1);
+}
 
 describe(isInteger, () => {
     describe('when the value is an integer', () => {
@@ -45,8 +60,7 @@ describe(isInteger, () => {
         });
 
         it('keeps the number type in the false branch', () => {
-            expect(falseBranches.map(falseBranch => falseBranch(1.5)))
-                .toStrictEqual(['1.5', '1.5', '1.5', '1.5', '1.5', '1.5']);
+            expect(notInteger(1.5)).toBe('1.5');
         });
     });
 
@@ -106,6 +120,10 @@ describe(isSafeInteger, () => {
         it('returns false', () => {
             expect(isSafeInteger(3.1)).toBe(false);
         });
+
+        it('keeps the number type in the false branch', () => {
+            expect(notSafeInteger(3.1)).toBe('3.1');
+        });
     });
 
     describe('when value is NaN', () => {
@@ -145,6 +163,10 @@ describe(isNonNegativeInteger, () => {
         it('returns false', () => {
             expect(isNonNegativeInteger(Math.PI)).toBe(false);
         });
+
+        it('keeps the number type in the false branch', () => {
+            expect(notNonNegativeInteger(1.5)).toBe('1.5');
+        });
     });
 
     describe('when value is a negative float', () => {
@@ -176,6 +198,10 @@ describe(isPositiveInteger, () => {
     describe('when value is a positive float', () => {
         it('returns false', () => {
             expect(isPositiveInteger(Math.PI)).toBe(false);
+        });
+
+        it('keeps the number type in the false branch', () => {
+            expect(notPositiveInteger(1.5)).toBe('1.5');
         });
     });
 
@@ -215,6 +241,10 @@ describe(isNonPositiveInteger, () => {
         it('returns false', () => {
             expect(isNonPositiveInteger(-2.71)).toBe(false);
         });
+
+        it('keeps the number type in the false branch', () => {
+            expect(notNonPositiveInteger(-1.5)).toBe('-1.5');
+        });
     });
 });
 
@@ -246,6 +276,10 @@ describe(isNegativeInteger, () => {
     describe('when value is a negative float', () => {
         it('returns false', () => {
             expect(isNegativeInteger(-2.71)).toBe(false);
+        });
+
+        it('keeps the number type in the false branch', () => {
+            expect(notNegativeInteger(-1.5)).toBe('-1.5');
         });
     });
 });

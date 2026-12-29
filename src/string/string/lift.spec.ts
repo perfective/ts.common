@@ -25,6 +25,19 @@ import {
     upperCase,
 } from './lift';
 
+const regionalIndicatorSymbolLetterU = '\u{1F1FA}';
+const regionalIndicatorSymbolLetterS = '\u{1F1F8}';
+const copyrightSign = '\u{A9}';
+const lowSurrogateOfRegionalIndicatorSymbolLetterU = '\u{DDFA}';
+const lowSurrogateOfRegionalIndicatorSymbolLetterS = '\u{DDF8}';
+const nWithTilde = '\u{F1}';
+const combiningTilde = '\u{303}';
+const longS = '\u{1E9B}';
+const combiningDotBelow = '\u{323}';
+const sWithDotBelowAndDotAbove = '\u{1E69}';
+const combiningDotAbove = '\u{307}';
+const noBreakSpace = '\u{A0}';
+
 describe(charAt, () => {
     describe('charAt(index)', () => {
         it('returns the character at the given index', () => {
@@ -59,10 +72,10 @@ describe(codePointAt, () => {
         /* eslint-disable jest/max-expects -- checking different codepoints */
         describe('when UTF-16 surrogate pair is available', () => {
             it('returns code point value at the given position', () => {
-                expect(codePointAt(0)('\u{1F1FA}')).toBe(0x1F1FA);
+                expect(codePointAt(0)(regionalIndicatorSymbolLetterU)).toBe(0x1F1FA);
                 expect(codePointAt(0)('🇺')).toBe(0x1F1FA);
                 expect(codePointAt(0)('🇺🇸')).toBe(0x1F1FA);
-                expect(codePointAt(0)('\u{1F1F8}')).toBe(0x1F1F8);
+                expect(codePointAt(0)(regionalIndicatorSymbolLetterS)).toBe(0x1F1F8);
                 expect(codePointAt(0)('🇸')).toBe(0x1F1F8);
                 expect(codePointAt(2)('🇺🇸')).toBe(0x1F1F8);
             });
@@ -70,12 +83,12 @@ describe(codePointAt, () => {
 
         describe('when UTF-16 surrogate pair is not available', () => {
             it('returns code unit at the given position', () => {
-                expect(codePointAt(0)('\u{A9}')).toBe(0xA9);
+                expect(codePointAt(0)(copyrightSign)).toBe(0xA9);
                 expect(codePointAt(0)('©')).toBe(0xA9);
-                expect(codePointAt(0)('\u{DDFA}')).toBe(0xDDFA);
+                expect(codePointAt(0)(lowSurrogateOfRegionalIndicatorSymbolLetterU)).toBe(0xDDFA);
                 expect(codePointAt(1)('🇺')).toBe(0xDDFA);
                 expect(codePointAt(1)('🇺🇸')).toBe(0xDDFA);
-                expect(codePointAt(0)('\u{DDF8}')).toBe(0xDDF8);
+                expect(codePointAt(0)(lowSurrogateOfRegionalIndicatorSymbolLetterS)).toBe(0xDDF8);
                 expect(codePointAt(1)('🇸')).toBe(0xDDF8);
                 expect(codePointAt(3)('🇺🇸')).toBe(0xDDF8);
             });
@@ -293,46 +306,46 @@ describe(lowerCase, () => {
 describe(normalize, () => {
     describe('normalize()', () => {
         it('uses canonical equivalence normalization in composed form by default', () => {
-            expect(normalize()('\u{F1}'))
-                .toStrictEqual(normalize()('n\u{303}'));
+            expect(normalize()(nWithTilde))
+                .toStrictEqual(normalize()(`n${combiningTilde}`));
         });
     });
 
     /* eslint-disable unicorn/no-unnecessary-default-arguments -- test of the explicit default argument */
     describe(`normalize('NFC')`, () => {
         it('normalizes a unicode string with canonical equivalence normalization in composed form', () => {
-            expect(normalize('NFC')('\u{F1}'))
+            expect(normalize('NFC')(nWithTilde))
                 .toHaveLength(1);
-            expect(normalize('NFC')('n\u{303}'))
+            expect(normalize('NFC')(`n${combiningTilde}`))
                 .toHaveLength(1);
-            expect(normalize('NFC')('\u{F1}'))
-                .toStrictEqual(normalize('NFC')('n\u{303}'));
+            expect(normalize('NFC')(nWithTilde))
+                .toStrictEqual(normalize('NFC')(`n${combiningTilde}`));
         });
     });
     /* eslint-enable unicorn/no-unnecessary-default-arguments */
 
     describe(`normalize('NFD')`, () => {
         it('normalizes a unicode string with canonical equivalence normalization in decomposed form', () => {
-            expect(normalize('NFD')('\u{F1}'))
+            expect(normalize('NFD')(nWithTilde))
                 .toHaveLength(2);
-            expect(normalize('NFD')('n\u{303}'))
+            expect(normalize('NFD')(`n${combiningTilde}`))
                 .toHaveLength(2);
-            expect(normalize('NFD')('\u{F1}'))
-                .toStrictEqual(normalize('NFD')('n\u{303}'));
+            expect(normalize('NFD')(nWithTilde))
+                .toStrictEqual(normalize('NFD')(`n${combiningTilde}`));
         });
     });
 
     describe(`normalize('NFKC')`, () => {
         it('normalize a unicode string with compatibility-composed normalization', () => {
-            expect(normalize('NFKC')('\u{1E9B}\u{323}'))
-                .toBe('\u{1E69}');
+            expect(normalize('NFKC')(`${longS}${combiningDotBelow}`))
+                .toBe(sWithDotBelowAndDotAbove);
         });
     });
 
     describe(`normalize('NFKD')`, () => {
         it('normalize a unicode string with compatibility-decomposed normalization', () => {
-            expect(normalize('NFKD')('\u{1E9B}\u{323}'))
-                .toBe('s\u{323}\u{307}');
+            expect(normalize('NFKD')(`${longS}${combiningDotBelow}`))
+                .toBe(`s${combiningDotBelow}${combiningDotAbove}`);
         });
     });
 });
@@ -581,7 +594,7 @@ describe(startsWith, () => {
 
 describe(trim, () => {
     it('removes the leading and trailing white spaces, line terminators from a string', () => {
-        expect(trim(' \tabc\u{A0}\n'))
+        expect(trim(` \tabc${noBreakSpace}\n`))
             .toBe('abc');
     });
 });

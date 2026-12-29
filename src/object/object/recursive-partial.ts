@@ -10,7 +10,6 @@
  * @since v0.3.0
  */
 export type RecursivePartial<T> = {
-    // eslint-disable-next-line @stylistic/no-extra-parens -- `infer` in an array type requires the parentheses
     [P in keyof T]?: T[P] extends (infer U)[]
         ? RecursivePartial<U>[]
         : RecursivePartialMember<T[P]>;

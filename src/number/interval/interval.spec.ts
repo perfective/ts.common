@@ -80,6 +80,17 @@ describe(intervalFromValues, () => {
         });
     });
 
+    // 200,000 values are above the argument limit of a call in V8 and JavaScriptCore,
+    // so a spread of the array into one Math.min() or Math.max() call throws RangeError.
+    describe('when given a large array', () => {
+        it('returns an interval with minimum and maximum elements', () => {
+            const values = Array.from({ length: 200_000 }, (_, index) => index);
+
+            expect(intervalFromValues(values))
+                .toStrictEqual(interval(0, 199_999));
+        });
+    });
+
     describe('when given an array with only NaN values', () => {
         it('returns null', () => {
             expect(intervalFromValues([Number.NaN]))

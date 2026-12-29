@@ -1,6 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { cubeRoot, l2norm, power, powerOf, squareRoot } from './algebraic';
+// eslint-disable-next-line unicorn/name-replacements -- "VarArgs" is the established term for variadic arguments
+import { cubeRoot, l2norm, l2normVarArgs, power, powerOf, squareRoot } from './algebraic';
 
 describe(cubeRoot, () => {
     describe('when input is a positive number', () => {
@@ -55,6 +56,15 @@ describe(l2norm, () => {
             });
         });
 
+        describe('when input is empty', () => {
+            it('returns 0', () => {
+                const values: number[] = [];
+
+                expect(l2norm()).toBe(0);
+                expect(l2norm(...values)).toBe(0);
+            });
+        });
+
         describe('when input contains Infinity', () => {
             it('returns Infinity', () => {
                 expect(l2norm(Number.POSITIVE_INFINITY, 1)).toBe(Number.POSITIVE_INFINITY);
@@ -81,6 +91,35 @@ describe(l2norm, () => {
             });
         });
 
+        describe('when input is empty', () => {
+            it('returns 0', () => {
+                expect(l2norm([])).toBe(0);
+            });
+        });
+
+        // 200,000 values are above the argument limit of a call in V8 and JavaScriptCore,
+        // so a spread of the array into one Math.hypot() call throws RangeError.
+        describe('when input is a large array', () => {
+            it('returns the L2 norm of the given values', () => {
+                expect(l2norm(Array.from({ length: 200_000 }, () => 1)))
+                    .toBeCloseTo(Math.sqrt(200_000), 10);
+            });
+
+            it('does not overflow or underflow', () => {
+                expect(l2norm(Array.from({ length: 200_000 }, () => 1e300)) / 1e300)
+                    .toBeCloseTo(Math.sqrt(200_000), 10);
+                expect(l2norm(Array.from({ length: 200_000 }, () => 1e-300)) / 1e-300)
+                    .toBeCloseTo(Math.sqrt(200_000), 10);
+            });
+
+            it('returns Infinity when the array contains Infinity', () => {
+                const values = Array.from({ length: 200_000 }, () => 1);
+                values[150_000] = Number.NEGATIVE_INFINITY;
+
+                expect(l2norm(values)).toBe(Number.POSITIVE_INFINITY);
+            });
+        });
+
         describe('when input contains Infinity', () => {
             it('returns Infinity', () => {
                 expect(l2norm([Number.POSITIVE_INFINITY, 1])).toBe(Number.POSITIVE_INFINITY);
@@ -95,6 +134,23 @@ describe(l2norm, () => {
                 expect(() => l2norm([1, Number.NaN]))
                     .toThrow('`values` must be `number[]`, but contains `NaN`');
             });
+        });
+    });
+});
+
+describe(l2normVarArgs, () => {
+    describe('when the first argument is defined', () => {
+        it('returns the list of the first argument and the rest of the arguments', () => {
+            expect(l2normVarArgs(3, [])).toStrictEqual([3]);
+            expect(l2normVarArgs(3, [4])).toStrictEqual([3, 4]);
+            expect(l2normVarArgs(1, [2, 2])).toStrictEqual([1, 2, 2]);
+            expect(l2normVarArgs(0, [0])).toStrictEqual([0, 0]);
+        });
+    });
+
+    describe('when the first argument is undefined', () => {
+        it('returns an empty list', () => {
+            expect(l2normVarArgs(undefined, [])).toStrictEqual([]);
         });
     });
 });

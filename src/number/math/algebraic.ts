@@ -34,12 +34,66 @@ export function l2norm(...values: number[]): number;
  */
 export function l2norm(values: number[]): number;
 
-export function l2norm(arg1: number[] | number, ...arg2: number[]): number {
-    const values = Array.isArray(arg1) ? arg1 : [arg1, ...arg2];
+export function l2norm(arg1?: number[] | number, ...arg2: number[]): number {
+    const values = Array.isArray(arg1) ? arg1 : l2normVarArgs(arg1, arg2);
     if (values.some(Number.isNaN)) {
         throw exception('Argument `values` must be `number[]`, but contains `NaN`');
     }
-    return Math.hypot(...values);
+    return hypotenuse(values);
+}
+
+/**
+ * The largest number of arguments that {@link hypotenuse} passes to one {@link Math.hypot} call.
+ *
+ * Each engine limits the number of arguments of one call,
+ * and a spread over the limit throws `RangeError`:
+ *
+ * - JavaScriptCore (Safari) has a fixed limit of 65,536 arguments
+ *   (see the `Function.prototype.apply()` page on MDN).
+ * - V8 (Node.js, Chrome) puts the arguments on the stack, so its limit depends on the stack size.
+ *   With the default stack, a spread of 125,000 arguments throws on Node.js 26.
+ *
+ * 10,000 is far below the lowest of these limits,
+ * so a call has room on the stack also when it starts from a deep call stack.
+ * The specs use arrays of 200,000 values: above the limits of these engines,
+ * so `Math.hypot(...values)` throws `RangeError` for them.
+ */
+const hypotenuseChunkLength = 10000;
+
+/**
+ * Returns the {@link Math.hypot} of given values
+ * without passing more than {@link hypotenuseChunkLength} arguments to one call.
+ *
+ * A longer array is split into chunks, and the chunk results replace the array until it fits into one call.
+ * The result is the {@link Math.hypot} of the chunk results,
+ * so it keeps the overflow and underflow protection of {@link Math.hypot}.
+ */
+function hypotenuse(values: readonly number[]): number {
+    let norms: readonly number[] = values;
+    while (norms.length > hypotenuseChunkLength) {
+        const chunks: number[] = [];
+        for (let start = 0; start < norms.length; start += hypotenuseChunkLength) {
+            chunks.push(Math.hypot(...norms.slice(start, start + hypotenuseChunkLength)));
+        }
+        norms = chunks;
+    }
+    return Math.hypot(...norms);
+}
+
+/**
+ * Returns the list of the variadic arguments of {@link l2norm}.
+ * Returns an empty list when there are no arguments (the first argument is `undefined`).
+ *
+ * @protected
+ *
+ * @since v0.11.1
+ */
+// eslint-disable-next-line unicorn/name-replacements -- "VarArgs" is the established term for variadic arguments
+export function l2normVarArgs(first: number | undefined, rest: number[]): number[] {
+    if (isDefined(first)) {
+        return [first, ...rest];
+    }
+    return [];
 }
 
 /**

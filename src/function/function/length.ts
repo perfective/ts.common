@@ -45,8 +45,10 @@ export function isNotEmpty(value: Length): boolean {
 
 /**
  * Returns the shortest of two given values.
+ * When both values have the same length, returns the `second` value.
  *
  * The function can be used as an {@linkcode Array.reduce} callback.
+ * Thus, `reduce()` returns the last of the shortest values.
  *
  * @since v0.6.0
  */
@@ -56,8 +58,10 @@ export function toShortest<T extends Length>(first: T, second: T): T {
 
 /**
  * Returns the longest of two given values.
+ * When both values have the same length, returns the `second` value.
  *
  * The function can be used as an {@linkcode Array.reduce} callback.
+ * Thus, `reduce()` returns the last of the longest values.
  *
  * @since v0.6.0
  */

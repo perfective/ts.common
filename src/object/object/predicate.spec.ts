@@ -169,7 +169,7 @@ describe(isEmpty, () => {
 
     describe('when the value is an empty string', () => {
         it('returns true', () => {
-            expect(isEmpty(null)).toBe(true);
+            expect(isEmpty('')).toBe(true);
         });
     });
 

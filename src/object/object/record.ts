@@ -97,8 +97,12 @@ export function recordWithOmitted<T, K extends keyof T>(...property: readonly K[
 /**
  * Returns the own enumerable string and symbol keys of a given `record`.
  * The spread operator copies the same keys.
+ *
+ * @protected
+ *
+ * @since v0.11.1
  */
-function ownEnumerableKeys<T>(record: NonNullable<T>): (string | symbol)[] {
+export function ownEnumerableKeys<T>(record: NonNullable<T>): (string | symbol)[] {
     const symbols: symbol[] = Object.getOwnPropertySymbols(record)
         .filter((symbol: symbol) => Object.prototype.propertyIsEnumerable.call(record, symbol));
     return [...Object.keys(record), ...symbols];
@@ -106,15 +110,23 @@ function ownEnumerableKeys<T>(record: NonNullable<T>): (string | symbol)[] {
 
 /**
  * Returns a given `property` as an own property key: converts a number to a string.
+ *
+ * @protected
+ *
+ * @since v0.11.1
  */
-function ownPropertyKey(property: PropertyKey): string | symbol {
+export function ownPropertyKey(property: PropertyKey): string | symbol {
     return typeof property === 'number' ? String(property) : property;
 }
 
 /**
  * Creates a copy of a given `record` only with given own `keys`.
+ *
+ * @protected
+ *
+ * @since v0.11.1
  */
-function copyOf<T>(record: NonNullable<T>, keys: readonly (string | symbol)[]): Record<PropertyKey, unknown> {
+export function copyOf<T>(record: NonNullable<T>, keys: readonly (string | symbol)[]): Record<PropertyKey, unknown> {
     // Boxes a primitive (for example, a string), as `Reflect.get()` throws for a primitive.
     // For an object, `new Object()` returns the same object.
     const source: Record<PropertyKey, unknown> = new Object(record) as Record<PropertyKey, unknown>;

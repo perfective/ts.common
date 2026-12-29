@@ -4,8 +4,11 @@ import { isTruthy } from '../../boolean/predicate/predicate';
 
 import {
     assigned,
+    copyOf,
     filter,
     omit,
+    ownEnumerableKeys,
+    ownPropertyKey,
     pick,
     recordFiltered,
     recordFromArray,
@@ -200,6 +203,106 @@ describe(recordWithOmitted, () => {
                 d: [],
             });
         });
+    });
+});
+
+describe(ownEnumerableKeys, () => {
+    it('returns the own enumerable string keys and then the own enumerable symbol keys', () => {
+        const key = Symbol('key');
+        const record = { [key]: 1, b: 2, 1: 3 };
+
+        expect(ownEnumerableKeys(record)).toStrictEqual(['1', 'b', key]);
+    });
+
+    it('skips non-enumerable keys', () => {
+        const key = Symbol('key');
+        const record: Record<string | symbol, number> = { a: 1 };
+        Object.defineProperties(record, {
+            [key]: { value: 2, enumerable: false },
+            b: { value: 3, enumerable: false },
+        });
+
+        expect(ownEnumerableKeys(record)).toStrictEqual(['a']);
+    });
+
+    it('skips inherited keys', () => {
+        const record: { b?: number; } = Object.create({ a: 1 }) as { b?: number; };
+        record.b = 2;
+
+        expect(ownEnumerableKeys(record)).toStrictEqual(['b']);
+    });
+
+    it('returns the indexes of a string', () => {
+        expect(ownEnumerableKeys('ab')).toStrictEqual(['0', '1']);
+    });
+});
+
+describe(ownPropertyKey, () => {
+    it('converts a number to a string', () => {
+        expect(ownPropertyKey(1)).toBe('1');
+    });
+
+    it('returns a string as it is', () => {
+        expect(ownPropertyKey('a')).toBe('a');
+    });
+
+    it('returns a symbol as it is', () => {
+        const key = Symbol('key');
+
+        expect(ownPropertyKey(key)).toBe(key);
+    });
+});
+
+describe(copyOf, () => {
+    it('creates a copy of a record only with the given keys, in the order of the keys', () => {
+        const key = Symbol('key');
+        const record = { a: 1, b: 2, [key]: 3 };
+        const output = copyOf(record, [key, 'a']);
+
+        expect(output).toStrictEqual({ a: 1, [key]: 3 });
+        expect(Reflect.ownKeys(output)).toStrictEqual(['a', key]);
+        expect(output).not.toBe(record);
+    });
+
+    it('defines writable, enumerable, and configurable properties', () => {
+        const record: Record<string, number> = {};
+        Object.defineProperty(record, 'a', { value: 1, enumerable: false, writable: false });
+
+        expect(Object.getOwnPropertyDescriptor(copyOf(record, ['a']), 'a')).toStrictEqual({
+            value: 1,
+            writable: true,
+            enumerable: true,
+            configurable: true,
+        });
+    });
+
+    it('reads the value of a getter', () => {
+        let reads = 0;
+        const record = {
+            get a(): number {
+                reads += 1;
+                return reads;
+            },
+        };
+
+        expect(copyOf(record, ['a'])).toStrictEqual({ a: 1 });
+        expect(reads).toBe(1);
+    });
+
+    it('copies the indexes of a string', () => {
+        expect(copyOf('ab', ['1'])).toStrictEqual({ 1: 'b' });
+    });
+
+    it('creates an own `__proto__` property and keeps the prototype', () => {
+        const record = recordFromEntries([['__proto__', { polluted: true }]]);
+        const output = copyOf(record, ['__proto__']);
+
+        expect(Object.keys(output)).toStrictEqual(['__proto__']);
+        expect(Object.getPrototypeOf(output)).toBe(Object.prototype);
+    });
+
+    it('creates an empty object when given no keys', () => {
+        expect(copyOf({ a: 1 }, [])).toStrictEqual({});
     });
 });
 

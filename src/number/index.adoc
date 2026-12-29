@@ -31,9 +31,21 @@ Use `NonPositiveNumber` instead.
 ** `isNotNumber<T>(value: number | T): value is T`
 — returns `true` if a given `value` is not a number or is a `NaN`.
 +
+** `isPositiveNumber(value: number): boolean`
+— returns `true` if a given `value` is greater than 0.
+Returns `false` if the value is less than or equal to 0 or is `NaN`.
++
 ** `isNonNegativeNumber(value: number): boolean`
 — returns `true` if a given `value` is greater than or equal to 0.
 Returns `false` if the value is less than 0 or is `NaN`.
++
+** `isNegativeNumber(value: number): boolean`
+— returns `true` if a given `value` is less than 0.
+Returns `false` if the value is greater than or equal to 0 or is `NaN`.
++
+** `isNonPositiveNumber(value: number): boolean`
+— returns `true` if a given `value` is less than or equal to 0.
+Returns `false` if the value is greater than 0 or is `NaN`.
 +
 * Assertions:
 ** `assertIsNotNaN(value: number): asserts value is number`
@@ -46,12 +58,33 @@ Returns `false` if the value is less than 0 or is `NaN`.
 — asserts that the given number value is not `NaN`.
 Throws `Exception` if the given number value is `NaN`.
 +
+** `assertIsPositiveNumber(value: number): asserts value is PositiveNumber`
++
+`assertIsPositiveNumber(name: string, value: number): asserts value is PositiveNumber`
+— asserts that a given `value` is a number and is greater than 0.
++
+Throws an `Exception` if the value is less than or equal to 0 or `NaN`.
++
 ** `assertIsNonNegativeNumber(value: number): asserts value is NonNegativeNumber`
 +
 `assertIsNonNegativeNumber(name: string, value: number): asserts value is NonNegativeNumber`
 — asserts that a given `value` is a number and is greater than or equal to 0.
 +
 Throws an `Exception` if the value is less than 0 or `NaN`.
++
+** `assertIsNegativeNumber(value: number): asserts value is NegativeNumber`
++
+`assertIsNegativeNumber(name: string, value: number): asserts value is NegativeNumber`
+— asserts that a given `value` is a number and is less than 0.
++
+Throws an `Exception` if the value is greater than or equal to 0 or `NaN`.
++
+** `assertIsNonPositiveNumber(value: number): asserts value is NonPositiveNumber`
++
+`assertIsNonPositiveNumber(name: string, value: number): asserts value is NonPositiveNumber`
+— asserts that a given `value` is a number and is less than or equal to 0.
++
+Throws an `Exception` if the value is greater than 0 or `NaN`.
 +
 * Functions:
 +

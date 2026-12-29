@@ -187,3 +187,129 @@ export function assertIsNonNegativeNumber(arg1: string | number, arg2?: number):
 
     throw typeException(name, '>= 0', String(value));
 }
+
+/**
+ * Returns `true` if the given `value` is greater than 0.
+ *
+ * @since v0.12.0
+ */
+export function isPositiveNumber(value: number): boolean {
+    return isNumber(value) && value > 0;
+}
+
+/**
+ * Asserts that a given `value` is greater than 0.
+ *
+ * @throws {Exception} If a given `value` is less than or equal to 0 or is `NaN`.
+ *
+ * @since v0.12.0
+ */
+export function assertIsPositiveNumber(value: number): asserts value is PositiveNumber;
+
+/**
+ * Asserts that a given `value` is greater than 0.
+ *
+ * @throws {Exception} If a given `value` is less than or equal to 0 or is `NaN`.
+ *
+ * @since v0.12.0
+ */
+export function assertIsPositiveNumber(name: string, value: number): asserts value is PositiveNumber;
+
+// eslint-disable-next-line complexity -- polymorphism
+export function assertIsPositiveNumber(arg1: string | number, arg2?: number): void {
+    const [name, value]: [string, number] = [
+        typeof arg1 === 'string' ? arg1 : 'value',
+        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- if arg1 is string, arg2 is defined.
+        typeof arg1 === 'number' ? arg1 : arg2!,
+    ];
+    assertIsNotNaN(name, value, '> 0');
+    if (value > 0) {
+        return;
+    }
+
+    throw typeException(name, '> 0', String(value));
+}
+
+/**
+ * Returns `true` if the given `value` is less than or equal to 0.
+ *
+ * @since v0.12.0
+ */
+export function isNonPositiveNumber(value: number): boolean {
+    return isNumber(value) && value <= 0;
+}
+
+/**
+ * Asserts that a given `value` is less than or equal to 0.
+ *
+ * @throws {Exception} If a given `value` is greater than 0 or is `NaN`.
+ *
+ * @since v0.12.0
+ */
+export function assertIsNonPositiveNumber(value: number): asserts value is NonPositiveNumber;
+
+/**
+ * Asserts that a given `value` is less than or equal to 0.
+ *
+ * @throws {Exception} If a given `value` is greater than 0 or is `NaN`.
+ *
+ * @since v0.12.0
+ */
+export function assertIsNonPositiveNumber(name: string, value: number): asserts value is NonPositiveNumber;
+
+// eslint-disable-next-line complexity -- polymorphism
+export function assertIsNonPositiveNumber(arg1: string | number, arg2?: number): void {
+    const [name, value]: [string, number] = [
+        typeof arg1 === 'string' ? arg1 : 'value',
+        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- if arg1 is string, arg2 is defined.
+        typeof arg1 === 'number' ? arg1 : arg2!,
+    ];
+    assertIsNotNaN(name, value, '<= 0');
+    if (value <= 0) {
+        return;
+    }
+
+    throw typeException(name, '<= 0', String(value));
+}
+
+/**
+ * Returns `true` if the given `value` is less than 0.
+ *
+ * @since v0.12.0
+ */
+export function isNegativeNumber(value: number): boolean {
+    return isNumber(value) && value < 0;
+}
+
+/**
+ * Asserts that a given `value` is less than 0.
+ *
+ * @throws {Exception} If a given `value` is greater than or equal to 0 or is `NaN`.
+ *
+ * @since v0.12.0
+ */
+export function assertIsNegativeNumber(value: number): asserts value is NegativeNumber;
+
+/**
+ * Asserts that a given `value` is less than 0.
+ *
+ * @throws {Exception} If a given `value` is greater than or equal to 0 or is `NaN`.
+ *
+ * @since v0.12.0
+ */
+export function assertIsNegativeNumber(name: string, value: number): asserts value is NegativeNumber;
+
+// eslint-disable-next-line complexity -- polymorphism
+export function assertIsNegativeNumber(arg1: string | number, arg2?: number): void {
+    const [name, value]: [string, number] = [
+        typeof arg1 === 'string' ? arg1 : 'value',
+        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- if arg1 is string, arg2 is defined.
+        typeof arg1 === 'number' ? arg1 : arg2!,
+    ];
+    assertIsNotNaN(name, value, '< 0');
+    if (value < 0) {
+        return;
+    }
+
+    throw typeException(name, '< 0', String(value));
+}

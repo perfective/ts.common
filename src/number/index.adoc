@@ -427,7 +427,7 @@ and the `to()` method requires a type parameter to compile.
 Can be used as a callback for the `Array.prototype.sort()` method to sort numbers in ascending order.
 +
 ** `descending(a: number, b: number): number`
-— returns a positive number if the first argument is greater than the second argument.
+— returns a negative number if the first argument is greater than the second argument.
 +
 Can be used as a callback for the `Array.prototype.sort()` method to sort numbers in descending order.
 

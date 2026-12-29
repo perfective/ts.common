@@ -68,7 +68,7 @@ export function ascending(a: number, b: number): number {
 }
 
 /**
- * Returns a positive number if the first argument is greater than the second argument.
+ * Returns a negative number if the first argument is greater than the second argument.
  *
  * Can be used as a callback for the `Array.prototype.sort()` method to sort numbers in descending order.
  *

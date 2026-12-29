@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { Match, match } from './match';
+import { isMatch, isNotMatch, Match, match } from './match';
 import { when } from './when';
 
 const roots = [
@@ -32,6 +32,42 @@ describe(Match, () => {
         it('falls back to Nothing when match is not found', () => {
             expect(match(Math.PI).cases().or(undefined))
                 .toBeUndefined();
+        });
+    });
+});
+
+describe(isMatch, () => {
+    describe('when given a `Match`', () => {
+        it('returns true', () => {
+            expect(isMatch(match(42))).toBe(true);
+            expect(isMatch(match(() => 42))).toBe(true);
+        });
+    });
+
+    describe('when given not a `Match`', () => {
+        it('returns false', () => {
+            expect(isMatch(42)).toBe(false);
+            expect(isMatch(when(42))).toBe(false);
+            expect(isMatch(null)).toBe(false);
+            expect(isMatch(undefined)).toBe(false);
+        });
+    });
+});
+
+describe(isNotMatch, () => {
+    describe('when given a `Match`', () => {
+        it('returns false', () => {
+            expect(isNotMatch(match(42))).toBe(false);
+            expect(isNotMatch(match(() => 42))).toBe(false);
+        });
+    });
+
+    describe('when given not a `Match`', () => {
+        it('returns true', () => {
+            expect(isNotMatch(42)).toBe(true);
+            expect(isNotMatch(when(42))).toBe(true);
+            expect(isNotMatch(null)).toBe(true);
+            expect(isNotMatch(undefined)).toBe(true);
         });
     });
 });

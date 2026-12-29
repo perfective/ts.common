@@ -9,6 +9,10 @@ The `@perfective/common/match` package provides functions and types for pattern 
 — applies a given value to the `Case.condition` predicate until the first match,
 returns the result of applying the value to the `Case.statement` function;
 when a match is not found, returns `Nothing`.
+** `isMatch<T>(value: unknown): value is Match<T>`
+— returns `true` if a given value is a `Match`.
+** `isNotMatch<T, U>(value: Match<T> | U): value is U`
+— returns `true` if a given value is not a `Match`.
 +
 * `Case<T, U>`
 — a named pair of a `condition: Predicate<T>` and a corresponding `statement: Unary<T, U>`.
@@ -18,6 +22,10 @@ when a match is not found, returns `Nothing`.
 When a given `condition` is not a function, the case matches a value that strictly equals the `condition`.
 ** `When.to<U>(value: U | Unary<T, U>): Case<T, U>`
 — creates a `Case` with the `condition` and a given `value` (or a callback) as the `statement`.
+** `isWhen<T>(value: unknown): value is When<T>`
+— returns `true` if a given value is a `When`.
+** `isNotWhen<T, U>(value: When<T> | U): value is U`
+— returns `true` if a given value is not a `When`.
 +
 * `type CaseEntry<T, U> = [Predicate<T> | Proposition, Unary<T, U> | Value<U>]`
 — a pair of a condition and a corresponding statement.

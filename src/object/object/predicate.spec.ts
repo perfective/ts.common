@@ -1,6 +1,8 @@
+import { runInNewContext } from 'node:vm';
+
 import { describe, expect, it } from '@jest/globals';
 
-import { isEmpty, isObject, isRecord } from './predicate';
+import { isEmpty, isObject, isObjectPrototype, isRecord } from './predicate';
 
 describe(isObject, () => {
     describe('when the value is a plain object', () => {
@@ -71,6 +73,32 @@ describe(isRecord, () => {
                 pi: Math.PI,
                 euler: 2.71,
             })).toBe(true);
+            expect(isRecord(JSON.parse('{"name":"x"}'))).toBe(true);
+        });
+    });
+
+    describe('when the value is a plain object with an own `constructor` property', () => {
+        it('returns true', () => {
+            expect(isRecord({ constructor: 42 })).toBe(true);
+            expect(isRecord({ constructor: Date })).toBe(true);
+            expect(isRecord(JSON.parse('{"constructor":"x"}'))).toBe(true);
+        });
+    });
+
+    describe('when the value is a plain object from another realm', () => {
+        it('returns true', () => {
+            expect(isRecord(runInNewContext('({ pi: 3.14 })'))).toBe(true);
+            expect(isRecord(runInNewContext('JSON.parse(\'{"constructor":"x"}\')'))).toBe(true);
+        });
+    });
+
+    describe('when the value is an instance of a class', () => {
+        it('returns false', () => {
+            class Example {
+                public readonly value: number = 0;
+            }
+
+            expect(isRecord(new Example())).toBe(false);
         });
     });
 
@@ -189,6 +217,57 @@ describe(isEmpty, () => {
         it('returns false', () => {
             expect(isEmpty(new Date())).toBe(false);
             expect(isEmpty(new RegExp('', 'u'))).toBe(false);
+            expect(isEmpty({ constructor: 42 })).toBe(false);
+        });
+    });
+});
+
+describe(isObjectPrototype, () => {
+    describe('when the prototype is `Object.prototype`', () => {
+        it('returns true', () => {
+            expect(isObjectPrototype(Object.prototype)).toBe(true);
+            expect(isObjectPrototype(Object.getPrototypeOf({}))).toBe(true);
+        });
+    });
+
+    describe('when the prototype is `Object.prototype` of another realm', () => {
+        it('returns true', () => {
+            expect(isObjectPrototype(runInNewContext('Object.prototype'))).toBe(true);
+        });
+    });
+
+    describe('when the prototype is an object with a null prototype', () => {
+        it('returns true', () => {
+            expect(isObjectPrototype(Object.create(null))).toBe(true);
+        });
+    });
+
+    describe('when the prototype is null', () => {
+        it('returns false', () => {
+            expect(isObjectPrototype(null)).toBe(false);
+        });
+    });
+
+    describe('when the prototype is undefined', () => {
+        it('returns false', () => {
+            expect(isObjectPrototype(undefined)).toBe(false);
+        });
+    });
+
+    describe('when the prototype is a primitive', () => {
+        it('returns false', () => {
+            expect(isObjectPrototype(0)).toBe(false);
+            expect(isObjectPrototype('')).toBe(false);
+            expect(isObjectPrototype(false)).toBe(false);
+        });
+    });
+
+    describe('when the prototype has a prototype', () => {
+        it('returns false', () => {
+            expect(isObjectPrototype({})).toBe(false);
+            expect(isObjectPrototype(Array.prototype)).toBe(false);
+            expect(isObjectPrototype(Date.prototype)).toBe(false);
+            expect(isObjectPrototype(Function.prototype)).toBe(false);
         });
     });
 });

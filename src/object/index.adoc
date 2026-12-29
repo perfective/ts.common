@@ -17,8 +17,19 @@ The `@perfective/common/object` package provides functions to work with the stan
 — an object of type `T` with a present value of property `K`.
 ** `ObjectWithAbsent<T, K extends keyof T>`
 — an object of type `T` with an absent value of property `K`.
+** `PropertyCondition`
+— a condition that a property type guard checks for each of its properties:
+`'defined'`, `'undefined'`, `'notNull'`, `'null'`, `'present'`, or `'absent'`.
+** `ObjectWithPropertiesThat<T, Keys extends readonly (keyof T)[], Condition extends PropertyCondition>`
+— an object of type `T` with each property of a `Keys` tuple that satisfies a given `Condition`
+(for example, `ObjectWithPresent<T, K>` for `'present'`).
+A key with a union type narrows only to one of the keys of the union, not to all of them.
 ** `RecursivePartial<T>`
 — a generic type that recursively marks all properties of a given type `T` as optional.
+Recurses through the object members of a union property type (for example, an optional or a nullable property),
+and keeps the `null` and `undefined` members.
+A tuple member of a union (also a tuple with a rest element) stays as it is,
+so it keeps its length and its element types.
 ** `Entry<K = string, V = unknown>`
 — a key-value pair (array).
 +
@@ -30,17 +41,23 @@ The `@perfective/common/object` package provides functions to work with the stan
 +
 ** `pick<T, K extends keyof T>(record: NonNullable<T>, ...properties: readonly K[]): Pick<T, K>`
 — creates a copy of a given `record` only with given `properties`.
+Copies the own enumerable string, number, and symbol keys, like the spread operator.
 ** `recordWithPicked<T, K extends keyof T>(...properties: readonly K[]): Unary<NonNullable<T>, Pick<T, K>>`
 — creates a function to `pick()` given `properties` from its argument.
 +
 ** `omit<T, K extends keyof T>(record: NonNullable<T>, ...properties: readonly K[]): Omit<T, K>`
 — creates a copy of a given `record` without given `properties`.
+Copies the other own enumerable string, number, and symbol keys, like the spread operator.
 ** `recordWithOmitted<T, K extends keyof T>(...property: readonly K[]): Unary<NonNullable<T>, Omit<T, K>>`
 — creates a function to `omit()` given `properties` from its argument.
 +
-** `filter<T, K extends keyof T>(record: NonNullable<T>, condition: Predicate<T[K]>): Partial<T>`
+** `filter<T>(record: NonNullable<T>, condition: Predicate<FilteredValue<T>>): Partial<T>`
 — creates a copy of a given `record` only with properties that meet a given `condition`.
-** `recordFiltered<T, K extends keyof T = keyof T>(condition: Predicate<T[K]>): Unary<NonNullable<T>, Partial<T>>`
+The `condition` gets the value of each string-keyed property, so it must accept each of these values.
+`FilteredValue<T>` is `T extends unknown ? T[Exclude<keyof T, symbol>] : never` (not exported).
+It distributes over a union `T`,
+so it includes the value types of the properties that only some members of the union have.
+** `recordFiltered<T>(condition: Predicate<FilteredValue<T>>): Unary<NonNullable<T>, Partial<T>>`
 — creates a function to `filter()` properties that satisfy a given `condition` from its argument.
 +
 ** `assigned<T, V = Partial<T>>(value: T, ...overrides: (V | Partial<T>)[]): T & V`
@@ -60,24 +77,40 @@ Do not use them until they are reimplemented.
 ====
 +
 * Type guards:
-** `hasDefinedProperty<T, K extends keyof T>(property: K, ...properties: readonly K[]): (value: T) => value is ObjectWithDefined<T, K>`
-— returns a type guard that returns `true` if its argument has a defined `property` and all given `properties`.
-** `hasUndefinedProperty<T, K extends keyof T>(property: K, ...properties: readonly K[]): (value: T) => value is ObjectWithUndefined<T, K>`
-— returns a type guard that returns `true` if its argument has an undefined `property` and all given `properties`.
-** `hasNotNullProperty<T, K extends keyof T>(property: K, ...properties: readonly K[]): (value: T) => value is ObjectWithNotNull<T, K>`
-— returns a type guard that returns `true` if its argument has a non-null `property` and all given `properties`.
-** `hasNullProperty<T, K extends keyof T>(property: K, ...properties: readonly K[]): (value: T) => value is ObjectWithNull<T, K>`
-— returns a type guard that returns `true` if its argument has a null `property` and all given `properties`.
-** `hasPresentProperty<T, K extends keyof T>(property: K, ...properties: readonly K[]): (value: T) => value is ObjectWithPresent<T, K>`
-— returns a type guard that returns `true` if its argument has a present `property` and all given `properties`.
-** `hasAbsentProperty<T, K extends keyof T>(property: K, ...properties: readonly K[]): (value: T) => value is ObjectWithAbsent<T, K>`
-— returns a type guard that returns `true` if its argument has an absent `property` and all given `properties`.
+** `hasDefinedProperty<T, const Keys extends readonly [keyof T, ...(keyof T)[]]>(...properties: Keys): (value: T) => value is T & ObjectWithPropertiesThat<T, Keys, 'defined'>`
+— returns a type guard that returns `true` if its argument has a defined value of each given property.
+** `hasUndefinedProperty<T, const Keys extends readonly [keyof T, ...(keyof T)[]]>(...properties: Keys): (value: T) => value is T & ObjectWithPropertiesThat<T, Keys, 'undefined'>`
+— returns a type guard that returns `true` if its argument has an undefined value of each given property.
+** `hasNotNullProperty<T, const Keys extends readonly [keyof T, ...(keyof T)[]]>(...properties: Keys): (value: T) => value is T & ObjectWithPropertiesThat<T, Keys, 'notNull'>`
+— returns a type guard that returns `true` if its argument has a non-null value of each given property.
+** `hasNullProperty<T, const Keys extends readonly [keyof T, ...(keyof T)[]]>(...properties: Keys): (value: T) => value is T & ObjectWithPropertiesThat<T, Keys, 'null'>`
+— returns a type guard that returns `true` if its argument has a null value of each given property.
+** `hasPresentProperty<T, const Keys extends readonly [keyof T, ...(keyof T)[]]>(...properties: Keys): (value: T) => value is T & ObjectWithPropertiesThat<T, Keys, 'present'>`
+— returns a type guard that returns `true` if its argument has a present value of each given property.
+** `hasAbsentProperty<T, const Keys extends readonly [keyof T, ...(keyof T)[]]>(...properties: Keys): (value: T) => value is T & ObjectWithPropertiesThat<T, Keys, 'absent'>`
+— returns a type guard that returns `true` if its argument has an absent value of each given property.
++
+[NOTE]
+====
+A property type guard checks only the runtime value of each key.
+Thus, a key with a union type narrows only to one of the keys of the union.
+For example, for `key: 'a' | 'b'`, `hasPresentProperty(key)` narrows to
+`ObjectWithPresent<T, 'a'> | ObjectWithPresent<T, 'b'>`,
+and `hasPresentProperty('a', 'b')` narrows to both `a` and `b`.
+Explicit type arguments are now a tuple with one element for each argument.
+For one union key, `hasPresentProperty<T, 'a' | 'b'>(key)` is now `hasPresentProperty<T, ['a' | 'b']>(key)`.
+For two literal keys, `hasPresentProperty<T, 'a' | 'b'>('a', 'b')` is now `hasPresentProperty<T, ['a', 'b']>('a', 'b')`.
+====
 +
 * Predicates:
 ** `isObject<T>(value: T | null): value is T & object`
 — returns `true` when the value is not null and is not a primitive (or a function).
 ** `isRecord<T>(value: T): value is T & Record<string, unknown>`
 — returns `true` when the value is an object created from the `Object` class (not an `Array`, `Date`, etc.).
+It checks the prototype of the value, not its `constructor` property,
+so an own `constructor` property does not change the result,
+and an object from another realm (for example, `vm`) is a record.
+A null-prototype object (`Object.create(null)`) is not a record.
 ** `isEmpty(value: unknown): boolean`
 — returns `true` when the value is falsy, an empty array or a `Record` without properties.
 ** `hasMethod(value: unknown, method: string): boolean`
@@ -136,6 +169,7 @@ Validation functions and additional input types cover default https://www.json.o
 — returns a given `input` if it is a string. Otherwise, returns `undefined`.
 ** `numberInput(input: unknown): number | undefined`
 — returns a given `input` if it is a number. Otherwise, returns `undefined`.
+Returns `undefined` for `NaN`.
 ** `booleanInput(input: unknown): boolean | undefined`
 — returns a given `input` if it is a boolean. Otherwise, returns `undefined`.
 ** `arrayInput<T>(input: unknown): Input<T>[] | undefined`
@@ -197,3 +231,5 @@ as generated by the TypeScript for an `enum` definition.
 * Functions:
 ** `members<T extends number | string>(value: Enum<T>): Member<T>[]`
 — returns a list of an `enum` keys.
+It skips only the reverse-mapping keys of the numeric members,
+so it keeps keys that start with a number (for example, `'2FA'`), and the `Infinity` and `NaN` keys.

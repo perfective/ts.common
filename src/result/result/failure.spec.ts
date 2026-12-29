@@ -241,6 +241,15 @@ describe(Failure, () => {
                 expect(values).toStrictEqual([]);
                 expect(errors).toStrictEqual(['Failure']);
             });
+
+            it('requires an `errorProcedure` when the instance is typed as a `Result`', () => {
+                const values: number[] = [];
+                const input: Result<number> = failure<number>(error('Failure'));
+
+                // @ts-expect-error -- TS2345: Argument is not assignable to parameter of type 'BiVoidResult<number>'.
+                expect(() => input.through(appendTo(values))).toThrow('Value is undefined');
+                expect(values).toStrictEqual([]);
+            });
         });
 
         describe('through(procedures)', () => {

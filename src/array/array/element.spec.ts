@@ -6,6 +6,7 @@ import {
     end,
     first,
     head,
+    indexAfter,
     init,
     insert,
     insertInto,
@@ -282,26 +283,143 @@ describe(insertInto, () => {
 
 describe(replace, () => {
     describe('replace(index, element)', () => {
-        it('creates a new array with a given `index` replaced by a given `element`', () => {
-            expect(replace(1, Math.PI)([]))
-                .toStrictEqual([Math.PI]);
-            expect(replace(1, Math.PI)([1, 2, 3]))
-                .toStrictEqual([1, Math.PI, 3]);
-            expect(replace(2, Math.PI)([1, 2, 3]))
-                .toStrictEqual([1, 2, Math.PI]);
+        describe('when the `index` is non-negative', () => {
+            it('creates a new array with a given `index` replaced by a given `element`', () => {
+                expect(replace(1, Math.PI)([]))
+                    .toStrictEqual([Math.PI]);
+                expect(replace(1, Math.PI)([1, 2, 3]))
+                    .toStrictEqual([1, Math.PI, 3]);
+                expect(replace(2, Math.PI)([1, 2, 3]))
+                    .toStrictEqual([1, 2, Math.PI]);
+            });
+        });
+
+        describe('when the `index` is negative', () => {
+            it('replaces the element counted back from the end of the array', () => {
+                expect(replace(-1, Math.PI)([1, 2, 3]))
+                    .toStrictEqual([1, 2, Math.PI]);
+                expect(replace(-2, Math.PI)([1, 2, 3]))
+                    .toStrictEqual([1, Math.PI, 3]);
+                expect(replace(-3, Math.PI)([1, 2, 3]))
+                    .toStrictEqual([Math.PI, 2, 3]);
+            });
+
+            it('adds the `element` as the first element when the `index` is before the start of the array', () => {
+                expect(replace(-1, Math.PI)([]))
+                    .toStrictEqual([Math.PI]);
+                expect(replace(-4, Math.PI)([1, 2, 3]))
+                    .toStrictEqual([Math.PI, 1, 2, 3]);
+            });
+        });
+
+        describe('when the `index` is not an integer', () => {
+            it('truncates the `index` to an integer, as `insert()` does', () => {
+                expect(replace(-1.5, Math.PI)([1, 2, 3]))
+                    .toStrictEqual([1, 2, Math.PI]);
+                expect(replace(-0.5, Math.PI)([1, 2, 3]))
+                    .toStrictEqual([Math.PI, 2, 3]);
+                expect(replace(1.5, Math.PI)([1, 2, 3]))
+                    .toStrictEqual([1, Math.PI, 3]);
+                expect(replace(Number.NaN, Math.PI)([1, 2, 3]))
+                    .toStrictEqual([Math.PI, 2, 3]);
+            });
         });
     });
 });
 
 describe(remove, () => {
     describe('remove(index)', () => {
-        it('creates a new array without an element at a given `index`', () => {
-            expect(remove(1)([]))
-                .toStrictEqual([]);
-            expect(remove(0)([Math.PI]))
-                .toStrictEqual([]);
-            expect(remove(1)([2.23, 2.71, Math.PI]))
-                .toStrictEqual([2.23, Math.PI]);
+        describe('when the `index` is non-negative', () => {
+            it('creates a new array without an element at a given `index`', () => {
+                expect(remove(1)([]))
+                    .toStrictEqual([]);
+                expect(remove(0)([Math.PI]))
+                    .toStrictEqual([]);
+                expect(remove(1)([2.23, 2.71, Math.PI]))
+                    .toStrictEqual([2.23, Math.PI]);
+            });
+        });
+
+        describe('when the `index` is negative', () => {
+            it('removes the element counted back from the end of the array', () => {
+                expect(remove(-1)([1, 2, 3]))
+                    .toStrictEqual([1, 2]);
+                expect(remove(-2)([1, 2, 3]))
+                    .toStrictEqual([1, 3]);
+                expect(remove(-3)([1, 2, 3]))
+                    .toStrictEqual([2, 3]);
+            });
+
+            it('returns a copy of the input `array` when the `index` is before the start of the array', () => {
+                expect(remove(-1)([]))
+                    .toStrictEqual([]);
+                expect(remove(-4)([1, 2, 3]))
+                    .toStrictEqual([1, 2, 3]);
+            });
+        });
+
+        describe('when the `index` is not an integer', () => {
+            it('truncates the `index` to an integer, as `insert()` does', () => {
+                expect(remove(-1.5)([1, 2, 3]))
+                    .toStrictEqual([1, 2]);
+                expect(remove(-0.5)([1, 2, 3]))
+                    .toStrictEqual([2, 3]);
+                expect(remove(1.5)([1, 2, 3]))
+                    .toStrictEqual([1, 3]);
+                expect(remove(Number.NaN)([1, 2, 3]))
+                    .toStrictEqual([2, 3]);
+            });
+        });
+    });
+});
+
+describe(indexAfter, () => {
+    describe('when the `index` is non-negative', () => {
+        it('returns the next index', () => {
+            expect(indexAfter(0, 3))
+                .toBe(1);
+            expect(indexAfter(2, 3))
+                .toBe(3);
+            expect(indexAfter(5, 3))
+                .toBe(6);
+        });
+    });
+
+    describe('when the `index` is -1', () => {
+        it('returns the `length`, so `slice()` returns no elements', () => {
+            expect(indexAfter(-1, 3))
+                .toBe(3);
+            expect(indexAfter(-1, 0))
+                .toBe(0);
+        });
+    });
+
+    describe('when the `index` is less than -1', () => {
+        it('returns the next index', () => {
+            expect(indexAfter(-2, 3))
+                .toBe(-1);
+            expect(indexAfter(-3, 3))
+                .toBe(-2);
+            expect(indexAfter(-4, 3))
+                .toBe(-3);
+        });
+    });
+
+    describe('when the `index` is not an integer', () => {
+        it('truncates the `index` to an integer', () => {
+            expect(indexAfter(1.5, 3))
+                .toBe(2);
+            expect(indexAfter(-0.5, 3))
+                .toBe(1);
+            expect(indexAfter(-1.5, 3))
+                .toBe(3);
+            expect(indexAfter(-2.5, 3))
+                .toBe(-1);
+        });
+
+        it('returns 1 when the `index` is `NaN`, as `NaN` is `0`', () => {
+            expect(indexAfter(Number.NaN, 3))
+                .toBe(1);
         });
     });
 });

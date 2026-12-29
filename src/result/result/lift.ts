@@ -189,5 +189,5 @@ export function through<T>(
     if (Array.isArray(first)) {
         return (result: Result<T>): Result<T> => result.through(first[0], first[1]);
     }
-    return (result: Result<T>): Result<T> => result.through(first, second);
+    return (result: Result<T>): Result<T> => result.through(first, defined(second));
 }

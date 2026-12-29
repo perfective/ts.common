@@ -61,6 +61,29 @@ describe(bitmask, () => {
         expect(bitmask([Style.None, Style.Solid, Style.Groove, Style.Ridge, Style.Onset]))
             .toBe(0b1011_0100);
     });
+
+    it('returns a signed 32-bit integer', () => {
+        // eslint-disable-next-line no-bitwise -- the bit-31 flag declared the TypeScript way
+        expect(bitmask([1 << 31]))
+            .toBe(-2_147_483_648);
+        expect(bitmask([2 ** 31]))
+            .toBe(-2_147_483_648);
+    });
+
+    it('keeps only the low 32 bits of a value above bit 31', () => {
+        expect(bitmask([2 ** 32]))
+            .toBe(0);
+        expect(bitmask([2 ** 32 + 1]))
+            .toBe(1);
+        expect(bitmask([2 ** 32 + 1, 2]))
+            .toBe(3);
+    });
+
+    it('takes a shift count modulo 32', () => {
+        // eslint-disable-next-line no-bitwise -- the shift count wraps to 0
+        expect(bitmask([1 << 32]))
+            .toBe(1);
+    });
 });
 
 describe(raisedFlags, () => {
@@ -97,6 +120,21 @@ describe(isFlagOn, () => {
     describe('when a given flag is 0', () => {
         it('returns false', () => {
             expect(isFlagOn(BitBool.True, BitBool.False))
+                .toBe(false);
+        });
+    });
+
+    describe('when the bit-31 flag is declared as `1 << 31`', () => {
+        it('returns true for the raised flag', () => {
+            // eslint-disable-next-line no-bitwise -- the bit-31 flag declared the TypeScript way
+            expect(isFlagOn(bitmask([1 << 31, 1]), 1 << 31))
+                .toBe(true);
+        });
+    });
+
+    describe('when the bit-31 flag is declared as the positive `2 ** 31`', () => {
+        it('returns false', () => {
+            expect(isFlagOn(bitmask([2 ** 31]), 2 ** 31))
                 .toBe(false);
         });
     });

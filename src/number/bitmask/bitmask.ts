@@ -18,6 +18,17 @@ export type Flag<T extends Flags> = T[keyof T] & number;
 /**
  * A bitmask consisting of one or more {@link Flags}.
  *
+ * The bitmask functions use the `|` and `&` operators,
+ * which convert their operands to signed 32-bit integers.
+ * Thus, a bitmask has at most 32 flags, from `1 << 0` to `1 << 31`.
+ * The bit-31 flag is negative (`1 << 31` is `-2147483648`).
+ * Declare it as `1 << 31`, not as the positive `2 ** 31`,
+ * which does not match the signed result.
+ * A value above bit 31 wraps: only its low 32 bits remain.
+ * Thus, `2 ** 32` (and each higher power of two) becomes `0`,
+ * but `2 ** 32 + 1` becomes `1`.
+ * A shift count is taken modulo 32, so `1 << 32` is `1` (the bit-0 flag).
+ *
  * @see {@link https://en.wikipedia.org/wiki/Mask_(computing)}
  *
  * @since v0.6.0
@@ -29,6 +40,8 @@ export type Bitmask<T extends Flags | number = number> = T extends Flags ? Flag<
 /**
  * Creates a bitmask with all given flags raised.
  *
+ * Returns a signed 32-bit integer (see {@link Bitmask}).
+ *
  * @since v0.6.0
  */
 export function bitmask<T extends Flags | number = number>(flags: Bitmask<T>[]): Bitmask {
@@ -37,6 +50,8 @@ export function bitmask<T extends Flags | number = number>(flags: Bitmask<T>[]):
 
 /**
  * Returns flags that are raised on the given bitmask.
+ *
+ * Supports flags up to bit 31 (see {@link Bitmask}).
  *
  * @since v0.6.0
  */
@@ -55,6 +70,8 @@ export function raisedFlags<T extends number>(
 /**
  * Creates a function that returns `true` if a given `flag` is raised in the input bitmask.
  *
+ * Supports flags up to bit 31 (see {@link Bitmask}).
+ *
  * @see isFlagOn()
  *
  * @since v0.6.0
@@ -65,6 +82,9 @@ export function hasFlagOn<T extends Flags | number>(flag: Bitmask<T>): Unary<Bit
 
 /**
  * Returns `true` if a given flag is raised on a bitmask.
+ *
+ * Supports flags up to bit 31 (see {@link Bitmask}).
+ * Returns `false` for the positive `2 ** 31` flag: declare the bit-31 flag as `1 << 31`.
  *
  * @since v0.6.0
  */

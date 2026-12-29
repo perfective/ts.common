@@ -4,6 +4,8 @@ import { assertIsNotNaN, NonNegativeNumber } from '../number/number';
 
 /**
  * A nominal type for radians.
+ *
+ * @since v0.11.0
  */
 export type Radians = number;
 

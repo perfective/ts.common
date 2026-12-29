@@ -122,6 +122,8 @@ export abstract class Maybe<T> {
      *
      * If an instance is a {@linkcode Just},
      * ignores the `fallback` and returns itself.
+     *
+     * @since v0.7.0
      */
     public abstract otherwise(fallback: Value<T>): Just<T>;
 

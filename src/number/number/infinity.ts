@@ -33,6 +33,8 @@ export function isInfinity(value: number): boolean {
 
 /**
  * Nominal type for a non-Infinity number.
+ *
+ * @since v0.11.0
  */
 export type FiniteNumber = number;
 
@@ -49,6 +51,8 @@ export function isFinite(value: number): boolean {
  * Asserts if a given value is a finite number.
  *
  * @throws {Exception} If the given value is `NaN` or is positive or negative infinity.
+ *
+ * @since v0.11.0
  */
 export function assertIsFinite(value: number): asserts value is FiniteNumber;
 
@@ -56,6 +60,8 @@ export function assertIsFinite(value: number): asserts value is FiniteNumber;
  * Asserts if a given value is a finite number.
  *
  * @throws {Exception} If the given value is `NaN` or is positive or negative infinity.
+ *
+ * @since v0.11.0
  */
 export function assertIsFinite(name: string, value: number): asserts value is FiniteNumber;
 

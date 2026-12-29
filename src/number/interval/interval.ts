@@ -44,9 +44,9 @@ export function intervalFromPair([min, max]: readonly [number, number]): Interva
 }
 
 /**
- * Creates an {@link Interval} from the minimum and maximum numbers in a given array of numbers.
+ * Creates an {@link Interval} from the minimum and maximum numbers in a given array of numbers (ignores `NaN`).
  *
- * If the given array is empty, returns `null`.
+ * If the given array is empty or contains only `NaN`, returns `null`.
  *
  * @since v0.5.0
  */

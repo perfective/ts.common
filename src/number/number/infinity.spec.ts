@@ -3,13 +3,13 @@ import { describe, expect, it } from '@jest/globals';
 import { assertIsFinite, isFinite, isInfinity } from './infinity';
 
 // These functions use a number in the false branch of a predicate.
-// A type guard on a `number` alias narrows that branch to `never`, and `toString()` does not compile.
+// A type guard on a `number` alias narrows that branch to `never`, and `toFixed()` does not compile.
 function notInfinity(value: number): string {
-    return isInfinity(value) ? 'infinity' : value.toString();
+    return isInfinity(value) ? 'infinity' : value.toFixed(1);
 }
 
 function notFinite(value: number): string {
-    return isFinite(value) ? 'finite' : value.toString();
+    return isFinite(value) ? 'finite' : value.toFixed(1);
 }
 
 describe(isInfinity, () => {

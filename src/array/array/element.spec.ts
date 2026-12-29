@@ -167,6 +167,13 @@ describe(first, () => {
                     .toStrictEqual([]);
             });
         });
+
+        describe('when a given `count` is 0', () => {
+            it('returns an empty array', () => {
+                expect(first(0)([0, 2.71, Math.PI]))
+                    .toStrictEqual([]);
+            });
+        });
     });
 });
 

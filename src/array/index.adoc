@@ -239,6 +239,10 @@ or returns `-1` if the `value` is not present.
 * `last<T>(count: number = 1): Unary<T[], T[]>`
 — creates a callback that returns an array of the last `count` of the input `array` elements.
 +
+The `count` of `first()` and `last()` must be a non-negative integer.
+If the `count` is greater than the input `array` length, they return a shallow copy of the input `array`.
+The result for a negative, non-integer, or `NaN` `count` is not specified.
++
 * `append<T>(element: T): Unary<T[], T[]>`
 — creates a callback that returns a shallow copy of the input `array` with a given `element` added as the last element.
 +

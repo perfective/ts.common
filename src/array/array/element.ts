@@ -71,6 +71,10 @@ export function element<T>(index: number): Unary<T[], T | undefined> {
 /**
  * Creates a callback that returns an array of the first `count` of the input `array` elements.
  *
+ * The `count` must be a non-negative integer.
+ * If the `count` is greater than the input `array` length, returns a shallow copy of the input `array`.
+ * The result for a negative, non-integer, or `NaN` `count` is not specified.
+ *
  * @since v0.1.0
  */
 export function first<T>(count: number = 1): Unary<T[], T[]> {
@@ -79,6 +83,10 @@ export function first<T>(count: number = 1): Unary<T[], T[]> {
 
 /**
  * Creates a callback that returns an array of the last `count` of the input `array` elements.
+ *
+ * The `count` must be a non-negative integer.
+ * If the `count` is greater than the input `array` length, returns a shallow copy of the input `array`.
+ * The result for a negative, non-integer, or `NaN` `count` is not specified.
  *
  * @since v0.1.0
  */

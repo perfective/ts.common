@@ -401,18 +401,21 @@ If the string cannot be parsed, returns `null`.
 +
 * `binary(value: Integer): string`
 — returns a string representing a specified integer in binary notation (base 2).
+If given a float, converts only its integer part.
 * `binary(value: string): Integer | null`
 — returns an integer `number` parsed from a given string in binary notation (base 2).
 If the string cannot be parsed, returns `null`.
 +
 * `octal(value: Integer): string`
 — returns a string representing a specified integer in octal notation (base 8).
+If given a float, converts only its integer part.
 * `octal(value: string): Integer | null`
 — returns an integer `number` parsed from a given string in octal notation (base 8).
 If the string cannot be parsed, returns `null`.
 +
 * `hexadecimal(value: Integer): string`
 — returns a string representing a specified integer in hexadecimal notation (base 16).
+If given a float, converts only its integer part.
 * `hexadecimal(value: string): Integer | null`
 — returns an integer `number` parsed from a given string in hexadecimal notation (base 16).
 If the string cannot be parsed, returns `null`.

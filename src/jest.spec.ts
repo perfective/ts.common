@@ -1,6 +1,6 @@
-import { describe, expect, it } from '@jest/globals';
+import { afterEach, describe, expect, it, jest } from '@jest/globals';
 
-import { testCase } from './jest';
+import { dateNowMock, testCase } from './jest';
 
 describe(testCase, () => {
     describe('when called with an input and an output', () => {
@@ -37,5 +37,25 @@ describe(testCase, () => {
                 output: undefined,
             });
         });
+    });
+});
+
+describe(dateNowMock, () => {
+    afterEach(() => {
+        jest.restoreAllMocks();
+    });
+
+    it('makes Date.now() return the timestamp of the given date', () => {
+        dateNowMock(new Date(42));
+
+        expect(Date.now()).toBe(42);
+    });
+
+    it('returns a spy that restores Date.now()', () => {
+        const { now } = Date;
+
+        dateNowMock(new Date(42)).mockRestore();
+
+        expect(Date.now).toBe(now);
     });
 });

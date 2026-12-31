@@ -39,4 +39,14 @@ describe(settlement, () => {
             await expect(isErrorPromise(new Error('Fail'))).rejects.toThrow(new Error('Fail'));
         });
     });
+
+    describe('when both `error` and a value are defined', () => {
+        it('rejects a Promise', async () => {
+            const output = promise<string>((resolve, reject) => {
+                settlement(resolve, reject)(new Error('Fail'), 'example');
+            });
+
+            await expect(output).rejects.toThrow(new Error('Fail'));
+        });
+    });
 });

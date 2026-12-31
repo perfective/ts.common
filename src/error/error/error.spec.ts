@@ -133,6 +133,13 @@ describe(stack, () => {
         });
     });
 
+    describe('when Error.stack property is empty', () => {
+        it('returns an empty string', () => {
+            expect(stack(Object.assign(error('Empty Stack'), { stack: '' })))
+                .toBe('');
+        });
+    });
+
     describe('when Error.stack property is undefined', () => {
         it('returns the message followed by an "at <unknown>" line', () => {
             const error: Error = new Error('No Stack');

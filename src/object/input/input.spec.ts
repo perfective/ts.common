@@ -110,6 +110,15 @@ describe(numberInput, () => {
         });
     });
 
+    describe('when a given value is infinite', () => {
+        it('returns the given value', () => {
+            expect(numberInput(Number.POSITIVE_INFINITY))
+                .toBe(Number.POSITIVE_INFINITY);
+            expect(numberInput(Number.NEGATIVE_INFINITY))
+                .toBe(Number.NEGATIVE_INFINITY);
+        });
+    });
+
     describe('when a given value is not a number', () => {
         it('returns undefined', () => {
             expect(numberInput('3.14'))
@@ -179,9 +188,26 @@ describe(objectInput, () => {
         });
     });
 
+    describe('when a given value is an instance of a class', () => {
+        it('returns the given value', () => {
+            const date = new Date(0);
+
+            expect(objectInput(date))
+                .toBe(date);
+        });
+    });
+
     describe('when a given value is not an object', () => {
         it('returns undefined', () => {
             expect(objectInput(input<string>([])))
+                .toBeUndefined();
+            expect(objectInput(null))
+                .toBeUndefined();
+            expect(objectInput(undefined))
+                .toBeUndefined();
+            expect(objectInput('{}'))
+                .toBeUndefined();
+            expect(objectInput(() => null))
                 .toBeUndefined();
         });
     });

@@ -42,6 +42,7 @@ If the given `date` is `Invalid Date`, returns `null`.
 ** `date(timestamp: Timestamp): Date | null`
 — creates a `Date` for a given `Timestamp`.
 If the given `Timestamp` is invalid, returns `null`.
+If the given `Timestamp` is not an integer, truncates it to an integer.
 ** `date(input: string): Date | null`
 — parses a `Date` from a given input `string`.
 If the given input cannot be parsed, returns `null`.

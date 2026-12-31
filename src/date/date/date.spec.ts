@@ -31,12 +31,19 @@ describe(date, () => {
         describe('when given a valid Timestamp', () => {
             it('creates a Date for the given Timestamp', () => {
                 expect(date(0)).toStrictEqual(epoch());
-                expect(date(Number.MIN_VALUE)).toStrictEqual(new Date('1970-01-01T00:00:00.000Z'));
             });
 
             it('accepts the limits of the valid time range', () => {
                 expect(date(8_640_000_000_000_000)).toStrictEqual(new Date('+275760-09-13T00:00:00.000Z'));
                 expect(date(-8_640_000_000_000_000)).toStrictEqual(new Date('-271821-04-20T00:00:00.000Z'));
+            });
+        });
+
+        describe('when given a number that is not an integer', () => {
+            it('truncates the number to an integer', () => {
+                expect(date(Number.MIN_VALUE)).toStrictEqual(epoch());
+                expect(date(1.9)).toStrictEqual(new Date('1970-01-01T00:00:00.001Z'));
+                expect(date(-1.9)).toStrictEqual(new Date('1969-12-31T23:59:59.999Z'));
             });
         });
 

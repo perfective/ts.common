@@ -847,3 +847,7 @@ let value: T;
 
 maybe(value).to(v => f(g(v))) === maybe(value).to(g).to(f);
 ----
++
+This law requires `g` to return a present value.
+If `g` returns `null` or `undefined`,
+`Maybe.to(g).to(f)` does not call `f`, while `f(g(v))` does.

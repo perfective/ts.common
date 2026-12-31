@@ -63,6 +63,13 @@ describe(isObject, () => {
             expect(isObject(Number.NEGATIVE_INFINITY)).toBe(false);
         });
     });
+
+    describe('when the value is a function', () => {
+        it('returns false', () => {
+            expect(isObject(() => null)).toBe(false);
+            expect(isObject(Date)).toBe(false);
+        });
+    });
 });
 
 describe(isRecord, () => {

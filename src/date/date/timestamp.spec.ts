@@ -9,6 +9,11 @@ describe(timestamp, () => {
             it('returns a Timestamp for the given Date', () => {
                 expect(timestamp(epoch())).toBe(0);
             });
+
+            it('keeps the milliseconds', () => {
+                expect(timestamp(new Date('1970-01-01T00:00:01.234Z'))).toBe(1234);
+                expect(timestamp(new Date('1969-12-31T23:59:58.766Z'))).toBe(-1234);
+            });
         });
 
         describe('when given an invalid Date', () => {

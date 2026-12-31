@@ -72,12 +72,12 @@ export function endsWith(search: string, endPosition?: number): Unary<string, bo
 
 /**
  * Creates a function that returns `true` if a given `search` string is found in the input string
- * starting at a given `position` index.
+ * starting at a given `from` index.
  *
  * @since v0.2.0
  */
-export function includes(search: string, position: number = 0): Unary<string, boolean> {
-    return (value: string): boolean => value.includes(search, position);
+export function includes(search: string, from: number = 0): Unary<string, boolean> {
+    return (value: string): boolean => value.includes(search, from);
 }
 
 /**

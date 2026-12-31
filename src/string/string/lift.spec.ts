@@ -185,15 +185,15 @@ describe(includes, () => {
         });
     });
 
-    describe('includes(search, position)', () => {
-        describe('when the given value starting from position includes the search substring', () => {
+    describe('includes(search, from)', () => {
+        describe('when the given value starting at the "from" index includes the search substring', () => {
             it('returns true', () => {
                 expect(includes('W', 6)('Hello World')).toBe(true);
                 expect(includes('W', -1)('Hello World')).toBe(true);
             });
         });
 
-        describe('when the given value starting from position does not include the search substring', () => {
+        describe('when the given value starting at the "from" index does not include the search substring', () => {
             it('returns false', () => {
                 expect(includes('W', 7)('Hello World')).toBe(false);
                 expect(includes('W', 11)('Hello World')).toBe(false);

@@ -49,9 +49,9 @@ of the input string.
 +
 If `endPosition` is omitted, the input string length is used.
 +
-** `includes(search: string, position: number = 0): Unary<string, boolean>`
+** `includes(search: string, from: number = 0): Unary<string, boolean>`
 — creates a function that returns `true` if a given `search` string is found in the input string
-starting at a given `position` index.
+starting at a given `from` index.
 ** `indexOf(search: string, from: number = 0): Unary<string, NumberOrErrorCode>`
 — creates a function that returns the index of the first occurrence of a given `search` string in the input string,
 starting at a given `from` index;

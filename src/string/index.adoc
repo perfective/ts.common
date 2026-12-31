@@ -37,7 +37,8 @@ It provides the following functions and additional types.
 — an index of a match, or `-1` if no match was found.
 +
 ** `charAt(index: number): Unary<string, string>`
-— creates a function that returns a UTF-16 code unit at a given zero-based `index` in the input string;
+— creates a function that returns a string with the UTF-16 code unit at a given zero-based `index`
+in the input string;
 or returns an empty string if the given `index` is out of range.
 ** `concat(...strings: string[]): Unary<string, string>`
 — creates a function that returns a string built from the input string and concatenated with given `strings`.

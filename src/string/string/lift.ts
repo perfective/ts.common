@@ -11,7 +11,8 @@ import { CodePoint, Utf16CodeUnit } from './string';
 export type NumberOrErrorCode = number | -1;
 
 /**
- * Creates a function that returns a UTF-16 code unit at a given zero-based `index` in the input string;
+ * Creates a function that returns a string with the UTF-16 code unit at a given zero-based `index`
+ * in the input string;
  * or returns an empty string if the given `index` is out of range.
  *
  * @since v0.2.0

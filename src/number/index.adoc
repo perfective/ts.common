@@ -128,7 +128,7 @@ Throws `Exception` if the given value is `NaN`.
 +
 ** `l2norm(...values: number[]): NonNegativeNumber`
 +
-`l2norm(values: number[]): NonNegativeNumber`
+`l2norm(values: readonly number[]): NonNegativeNumber`
 +
 — returns the L2 norm (Euclidean norm) of a list of numbers.
 Returns `0` for an empty list.
@@ -136,7 +136,7 @@ Throws `Exception` if any of the given values is `NaN`.
 +
 ** `power(base: number, exponent: number): number`
 +
-`power([base, exponent]: [number, number]): number`
+`power([base, exponent]: readonly [number, number]): number`
 +
 `power(base: number): (exponent: number) => number`
 +
@@ -263,7 +263,7 @@ Throws `Exception` if the given value is `NaN`.
 Throws `Exception` if the given value is `NaN`.
 ** `arctan2(y: number, x: number): Radians`
 +
-`arctan2(point: [number, number]): Radians`
+`arctan2(point: readonly [number, number]): Radians`
 — returns the angle in radians [-π, π] between the positive x-axis and the ray from (0, 0) to the point (x, y).
 The `point` is a tuple of `[y, x]` coordinates.
 +
@@ -511,7 +511,7 @@ If `min` is greater than `max`, or either of them is `NaN`, returns `null`.
 ** `intervalFromPair(pair: readonly [number, number]): Interval | null`
 — creates an `Interval` from a given pair of numbers, where the first number is `min` and the second is `max`.
 If `min` is greater than `max`, or either of them is `NaN`, returns `null`.
-** `intervalFromValues(values: number[]): Interval | null`
+** `intervalFromValues(values: readonly number[]): Interval | null`
 — creates an `Interval` from the minimum and maximum numbers in a given array of numbers (ignores `NaN`).
 If the given array is empty or contains only `NaN`, returns `null`.
 ** `intervalFromNullable(min: number | null, max: number | null): Interval | null`
@@ -557,7 +557,7 @@ and is less than the given `interval` maximum.
 +
 * Constructor:
 +
-** `bitmask<T extends Flags | number = number>(flags: Bitmask<T>[]): Bitmask`
+** `bitmask<T extends Flags | number = number>(flags: readonly Bitmask<T>[]): Bitmask`
 — creates a bitmask with all given flags raised.
 +
 * Predicates:

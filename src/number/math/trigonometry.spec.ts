@@ -201,6 +201,12 @@ describe(arctan2, () => {
                 expect(arctan2([y, x])).toBe(expected);
             });
         });
+
+        describe('when given a readonly tuple', () => {
+            it('returns the angle', () => {
+                expect(arctan2([1, 0] as const)).toBe(Math.PI / 2);
+            });
+        });
     });
 });
 

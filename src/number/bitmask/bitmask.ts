@@ -44,7 +44,7 @@ export type Bitmask<T extends Flags | number = number> = T extends Flags ? Flag<
  *
  * @since v0.6.0
  */
-export function bitmask<T extends Flags | number = number>(flags: Bitmask<T>[]): Bitmask {
+export function bitmask<T extends Flags | number = number>(flags: readonly Bitmask<T>[]): Bitmask {
     return flags.reduce((bitmask: number, flag: number) => bitmask | flag, 0b0);
 }
 

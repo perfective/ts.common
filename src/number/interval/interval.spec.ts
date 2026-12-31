@@ -90,6 +90,13 @@ describe(intervalFromValues, () => {
         });
     });
 
+    describe('when given a readonly array', () => {
+        it('returns an interval with minimum and maximum elements', () => {
+            expect(intervalFromValues([1, 0, 2] as const))
+                .toStrictEqual(interval(0, 2));
+        });
+    });
+
     describe('when given an array with NaN values', () => {
         it('returns an interval with minimum and maximum elements, ignoring NaN', () => {
             expect(intervalFromValues([Number.NaN, 1, 2]))

@@ -97,6 +97,12 @@ describe(l2norm, () => {
             });
         });
 
+        describe('when input is a readonly array', () => {
+            it('returns the L2 norm of the given values', () => {
+                expect(l2norm([3, 4] as const)).toBe(5);
+            });
+        });
+
         // 200,000 values are above the argument limit of a call in V8 and JavaScriptCore,
         // so a spread of the array into one Math.hypot() call throws RangeError.
         describe('when input is a large array', () => {
@@ -228,6 +234,12 @@ describe(power, () => {
                 expect(power([2, -2])).toBe(0.25);
                 expect(power([1, 0])).toBe(1);
                 expect(power([1, 5])).toBe(1);
+            });
+        });
+
+        describe('when given a readonly tuple', () => {
+            it('returns the result of raising the base to the given exponent', () => {
+                expect(power([2, 3] as const)).toBe(8);
             });
         });
 

@@ -50,7 +50,7 @@ export function intervalFromPair([min, max]: readonly [number, number]): Interva
  *
  * @since v0.5.0
  */
-export function intervalFromValues(values: number[]): Interval | null {
+export function intervalFromValues(values: readonly number[]): Interval | null {
     const numbers: number[] = values.filter(isNumber);
     if (numbers.length === 0) {
         return null;

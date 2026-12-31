@@ -34,10 +34,10 @@ export function l2norm(...values: number[]): NonNegativeNumber;
  *
  * @since v0.11.0
  */
-export function l2norm(values: number[]): NonNegativeNumber;
+export function l2norm(values: readonly number[]): NonNegativeNumber;
 
-export function l2norm(arg1?: number[] | number, ...arg2: number[]): NonNegativeNumber {
-    const values = Array.isArray(arg1) ? arg1 : l2normVarArgs(arg1, arg2);
+export function l2norm(arg1?: readonly number[] | number, ...arg2: number[]): NonNegativeNumber {
+    const values = typeof arg1 === 'object' ? arg1 : l2normVarArgs(arg1, arg2);
     if (values.some(Number.isNaN)) {
         throw exception('Argument `values` must be `number[]`, but contains `NaN`');
     }
@@ -122,7 +122,7 @@ export function power(base: number, exponent: number): number;
  *
  * @since v0.11.0
  */
-export function power([base, exponent]: [number, number]): number;
+export function power([base, exponent]: readonly [number, number]): number;
 
 /**
  * Returns a function that raises the base to the given exponent.
@@ -134,8 +134,8 @@ export function power([base, exponent]: [number, number]): number;
  */
 export function power(base: number): (exponent: number) => number;
 
-export function power(arg1: number | [number, number], arg2?: number): number | Unary<number, number> {
-    const [base, exponent] = Array.isArray(arg1) ? arg1 : [arg1, arg2];
+export function power(arg1: number | readonly [number, number], arg2?: number): number | Unary<number, number> {
+    const [base, exponent] = typeof arg1 === 'number' ? [arg1, arg2] : arg1;
 
     assertIsNotNaN('base', base);
 

@@ -62,6 +62,11 @@ describe(bitmask, () => {
             .toBe(0b1011_0100);
     });
 
+    it('accepts a readonly array', () => {
+        expect(bitmask([Style.Dotted, Style.Double] as const))
+            .toBe(0b1001);
+    });
+
     it('returns a signed 32-bit integer', () => {
         // eslint-disable-next-line no-bitwise -- the bit-31 flag declared the TypeScript way
         expect(bitmask([1 << 31]))

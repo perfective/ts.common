@@ -8,7 +8,7 @@ describe(sum, () => {
             .toStrictEqual(sum(3, 2));
     });
 
-    it('is associative', () => {
+    it('is associative for safe integers', () => {
         expect(sum(2, sum(3, 4)))
             .toStrictEqual(sum(sum(2, 3), 4));
     });
@@ -39,12 +39,12 @@ describe(product, () => {
             .toStrictEqual(product(5, 3));
     });
 
-    it('is associative', () => {
+    it('is associative for safe integers', () => {
         expect(product(3, product(5, 7)))
             .toStrictEqual(product(product(3, 5), 7));
     });
 
-    it('is distributive', () => {
+    it('is distributive for safe integers', () => {
         expect(product(3, sum(5, 7)))
             .toStrictEqual(sum(product(3, 5), product(3, 7)));
     });
@@ -87,13 +87,31 @@ describe(quotient, () => {
             .toStrictEqual(Number.POSITIVE_INFINITY);
         expect(quotient(-5, 0))
             .toStrictEqual(Number.NEGATIVE_INFINITY);
+        expect(quotient(5, -0))
+            .toStrictEqual(Number.NEGATIVE_INFINITY);
+    });
+
+    it('returns NaN when both dividend and divisor are 0', () => {
+        expect(quotient(0, 0))
+            .toBeNaN();
     });
 });
 
 describe(remainder, () => {
-    it('returns an integer remainder of division of dividend by divisor', () => {
+    it('returns the remainder of division of dividend by divisor', () => {
         expect(remainder(5, 3))
             .toBe(2);
+        expect(remainder(5.5, 2))
+            .toBe(1.5);
+    });
+
+    it('has the sign of the dividend', () => {
+        expect(remainder(-5, 3))
+            .toBe(-2);
+        expect(remainder(5, -3))
+            .toBe(2);
+        expect(remainder(-4, 2))
+            .toBe(-0);
     });
 
     it('returns NaN when divisor is 0', () => {

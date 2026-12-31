@@ -13,6 +13,9 @@ interface Example {
     nullable: Nested | null;
     list: Nested[];
     optionalList?: Nested[];
+    readonlyList: readonly Nested[];
+    date: Date;
+    optionalDate?: Date;
     mixedList: string[] | Nested[];
     tuple: [number, number];
     restTuple: [number, ...string[]];
@@ -65,6 +68,21 @@ describe('RecursivePartial', () => {
         const output: RecursivePartial<Example> = { optionalList: [{ first: 'one' }] };
 
         expect(output).toStrictEqual({ optionalList: [{ first: 'one' }] });
+    });
+
+    it('marks the properties of the elements of a readonly array as optional', () => {
+        const output: RecursivePartial<Example> = { readonlyList: [{ first: 'one' }] };
+
+        expect(output).toStrictEqual({ readonlyList: [{ first: 'one' }] });
+    });
+
+    it('keeps a Date property', () => {
+        const output: RecursivePartial<Example> = { date: new Date(0), optionalDate: new Date(0) };
+        const date: Date | undefined = output.date;
+        const optionalDate: Date | undefined = output.optionalDate;
+
+        expect(date).toStrictEqual(new Date(0));
+        expect(optionalDate).toStrictEqual(new Date(0));
     });
 
     it('allows an array with the elements of each member of a union of array types', () => {
@@ -193,6 +211,20 @@ describe('RecursivePartial', () => {
         const output: RecursivePartial<Example> = { optionalTuple: [1, 2, 3] };
 
         expect(output).toStrictEqual({ optionalTuple: [1, 2, 3] });
+    });
+
+    it('does not allow undefined for an element of a readonly array', () => {
+        // @ts-expect-error -- TS2322: Type 'undefined' is not assignable to type 'RecursivePartial<Nested>'.
+        const output: RecursivePartial<Example> = { readonlyList: [undefined] };
+
+        expect(output).toStrictEqual({ readonlyList: [undefined] });
+    });
+
+    it('does not allow an object for a Date property', () => {
+        // @ts-expect-error -- TS2740: Type '{}' is missing the following properties from type 'Date'.
+        const output: RecursivePartial<Example> = { date: {} };
+
+        expect(output).toStrictEqual({ date: {} });
     });
 
     it('does not allow null for a property that is not nullable', () => {

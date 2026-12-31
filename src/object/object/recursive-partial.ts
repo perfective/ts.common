@@ -3,7 +3,7 @@
  *
  * Recurses through the object members of a union property type (for example, an optional or a nullable property),
  * and keeps the `null` and `undefined` members.
- * A function or a class (constructor) stays as it is.
+ * A function, a class (constructor), or a `Date` stays as it is.
  * A tuple (also a tuple with a rest element) stays as it is, so it keeps its length and its element types.
  * The same rules apply to the elements of an array.
  *
@@ -35,9 +35,10 @@ type TupleMember<T> = T extends readonly (infer U)[]
  * Distributes over a union type `T`, so the `null`, `undefined`, and other primitive members stay as they are.
  * A tuple member (also a tuple with a rest element) stays as it is, so it keeps its length and its element types.
  * A function member stays as it is, because a mapped type does not keep the call signature.
+ * A `Date` member stays as it is, because a `Date` without some of its methods is not a date.
  */
 // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type -- includes functions and constructors
-type RecursivePartialMember<T> = T extends Function
+type RecursivePartialMember<T> = T extends Date | Function
     ? T
     : T extends readonly (infer U)[]
         ? U[] extends T ? RecursivePartialArray<T> : T
@@ -46,5 +47,8 @@ type RecursivePartialMember<T> = T extends Function
 
 /**
  * A generic type that applies {@link RecursivePartial} to the elements of a given array type `T`.
+ * Keeps a readonly array readonly.
  */
-type RecursivePartialArray<T> = T extends (infer U)[] ? RecursivePartialMember<U>[] : RecursivePartial<T>;
+type RecursivePartialArray<T> = T extends (infer U)[]
+    ? RecursivePartialMember<U>[]
+    : T extends readonly (infer U)[] ? readonly RecursivePartialMember<U>[] : never;

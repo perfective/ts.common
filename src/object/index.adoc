@@ -28,7 +28,7 @@ A key with a union type narrows only to one of the keys of the union, not to all
 — a generic type that recursively marks all properties of a given type `T` as optional.
 Recurses through the object members of a union property type (for example, an optional or a nullable property),
 and keeps the `null` and `undefined` members.
-A function or a class (constructor) stays as it is.
+A function, a class (constructor), or a `Date` stays as it is.
 A tuple (also a tuple with a rest element) stays as it is, so it keeps its length and its element types.
 The same rules apply to the elements of an array.
 ** `Entry<K = string, V = unknown>`

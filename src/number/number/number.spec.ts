@@ -189,14 +189,14 @@ describe(assertIsNotNaN, () => {
     describe('assertIsNotNaN(value, expected)', () => {
         describe('when value is a number', () => {
             it('does not throw an exception', () => {
-                expect(() => assertIsNotNaN(Math.PI, 'number')).not.toThrow();
+                expect(() => assertIsNotNaN(Math.PI, '>= 0')).not.toThrow();
             });
         });
 
         describe('when value is NaN', () => {
             it('throws an exception', () => {
-                expect(() => assertIsNotNaN(Number.NaN, 'number'))
-                    .toThrow('`value` must be `number`, but was `NaN`');
+                expect(() => assertIsNotNaN(Number.NaN, '>= 0'))
+                    .toThrow('`value` must be `>= 0`, but was `NaN`');
             });
         });
     });

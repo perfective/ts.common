@@ -1,5 +1,8 @@
 import { describe, expect, it } from '@jest/globals';
 
+import { nil } from '../../maybe/maybe/maybe';
+import { isGreaterThan } from '../../number/number/order';
+
 import { concatenate, isMatch, isNotMatch, Match, match } from './match';
 import { when } from './when';
 
@@ -32,6 +35,25 @@ describe(Match, () => {
         it('falls back to Nothing when match is not found', () => {
             expect(match(Math.PI).cases().or(undefined))
                 .toBeUndefined();
+        });
+
+        describe('when several cases match', () => {
+            it('returns the result of the first matching case', () => {
+                const output = match(5)
+                    .cases(when(isGreaterThan(3)).to('first'), when(isGreaterThan(1)).to('second'))
+                    .or(undefined);
+
+                expect(output).toBe('first');
+            });
+        });
+
+        describe('when the statement of the first matching case returns null', () => {
+            it('returns Nothing', () => {
+                const output = match(5)
+                    .cases<string | null>(when(isGreaterThan(3)).to(null), when(isGreaterThan(1)).to('second'));
+
+                expect(output).toStrictEqual(nil());
+            });
         });
     });
 });

@@ -153,4 +153,8 @@ describe(length, () => {
         expect(length('')).toBe(0);
         expect(length('ABC')).toBe(3);
     });
+
+    it('counts UTF-16 code units, not characters', () => {
+        expect(length('🇺')).toBe(2);
+    });
 });

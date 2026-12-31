@@ -3,7 +3,7 @@ import { describe, expect, it } from '@jest/globals';
 import { replacedTokens, tokenKey, Tokens, tokens } from './tokens';
 
 describe(tokens, () => {
-    describe('tokens(string[])', () => {
+    describe('tokens(unknown[])', () => {
         it('creates a Tokens record using array indices', () => {
             expect(tokens(['first', 'second', 'third']))
                 .toStrictEqual({
@@ -12,9 +12,7 @@ describe(tokens, () => {
                     2: 'third',
                 });
         });
-    });
 
-    describe('tokens(unknown[])', () => {
         it('converts each value to a string', () => {
             expect(tokens([undefined, null, 1.5, ['a', 'b']]))
                 .toStrictEqual({
@@ -127,7 +125,7 @@ describe(replacedTokens, () => {
         })).toBe('1 {{axb}} 2 3');
     });
 
-    it('keeps the tokens with curly braces in the key', () => {
+    it('replaces only the inner token in extra curly braces', () => {
         expect(replacedTokens('{{{a}}}', { '{a}': 'x', 'a': 'y' }))
             .toBe('{y}');
     });

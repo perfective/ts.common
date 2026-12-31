@@ -153,14 +153,14 @@ describe(endsWith, () => {
         });
     });
 
-    describe('endsWith(search, length)', () => {
-        describe('when a substring of the value of given length ends with the search substring', () => {
+    describe('endsWith(search, endPosition)', () => {
+        describe('when the part of the value before `endPosition` ends with the search substring', () => {
             it('returns true', () => {
                 expect(endsWith('Hello', 5)('Hello World')).toBe(true);
             });
         });
 
-        describe('when a substring of the value of given length does not end with the search substring', () => {
+        describe('when the part of the value before `endPosition` does not end with the search substring', () => {
             it('returns false', () => {
                 expect(endsWith('World', 5)('Hello World')).toBe(false);
             });

@@ -14,7 +14,7 @@ describe(format, () => {
         });
     });
 
-    describe('format(string, string[])', () => {
+    describe('format(string, unknown[])', () => {
         it('creates a Format record with named tokens converted from positional tokens', () => {
             expect(format('Absent values are {{0}} and {{1}}', [undefined, null]))
                 .toStrictEqual({
@@ -53,6 +53,11 @@ describe(formatted, () => {
                 third: 'and 3rd',
             },
         })).toBe('Formatted values: 1st, 2nd, and 3rd');
+    });
+
+    it('replaces each occurrence of a repeated token', () => {
+        expect(formatted(format('{{a}}, {{b}}, {{a}}', { a: 'x', b: 'y' })))
+            .toBe('x, y, x');
     });
 
     it('skips tokens that are not defined', () => {

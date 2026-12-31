@@ -321,6 +321,12 @@ describe(all, () => {
                 expect(all(is(0), unreachable)(1)).toBe(false);
             });
         });
+
+        describe('when there are no predicates', () => {
+            it('returns true', () => {
+                expect(all()(0)).toBe(true);
+            });
+        });
     });
 });
 
@@ -346,6 +352,12 @@ describe(either, () => {
                 expect(either(is(0), unreachable)(0)).toBe(true);
             });
         });
+
+        describe('when there are no predicates', () => {
+            it('returns false', () => {
+                expect(either()(0)).toBe(false);
+            });
+        });
     });
 });
 
@@ -369,6 +381,12 @@ describe(neither, () => {
         describe('when a predicate is true', () => {
             it('does not call the next predicates', () => {
                 expect(neither(is(0), unreachable)(0)).toBe(false);
+            });
+        });
+
+        describe('when there are no predicates', () => {
+            it('returns true', () => {
+                expect(neither()(0)).toBe(true);
             });
         });
     });

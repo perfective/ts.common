@@ -212,6 +212,15 @@ and an identity function as the first element.
 — returns `true` if a given `value` is not a `Failure`.
 
 
+=== Errors thrown in callbacks
+
+The `Result` methods and their lifts do not catch errors thrown in the given callbacks:
+the error propagates to the caller.
+The `successFrom()` and `failureFrom()` functions do not catch them either.
+
+Only the `resultOf()` and `resultFrom()` functions catch an error thrown in a callback
+and return it as a `Failure`.
+
 === `Result.onto()`
 
 * `Result.onto<U>(flatMap: (value: T) => Result<U>): Result<U>`:

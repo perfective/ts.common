@@ -123,6 +123,10 @@ describe(Success, () => {
             expect(success(0).onto(successDecimal)).toStrictEqual(success('0'));
         });
 
+        it('does not catch an error thrown in the `flatMap` callback', () => {
+            expect(() => success(0).onto(panic('Thrown'))).toThrow('Thrown');
+        });
+
         describe('when a given `flatMap` callback has a return type of Failure', () => {
             it('can be assigned to type Failure', () => {
                 const output: Failure<unknown> = success(0).onto(failureDecimal);
@@ -164,6 +168,10 @@ describe(Success, () => {
                 const output: Success<string> = success(0).to(strictNumberOutput);
 
                 expect(output).toStrictEqual(success('0'));
+            });
+
+            it('does not catch an error thrown in the `mapValue` callback', () => {
+                expect(() => success(0).to(panic('Thrown'))).toThrow('Thrown');
             });
         });
 

@@ -15,6 +15,9 @@ import { BiFoldResult, BiMapResult, BiVoidResult } from './arguments';
 /**
  * A monadic type that represents a result of a function. It can be a successful value or an error value.
  *
+ * The methods do not catch errors thrown in the given callbacks.
+ * Use the {@linkcode resultOf} or {@linkcode resultFrom} functions to catch an error as a {@linkcode Failure}.
+ *
  * @see Success
  * @see Failure
  *

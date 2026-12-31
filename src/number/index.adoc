@@ -487,6 +487,7 @@ If the given array is empty or contains only `NaN`, returns `null`.
 — creates an `Interval` from the given `min` and `max` numbers, which can be null.
 If the `min` is `null`, the interval will have a minimum of -∞.
 If the `max` is `null`, the interval will have a maximum of +∞.
+Unlike `interval()`, treats `NaN` as `null`.
 +
 * Predicates:
 +

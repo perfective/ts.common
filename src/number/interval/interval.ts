@@ -66,6 +66,7 @@ export function intervalFromValues(values: number[]): Interval | null {
  *
  * If the `min` is `null`, the interval will have a minimum of -∞.
  * If the `max` is `null`, the interval will have a maximum of +∞.
+ * Unlike {@link interval}, treats `NaN` as `null`.
  *
  * @since v0.5.0
  */

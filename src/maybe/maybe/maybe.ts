@@ -631,8 +631,8 @@ export function maybe<T>(value: T | null | undefined): Maybe<T> {
 }
 
 /**
- * Creates a function that applies a given `map` to a present `value`
- * and returns the defined and non-null result wrapped into a {@linkcode Just}.
+ * Creates a function that applies a given `map` to a `value`
+ * and returns the present result wrapped into a {@linkcode Just}.
  *
  * @since v0.9.0
  */
@@ -641,8 +641,8 @@ export function maybeFrom<T, U>(
 ): Unary<T | null | undefined, Just<Present<U>>>;
 
 /**
- * Creates a function that applies a given `map` to a `value`
- * and returns the present result wrapped into a {@linkcode Just}.
+ * Creates a function that applies a given `map` to a present `value`
+ * and returns the defined and non-null result wrapped into a {@linkcode Just}.
  *
  * @since v0.9.0
  */

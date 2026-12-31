@@ -471,9 +471,23 @@ describe(replace, () => {
         expect(replace(/One/gu, 'Uno')('One, two, three. One, two.'))
             .toBe('Uno, two, three. Uno, two.');
     });
+
+    it('expands the special replacement patterns', () => {
+        expect(replace('two', '[$&]')('One, two, three.'))
+            .toBe('One, [two], three.');
+        expect(replace(/(\w+), (\w+)/u, '$2, $1')('One, two, three.'))
+            .toBe('two, One, three.');
+        expect(replace('two', '$$2')('One, two, three.'))
+            .toBe('One, $2, three.');
+    });
 });
 
 describe(replaceWith, () => {
+    it('inserts the special replacement patterns as is', () => {
+        expect(replaceWith('two', () => '[$&]')('One, two, three.'))
+            .toBe('One, [$&], three.');
+    });
+
     it('replaces the first occurrence of a given substring', () => {
         expect(replaceWith('One', match => match.toLowerCase())('One, two, three. One, two.'))
             .toBe('one, two, three. One, two.');

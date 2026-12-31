@@ -210,6 +210,8 @@ export abstract class Result<T> {
 /**
  * An instance of the {@linkcode Result} that represents a successful value.
  *
+ * @final
+ *
  * @since v0.9.0
  */
 export class Success<T> extends Result<T> {
@@ -452,6 +454,8 @@ export class Success<T> extends Result<T> {
 
 /**
  * An instance of the {@linkcode Result} that represents an error value.
+ *
+ * @final
  *
  * @since v0.9.0
  */

@@ -125,9 +125,10 @@ and return the result as a `Success`.
 +
 Throws a `TypeError`, if the given `error` value is not an `Error` object.
 +
-* `failureFrom<T>(map: (value: T) => Error): Unary<T, Failure<T>>`
+* `failureFrom<T, U = T>(map: (value: T) => Error): Unary<T, Failure<U>>`
 — creates a function to transform a `value` into an `Error` with a given `map` callback
 and return the result as a `Failure`.
+Use the `U` type parameter when the `Failure` is a part of a `Result` of another type.
 +
 * `rejection<T = never>(reason: unknown): Failure<T>`
 — creates a `Failure` from an `unknown` `reason`.

@@ -3,7 +3,7 @@ import { describe, expect, it } from '@jest/globals';
 import { error } from '../../error/error/error';
 import { causedBy, chained, Exception, exception } from '../../error/exception/exception';
 import { panic } from '../../error/panic/panic';
-import { same } from '../../function/function/unary';
+import { same, Unary } from '../../function/function/unary';
 import { isGreaterThan } from '../../number/number/order';
 import { isNotNull } from '../../value/value';
 
@@ -36,7 +36,14 @@ describe(failure, () => {
 
 describe(failureFrom, () => {
     it('creates a function to pass a `value` into a given `map` callback and return the result as a `Failure`', () => {
-        const output = failureFrom(error);
+        const output: Unary<string, Failure<string>> = failureFrom<string>(error);
+
+        expect(output('Failure'))
+            .toStrictEqual(failure(error('Failure')));
+    });
+
+    it('creates a function that returns a `Failure` with a type different from the input type', () => {
+        const output: Unary<string, Result<number>> = failureFrom(error);
 
         expect(output('Failure'))
             .toStrictEqual(failure(error('Failure')));

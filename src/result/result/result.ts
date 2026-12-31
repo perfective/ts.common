@@ -798,10 +798,13 @@ export function failure<T>(error: Error): Failure<T> {
  * Creates a function to transform a `value` with a given `map` callback
  * and return it as a {@linkcode Failure}.
  *
+ * The type of the {@linkcode Failure} is `Failure<T>` by default.
+ * Use the `U` type parameter when the {@linkcode Failure} is a part of a {@linkcode Result} of another type.
+ *
  * @since v0.9.0
  */
-export function failureFrom<T>(map: (value: T) => Error): Unary<T, Failure<T>> {
-    return (value: T): Failure<T> => failure(map(value));
+export function failureFrom<T, U = T>(map: (value: T) => Error): Unary<T, Failure<U>> {
+    return (value: T): Failure<U> => failure(map(value));
 }
 
 /**

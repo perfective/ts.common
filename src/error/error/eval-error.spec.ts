@@ -22,6 +22,10 @@ describe(isEvalError, () => {
         it('returns false', () => {
             expect(isEvalError('EvalError'))
                 .toBe(false);
+            expect(isEvalError(new Error('Error')))
+                .toBe(false);
+            expect(isEvalError(new RangeError('Error')))
+                .toBe(false);
         });
     });
 });
@@ -30,6 +34,10 @@ describe(isNotEvalError, () => {
     describe('when a given value is not an EvalError', () => {
         it('returns true', () => {
             expect(isNotEvalError('EvalError'))
+                .toBe(true);
+            expect(isNotEvalError(new Error('Error')))
+                .toBe(true);
+            expect(isNotEvalError(new RangeError('Error')))
                 .toBe(true);
         });
     });

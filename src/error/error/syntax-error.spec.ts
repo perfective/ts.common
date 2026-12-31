@@ -22,6 +22,10 @@ describe(isSyntaxError, () => {
         it('returns false', () => {
             expect(isSyntaxError('SyntaxError'))
                 .toBe(false);
+            expect(isSyntaxError(new Error('Error')))
+                .toBe(false);
+            expect(isSyntaxError(new TypeError('Error')))
+                .toBe(false);
         });
     });
 });
@@ -30,6 +34,10 @@ describe(isNotSyntaxError, () => {
     describe('when a given value is not an SyntaxError', () => {
         it('returns true', () => {
             expect(isNotSyntaxError('SyntaxError'))
+                .toBe(true);
+            expect(isNotSyntaxError(new Error('Error')))
+                .toBe(true);
+            expect(isNotSyntaxError(new TypeError('Error')))
                 .toBe(true);
         });
     });

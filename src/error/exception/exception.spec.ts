@@ -275,10 +275,6 @@ describe(causedBy, () => {
     describe('causedBy(previous, message, tokens)', () => {
         const output: Exception = causedBy(cause, '{{api}} request failed', {
             api: 'User API',
-        }, {
-            user: {
-                id: '42',
-            },
         });
 
         it('has a message with inlined tokens into a given template', () => {
@@ -293,6 +289,10 @@ describe(causedBy, () => {
             expect(output.tokens).toStrictEqual({
                 api: 'User API',
             });
+        });
+
+        it('has empty context', () => {
+            expect(output.context).toStrictEqual({});
         });
     });
 

@@ -84,6 +84,14 @@ describe(stackTrace, () => {
             ]);
     });
 
+    it('returns the fallback line of an error without a stack', () => {
+        const example: Error = error('Failure');
+        delete example.stack;
+
+        expect(stackTrace(example))
+            .toStrictEqual([{ method: '<unknown>' }]);
+    });
+
     it('does not parse the lines of the message', () => {
         const example: Error = error('Failure\n    at fake (/fake.js:1:2)');
         const [first] = stackTrace(example);

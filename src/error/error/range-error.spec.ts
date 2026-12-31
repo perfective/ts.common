@@ -22,6 +22,10 @@ describe(isRangeError, () => {
         it('returns false', () => {
             expect(isRangeError('RangeError'))
                 .toBe(false);
+            expect(isRangeError(new Error('Error')))
+                .toBe(false);
+            expect(isRangeError(new TypeError('Error')))
+                .toBe(false);
         });
     });
 });
@@ -30,6 +34,10 @@ describe(isNotRangeError, () => {
     describe('when a given value is not an RangeError', () => {
         it('returns true', () => {
             expect(isNotRangeError('RangeError'))
+                .toBe(true);
+            expect(isNotRangeError(new Error('Error')))
+                .toBe(true);
+            expect(isNotRangeError(new TypeError('Error')))
                 .toBe(true);
         });
     });

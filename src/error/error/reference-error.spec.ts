@@ -22,6 +22,10 @@ describe(isReferenceError, () => {
         it('returns false', () => {
             expect(isReferenceError('ReferenceError'))
                 .toBe(false);
+            expect(isReferenceError(new Error('Error')))
+                .toBe(false);
+            expect(isReferenceError(new TypeError('Error')))
+                .toBe(false);
         });
     });
 });
@@ -30,6 +34,10 @@ describe(isNotReferenceError, () => {
     describe('when a given value is not an ReferenceError', () => {
         it('returns true', () => {
             expect(isNotReferenceError('ReferenceError'))
+                .toBe(true);
+            expect(isNotReferenceError(new Error('Error')))
+                .toBe(true);
+            expect(isNotReferenceError(new TypeError('Error')))
                 .toBe(true);
         });
     });

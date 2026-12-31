@@ -8,6 +8,8 @@ import { Case } from './case';
 /**
  * Provides pattern-matching functionality.
  *
+ * @final
+ *
  * @since v0.1.0
  */
 export class Match<T> {

@@ -12,7 +12,7 @@ import { ExceptionTokens } from './exception-tokens';
  *
  * @since v0.2.0
  */
-// eslint-disable-next-line unicorn/custom-error-definition -- base class for user-defined errors
+// eslint-disable-next-line unicorn/custom-error-definition -- `Exception` is the established name of this final class
 export class Exception
     extends Error {
     /**

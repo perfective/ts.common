@@ -37,8 +37,10 @@ export async function promisedResult<T>(promise: Promise<T>): Promise<Result<T>>
  * Returns a fulfilled {@linkcode Promise} if `result` is a {@linkcode Success}.
  * Returns a rejected {@linkcode Promise} if `result` is a {@linkcode Failure}.
  *
+ * If the {@linkcode Success.value} is a {@linkcode Promise}, the returned {@linkcode Promise} adopts its state.
+ *
  * @since v0.9.0
  */
-export async function settledResult<T>(result: Result<T>): Promise<T> {
+export async function settledResult<T>(result: Result<T>): Promise<Awaited<T>> {
     return result.into(fulfilled, rejected);
 }

@@ -174,8 +174,9 @@ If the `map` callback throws, returns a `Failure`.
 * `promisedResult<T>(promise: Promise<T>): Promise<Result<T>>`
 — wraps a `Promise` _value_ into a `Result`.
 +
-* `settledResult<T>(result: Result<T>): Promise<T>`
+* `settledResult<T>(result: Result<T>): Promise<Awaited<T>>`
 — creates a _settled_ `Promise` from a given `Result`.
+If the `Success.value` is a `Promise`, the returned `Promise` adopts its state.
 +
 * `successWith<T, U>(map: Unary<T, U>): BiMapResult<T, U>`
 — creates a `BiMapResult` pair

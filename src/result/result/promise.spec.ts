@@ -93,6 +93,20 @@ describe(settledResult, () => {
         });
     });
 
+    describe('when given a `Success` with a `Promise` value', () => {
+        it('returns a `Promise` that is fulfilled with the inner `Promise` value', async () => {
+            const output: Promise<number> = settledResult(success(fulfilled));
+
+            await expect(output).resolves.toBe(0);
+        });
+
+        it('returns a `Promise` that is rejected with the inner `Promise` reason', async () => {
+            const output: Promise<number> = settledResult(success(rejected));
+
+            await expect(output).rejects.toBe(reason);
+        });
+    });
+
     describe('when given a `Failure`', () => {
         it('returns a rejected `Promise` with the `Failure` value as a reason', async () => {
             const output: Promise<number> = settledResult<number>(failure(reason));

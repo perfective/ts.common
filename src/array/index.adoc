@@ -55,6 +55,8 @@ and `replicated(count)` creates a callback that throws it.
 * `wrapped<T>(value: T | T[]): T[]`
 — returns an array that consists only of a given `value`.
 If a given `value` is an array, returns the original `value`.
+Thus, when the element type `T` is itself an array, pass an array of elements:
+`wrapped<number[]>([1, 2])` compiles, but returns `[1, 2]`, not `[[1, 2]]`.
 
 
 == Type guards

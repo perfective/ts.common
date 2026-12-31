@@ -157,6 +157,8 @@ export function unique<T>(array: T[]): T[] {
  * Returns an array that consists only of a given `value`.
  *
  * If a given `value` is an array, returns the original `value`.
+ * Thus, when the element type `T` is itself an array, pass an array of elements:
+ * `wrapped<number[]>([1, 2])` compiles, but returns `[1, 2]`, not `[[1, 2]]`.
  *
  * @since v0.2.1
  */

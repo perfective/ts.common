@@ -307,6 +307,11 @@ describe(wrapped, () => {
             expect(wrapped(alphabet))
                 .toBe(alphabet);
         });
+
+        it('does not wrap the given array when the element type is an array', () => {
+            expect(wrapped<number[]>([1, 2]))
+                .toStrictEqual([1, 2]);
+        });
     });
 
     describe('when given a non-array value', () => {

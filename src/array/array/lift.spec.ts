@@ -758,6 +758,15 @@ describe(splice, () => {
             expect(splice(3, 2)(copy))
                 .toStrictEqual([1.73, 2.23]);
         });
+
+        it('does not remove elements when the count is 0', () => {
+            const copy: number[] = input.map(same);
+
+            expect(splice(3, 0)(copy))
+                .toStrictEqual([]);
+            expect(copy)
+                .toStrictEqual(input);
+        });
     });
 });
 

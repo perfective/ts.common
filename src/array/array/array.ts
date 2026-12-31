@@ -61,6 +61,8 @@ export function concatenated<T>(first: T[], ...second: T[][]): T[] {
 /**
  * Returns an array of unique elements that are included in both given arrays.
  *
+ * The elements have the order of the longer array, or of `array1` when the arrays have the same length.
+ *
  * @since v0.4.0
  */
 export function intersection<T>(array1: T[], array2: T[]): T[] {

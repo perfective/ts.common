@@ -1,6 +1,49 @@
 import { describe, expect, it } from '@jest/globals';
 
+import { typeOf } from './type-of/type-of';
 import { defined, isAbsent, isDefined, isNotNull, isNull, isPresent, isUndefined, notNull, present } from './value';
+
+// These functions compile only if the type guards narrow the `unknown` type in both branches.
+/* eslint-disable @typescript-eslint/no-empty-object-type -- testing types */
+function narrowedDefined(value: unknown): string {
+    if (isDefined(value)) {
+        const included: {} | null = value;
+        return `included ${typeOf(included)}`;
+    }
+    // @ts-expect-error -- TS2322: Type 'undefined' is not assignable to type 'never'.
+    const excluded: never = value;
+    return `excluded ${String(excluded)}`;
+}
+
+function narrowedNotNull(value: unknown): string {
+    if (isNotNull(value)) {
+        const included: {} | undefined = value;
+        return `included ${typeOf(included)}`;
+    }
+    // @ts-expect-error -- TS2322: Type 'null' is not assignable to type 'never'.
+    const excluded: never = value;
+    return `excluded ${String(excluded)}`;
+}
+
+function narrowedPresent(value: unknown): string {
+    if (isPresent(value)) {
+        const included: {} = value;
+        return `included ${typeOf(included)}`;
+    }
+    // @ts-expect-error -- TS2322: Type 'null | undefined' is not assignable to type 'never'.
+    const excluded: never = value;
+    return `excluded ${String(excluded)}`;
+}
+/* eslint-enable @typescript-eslint/no-empty-object-type */
+
+function presentOr<T, U extends string>(fallback: T, value: T | U | null | undefined): T | U {
+    if (isPresent(value)) {
+        // @ts-expect-error -- TS2322: Type 'Present<T> | Present<U>' is not assignable to type 'U'.
+        const output: U = value;
+        return output;
+    }
+    return fallback;
+}
 
 describe(defined, () => {
     describe('when a value is defined', () => {
@@ -27,6 +70,11 @@ describe('isDefined', () => {
 
     it('returns false when value is undefined', () => {
         expect(isDefined(undefined)).toBe(false);
+    });
+
+    it('narrows an unknown value in both branches', () => {
+        expect(narrowedDefined(null)).toBe('included null');
+        expect(narrowedDefined(undefined)).toBe('excluded undefined');
     });
 });
 
@@ -69,6 +117,11 @@ describe('isNotNull', () => {
 
     it('returns false when value is null', () => {
         expect(isNotNull(null)).toBe(false);
+    });
+
+    it('narrows an unknown value in both branches', () => {
+        expect(narrowedNotNull(undefined)).toBe('included undefined');
+        expect(narrowedNotNull(null)).toBe('excluded null');
     });
 });
 
@@ -124,6 +177,18 @@ describe('isPresent', () => {
 
     it('returns false when value is null', () => {
         expect(isPresent(null)).toBe(false);
+    });
+
+    it('narrows an unknown value in both branches', () => {
+        expect(narrowedPresent(0)).toBe('included number');
+        expect(narrowedPresent(null)).toBe('excluded null');
+        expect(narrowedPresent(undefined)).toBe('excluded undefined');
+    });
+
+    it('keeps each type parameter of a generic union', () => {
+        expect(presentOr<number, string>(0, 1)).toBe(1);
+        expect(presentOr<number, string>(1, 'a')).toBe('a');
+        expect(presentOr<number, string>(2, null)).toBe(2);
     });
 });
 

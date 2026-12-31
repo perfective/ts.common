@@ -1,9 +1,11 @@
 /**
  * Constructs a type by excluding `undefined` from `T`.
+ * For the `unknown` type, it is `{} | null`.
  *
  * @since v0.1.0
  */
-export type Defined<T> = T extends undefined ? never : T;
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type -- `{}` is any value, except `null` and `undefined`
+export type Defined<T> = T extends undefined ? never : unknown extends T ? T & ({} | null) : T;
 
 /**
  * Returns a given `value`, if it is defined.
@@ -50,10 +52,12 @@ export function isUndefined(value: unknown): value is undefined {
  * Constructs a type by excluding `null` from `T`.
  *
  * Unlike {@link NonNullable}, this type does not exclude `undefined`.
+ * For the `unknown` type, it is `{} | undefined`.
  *
  * @since v0.1.0
  */
-export type NotNull<T> = T extends null ? never : T;
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type -- `{}` is any value, except `null` and `undefined`
+export type NotNull<T> = T extends null ? never : unknown extends T ? T & ({} | undefined) : T;
 
 /**
  * Returns a given `value`, if it is not null.
@@ -98,14 +102,17 @@ export function isNull(value: unknown): value is null {
 
 /**
  * Constructs a type by excluding `null` and `undefined` from `T`.
+ * For the `unknown` type, it is `{}`.
  *
- * Keeping legacy definition (instead of using T & {}) to ensure support of TypeScript prior to v4.9.
+ * Uses a conditional type (instead of only `T & {}`) to support TypeScript prior to v4.9,
+ * and to infer `T` without literal types.
  *
  * @see NonNullable
  *
  * @since v0.1.0
  */
-export type Present<T> = T extends null | undefined ? never : T;
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type -- `{}` is any value, except `null` and `undefined`
+export type Present<T> = T extends {} ? T : T extends null | undefined ? never : T & {};
 
 /**
  * Returns a given `value`, if it is defined and is not null.

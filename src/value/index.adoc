@@ -8,8 +8,9 @@ It also provides functions to work with type and instance definitions.
 
 == Value
 
-* `type Defined<T> = T extends undefined ? never : T`
+* `type Defined<T> = T extends undefined ? never : unknown extends T ? T & ({} | null) : T`
 — constructs a type by excluding `undefined` from `T`.
+For the `unknown` type, it is `{} | null`.
 +
 ** `defined<T>(value: T | undefined): T`
 — returns a given `value`, if it is defined.
@@ -23,8 +24,9 @@ Throws a `TypeError` otherwise.
 ** `isUndefined(value: unknown): value is undefined`
 — a type guard that returns `true` if a given `value` is `undefined`.
 +
-* `type NotNull<T> = T extends null ? never : T`
+* `type NotNull<T> = T extends null ? never : unknown extends T ? T & ({} | undefined) : T`
 — constructs a type by excluding `null` from `T`.
+For the `unknown` type, it is `{} | undefined`.
 +
 ** `notNull<T>(value: T | null): T`
 — returns a given `value`, if it is not null.
@@ -39,11 +41,13 @@ Throws a `TypeError` otherwise.
 ** `isNull(value: unknown): value is null`
 — a type guard that returns `true` if a given value is `null`.
 +
-* `type Present<T> = T extends null | undefined ? never : T`
+* `type Present<T> = T extends {} ? T : T extends null | undefined ? never : T & {}`
 — constructs a type by excluding `null` and `undefined` from `T`.
+For the `unknown` type, it is `{}`.
 +
 Same as `NonNullable<T>`, added for consistency with the terminology of the package.
-It is defined as a conditional type (not `T & {}`) to ensure support of TS compiler before v4.9.
+It is defined as a conditional type (not only `T & {}`) to support the TS compiler before v4.9,
+and to infer `T` without literal types.
 +
 ** `present<T>(value: T | null | undefined): T`
 — returns a given `value`, if it is defined and is not null.

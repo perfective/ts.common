@@ -111,6 +111,20 @@ export function or<T>(fallback: Value<T>): Unary<Maybe<T>, T>;
 /**
  * Creates a function that calls the {@linkcode Maybe.or} method of the input `value` with a given `fallback` value.
  *
+ * @since v0.12.0
+ */
+export function or<T>(fallback: Value<T | null>): Unary<Maybe<T>, T | null>;
+
+/**
+ * Creates a function that calls the {@linkcode Maybe.or} method of the input `value` with a given `fallback` value.
+ *
+ * @since v0.12.0
+ */
+export function or<T>(fallback: Value<T | undefined>): Unary<Maybe<T>, T | undefined>;
+
+/**
+ * Creates a function that calls the {@linkcode Maybe.or} method of the input `value` with a given `fallback` value.
+ *
  * @since v0.4.0
  */
 export function or<T>(fallback: Value<T | null | undefined>): Unary<Maybe<T>, T | null | undefined>;

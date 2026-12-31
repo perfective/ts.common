@@ -174,8 +174,9 @@ describe('or', () => {
     });
 
     it('lifts a fallback to null to the Maybe.or()', () => {
-        expect(list.map(or<number>(null)))
-            .toStrictEqual([2.71, Math.PI, null, null]);
+        const output: (number | null)[] = list.map(or<number>(null));
+
+        expect(output).toStrictEqual([2.71, Math.PI, null, null]);
     });
 
     it('lifts a fallback that returns null to the Maybe.or()', () => {
@@ -186,8 +187,9 @@ describe('or', () => {
     });
 
     it('lifts a fallback to undefined to the Maybe.or()', () => {
-        expect(list.map(or<number>(undefined)))
-            .toStrictEqual([2.71, Math.PI, undefined, undefined]);
+        const output: (number | undefined)[] = list.map(or<number>(undefined));
+
+        expect(output).toStrictEqual([2.71, Math.PI, undefined, undefined]);
     });
 
     it('lifts a fallback that returns undefined to the Maybe.or()', () => {

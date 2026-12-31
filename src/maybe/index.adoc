@@ -716,6 +716,8 @@ numbers.map(or(0)) === [2.71, 3.14, 0, 0];
 * `otherwise<T>(fallback: Value<T>): Unary<Maybe<T>, Just<T>>`
 * `otherwise<T>(fallback: Value<T | null | undefined>): Unary<Maybe<T>, Maybe<T>>`
 * `or<T>(fallback: Value<T>): Unary<Maybe<T>, T>`
+* `or<T>(fallback: Value<T | null>): Unary<Maybe<T>, T | null>`
+* `or<T>(fallback: Value<T | undefined>): Unary<Maybe<T>, T | undefined>`
 * `or<T>(fallback: Value<T | null | undefined>): Unary<Maybe<T>, T | null | undefined>`
 * `through<T>(procedure: UnaryVoid<T>): Unary<Maybe<T>, Maybe<T>>`
 

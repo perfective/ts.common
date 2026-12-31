@@ -311,6 +311,8 @@ A location without a line (for example, `<anonymous>`) is returned as the `filen
 and an `index N` location (for example, in `async Promise.all (index 0)`) is omitted.
 A `new Name (location)` line is returned with `Name` as the `class`,
 except `new Promise (<anonymous>)`, which is returned with `<anonymous>` as the `method`.
+In any other name with a dot, the `class` is the part before the first dot, and the `method` is the rest
+(for example, `a` and `b.c` for `a.b.c`).
 If the `line` cannot be parsed, returns the same `line` as the `Trace.method`.
 ** `stackTrace(error: Error): Trace[]`
 — parses the stack trace of a given `Error` into a list of `Trace` lines.

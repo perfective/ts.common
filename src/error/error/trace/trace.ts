@@ -128,7 +128,7 @@ export function promiseTrace(line: string): Trace | null {
     return null;
 }
 
-const constructorTracePattern: RegExp = /^new ([\w$]+) \((.+)\)$/u;
+const constructorTracePattern: RegExp = /^new (.+?) \((.+)\)$/u;
 
 /**
  * Parses a `new Name (location)` trace `line` into a {@linkcode Trace}
@@ -148,11 +148,13 @@ export function constructorTrace(line: string): Trace | null {
     return null;
 }
 
-const objectTracePattern: RegExp = /^([\w$]+)\.([\w$<>]+) \((.+)\)$/u;
+const objectTracePattern: RegExp = /^([^\s().[\]]+)\.(.+?) \((.+)\)$/u;
 
 /**
  * Parses a `Class.method (location)` trace `line` into a {@linkcode Trace}
  * with the class, the method, and the parsed location.
+ * The class is the part before the first dot, and the method is the rest
+ * (for example, `Object` and `.js` for `Object..js`, or `a` and `b.c` for `a.b.c`).
  * Returns null when the line is not an object trace.
  *
  * @protected
@@ -169,12 +171,14 @@ export function objectTrace(line: string): Trace | null {
     return null;
 }
 
-const functionTracePattern: RegExp = /^([\w$<>]+) \((.+)\)$/u;
+const functionTracePattern: RegExp = /^(.+?) \((.+)\)$/u;
 
 /**
  * Parses a `method (location)` trace `line` into a {@linkcode Trace}
  * with the method and the parsed location.
- * Returns null when the line is not a function trace.
+ * The method can be any name, for example, `#method`, `get property`, or `[Symbol.iterator]`.
+ * Constructor and object traces also match, so their tracers must run first.
+ * Returns null when the line does not have a name and a location in parentheses.
  *
  * @protected
  */

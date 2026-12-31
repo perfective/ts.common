@@ -400,6 +400,118 @@ describe(trace, () => {
         });
     });
 
+    describe('when given an error trace from a class member', () => {
+        it('parses out a private method, an accessor, or a symbol as the method', () => {
+            expect(trace('#method (/foo.js:1:2)'))
+                .toStrictEqual({
+                    method: '#method',
+                    filename: '/foo.js',
+                    line: 1,
+                    column: 2,
+                });
+            expect(trace('async #method (/foo.js:1:2)'))
+                .toStrictEqual({
+                    method: '#method',
+                    filename: '/foo.js',
+                    line: 1,
+                    column: 2,
+                });
+            expect(trace('get property (/foo.js:1:2)'))
+                .toStrictEqual({
+                    method: 'get property',
+                    filename: '/foo.js',
+                    line: 1,
+                    column: 2,
+                });
+            expect(trace('Foo.set property [as property] (/foo.js:1:2)'))
+                .toStrictEqual({
+                    class: 'Foo',
+                    method: 'set property',
+                    filename: '/foo.js',
+                    line: 1,
+                    column: 2,
+                });
+            expect(trace('[Symbol.iterator] (/foo.js:1:2)'))
+                .toStrictEqual({
+                    method: '[Symbol.iterator]',
+                    filename: '/foo.js',
+                    line: 1,
+                    column: 2,
+                });
+        });
+    });
+
+    describe('when given an error trace with a dotted name', () => {
+        it('parses out the class before the first dot', () => {
+            expect(trace('Object..js (node:internal/modules/cjs/loader:2108:10)'))
+                .toStrictEqual({
+                    class: 'Object',
+                    method: '.js',
+                    filename: 'node:internal/modules/cjs/loader',
+                    line: 2108,
+                    column: 10,
+                });
+            expect(trace('a.b.c (/foo.js:1:2)'))
+                .toStrictEqual({
+                    class: 'a',
+                    method: 'b.c',
+                    filename: '/foo.js',
+                    line: 1,
+                    column: 2,
+                });
+        });
+
+        it('parses out the whole constructor name as the class', () => {
+            expect(trace('new ns.Foo (/foo.js:1:2)'))
+                .toStrictEqual({
+                    class: 'ns.Foo',
+                    filename: '/foo.js',
+                    line: 1,
+                    column: 2,
+                });
+            expect(trace('new <anonymous> (/foo.js:1:2)'))
+                .toStrictEqual({
+                    class: '<anonymous>',
+                    filename: '/foo.js',
+                    line: 1,
+                    column: 2,
+                });
+        });
+    });
+
+    describe('when given an error trace with parentheses in the location', () => {
+        it('parses out the name before the first parenthesis', () => {
+            expect(trace('foo (/a (b)/c.js:1:2)'))
+                .toStrictEqual({
+                    method: 'foo',
+                    filename: '/a (b)/c.js',
+                    line: 1,
+                    column: 2,
+                });
+            expect(trace('Foo.bar (/a (b)/c.js:1:2)'))
+                .toStrictEqual({
+                    class: 'Foo',
+                    method: 'bar',
+                    filename: '/a (b)/c.js',
+                    line: 1,
+                    column: 2,
+                });
+            expect(trace('new Foo (/a (b)/c.js:1:2)'))
+                .toStrictEqual({
+                    class: 'Foo',
+                    filename: '/a (b)/c.js',
+                    line: 1,
+                    column: 2,
+                });
+            expect(trace('/a (b)/c.js:1:2'))
+                .toStrictEqual({
+                    filename: '/a (b)/c.js',
+                    line: 1,
+                    column: 2,
+                });
+        });
+    });
+
     describe('when given an error trace that cannot be matched', () => {
         it('falls back to the trace output as a method', () => {
             expect(trace('<unknown>'))
@@ -469,8 +581,6 @@ describe(constructorTrace, () => {
     it('returns null when a line is not a constructor trace', () => {
         expect(constructorTrace('Foo (/foo.js:1:2)'))
             .toBeNull();
-        expect(constructorTrace('new Foo.bar (/foo.js:1:2)'))
-            .toBeNull();
         expect(constructorTrace('new Foo ()'))
             .toBeNull();
     });
@@ -519,7 +629,7 @@ describe(functionTrace, () => {
     });
 
     it('returns null when a line is not a function trace', () => {
-        expect(functionTrace('Foo.bar (/foo.js:1:2)'))
+        expect(functionTrace('foo'))
             .toBeNull();
         expect(functionTrace('/foo.js:1:2'))
             .toBeNull();

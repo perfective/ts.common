@@ -44,7 +44,7 @@ Otherwise, returns `false`.
 — creates a `Predicate` that is `true` if its argument strictly equals a given `input`.
 +
 * `isNot<T>(input: T): Predicate<T>`
-— creates a `Predicate` that is `true` if its argument does not equal a given `input`.
+— creates a `Predicate` that is `true` if its argument does not strictly equal a given `input`.
 +
 * `not<T>(predicate: Predicate<T>): Predicate<T>`
 — creates a `Predicate` that inverses the result of a given `Predicate`.

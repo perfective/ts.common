@@ -60,7 +60,7 @@ export function is<T>(input: T): Predicate<T> {
 }
 
 /**
- * Creates a {@linkcode Predicate} that is true if its argument does not equal a given `input`.
+ * Creates a {@linkcode Predicate} that is true if its argument does not strictly equal a given `input`.
  *
  * @since v0.2.0
  */

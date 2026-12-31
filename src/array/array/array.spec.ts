@@ -268,8 +268,8 @@ describe(unique, () => {
 describe(wrapped, () => {
     describe('when given an array', () => {
         it('returns the given array', () => {
-            expect(wrapped(['a', 'b', 'c']))
-                .toStrictEqual(['a', 'b', 'c']);
+            expect(wrapped(alphabet))
+                .toBe(alphabet);
         });
     });
 

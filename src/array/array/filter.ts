@@ -45,8 +45,12 @@ export function isLastOccurrence<T>(value: T, index: number, array: T[]): boolea
  * Returns the index of the last `NaN` in a given `array`.
  *
  * Returns `-1`, if the `array` has no `NaN`.
+ *
+ * @protected
+ *
+ * @since v0.12.0
  */
-function lastNanIndex(array: unknown[]): number {
+export function lastNanIndex(array: unknown[]): number {
     for (let index = array.length - 1; index >= 0; index--) {
         // eslint-disable-next-line security/detect-object-injection -- array index.
         if (Number.isNaN(array[index])) {

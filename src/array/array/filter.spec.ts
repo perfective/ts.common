@@ -2,7 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 
 import { isInteger } from '../../number/number/integer';
 
-import { by, isFirstOccurrence, isLastOccurrence } from './filter';
+import { by, isFirstOccurrence, isLastOccurrence, lastNanIndex } from './filter';
 
 describe(isFirstOccurrence, () => {
     it('filters an array keeping the first occurrence of each value', () => {
@@ -48,6 +48,26 @@ describe(isLastOccurrence, () => {
     it('returns false for NaN when the array has no NaN', () => {
         expect(isLastOccurrence(Number.NaN, 0, [1, 2]))
             .toBe(false);
+    });
+});
+
+describe(lastNanIndex, () => {
+    describe('when the `array` has NaN', () => {
+        it('returns the index of the last NaN', () => {
+            expect(lastNanIndex([Number.NaN]))
+                .toBe(0);
+            expect(lastNanIndex([Number.NaN, 1, Number.NaN, 2]))
+                .toBe(2);
+        });
+    });
+
+    describe('when the `array` has no NaN', () => {
+        it('returns -1', () => {
+            expect(lastNanIndex([]))
+                .toBe(-1);
+            expect(lastNanIndex([1, undefined, 'NaN']))
+                .toBe(-1);
+        });
     });
 });
 

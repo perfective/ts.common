@@ -2,6 +2,8 @@ import { assertIsNotNaN } from '../number/number';
 
 /**
  * Returns the integer nearest to a given number.
+ * Rounds a number halfway between two integers up (toward +∞):
+ * `rounded(2.5)` is `3`, and `rounded(-2.5)` is `-2`.
  * Returns `Infinity` if the given value is `Infinity`.
  * Returns `-Infinity` if the given value is `-Infinity`.
  *

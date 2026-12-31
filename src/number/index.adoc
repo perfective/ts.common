@@ -201,6 +201,8 @@ Throws `Exception` if the given value is `NaN` or less than zero.
 +
 ** `rounded(value: number): number`
 — rounds a floating-point number to the nearest integer.
+Rounds a number halfway between two integers up (toward +∞):
+`rounded(2.5)` is `3`, and `rounded(-2.5)` is `-2`.
 Returns `Infinity` if the given value is `Infinity`.
 Returns `-Infinity` if the given value is `-Infinity`.
 Throws `Exception` if the given value is `NaN`.

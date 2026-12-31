@@ -119,7 +119,7 @@ export function recordWithOmitted<T, K extends keyof T>(
  *
  * @protected
  *
- * @since v0.11.1
+ * @since v0.12.0
  */
 export function ownEnumerableKeys<T>(record: NonNullable<T>): (string | symbol)[] {
     const symbols: symbol[] = Object.getOwnPropertySymbols(record)
@@ -132,7 +132,7 @@ export function ownEnumerableKeys<T>(record: NonNullable<T>): (string | symbol)[
  *
  * @protected
  *
- * @since v0.11.1
+ * @since v0.12.0
  */
 export function ownPropertyKey(property: PropertyKey): string | symbol {
     return typeof property === 'number' ? String(property) : property;
@@ -143,7 +143,7 @@ export function ownPropertyKey(property: PropertyKey): string | symbol {
  *
  * @protected
  *
- * @since v0.11.1
+ * @since v0.12.0
  */
 export function copyOf<T>(record: NonNullable<T>, keys: readonly (string | symbol)[]): Record<PropertyKey, unknown> {
     // Boxes a primitive (for example, a string), as `Reflect.get()` throws for a primitive.

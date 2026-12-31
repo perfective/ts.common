@@ -34,7 +34,7 @@ export function members<T extends number | string>(value: Enum<T>): Member<T>[] 
  *
  * @protected
  *
- * @since v0.11.1
+ * @since v0.12.0
  */
 export function isReverseMapping<T extends number | string>(value: Enum<T>, key: string): boolean {
     // eslint-disable-next-line security/detect-object-injection -- only reading the property

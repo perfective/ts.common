@@ -92,7 +92,7 @@ export function hypotenuse(values: readonly number[]): number {
  *
  * @protected
  *
- * @since v0.11.1
+ * @since v0.12.0
  */
 // eslint-disable-next-line unicorn/name-replacements -- "VarArgs" is the established term for variadic arguments
 export function l2normVarArgs(first: number | undefined, rest: number[]): number[] {

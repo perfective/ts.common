@@ -432,10 +432,11 @@ Result.to(failureWith(mapError)) === Result.to(same, mapError);
 ** For a `Failure` applies a given `reduceError` to the `Failure.value` (`Error`).
 +
 `Result.into(reduceValue, reduceError)` separates handling of the `Success.value` and `Failure.value`.
-It is especially useful when the `Success.value` is an `Error`.
-As in this case,
-the `Result.into(reduce)` call may not be able to distinguish between a `Success.value` `Error`
+It is especially useful when the `Success.value` is an `Error`,
+because one callback for both cases cannot distinguish between a `Success.value` `Error`
 and a `Failure.value` `Error`.
++
+When the instance is typed as a `Success`, the `reduceError` callback is optional.
 +
 * Lifts:
 ** `into<T, U>(value: Unary<T, U>, error: Unary<Error, U>): Unary<Result<T>, U>`

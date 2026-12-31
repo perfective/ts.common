@@ -15,7 +15,7 @@ export type Callback<T, E extends Error = Error> = (error: E | null | undefined,
  *
  * @since v0.9.0
  *
- * @rejects {Error}
+ * @rejects {Error} - the promise of the given `reject` callback, when the callback error is present.
  */
 export function settlement<T, E extends Error = Error>(
     resolve: Resolve<T>,

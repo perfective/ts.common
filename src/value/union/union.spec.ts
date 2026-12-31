@@ -30,6 +30,14 @@ describe('IsUnion', () => {
         });
     });
 
+    describe('when a given type is never', () => {
+        it('resolves to never', () => {
+            const output: [IsUnion<never>] extends [never] ? true : false = true;
+
+            expect(output).toBe(true);
+        });
+    });
+
     describe('when a given type is not a union type', () => {
         it('resolves to false', () => {
             const output: IsUnion<string> = false;

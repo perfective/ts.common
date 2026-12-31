@@ -101,7 +101,7 @@ describe(Failure, () => {
         });
 
         describe('to(maps)', () => {
-            it('applies the first callback of a given maps pair to the Failure.value and returns a Failure', () => {
+            it('applies the second callback of a given maps pair to the Failure.value and returns a Failure', () => {
                 const output: Failure<string> = input.to([strictNumberOutput, chained('Exceptional Failure')]);
 
                 expect(output).toStrictEqual(failure(causedBy(input.value, 'Exceptional Failure')));

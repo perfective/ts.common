@@ -19,7 +19,7 @@ const results: Result<number | Error>[] = [successNumber, successError, failureN
 
 describe(onto, () => {
     describe('onto(Failure)', () => {
-        it('applies a given `value` callback to the `Result.onto()` method', () => {
+        it('applies a given `flatMap` callback to the `Result.onto()` method', () => {
             const output: Failure<string>[] = results.map(onto(successFailure));
 
             expect(output).toStrictEqual([
@@ -42,7 +42,7 @@ describe(onto, () => {
     });
 
     describe('onto(Result)', () => {
-        it('applies a given `value` callback to the `Result.onto()` method', () => {
+        it('applies a given `flatMap` callback to the `Result.onto()` method', () => {
             const output: Result<string>[] = results.map(onto(resultString));
 
             expect(output).toStrictEqual([
@@ -55,8 +55,8 @@ describe(onto, () => {
 });
 
 describe(to, () => {
-    describe('to(value)', () => {
-        it('applies a given `value` callback to the `Result.to()` method', () => {
+    describe('to(mapValue)', () => {
+        it('applies a given `mapValue` callback to the `Result.to()` method', () => {
             const output: Result<string>[] = results.map(to(safeNumberOutput));
 
             expect(output).toStrictEqual([
@@ -67,8 +67,8 @@ describe(to, () => {
         });
     });
 
-    describe('to(value, error)', () => {
-        it('applies given `value` and `error` callbacks to the `Result.to()` method', () => {
+    describe('to(mapValue, mapError)', () => {
+        it('applies given `mapValue` and `mapError` callbacks to the `Result.to()` method', () => {
             const output: Result<string>[] = results.map(to(safeNumberOutput, chained('Exceptional Failure')));
 
             expect(output).toStrictEqual([
@@ -93,8 +93,8 @@ describe(to, () => {
 });
 
 describe(into, () => {
-    describe('into(value, error)', () => {
-        it('applies given `value` and `error` callbacks to the `Result.into()` method', () => {
+    describe('into(reduceValue, reduceError)', () => {
+        it('applies given `reduceValue` and `reduceError` callbacks to the `Result.into()` method', () => {
             const output: string[] = results.map(into(safeNumberOutput, strictErrorOutput));
 
             expect(output).toStrictEqual([
@@ -201,8 +201,8 @@ describe(or, () => {
 });
 
 describe(through, () => {
-    describe('through(value, error)', () => {
-        it('applies given `value` and `error` callbacks to the `Result.through()` method', () => {
+    describe('through(valueProcedure, errorProcedure)', () => {
+        it('applies given `valueProcedure` and `errorProcedure` callbacks to the `Result.through()` method', () => {
             const values: (number | Error)[] = [];
             const output: Result<number | Error>[] = results.map(through(appendTo(values), appendTo(values)));
 

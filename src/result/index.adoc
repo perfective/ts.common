@@ -229,12 +229,12 @@ and return it as a `Failure`.
 ** for a `Failure`, ignores the `flatMap` callback and returns the same `Failure`.
 +
 * Lifts:
-** `onto<T, U>(value: Unary<T, Result<U>>): Unary<Result<T>, Result<U>>`
-— creates a function to apply a given `value` callback to the `Result.onto()` method
-and return the result of the `value`.
-** `onto<T, U>(value: Unary<T, Failure<U>>): Unary<Result<T>, Failure<U>>`
-— creates a function to apply a given `value` callback to the `Result.onto()` method
-and return the result of the `value` (a `Failure`).
+** `onto<T, U>(flatMap: Unary<T, Result<U>>): Unary<Result<T>, Result<U>>`
+— creates a function to apply a given `flatMap` callback to the `Result.onto()` method
+and return the result of the `flatMap`.
+** `onto<T, U>(flatMap: Unary<T, Failure<U>>): Unary<Result<T>, Failure<U>>`
+— creates a function to apply a given `flatMap` callback to the `Result.onto()` method
+and return the result of the `flatMap` (a `Failure`).
 
 [source,typescript]
 ----
@@ -325,8 +325,8 @@ This method allows to use a pair of `mapValue` and `mapError` functions created 
 You can also use it with the `failureWith` function to only transform a `Failure.value`.
 +
 * Lifts:
-** `to<T, U>(value: Unary<T, U>, error?: Unary<Error, Error>): Unary<Result<T>, Result<U>>`
-— creates a function to apply given `value` and `error` callbacks to the `Result.to()` method
+** `to<T, U>(mapValue: Unary<T, U>, mapError?: Unary<Error, Error>): Unary<Result<T>, Result<U>>`
+— creates a function to apply given `mapValue` and `mapError` callbacks to the `Result.to()` method
 and return the result.
 +
 ** `to<T, U>(maps: BiMapResult<T, U>): Unary<Result<T>, Result<U>>`
@@ -455,8 +455,8 @@ and a `Failure.value` `Error`.
 When the instance is typed as a `Success`, the `reduceError` callback is optional.
 +
 * Lifts:
-** `into<T, U>(value: Unary<T, U>, error: Unary<Error, U>): Unary<Result<T>, U>`
-— creates a function to apply given `value` and `error` callbacks
+** `into<T, U>(reduceValue: Unary<T, U>, reduceError: Unary<Error, U>): Unary<Result<T>, U>`
+— creates a function to apply given `reduceValue` and `reduceError` callbacks
 to the `Result.into()` method and return the result.
 ** `into<T, U>(fold: BiFoldResult<T, U>): Unary<Result<T>, U>`
 — creates a function to apply a given `fold` callbacks pair
@@ -815,9 +815,9 @@ class UserService {
 ** For a `Failure`, passes the `value` _through_ the second procedure in the `procedures` pair and returns itself.
 +
 * Lifts:
-** `through<T>(value: UnaryVoid<T>, error: UnaryVoid<Error>): Unary<Result<T>, Result<T>>`
-— creates a function to apply given `value` and `error` callbacks to the `Result.through()` method
-and return the given `Result`.
+** `through<T>(valueProcedure: UnaryVoid<T>, errorProcedure: UnaryVoid<Error>): Unary<Result<T>, Result<T>>`
+— creates a function to apply given `valueProcedure` and `errorProcedure` callbacks
+to the `Result.through()` method and return the given `Result`.
 ** `through<T>(procedures: BiVoidResult<T>): Unary<Result<T>, Result<T>>`
 — creates a function to apply a given `procedures` callbacks pair to the `Result.through()` method
 and return the given `Result`.

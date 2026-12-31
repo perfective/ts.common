@@ -10,32 +10,32 @@ import { BiFoldResult, BiMapResult, BiVoidResult } from './arguments';
 import { Failure, Result, Success } from './result';
 
 /**
- * Creates a function to apply a given `value` callback to the {@linkcode Result.onto} method
- * and return the result of the `value` (a {@linkcode Failure}).
+ * Creates a function to apply a given `flatMap` callback to the {@linkcode Result.onto} method
+ * and return the result of the `flatMap` (a {@linkcode Failure}).
  *
  * @since v0.9.0
  */
-export function onto<T, U>(value: Unary<T, Failure<U>>): Unary<Result<T>, Failure<U>>;
+export function onto<T, U>(flatMap: Unary<T, Failure<U>>): Unary<Result<T>, Failure<U>>;
 
 /**
- * Creates a function to apply a given `value` callback to the {@linkcode Result.onto} method
- * and return the result of the `value`.
+ * Creates a function to apply a given `flatMap` callback to the {@linkcode Result.onto} method
+ * and return the result of the `flatMap`.
  *
  * @since v0.9.0
  */
-export function onto<T, U>(value: Unary<T, Result<U>>): Unary<Result<T>, Result<U>>;
+export function onto<T, U>(flatMap: Unary<T, Result<U>>): Unary<Result<T>, Result<U>>;
 
 export function onto<T, U>(first: Unary<T, Result<U>>): Unary<Result<T>, Result<U>> {
     return (result: Result<T>): Result<U> => result.onto(first);
 }
 
 /**
- * Creates a function to apply given `value` and `error` callbacks
+ * Creates a function to apply given `mapValue` and `mapError` callbacks
  * to the {@linkcode Result.to} method and return the result.
  *
  * @since v0.9.0
  */
-export function to<T, U>(value: Unary<T, U>, error?: Unary<Error, Error>): Unary<Result<T>, Result<U>>;
+export function to<T, U>(mapValue: Unary<T, U>, mapError?: Unary<Error, Error>): Unary<Result<T>, Result<U>>;
 
 /**
  * Creates a function to apply a given `maps` callbacks pair to the {@linkcode Result.to} method
@@ -56,12 +56,12 @@ export function to<T, U>(
 }
 
 /**
- * Creates a function to apply given `value` and `error` callbacks
+ * Creates a function to apply given `reduceValue` and `reduceError` callbacks
  * to the {@linkcode Result.into} method and return the result.
  *
  * @since v0.9.0
  */
-export function into<T, U>(value: Unary<T, U>, error: Unary<Error, U>): Unary<Result<T>, U>;
+export function into<T, U>(reduceValue: Unary<T, U>, reduceError: Unary<Error, U>): Unary<Result<T>, U>;
 
 /**
  * Creates a function to apply a given `fold` callbacks pair
@@ -167,12 +167,15 @@ export function or<T>(recovery: Recovery<T>): Unary<Result<T>, T> {
 }
 
 /**
- * Creates a function to apply given `value` and `error` callbacks
+ * Creates a function to apply given `valueProcedure` and `errorProcedure` callbacks
  * to the {@linkcode Result.through} method and return the given {@linkcode Result}.
  *
  * @since v0.9.0
  */
-export function through<T>(value: UnaryVoid<T>, error: UnaryVoid<Error>): Unary<Result<T>, Result<T>>;
+export function through<T>(
+    valueProcedure: UnaryVoid<T>,
+    errorProcedure: UnaryVoid<Error>,
+): Unary<Result<T>, Result<T>>;
 
 /**
  * Creates a function to apply a given `procedures` callbacks pair to the {@linkcode Result.through} method

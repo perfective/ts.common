@@ -36,6 +36,7 @@ export interface Trace {
 
 /**
  * Parses an {@linkcode Error} input and returns its stack trace as a list of parsed {@linkcode Trace} lines.
+ * Supports only the stack format of V8 (Node.js and Chromium), and returns an empty list for other formats.
  * Skips the {@linkcode Error.message} at the start of the stack, so its lines are not read as stack frames.
  *
  * @since v0.2.0
@@ -77,6 +78,7 @@ const tracers: Tracer[] = [
 
 /**
  * Creates a {@linkcode Trace} by parsing a given `line` with a promise, constructor, object, function, or file tracer.
+ * The `line` is a V8 stack line without the leading `at` (for example, `foo (/foo.js:1:2)`).
  * Ignores an `async` prefix and an `[as alias]` suffix.
  * If a line cannot be parsed, returns the original `line` (with its `async` prefix) as the {@linkcode Trace.method}.
  *

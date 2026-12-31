@@ -305,6 +305,7 @@ Otherwise, returns the `Error.message` followed by an `at <unknown>` line.
 with the optional `class`, `method`, `filename`, `line`, and `column` properties.
 ** `trace(line: string): Trace`
 — creates a `Trace` by parsing a given `line` with a promise, constructor, object, function, or file tracer.
+The `line` is a V8 stack line without the leading `at` (for example, `foo (/foo.js:1:2)`).
 It ignores an `async` prefix and an `[as alias]` suffix.
 The `column` (and the `line`) are present only when the location has them.
 A location in parentheses without a line (for example, `(<anonymous>)`) is returned as the `filename`,
@@ -316,6 +317,7 @@ In any other name with a dot, the `class` is the part before the first dot, and 
 If the `line` cannot be parsed, returns the same `line` as the `Trace.method`.
 ** `stackTrace(error: Error): Trace[]`
 — parses the stack trace of a given `Error` into a list of `Trace` lines.
+It supports only the stack format of V8 (Node.js and Chromium), and returns an empty list for other formats.
 It skips the `Error.message` at the start of the stack, so its lines are not read as stack frames.
 
 [NOTE]

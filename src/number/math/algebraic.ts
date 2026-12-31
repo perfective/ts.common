@@ -24,7 +24,7 @@ export function cubeRoot(value: number): number {
  *
  * @since v0.11.0
  */
-export function l2norm(...values: number[]): number;
+export function l2norm(...values: number[]): NonNegativeNumber;
 
 /**
  * Returns the L2 norm (Euclidean norm) of given numbers.
@@ -34,9 +34,9 @@ export function l2norm(...values: number[]): number;
  *
  * @since v0.11.0
  */
-export function l2norm(values: number[]): number;
+export function l2norm(values: number[]): NonNegativeNumber;
 
-export function l2norm(arg1?: number[] | number, ...arg2: number[]): number {
+export function l2norm(arg1?: number[] | number, ...arg2: number[]): NonNegativeNumber {
     const values = Array.isArray(arg1) ? arg1 : l2normVarArgs(arg1, arg2);
     if (values.some(Number.isNaN)) {
         throw exception('Argument `values` must be `number[]`, but contains `NaN`');
@@ -176,7 +176,7 @@ export function powerOf(exponent: number): (base: number) => number {
  *
  * @since v0.11.0
  */
-export function squareRoot(value: NonNegativeNumber): number {
+export function squareRoot(value: NonNegativeNumber): NonNegativeNumber {
     assertIsNonNegativeNumber(value);
     return Math.sqrt(value);
 }

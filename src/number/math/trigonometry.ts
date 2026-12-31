@@ -148,7 +148,7 @@ export function cos(angle: Radians): number {
  *
  * @since v0.11.0
  */
-export function cosh(value: number): number {
+export function cosh(value: number): NonNegativeNumber {
     assertIsNotNaN(value);
     return Math.cosh(value);
 }

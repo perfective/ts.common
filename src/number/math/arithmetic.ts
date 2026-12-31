@@ -1,4 +1,4 @@
-import { assertIsNotNaN } from '../number/number';
+import { assertIsNotNaN, NonNegativeNumber } from '../number/number';
 
 /**
  * Returns the result of addition of the given numbers.
@@ -52,7 +52,7 @@ export function remainder(dividend: number, divisor: number): number {
  *
  * @since v0.11.0
  */
-export function absolute(value: number): number {
+export function absolute(value: number): NonNegativeNumber {
     assertIsNotNaN(value);
     return Math.abs(value);
 }

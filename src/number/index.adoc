@@ -124,9 +124,9 @@ So passing digits or precision over 15 requires careful consideration and thorou
 — returns the cube root of a given number.
 Throws `Exception` if the given value is `NaN`.
 +
-** `l2norm(...values: number[]): number`
+** `l2norm(...values: number[]): NonNegativeNumber`
 +
-`l2norm(values: number[]): number`
+`l2norm(values: number[]): NonNegativeNumber`
 +
 — returns the L2 norm (Euclidean norm) of a list of numbers.
 Returns `0` for an empty list.
@@ -148,7 +148,7 @@ Throws `Exception` if the base or exponent is `NaN`.
 Throws `Exception` if the exponent is `NaN`.
 The returned function throws `Exception` if the base is `NaN`.
 +
-** `squareRoot(value: NonNegativeNumber): number`
+** `squareRoot(value: NonNegativeNumber): NonNegativeNumber`
 — returns the square root of a given non-negative number.
 Throws `Exception` if the given value is `NaN` or a negative number.
 +
@@ -164,7 +164,7 @@ Throws `Exception` if the given value is `NaN` or a negative number.
 — returns the result of division of a given `dividend` by a given `divisor`.
 ** `remainder(dividend: number, divisor: number): number`
 — returns the remainder of division of a given `dividend` by a given `divisor`.
-** `absolute(value: number): number`
+** `absolute(value: number): NonNegativeNumber`
 — returns the absolute value of a given number.
 +
 Throws `Exception` if the given value is `NaN`.
@@ -268,7 +268,7 @@ Throws `Exception` if the given value is less than or equal to -1, greater than 
 +
 Throws `Exception` if the given angle is `NaN` or `Infinity`.
 +
-** `cosh(value: number): number`
+** `cosh(value: number): NonNegativeNumber`
 — returns the hyperbolic cosine [1, +∞) of a given number.
 +
 Throws `Exception` if the given value is `NaN`.

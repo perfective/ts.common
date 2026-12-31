@@ -127,6 +127,10 @@ describe(Failure, () => {
         it('returns itself', () => {
             expect(input.that(isGreaterThan(0), 'Is not greater than 0')).toBe(input);
         });
+
+        it('does not call a given `filter` and does not evaluate a lazy error', () => {
+            expect(input.that(panic('Never'), panic('Never'))).toBe(input);
+        });
     });
 
     describe('which', () => {
@@ -145,6 +149,12 @@ describe(Failure, () => {
 
             it('returns itself', () => {
                 expect(output).toBe(input);
+            });
+        });
+
+        describe('when given a lazy error', () => {
+            it('does not evaluate the error and returns itself', () => {
+                expect(input.which(isNotNull, panic('Never'))).toBe(input);
             });
         });
     });
@@ -185,6 +195,12 @@ describe(Failure, () => {
                 it('returns itself', () => {
                     expect(output).toBe(input);
                 });
+            });
+        });
+
+        describe('when condition and error are lazy', () => {
+            it('does not evaluate the condition and the error and returns itself', () => {
+                expect(input.when(panic('Never'), panic('Never'))).toBe(input);
             });
         });
     });

@@ -3,6 +3,7 @@ import { describe, expect, it } from '@jest/globals';
 
 import { error } from '../../error/error/error';
 import { chained, Exception, exception } from '../../error/exception/exception';
+import { panic } from '../../error/panic/panic';
 import { constant } from '../../function/function/nullary';
 import { isEqualTo, isGreaterThan } from '../../number/number/order';
 import { isNotNull, isNull } from '../../value/value';
@@ -226,6 +227,10 @@ describe(Success, () => {
             it('returns itself', () => {
                 expect(input.that(isEqualTo(0), 'Is not zero')).toBe(input);
             });
+
+            it('does not evaluate a lazy error', () => {
+                expect(input.that(isEqualTo(0), panic('Never'))).toBe(input);
+            });
         });
 
         describe('when the Success.value does not satisfy a given Predicate', () => {
@@ -251,6 +256,18 @@ describe(Success, () => {
                 });
             });
 
+            describe('when a given error is lazy', () => {
+                it('returns a Failure with the evaluated error', () => {
+                    expect(input.that(isGreaterThan(0), () => error('Is not greater than zero')))
+                        .toStrictEqual(failure(error('Is not greater than zero')));
+                });
+
+                it('returns a Failure with an Exception with the evaluated message', () => {
+                    expect(input.that(isGreaterThan(0), () => 'Value {{value}} is not greater than zero').value)
+                        .toHaveProperty('message', 'Value `0` is not greater than zero');
+                });
+            });
+
             describe('when the Success.value cannot be coerced to a string', () => {
                 const value: unknown = Object.create(null);
                 const output: Result<unknown> = success(value).that(() => false, 'Invalid {{value}}');
@@ -271,6 +288,10 @@ describe(Success, () => {
 
             it('returns itself', () => {
                 expect(output).toBe(input);
+            });
+
+            it('does not evaluate a lazy error', () => {
+                expect(input.which(isNotNull, panic('Never'))).toBe(input);
             });
         });
 
@@ -297,6 +318,18 @@ describe(Success, () => {
                 });
             });
 
+            describe('when a given error is lazy', () => {
+                it('returns a Failure with the evaluated error', () => {
+                    expect(input.which(isNull, () => error('The value is not null')))
+                        .toStrictEqual(failure(error('The value is not null')));
+                });
+
+                it('returns a Failure with an Exception with the evaluated message', () => {
+                    expect(input.which(isNull, () => 'The value is {{value}}').value)
+                        .toHaveProperty('message', 'The value is `0`');
+                });
+            });
+
             describe('when the Success.value cannot be coerced to a string', () => {
                 const value: unknown = Object.create(null);
                 const output: Result<null> = success(value).which(isNull, 'Invalid {{value}}');
@@ -318,6 +351,21 @@ describe(Success, () => {
             it('returns itself', () => {
                 expect(input).toBe(output);
             });
+
+            it('does not evaluate a lazy error', () => {
+                expect(input.when(true, panic('Never'))).toBe(input);
+            });
+        });
+
+        describe('when a given `condition` is lazy', () => {
+            it('returns itself if the `condition` returns true', () => {
+                expect(input.when(() => true, error('Never'))).toBe(input);
+            });
+
+            it('returns a Failure if the `condition` returns false', () => {
+                expect(input.when(() => false, error('Condition is false')))
+                    .toStrictEqual(failure(error('Condition is false')));
+            });
         });
 
         describe('when a given `condition` is false', () => {
@@ -334,6 +382,18 @@ describe(Success, () => {
 
                 it('returns a Failure with an Exception with a given error message', () => {
                     expect(output).toStrictEqual(failure(exception('Condition is false')));
+                });
+            });
+
+            describe('when a given error is lazy', () => {
+                it('returns a Failure with the evaluated error', () => {
+                    expect(input.when(false, () => error('Condition is false')))
+                        .toStrictEqual(failure(error('Condition is false')));
+                });
+
+                it('returns a Failure with an Exception with the evaluated message', () => {
+                    expect(input.when(false, () => 'Condition is false'))
+                        .toStrictEqual(failure(exception('Condition is false')));
                 });
             });
         });

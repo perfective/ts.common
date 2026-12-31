@@ -702,6 +702,8 @@ export function maybeFrom<T, U>(
  *
  * A unit (return) function for the {@linkcode Maybe} monad.
  *
+ * @throws {TypeError} If the given `value` is null or undefined in runtime.
+ *
  * @since v0.1.0
  */
 export function just<T>(value: Present<T>): Just<T> {
@@ -712,6 +714,8 @@ export function just<T>(value: Present<T>): Just<T> {
  * Creates a function that applies a given `map` to a `value`
  * and returns the result wrapped into a {@linkcode Just}.
  *
+ * The created function throws a `TypeError` if the result is null or undefined in runtime.
+ *
  * @since v0.9.0
  */
 export function justFrom<T, U>(
@@ -721,6 +725,8 @@ export function justFrom<T, U>(
 /**
  * Creates a function that applies a given `map` to a present `value`
  * and returns the result wrapped into a {@linkcode Just}.
+ *
+ * The created function throws a `TypeError` if the result is null or undefined in runtime.
  *
  * @since v0.12.0
  */

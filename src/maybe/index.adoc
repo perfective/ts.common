@@ -284,10 +284,12 @@ or `Nothing` when the `map` always returns an absent value).
 * `just<T>(value: Present<T>): Just<T>`
 — creates an instance of `Just` with a given defined non-null `value`.
 A _unit_ (_return_) function for the `Maybe` monad.
+Throws a `TypeError` if the `value` is `null` or `undefined` in runtime.
 * `justFrom<T, U>(map: (value: T | null | undefined) => Present<U>): Unary<T | null | undefined, Just<U>>`
 * `justFrom<T, U>(map: (value: Present<T>) => Present<U>): Unary<Present<T>, Just<U>>`
 — creates a function that applies a given `map` to a value
 and returns the result wrapped into a `Just`.
+The created function throws a `TypeError` if the result is `null` or `undefined` in runtime.
 * `nothing<T>(): Nothing<Present<T>>`
 — returns a memoized instance of `Nothing` with an `undefined` value.
 * `nil<T>(): Nothing<Present<T>>`

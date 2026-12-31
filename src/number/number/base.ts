@@ -1,4 +1,4 @@
-import { Integer } from './integer';
+import { Integer, isInteger } from './integer';
 import { isNumber } from './number';
 
 /**
@@ -42,7 +42,7 @@ export function binary(value: Integer): string;
 
 /**
  * Returns an {@link Integer} `number` parsed from a given string in binary notation (base 2).
- * If the string cannot be parsed, returns `null`.
+ * If the string cannot be parsed or its value is too large for a `number`, returns `null`.
  *
  * Parses the longest valid prefix of the string, as {@link Number.parseInt} does, and ignores the rest:
  * `binary('12')` is `1`, and `binary('0b11')` is `0`.
@@ -69,7 +69,7 @@ export function octal(value: Integer): string;
 
 /**
  * Returns an {@link Integer} `number` parsed from a given string in octal notation (base 8).
- * If the string cannot be parsed, returns `null`.
+ * If the string cannot be parsed or its value is too large for a `number`, returns `null`.
  *
  * Parses the longest valid prefix of the string, as {@link Number.parseInt} does, and ignores the rest:
  * `octal('18')` is `1`, and `octal('0o17')` is `0`.
@@ -96,7 +96,7 @@ export function hexadecimal(value: Integer): string;
 
 /**
  * Returns an {@link Integer} `number` parsed from a given string in hexadecimal notation (base 16).
- * If the string cannot be parsed, returns `null`.
+ * If the string cannot be parsed or its value is too large for a `number`, returns `null`.
  *
  * Parses the longest valid prefix of the string, as {@link Number.parseInt} does, and ignores the rest:
  * `hexadecimal('1fg')` is `31`, and `hexadecimal('example')` is `14`.
@@ -126,7 +126,7 @@ export type Base = 2 | 8 | 16;
  * Returns a string representing the integer part of a given number in the given `base`.
  *
  * If given a string, returns an {@link Integer} parsed from it in the given `base`,
- * or `null` if the string cannot be parsed.
+ * or `null` if the string cannot be parsed or its value is too large for a `number`.
  *
  * @protected
  *
@@ -135,7 +135,7 @@ export type Base = 2 | 8 | 16;
 export function base(base: Base, value: Integer | string): string | Integer | null {
     if (typeof value === 'string') {
         const integer: number = Number.parseInt(value, base);
-        return isNumber(integer) ? integer : null;
+        return isInteger(integer) ? integer : null;
     }
     return Math.trunc(value).toString(base);
 }

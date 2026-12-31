@@ -228,5 +228,13 @@ describe(base, () => {
                 expect(base(16, 'g')).toBeNull();
             });
         });
+
+        describe('when the value is too large for a number', () => {
+            it('returns null', () => {
+                expect(base(2, '1'.repeat(1025))).toBeNull();
+                expect(base(8, `-${'7'.repeat(342)}`)).toBeNull();
+                expect(base(16, 'f'.repeat(257))).toBeNull();
+            });
+        });
     });
 });

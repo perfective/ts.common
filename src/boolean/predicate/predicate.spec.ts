@@ -7,6 +7,7 @@ import {
     all,
     atLeast,
     atMost,
+    bool,
     either,
     exactly,
     is,
@@ -408,6 +409,17 @@ describe(exactly, () => {
             it('returns false', () => {
                 expect(exactlyTwo(3)).toBe(false);
             });
+        });
+    });
+});
+
+describe(bool, () => {
+    describe('bool(T)', () => {
+        const applyThree = bool(3);
+
+        it('returns the result of a given predicate for the value', () => {
+            expect(applyThree(isGreaterThan(2))).toBe(true);
+            expect(applyThree(isLessThan(2))).toBe(false);
         });
     });
 });

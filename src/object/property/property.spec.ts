@@ -163,7 +163,7 @@ describe(hasUndefinedProperty, () => {
             });
         });
 
-        describe('when a given arguments has at least one of the `properties` defined', () => {
+        describe('when a given argument has at least one of the `properties` defined', () => {
             it('returns false', () => {
                 expect(typeGuard({
                     first: null,
@@ -417,7 +417,7 @@ describe(hasAbsentProperty, () => {
             });
         });
 
-        describe('when a given argument has at least on of the `properties` defined and not null', () => {
+        describe('when a given argument has at least one of the `properties` defined and not null', () => {
             it('returns false', () => {
                 expect(typeGuard({
                     first: undefined,

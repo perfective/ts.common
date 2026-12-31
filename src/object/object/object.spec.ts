@@ -57,7 +57,7 @@ describe(copy, () => {
         expect(output).toStrictEqual(input);
     });
 
-    it('returns a copy of a string', () => {
+    it('returns the original string', () => {
         let input: string = '3.14';
         const output: string = copy(input);
 
@@ -167,7 +167,7 @@ describe(clone, () => {
         expect(output).not.toStrictEqual(input);
     });
 
-    it('creates a depp copy of a plain object', () => {
+    it('creates a deep copy of a plain object', () => {
         interface Example {
             array: string[];
             name?: string;

@@ -42,8 +42,10 @@ as it requires an `Error` as a `reason`.
 — creates a new `Promise` with a given `executor` callback.
 +
 * `fulfilled<T>(value: Resolvable<T>): Promise<Awaited<T>>`
-— creates a fulfilled `Promise`
+— creates a `Promise` resolved with a given `value`
 (a shortcut for the `Promise.resolve()` function).
+When the `value` is a promise (or another thenable), the created promise follows its state:
+it stays pending while the `value` is pending, and is rejected when the `value` is rejected.
 +
 [NOTE]
 ====
@@ -62,6 +64,7 @@ Using `Promise.reject()` directly causes the `@typescript-eslint/unbound-method`
 +
 * `settled<T>(): BiFold<Resolvable<T>, Error, Promise<Awaited<T>>>`
 — creates a `BiFold` pair of callbacks to wrap a value into a `Promise`.
+The first callback is `fulfilled()`, and the second callback is `rejected()`.
 +
 * `settlement<T, E extends Error = Error>(resolve: Resolve<T>, reject: Reject<E>): Callback<T, E>`
 — creates a `Callback` that uses given `resolve` and `reject` functions from an `executor` to settle a `Promise`.

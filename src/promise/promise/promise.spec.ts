@@ -20,6 +20,12 @@ describe(fulfilled, () => {
             expect(output).toBe(0);
         });
     });
+
+    describe('when given a rejected Promise', () => {
+        it('creates a rejected Promise', async () => {
+            await expect(fulfilled(rejected<number>(error('Failed')))).rejects.toThrow('Failed');
+        });
+    });
 });
 
 describe(rejected, () => {

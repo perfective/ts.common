@@ -57,8 +57,11 @@ export async function promise<T, E extends Error = Error>(executor: Executor<T, 
 }
 
 /**
- * Creates a fulfilled {@linkcode Promise}.
+ * Creates a {@linkcode Promise} resolved with a given `value`.
  * A shortcut for the {@linkcode Promise.resolve} function.
+ *
+ * When the `value` is a promise (or another thenable), the created promise follows its state:
+ * it stays pending while the `value` is pending, and is rejected when the `value` is rejected.
  *
  * Using the {@linkcode Promise.resolve} directly causes the `@typescript-eslint/unbound-method` linting error
  * and a TSC error: "TS2322: Type 'unknown' is not assignable to type 'T'".
@@ -96,6 +99,8 @@ export async function rejected<T = never>(reason: Error): Promise<Awaited<T>> {
 
 /**
  * Creates a {@linkcode BiFold} pair of callbacks to wrap a value into a {@linkcode Promise}.
+ *
+ * The first callback is {@linkcode fulfilled}, and the second callback is {@linkcode rejected}.
  *
  * @since v0.9.0
  */

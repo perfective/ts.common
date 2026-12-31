@@ -45,8 +45,16 @@ describe(isInstanceOf, () => {
 
         describe('when given an unrelated concrete class instance', () => {
             it('returns false', () => {
-                expect(isAbstraction('')).toBe(false);
                 expect(isAbstraction(new Map())).toBe(false);
+            });
+        });
+
+        describe('when given a value that is not an object', () => {
+            it('returns false', () => {
+                expect(isAbstraction(undefined)).toBe(false);
+                expect(isAbstraction(null)).toBe(false);
+                expect(isAbstraction('')).toBe(false);
+                expect(isAbstraction(0)).toBe(false);
             });
         });
     });
@@ -108,8 +116,16 @@ describe(isNotInstanceOf, () => {
 
         describe('when given an unrelated concrete class instance', () => {
             it('returns true', () => {
-                expect(isNotAbstraction('')).toBe(true);
                 expect(isNotAbstraction(new Map())).toBe(true);
+            });
+        });
+
+        describe('when given a value that is not an object', () => {
+            it('returns true', () => {
+                expect(isNotAbstraction(undefined)).toBe(true);
+                expect(isNotAbstraction(null)).toBe(true);
+                expect(isNotAbstraction('')).toBe(true);
+                expect(isNotAbstraction(0)).toBe(true);
             });
         });
     });

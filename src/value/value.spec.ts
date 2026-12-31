@@ -49,6 +49,9 @@ describe(defined, () => {
     describe('when a value is defined', () => {
         it('returns the given value', () => {
             expect(defined(null)).toBeNull();
+            expect(defined(0)).toBe(0);
+            expect(defined('')).toBe('');
+            expect(defined(false)).toBe(false);
         });
     });
 
@@ -96,6 +99,9 @@ describe(notNull, () => {
         it('returns the given value', () => {
             // eslint-disable-next-line @typescript-eslint/no-confusing-void-expression -- testing an edge case
             expect(notNull(undefined)).toBeUndefined();
+            expect(notNull(0)).toBe(0);
+            expect(notNull('')).toBe('');
+            expect(notNull(false)).toBe(false);
         });
     });
 

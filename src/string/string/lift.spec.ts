@@ -463,7 +463,7 @@ describe(replaceWith, () => {
             .toBe('one, two, three. One, two.');
     });
 
-    it('replaces the first occurrence of a given RegExp with a global flag', () => {
+    it('replaces all occurrences of a given RegExp with a global flag', () => {
         expect(replaceWith(/(\w{3}), (\w{3})/gu, match => match.toLowerCase())('One, two, three. One, two.'))
             .toBe('one, two, three. one, two.');
     });

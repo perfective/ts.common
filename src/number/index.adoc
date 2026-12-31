@@ -257,6 +257,7 @@ Throws `Exception` if the given value is `NaN`.
 +
 `arctan2(point: [number, number]): Radians`
 — returns the angle in radians [-π, π] between the positive x-axis and the ray from (0, 0) to the point (x, y).
+The `point` is a tuple of `[y, x]` coordinates.
 +
 Throws `Exception` if either `y` or `x` is `NaN`.
 +

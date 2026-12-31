@@ -51,12 +51,15 @@ Otherwise, returns `false`.
 +
 * `all<T>(...predicates: Predicate<T>[]): Predicate<T>`
 — creates a `Predicate` that is `true` when all given `predicates` are `true` (logical `AND`).
+Calls the `predicates` in order and stops at the first one that is `false`.
 +
 * `either<T>(...predicates: Predicate<T>[]): Predicate<T>`
 — creates a `Predicate` that is `true` when at least one of given `predicates` is `true` (logical `OR`).
+Calls the `predicates` in order and stops at the first one that is `true`.
 +
 * `neither<T>(...predicates: Predicate<T>[]): Predicate<T>`
 — creates a `Predicate` that is `true` when none of given `predicates` is `true`.
+Calls the `predicates` in order and stops at the first one that is `true`.
 +
 * `atLeast<T>(minimum: number, ...predicates: Predicate<T>[]): Predicate<T>`
 — creates a `Predicate` that is `true` when at least a given `minimum` number of given `predicates` is true.

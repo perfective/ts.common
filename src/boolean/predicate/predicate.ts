@@ -1,5 +1,5 @@
 import { Unary } from '../../function/function/unary';
-import { isFalse, isTrue } from '../proposition/proposition';
+import { isTrue } from '../proposition/proposition';
 
 /**
  * A unary function that returns true or false for a given `value`.
@@ -81,31 +81,35 @@ export function not<T>(predicate: Predicate<T>): Predicate<T> {
  * Creates a {@linkcode Predicate} that is true when all given `predicates` are true.
  *
  * This is a logical `AND` operation.
+ * Calls the `predicates` in order and stops at the first one that is false.
  *
  * @since v0.2.0
  */
 export function all<T>(...predicates: Predicate<T>[]): Predicate<T> {
-    return (value: T): boolean => predicates.map(bool(value)).filter(isFalse).length === 0;
+    return (value: T): boolean => predicates.every(bool(value));
 }
 
 /**
  * Creates a {@linkcode Predicate} that is true when at least one of given `predicates` is true.
  *
  * This is a logical `OR` operation.
+ * Calls the `predicates` in order and stops at the first one that is true.
  *
  * @since v0.2.0
  */
 export function either<T>(...predicates: Predicate<T>[]): Predicate<T> {
-    return (value: T): boolean => predicates.map(bool(value)).some(isTrue);
+    return (value: T): boolean => predicates.some(bool(value));
 }
 
 /**
  * Creates a {@linkcode Predicate} that is true when none of given `predicates` is true.
  *
+ * Calls the `predicates` in order and stops at the first one that is true.
+ *
  * @since v0.2.0
  */
 export function neither<T>(...predicates: Predicate<T>[]): Predicate<T> {
-    return (value: T): boolean => predicates.map(bool(value)).filter(isTrue).length === 0;
+    return (value: T): boolean => !predicates.some(bool(value));
 }
 
 /**

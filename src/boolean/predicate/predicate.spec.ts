@@ -21,6 +21,10 @@ import {
     Predicate,
 } from './predicate';
 
+function unreachable(): boolean {
+    throw new Error('Must not be called');
+}
+
 describe(isBoolean, () => {
     describe.each([
         testCase(true, true),
@@ -311,6 +315,12 @@ describe(all, () => {
                 expect(isBetweenZeroAndOne(Math.PI)).toBe(false);
             });
         });
+
+        describe('when a predicate is false', () => {
+            it('does not call the next predicates', () => {
+                expect(all(is(0), unreachable)(1)).toBe(false);
+            });
+        });
     });
 });
 
@@ -330,6 +340,12 @@ describe(either, () => {
                 expect(isZeroOrPi(1)).toBe(false);
             });
         });
+
+        describe('when a predicate is true', () => {
+            it('does not call the next predicates', () => {
+                expect(either(is(0), unreachable)(0)).toBe(true);
+            });
+        });
     });
 });
 
@@ -347,6 +363,12 @@ describe(neither, () => {
             it('returns false', () => {
                 expect(neitherZeroOrPi(0)).toBe(false);
                 expect(neitherZeroOrPi(Math.PI)).toBe(false);
+            });
+        });
+
+        describe('when a predicate is true', () => {
+            it('does not call the next predicates', () => {
+                expect(neither(is(0), unreachable)(0)).toBe(false);
             });
         });
     });

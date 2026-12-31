@@ -175,6 +175,10 @@ export function padStart(length: number, fill: string = ' '): Unary<string, stri
 
 /**
  * Creates a function that creates a string consisting of a given `count` of copies of the input string.
+ * Ignores the fractional part of the `count`.
+ *
+ * The created function throws a `RangeError` if the `count` is negative or infinite,
+ * or if the output string is too long.
  *
  * @since v0.2.0
  */

@@ -66,6 +66,11 @@ or returns `-1` if the given `search` string is not found.
 — creates a function that pads the start of the input string with a given `fill` string up to the target `length`.
 ** `repeat(count: number): Unary<string, string>`
 — creates a function that creates a string consisting of a given `count` of copies of the input string.
+Ignores the fractional part of the `count`.
++
+The created function throws a `RangeError` if the `count` is negative or infinite,
+or if the output string is too long.
++
 ** `replace(search: string | RegExp, replacement: string): Unary<string, string>`
 — creates a function that replaces a given `search` match in the input string with a given `replacement`.
 Replaces only the first match, unless `search` is a regular expression with the global flag.

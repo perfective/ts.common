@@ -432,6 +432,20 @@ describe(repeat, () => {
             });
         });
 
+        describe('when the given `count` is a fraction', () => {
+            it('ignores the fractional part', () => {
+                expect(repeat(2.9)('A'))
+                    .toBe('AA');
+            });
+        });
+
+        describe('when the given `count` is infinite', () => {
+            it('throws a RangeError', () => {
+                expect(() => repeat(Number.POSITIVE_INFINITY)('A'))
+                    .toThrow(RangeError);
+            });
+        });
+
         describe('when the given `count` is a negative number', () => {
             it('throws a RangeError', () => {
                 expect(() => repeat(-1)('A'))

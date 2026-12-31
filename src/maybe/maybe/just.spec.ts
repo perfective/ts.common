@@ -227,6 +227,15 @@ describe(Just, () => {
     });
 
     describe('to', () => {
+        describe('when the "map" function returns an unknown value', () => {
+            it('must be assigned to Maybe<unknown>', () => {
+                // @ts-expect-error -- TS2322: Type 'Maybe<unknown>' is not assignable to type 'Just<unknown>'.
+                const output: Just<unknown> = just(0).to((): unknown => null);
+
+                expect(output).toBe(nil());
+            });
+        });
+
         describe('when the "map" function may return a present or absent value', () => {
             it('must be assigned to Maybe', () => {
                 const output: Maybe<string> = just(0).to(unsafeDecimalOutput);
@@ -337,6 +346,16 @@ describe(Just, () => {
 
             expect(input.pick('value').pick('required'))
                 .toStrictEqual(input.to(i => i.value).to(i => i.required));
+        });
+
+        describe('when the type of the property is unknown', () => {
+            it('must be assigned to Maybe<T>', () => {
+                const input = just<{ value: unknown; }>({ value: null });
+                // @ts-expect-error -- TS2322: Type 'Maybe<{}>' is not assignable to type 'Just<unknown>'.
+                const output: Just<unknown> = input.pick('value');
+
+                expect(output).toBe(nil());
+            });
         });
 
         describe('when the property is required', () => {

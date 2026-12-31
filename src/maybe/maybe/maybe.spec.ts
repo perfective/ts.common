@@ -104,9 +104,36 @@ describe(maybe, () => {
             expect(output).toBeInstanceOf(Maybe);
         });
     });
+
+    describe('when the type of the value is unknown', () => {
+        it('must be assigned to Maybe<unknown>', () => {
+            const outputPresent: Maybe<unknown> = maybe(unsafe<unknown>(0));
+            const outputNull: Maybe<unknown> = maybe(unsafe<unknown>(null));
+
+            expect(outputPresent).toStrictEqual(just(0));
+            expect(outputNull).toBe(nil());
+        });
+
+        it('cannot be assigned to Just<unknown>', () => {
+            // @ts-expect-error -- TS2322: Type 'Maybe<unknown>' is not assignable to type 'Just<unknown>'.
+            const output: Just<unknown> = maybe(unsafe<unknown>(null));
+
+            expect(output).toBe(nil());
+        });
+    });
 });
 
 describe(maybeFrom, () => {
+    describe('when the "map" function returns an unknown output', () => {
+        it('creates an unary function that returns Maybe', () => {
+            const input: Unary<number, unknown> = nullOutput;
+            // @ts-expect-error -- TS2322: Type 'Maybe<unknown>' is not assignable to type 'Just<unknown>'.
+            const output: Unary<number, Just<unknown>> = maybeFrom(input);
+
+            expect(output(0)).toBe(nil());
+        });
+    });
+
     describe('when the "map" function requires present input and returns present output', () => {
         it('returns an unary function that returns Just', () => {
             const output: Unary<number, Just<string>> = maybeFrom(strictDecimalOutput);

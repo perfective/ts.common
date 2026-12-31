@@ -283,6 +283,14 @@ describe('isTypeOf', () => {
 
             expect(isString).toBe(false);
         });
+
+        describe('when the given type is "unknown"', () => {
+            it('returns false for each value', () => {
+                expect(isTypeOf('unknown')(undefined)).toBe(false);
+                expect(isTypeOf('unknown')('unknown')).toBe(false);
+                expect(isTypeOf('unknown')({})).toBe(false);
+            });
+        });
     });
 });
 
@@ -310,6 +318,14 @@ describe('isNotTypeOf', () => {
             const isString: boolean = await Promise.resolve(0).then(isNotTypeOf('string'));
 
             expect(isString).toBe(true);
+        });
+
+        describe('when the given type is "unknown"', () => {
+            it('returns true for each value', () => {
+                expect(isNotTypeOf('unknown')(undefined)).toBe(true);
+                expect(isNotTypeOf('unknown')('unknown')).toBe(true);
+                expect(isNotTypeOf('unknown')({})).toBe(true);
+            });
         });
     });
 });

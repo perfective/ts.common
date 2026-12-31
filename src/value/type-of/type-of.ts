@@ -49,6 +49,7 @@ export function isEcmaType(input: string): input is EcmaType {
  * Extended EcmaType to include checks for "null" and "array".
  *
  * Does not include "any", or "never", as these types cannot be checked in runtime.
+ * Includes "unknown" as a type name only: `typeOf()` never returns it.
  *
  * @see {@link https://www.typescriptlang.org/docs/handbook/2/everyday-types.html}
  *
@@ -138,6 +139,7 @@ export function typeOf<T>(value: T): TypeOf<T> & TsType {
 
 /**
  * Creates a predicate that returns `true`, if a passed argument is of a given TypeScript type.
+ * For the `'unknown'` type, the predicate always returns `false`, as `typeOf()` never returns it.
  *
  * @since v0.3.0
  */
@@ -147,6 +149,7 @@ export function isTypeOf(type: TsType): (value: unknown) => boolean {
 
 /**
  * Creates a predicate that returns `true`, if a passed argument is not of a given TypeScript type.
+ * For the `'unknown'` type, the predicate always returns `true`, as `typeOf()` never returns it.
  *
  * @since v0.3.0
  */

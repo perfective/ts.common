@@ -137,6 +137,7 @@ To reduce this complexity, the package provides the `typeOf<T>()` function and t
 — is one of `undefined`, `boolean`, `number`, `bigint`, `string`, `symbol`, `function`, or `object`.
 ** `TsType`
 — is one of `EcmaType` or `null`, `array`, and `unknown`.
+The `unknown` type is only a name: `typeOf()` never returns it.
 ** `TypeOf<T>`
 — a conditional type that returns `TsType` dynamically.
 For a type that none of its checks match (for example, `unknown`),
@@ -163,8 +164,10 @@ Throws a `TypeError` when the value in runtime is not a `TsType`.
 * Predicates:
 ** `isTypeOf(type: TsType): (value: unknown) => boolean`
 — creates a predicate that returns `true`, if a passed argument is of a given TypeScript type.
+For the `unknown` type, the predicate always returns `false`.
 ** `isNotTypeOf(type: TsType): (value: unknown) => boolean`
 — creates a predicate that returns `true`, if a passed argument is not of a given TypeScript type.
+For the `unknown` type, the predicate always returns `true`.
 
 
 == Handling `void`

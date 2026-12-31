@@ -103,8 +103,10 @@ export function omit<T, K extends keyof T>(record: NonNullable<T>, ...properties
  *
  * @since v0.3.0
  */
-export function recordWithOmitted<T, K extends keyof T>(...property: readonly K[]): Unary<NonNullable<T>, Omit<T, K>> {
-    return (value: NonNullable<T>): Omit<T, K> => omit<T, K>(value, ...property);
+export function recordWithOmitted<T, K extends keyof T>(
+    ...properties: readonly K[]
+): Unary<NonNullable<T>, Omit<T, K>> {
+    return (value: NonNullable<T>): Omit<T, K> => omit<T, K>(value, ...properties);
 }
 
 /**

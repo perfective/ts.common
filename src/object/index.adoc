@@ -53,7 +53,7 @@ but the return type can still have them.
 Copies the other own enumerable string, number, and symbol keys, like the spread operator.
 Does not copy inherited and non-enumerable properties (for example, the methods of a class instance),
 but the return type can still have them.
-** `recordWithOmitted<T, K extends keyof T>(...property: readonly K[]): Unary<NonNullable<T>, Omit<T, K>>`
+** `recordWithOmitted<T, K extends keyof T>(...properties: readonly K[]): Unary<NonNullable<T>, Omit<T, K>>`
 — creates a function to `omit()` given `properties` from its argument.
 +
 ** `filter<T>(record: NonNullable<T>, condition: Predicate<FilteredValue<T>>): Partial<T>`

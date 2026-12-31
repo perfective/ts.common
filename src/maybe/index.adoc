@@ -466,7 +466,7 @@ This method is similar to the `pluck` operator in `rxjs`.
 
 * `Maybe.that(filter: Predicate<T>): Maybe<T>`
 ** for a `Just`, if the value matches a given `filter` predicate,
-returns the same `Just`, otherwise returns `Nothing`.
+returns the same `Just`, otherwise returns `nothing()`.
 ** for a `Nothing`, ignores the `filter` and returns itself.
 
 .Using `Maybe.that()` to filter out a value
@@ -481,7 +481,7 @@ function quotient(dividend: number, divisor: number): Maybe<number> {
         .to(divisor => dividend / divisor);
 }
 ----
-<.> When the `divisor` is `0`, returns `Nothing`, so `to()` does not run its function.
+<.> When the `divisor` is `0`, returns `nothing()`, so `to()` does not run its function.
 
 [NOTE]
 ====
@@ -496,7 +496,7 @@ and the `filter` method in `java.util.Optional`.
 ** for a `Just`, if the value matches a given `filter`
 link:https://www.typescriptlang.org/docs/handbook/2/narrowing.html[_type guard_],
 returns the same `Just` with a narrowed-down (differentiated) type,
-otherwise returns `Nothing`.
+otherwise returns `nothing()`.
 ** for a `Nothing`, ignores the `filter` and returns itself.
 
 
@@ -543,7 +543,7 @@ this code will not compile.
 
 * `Maybe.when(condition: Proposition): Maybe<T>`
 ** for a `Just`, if a given `condition` is `true`, returns the same `Just`,
-otherwise returns `Nothing`.
+otherwise returns `nothing()`.
 ** for a `Nothing`, ignores the `condition` and returns itself.
 
 [NOTE]

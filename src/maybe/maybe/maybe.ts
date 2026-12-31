@@ -79,7 +79,7 @@ export abstract class Maybe<T> {
      * If an instance is a {@linkcode Just},
      * applies a given `filter` callback to the {@linkcode Just.value}.
      * Returns the original {@linkcode Just} when the `filter` returns true,
-     * otherwise returns {@linkcode Nothing}.
+     * otherwise returns {@linkcode nothing}().
      *
      * If an instance is a {@linkcode Nothing},
      * ignores the `filter` callback and returns itself.
@@ -93,7 +93,7 @@ export abstract class Maybe<T> {
      * applies a given `filter` type guard to the {@linkcode Just.value}.
      * Returns the original {@linkcode Just} with a narrowed down type of the {@linkcode Just.value},
      * when the `filter` returns true,
-     * otherwise returns {@linkcode Nothing}.
+     * otherwise returns {@linkcode nothing}().
      *
      * If an instance is a {@linkcode Nothing},
      * ignores the `filter` callback and returns itself.
@@ -108,7 +108,7 @@ export abstract class Maybe<T> {
      * (regardless of the {@linkcode Just.value}).
      *
      * Returns the original {@linkcode Just} when the `condition` returns true,
-     * otherwise returns {@linkcode Nothing}.
+     * otherwise returns {@linkcode nothing}().
      *
      * If an instance is a {@linkcode Nothing},
      * ignores the `condition` callback and returns itself.
@@ -337,7 +337,7 @@ export class Just<T> extends Maybe<T> {
      * Applies a given `filter` callback to the {@linkcode Just.value}.
      *
      * @returns The original {@linkcode Just} when the `filter` returns true,
-     * otherwise returns {@linkcode Nothing}.
+     * otherwise returns {@linkcode nothing}().
      *
      * @since v0.1.0
      */
@@ -353,7 +353,7 @@ export class Just<T> extends Maybe<T> {
      *
      * @returns The original {@linkcode Just} with a narrowed down type of the {@linkcode Just.value},
      * when the `filter` returns true.
-     * Otherwise, returns {@linkcode Nothing}.
+     * Otherwise, returns {@linkcode nothing}().
      *
      * @since v0.5.0
      */
@@ -371,7 +371,7 @@ export class Just<T> extends Maybe<T> {
      * (regardless of the {@linkcode Just.value}).
      *
      * @returns The original {@linkcode Just} when the `condition` returns true,
-     * otherwise returns {@linkcode Nothing}.
+     * otherwise returns {@linkcode nothing}().
      *
      * @since v0.3.0
      */

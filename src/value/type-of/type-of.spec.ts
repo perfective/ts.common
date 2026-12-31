@@ -1,10 +1,22 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { ecmaType, isEcmaType, isNotTypeOf, isTsType, isTypeOf, TsType, tsType, typeOf } from './type-of';
+import { EcmaType, ecmaType, isEcmaType, isNotTypeOf, isTsType, isTypeOf, TsType, tsType, typeOf } from './type-of';
+
+const ecmaTypes: EcmaType[] = [
+    'undefined',
+    'boolean',
+    'number',
+    'bigint',
+    'string',
+    'symbol',
+    'function',
+    'object',
+];
+const tsTypes: TsType[] = [...ecmaTypes, 'null', 'array', 'unknown'];
 
 describe(ecmaType, () => {
     it('returns the given EcmaType value', () => {
-        expect(ecmaType('symbol')).toBe('symbol');
+        expect(ecmaTypes.map(type => ecmaType(type))).toStrictEqual(ecmaTypes);
     });
 
     it('does not compile and throws a runtime error with a non-EcmaType value', () => {
@@ -18,18 +30,20 @@ describe(ecmaType, () => {
 
 describe(isEcmaType, () => {
     it('returns true if the given input is an EcmaType', () => {
-        expect(isEcmaType('undefined')).toBe(true);
+        expect(ecmaTypes.filter(type => isEcmaType(type))).toStrictEqual(ecmaTypes);
     });
 
     it('returns false if the given input is not an EcmaType', () => {
         expect(isEcmaType('UNDEFINED')).toBe(false);
+        expect(isEcmaType('null')).toBe(false);
+        expect(isEcmaType('array')).toBe(false);
+        expect(isEcmaType('unknown')).toBe(false);
     });
 });
 
 describe(tsType, () => {
     it('returns the given TsType value', () => {
-        expect(tsType('null')).toBe('null');
-        expect(tsType('array')).toBe('array');
+        expect(tsTypes.map(type => tsType(type))).toStrictEqual(tsTypes);
     });
 
     it('does not compile and throws a runtime error with a non-TsType value', () => {
@@ -43,8 +57,7 @@ describe(tsType, () => {
 
 describe(isTsType, () => {
     it('returns true if the given input is a TsType', () => {
-        expect(isTsType('null')).toBe(true);
-        expect(isTsType('array')).toBe(true);
+        expect(tsTypes.filter(type => isTsType(type))).toStrictEqual(tsTypes);
     });
 
     it('returns false if the given input is not a TsType', () => {

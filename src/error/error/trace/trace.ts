@@ -66,8 +66,14 @@ export function stackFrames(stack: string, message: string): string {
     return stack.slice(start + message.length);
 }
 
+/**
+ * A function that parses a trace `line`, or returns null when the `line` has a different format.
+ */
 type Tracer = (line: string) => Trace | null;
 
+/**
+ * The list of tracers in the order of priority: {@linkcode trace} uses the first match.
+ */
 const tracers: Tracer[] = [
     promiseTrace,
     constructorTrace,

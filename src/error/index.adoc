@@ -229,13 +229,13 @@ The default JS `Error` class does not have `toJSON` method
 and is serialized as an empty object by `JSON.stringify`.
 This creates a problem for any attempt to transfer error information.
 Type `Failure` solves this problem by providing a record type to "serialize" `Error` and `Exception`.
-It omits stack information, but keeps the list of previous errors.
+It omits stack information, but keeps the list of the error itself and its previous errors.
 
 * `Failure`
 — a record with the `name: string`, `message: ExceptionMessage`, and `chain: string[]` properties.
 ** `failure(error: Error): Failure`
 — converts an `Error` or an `Exception` into a `Failure` record.
-When given an `Exception`, unpacks its chain of previous errors.
+When given an `Exception`, the `chain` starts with the `Exception` itself, followed by its previous errors.
 Otherwise, the `chain` has only the given `error`.
 
 

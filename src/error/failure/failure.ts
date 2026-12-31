@@ -8,8 +8,20 @@ import { ExceptionMessage } from '../exception/exception-message';
  * @since v0.3.0
  */
 export interface Failure {
+    /**
+     * The {@linkcode Error.name} of the error.
+     */
     readonly name: string;
+
+    /**
+     * The message template and tokens of an {@linkcode Exception}.
+     * For any other {@linkcode Error}, the template is the {@linkcode Error.message}, and the tokens are empty.
+     */
     readonly message: ExceptionMessage;
+
+    /**
+     * The outputs of the error itself and of its previous errors, from the most recent error to the original cause.
+     */
     readonly chain: string[];
 }
 

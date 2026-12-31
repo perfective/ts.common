@@ -10,7 +10,14 @@ export function recordFromArray(array: string[]): Record<string, number> {
     return array.reduce<Record<string, number>>(indexByValue, {});
 }
 
-function indexByValue(record: Record<string, number>, value: string, index: number): Record<string, number> {
+/**
+ * A reducer to build a record with the array values as keys and their indexes as values.
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
+export function indexByValue(record: Record<string, number>, value: string, index: number): Record<string, number> {
     return toRecordFromEntries(record, [value, index]) as Record<string, number>;
 }
 

@@ -241,8 +241,12 @@ export function hasAbsentProperty<T, const Keys extends readonly [keyof T, ...(k
 
 /**
  * Returns true if a given `value` has all its `properties` satisfy a given `condition`.
+ *
+ * @protected
+ *
+ * @since v0.12.0
  */
-function hasPropertiesThat<T, K extends keyof T>(
+export function hasPropertiesThat<T, K extends keyof T>(
     condition: Predicate<T[K]>,
     value: T,
     properties: readonly K[],

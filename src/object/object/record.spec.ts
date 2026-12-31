@@ -6,6 +6,7 @@ import {
     assigned,
     copyOf,
     filter,
+    indexByValue,
     omit,
     ownEnumerableKeys,
     ownPropertyKey,
@@ -43,6 +44,16 @@ describe(recordFromArray, () => {
             expect(Object.getPrototypeOf(output))
                 .toBe(Object.prototype);
         });
+    });
+});
+
+describe(indexByValue, () => {
+    it('adds the value as a key with the index as its value', () => {
+        expect(indexByValue({ a: 0 }, 'b', 1)).toStrictEqual({ a: 0, b: 1 });
+    });
+
+    it('replaces the index of a value that is already in the record', () => {
+        expect(indexByValue({ a: 0 }, 'a', 1)).toStrictEqual({ a: 1 });
     });
 });
 

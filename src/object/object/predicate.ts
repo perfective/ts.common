@@ -42,12 +42,26 @@ export function isEmpty(value: unknown): boolean {
         || isEmptyRecord(value);
 }
 
-function isEmptyArray(value: unknown): boolean {
+/**
+ * Returns true when the value is an array without elements.
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
+export function isEmptyArray(value: unknown): boolean {
     return Array.isArray(value)
         && value.length === 0;
 }
 
-function isEmptyRecord(value: unknown): boolean {
+/**
+ * Returns true when the value is a {@linkcode Record} without own enumerable string keys.
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
+export function isEmptyRecord(value: unknown): boolean {
     return isRecord(value)
         && Object.keys(value).length === 0;
 }

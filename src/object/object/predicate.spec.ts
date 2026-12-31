@@ -2,7 +2,7 @@ import { runInNewContext } from 'node:vm';
 
 import { describe, expect, it } from '@jest/globals';
 
-import { isEmpty, isObject, isObjectPrototype, isRecord } from './predicate';
+import { isEmpty, isEmptyArray, isEmptyRecord, isObject, isObjectPrototype, isRecord } from './predicate';
 
 describe(isObject, () => {
     describe('when the value is a plain object', () => {
@@ -218,6 +218,49 @@ describe(isEmpty, () => {
             expect(isEmpty(new Date())).toBe(false);
             expect(isEmpty(new RegExp('', 'u'))).toBe(false);
             expect(isEmpty({ constructor: 42 })).toBe(false);
+        });
+    });
+});
+
+describe(isEmptyArray, () => {
+    describe('when the value is an empty array', () => {
+        it('returns true', () => {
+            expect(isEmptyArray([])).toBe(true);
+        });
+    });
+
+    describe('when the value is a non-empty array', () => {
+        it('returns false', () => {
+            expect(isEmptyArray([undefined])).toBe(false);
+        });
+    });
+
+    describe('when the value is not an array', () => {
+        it('returns false', () => {
+            expect(isEmptyArray('')).toBe(false);
+            expect(isEmptyArray({ length: 0 })).toBe(false);
+        });
+    });
+});
+
+describe(isEmptyRecord, () => {
+    describe('when the value is a record without properties', () => {
+        it('returns true', () => {
+            expect(isEmptyRecord({})).toBe(true);
+        });
+    });
+
+    describe('when the value is a record with properties', () => {
+        it('returns false', () => {
+            expect(isEmptyRecord({ a: undefined })).toBe(false);
+        });
+    });
+
+    describe('when the value is not a record', () => {
+        it('returns false', () => {
+            expect(isEmptyRecord(null)).toBe(false);
+            expect(isEmptyRecord([])).toBe(false);
+            expect(isEmptyRecord(new Date())).toBe(false);
         });
     });
 });

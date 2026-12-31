@@ -12,6 +12,7 @@ import {
     hasNotNullProperty,
     hasNullProperty,
     hasPresentProperty,
+    hasPropertiesThat,
     hasUndefinedProperty,
     property,
 } from './property';
@@ -427,6 +428,28 @@ describe(hasAbsentProperty, () => {
                     second: null,
                 })).toBe(false);
             });
+        });
+    });
+});
+
+describe(hasPropertiesThat, () => {
+    describe('when each of the `properties` satisfies the `condition`', () => {
+        it('returns true', () => {
+            expect(hasPropertiesThat<Pair, keyof Pair>(isPresent, { first: 0, second: '' }, ['first', 'second']))
+                .toBe(true);
+        });
+    });
+
+    describe('when one of the `properties` fails the `condition`', () => {
+        it('returns false', () => {
+            expect(hasPropertiesThat<Pair, keyof Pair>(isPresent, { first: 0 }, ['first', 'second']))
+                .toBe(false);
+        });
+    });
+
+    describe('when the `properties` are empty', () => {
+        it('returns true', () => {
+            expect(hasPropertiesThat<Pair, 'first'>(isPresent, { first: null }, [])).toBe(true);
         });
     });
 });

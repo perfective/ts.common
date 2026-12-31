@@ -423,6 +423,7 @@ describe(atLeast, () => {
         describe('when the number of matching predicates is equal or above a given minimum', () => {
             it('returns true', () => {
                 expect(atLeastTwo(3)).toBe(true);
+                expect(atLeast(1, isGreaterThan(1), isGreaterThan(2))(3)).toBe(true);
             });
         });
 

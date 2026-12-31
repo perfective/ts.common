@@ -35,7 +35,7 @@ maybe(3.14)
 
 maybe(null).value === null;
 nil().value === null; // <.>
-maybe(null)
+maybe<number>(null)
     .that(isGreaterThan(4))
     .value === null; // <.>
 ----
@@ -227,11 +227,11 @@ function decimal(value: number | null | undefined): string {
     return value.toString(10);
 }
 
-maybe(null).onto(x => maybe(decimal(x))) != just(decimal(null)); // <.>
-maybe(null).to(decimal) != just(decimal(null)); // <.>
+maybe<number>(null).onto(x => maybe(decimal(x))) != just(decimal(null)); // <.>
+maybe<number>(null).to(decimal) != just(decimal(null)); // <.>
 
-maybe(null).into(x => maybe(decimal(x))) == just(decimal(null)); // <.>
-maybe(null).into(maybeFrom(decimal)) == just(decimal(null)); // <.>
+maybe<number>(null).into(x => maybe(decimal(x))) == just(decimal(null)); // <.>
+maybe<number>(null).into(maybeFrom(decimal)) == just(decimal(null)); // <.>
 ----
 <.> The `decimal()` function returns a default value for the absent values
 instead of returning another absent value
@@ -765,7 +765,7 @@ function decimal(value: number | null): Just<string> { // <.>
 }
 
 just(3.14).onto(decimal) == decimal(3.14); // <.>
-nil().onto(decimal) != decimal(null); // <.>
+nil<number>().onto(decimal) != decimal(null); // <.>
 ----
 <.> `Maybe<T>.onto()` expects the function of type `Unary<number, Maybe<string>>`,
 but the `decimal` function is of type `Unary<number | null, Maybe<string>>`,
@@ -794,11 +794,11 @@ function decimal(value: number | null | undefined): Just<string> {
 just(3.14).onto(decimal) == decimal(3.14); // === just('3.14')
 just(3.14).into(decimal) == decimal(3.14); // === just('3.14')
 
-nothing().onto(decimal) == nothing(); // != decimal(undefined);
-nothing().into(decimal) == decimal(undefined); // === just('0')
+nothing<number>().onto(decimal) == nothing(); // != decimal(undefined);
+nothing<number>().into(decimal) == decimal(undefined); // === just('0')
 
-nil().onto(decimal) == nil(); // != decimal(null);
-nil().into(decimal) == decimal(null); // === just('0')
+nil<number>().onto(decimal) == nil(); // != decimal(null);
+nil<number>().into(decimal) == decimal(null); // === just('0')
 ----
 
 

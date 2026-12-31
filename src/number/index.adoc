@@ -272,6 +272,7 @@ Throws `Exception` if the given angle is `NaN` or `Infinity`.
 +
 ** `cosh(value: number): NonNegativeNumber`
 — returns the hyperbolic cosine [1, +∞) of a given number.
+Returns `Infinity` if the result is too large for a `number`: `cosh(1000)` is `Infinity`.
 +
 Throws `Exception` if the given value is `NaN`.
 +
@@ -282,6 +283,7 @@ Throws `Exception` if the given angle is `NaN` or `Infinity`.
 +
 ** `sinh(value: number): number`
 — returns the hyperbolic sine (-∞, +∞) of a given number.
+Returns `Infinity` or `-Infinity` if the result is too large for a `number`: `sinh(1000)` is `Infinity`.
 +
 Throws `Exception` if the given value is `NaN`.
 +
@@ -296,6 +298,8 @@ Throws `Exception` if the given angle is `NaN` or `Infinity`.
 Returns 1 if the given value is `Infinity`.
 +
 Returns -1 if the given value is `-Infinity`.
++
+The result for a large finite number is rounded to 1 or -1: `tanh(20)` is `1`.
 +
 Throws `Exception` if the given value is `NaN`.
 +

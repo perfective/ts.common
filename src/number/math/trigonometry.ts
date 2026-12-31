@@ -143,6 +143,7 @@ export function cos(angle: Radians): number {
 
 /**
  * Returns the hyperbolic cosine [1, +∞) of a given number.
+ * Returns `Infinity` if the result is too large for a `number`: `cosh(1000)` is `Infinity`.
  *
  * @throws {Exception} - if the given value is NaN.
  *
@@ -167,6 +168,7 @@ export function sin(angle: Radians): number {
 
 /**
  * Returns the hyperbolic sine (-∞, +∞) of a given number.
+ * Returns `Infinity` or `-Infinity` if the result is too large for a `number`: `sinh(1000)` is `Infinity`.
  *
  * @throws {Exception} - if the given value is NaN.
  *
@@ -195,6 +197,7 @@ export function tan(angle: Radians): number {
  * Returns the hyperbolic tangent (-1, 1) of a given number.
  * Returns 1 if a given value is Infinity.
  * Returns -1 if a given value is -Infinity.
+ * The result for a large finite number is rounded to 1 or -1: `tanh(20)` is `1`.
  *
  * @throws {Exception} - if the given value is NaN.
  *

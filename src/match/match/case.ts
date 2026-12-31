@@ -5,7 +5,7 @@ import { constant, Value } from '../../function/function/nullary';
 import { Unary } from '../../function/function/unary';
 
 /**
- * A named pair of a condition and corresponding function.
+ * A named pair of a condition and a corresponding statement.
  *
  * @since v0.9.0
  */
@@ -15,7 +15,7 @@ export interface Case<T, U> {
 }
 
 /**
- * A pair of a condition and a corresponding function.
+ * A pair of a condition (a predicate or a proposition) and a corresponding statement (a callback or a value).
  *
  * @since v0.9.0
  */

@@ -21,7 +21,8 @@ export class When<T> {
     ) {}
 
     /**
-     * Creates a statement with a {@linkcode When.condition|condition} and a given `value`.
+     * Creates a {@linkcode Case} with the condition of this builder
+     * and a given `value` (or a callback) as the statement.
      *
      * A function `value` is always a callback.
      * To return a function `f` as a value, use `to(constant(f))`.

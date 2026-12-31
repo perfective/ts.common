@@ -39,6 +39,7 @@ export function exceptionMessage(template: string, tokens: ExceptionTokens = {})
  * Inlines tokens into the template of a given {@linkcode ExceptionMessage}.
  * Wraps each token value in backticks.
  * Replaces all tokens in one pass, so the tokens in the token values stay as they are.
+ * A token that is not an own key of the {@linkcode ExceptionMessage.tokens} stays as it is.
  * Returns the final string.
  *
  * @since v0.2.0

@@ -18,12 +18,22 @@ const segment: Interval = {
 };
 
 describe(interval, () => {
-    describe('when the first argument is less or equal to the second argument', () => {
+    describe('when the first argument is less than the second argument', () => {
         it('returns an Interval', () => {
             expect(interval(2.71, Math.PI))
                 .toStrictEqual({
                     min: 2.71,
                     max: Math.PI,
+                });
+        });
+    });
+
+    describe('when the first argument is equal to the second argument', () => {
+        it('returns an Interval', () => {
+            expect(interval(2.71, 2.71))
+                .toStrictEqual({
+                    min: 2.71,
+                    max: 2.71,
                 });
         });
     });

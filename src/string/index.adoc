@@ -66,10 +66,12 @@ or returns `-1` if the given `search` string is not found.
 ** `repeat(count: number): Unary<string, string>`
 — creates a function that creates a string consisting of a given `count` of copies of the input string.
 ** `replace(search: string | RegExp, replacement: string): Unary<string, string>`
-— creates a function that replaces given `search` substrings in the input string with a given `replacement`.
+— creates a function that replaces a given `search` match in the input string with a given `replacement`.
+Replaces only the first match, unless `search` is a regular expression with the global flag.
 ** `replaceWith(search: string | RegExp, replacement: Replacement): Unary<string, string>`
-— creates a function that replaces given `search` substrings in the input string
-with a result of the `replacement` function (invoked on every match).
+— creates a function that replaces a given `search` match in the input string
+with a result of the `replacement` function (invoked on every replaced match).
+Replaces only the first match, unless `search` is a regular expression with the global flag.
 +
 `type Replacement = (substring: string, ...args: unknown[]) => string`
 — a function that returns a replacement for a given `substring` match.

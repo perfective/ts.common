@@ -182,7 +182,8 @@ export function repeat(count: number): Unary<string, string> {
 }
 
 /**
- * Creates a function that replaces given `search` substrings in the input string with a given `replacement`.
+ * Creates a function that replaces a given `search` match in the input string with a given `replacement`.
+ * Replaces only the first match, unless `search` is a regular expression with the global flag.
  *
  * @since v0.2.0
  */
@@ -201,8 +202,9 @@ export function replace(search: string | RegExp, replacement: string): Unary<str
 export type Replacement = (substring: string, ...args: unknown[]) => string;
 
 /**
- * Creates a function that replaces given `search` substrings in the input string
- * with a result of the `replacement` function (invoked on every match).
+ * Creates a function that replaces a given `search` match in the input string
+ * with a result of the `replacement` function (invoked on every replaced match).
+ * Replaces only the first match, unless `search` is a regular expression with the global flag.
  *
  * @since v0.2.0
  */

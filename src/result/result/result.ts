@@ -152,6 +152,7 @@ export abstract class Result<T> {
      * When the instance is a {@linkcode Success},
      * returns itself if the `condition` is `true`.
      * Otherwise, returns a {@linkcode Failure} with an {@linkcode Exception} created with a given `message`.
+     * The {@linkcode Exception} has no `{{value}}` token, as the `condition` does not depend on the value.
      *
      * When the instance is a {@linkcode Failure}, returns itself.
      *
@@ -389,6 +390,7 @@ export class Success<T> extends Result<T> {
     /**
      * If the `condition` is `true`, returns itself.
      * Otherwise, returns a {@linkcode Failure} with an {@linkcode Exception} created with a given `message`.
+     * The {@linkcode Exception} has no `{{value}}` token, as the `condition` does not depend on the value.
      *
      * @since v0.10.0
      */

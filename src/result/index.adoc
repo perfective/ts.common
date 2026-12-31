@@ -289,13 +289,10 @@ it would fail with the earliest error in the chain
 
 === `Result.to()`
 
-* `Result.to<U>(mapValue: Unary<T, U>): Result<U>`:
-** For a `Success`, applies a given `mapValue` callback to the `Success.value` and returns the result;
-** For a `Failure`, ignores the `mapValue` callback and returns the same `Failure`.
-+
-* `Result.to<U>(mapValue: Unary<T, U>, mapError: Unary<Error, Error>): Result<U>`
+* `Result.to<U>(mapValue: Unary<T, U>, mapError?: Unary<Error, Error>): Result<U>`:
 ** For a `Success`, applies a given `mapValue` callback to the `Success.value` and returns the result as a `Success`;
 ** For a `Failure`, applies a given `mapError` callback to the `Failure.value` and returns the result as a `Failure`.
+If the `mapError` callback is omitted, returns the same `Failure`.
 +
 This method can be used to track failures that occurred in a previous step
 by chaining them together using the `mapError`.
@@ -608,7 +605,10 @@ Otherwise, returns a `Failure` with a given `error`.
 +
 * `Result.when(condition: Proposition, message: Value<string>): Result<T>`
 ** For a `Success`, if the `condition` is true, returns itself.
-Otherwise, returns a `Failure` with a given `message`.
+Otherwise, returns a `Failure` with an `Exception` created with a given `message`.
+Unlike `Result.that()` and `Result.which()`,
+it does not add the `{\{value\}}` token and the `ExceptionContext`,
+because the `condition` does not depend on the `Success.value`.
 ** For a `Failure`, returns itself.
 +
 * Lifts:

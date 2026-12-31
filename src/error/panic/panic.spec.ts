@@ -1,3 +1,5 @@
+import { runInNewContext } from 'node:vm';
+
 import { describe, expect, it } from '@jest/globals';
 
 import { error } from '../error/error';
@@ -18,6 +20,13 @@ function thrown(callback: () => never): unknown {
     catch (error: unknown) {
         return error;
     }
+}
+
+/**
+ * Creates an {@linkcode Error} of another realm, which is not an instance of the `Error` of this realm.
+ */
+function foreignError(): Error {
+    return runInNewContext('new Error("Foreign")') as Error;
 }
 
 describe(throws, () => {
@@ -56,6 +65,13 @@ describe(throws, () => {
         it('throws a given error', () => {
             expect(() => throws(typeError('Error')))
                 .toThrow(TypeError);
+        });
+
+        it('throws a given error of another realm', () => {
+            const input = foreignError();
+
+            expect(input).not.toBeInstanceOf(Error);
+            expect(thrown(() => throws(input))).toBe(input);
         });
     });
 
@@ -140,6 +156,12 @@ describe(panic, () => {
 
         it('throws a given error', () => {
             expect(input).toThrow(TypeError);
+        });
+
+        it('throws a given error of another realm', () => {
+            const foreign = foreignError();
+
+            expect(thrown(panic(foreign))).toBe(foreign);
         });
     });
 

@@ -126,6 +126,17 @@ describe(element, () => {
                     .toBeUndefined();
             });
         });
+
+        describe('when the `index` is negative, not an integer, or NaN', () => {
+            it('returns undefined', () => {
+                expect(element(-1)([2.71, Math.PI]))
+                    .toBeUndefined();
+                expect(element(0.5)([2.71, Math.PI]))
+                    .toBeUndefined();
+                expect(element(Number.NaN)([2.71, Math.PI]))
+                    .toBeUndefined();
+            });
+        });
     });
 });
 
@@ -259,6 +270,42 @@ describe(insert, () => {
             expect(insert(0, Math.PI)([2.71]))
                 .toStrictEqual([Math.PI, 2.71]);
         });
+
+        it('does not change the input array', () => {
+            const input = [1, 2, 3];
+            insert(1, Math.PI)(input);
+
+            expect(input)
+                .toStrictEqual([1, 2, 3]);
+        });
+
+        describe('when the `index` is negative', () => {
+            it('inserts the `element` before the element counted back from the end of the array', () => {
+                expect(insert(-1, Math.PI)([1, 2, 3]))
+                    .toStrictEqual([1, 2, Math.PI, 3]);
+                expect(insert(-3, Math.PI)([1, 2, 3]))
+                    .toStrictEqual([Math.PI, 1, 2, 3]);
+            });
+
+            it('adds the `element` as the first element when the `index` is before the start of the array', () => {
+                expect(insert(-4, Math.PI)([1, 2, 3]))
+                    .toStrictEqual([Math.PI, 1, 2, 3]);
+            });
+        });
+
+        describe('when the `index` is not an integer', () => {
+            it('truncates the `index` to an integer', () => {
+                expect(insert(1.5, Math.PI)([1, 2, 3]))
+                    .toStrictEqual([1, Math.PI, 2, 3]);
+                expect(insert(-1.5, Math.PI)([1, 2, 3]))
+                    .toStrictEqual([1, 2, Math.PI, 3]);
+            });
+
+            it('adds the `element` as the first element when the `index` is `NaN`', () => {
+                expect(insert(Number.NaN, Math.PI)([1, 2, 3]))
+                    .toStrictEqual([Math.PI, 1, 2, 3]);
+            });
+        });
     });
 });
 
@@ -284,6 +331,14 @@ describe(insertInto, () => {
             expect(insertInto<number>([], 1)(element)).toStrictEqual([element]);
             expect(insertInto(input, input.length)(element)).toStrictEqual([input[0], input[1], element]);
             expect(insertInto(input, input.length + 1)(element)).toStrictEqual([input[0], input[1], element]);
+        });
+    });
+
+    describe('insert element into a negative, non-integer, or NaN index', () => {
+        it('inserts element into the same index as `insert()`', () => {
+            expect(insertInto(input, -1)(element)).toStrictEqual([input[0], element, input[1]]);
+            expect(insertInto(input, 1.5)(element)).toStrictEqual([input[0], element, input[1]]);
+            expect(insertInto(input, Number.NaN)(element)).toStrictEqual([element, input[0], input[1]]);
         });
     });
 });

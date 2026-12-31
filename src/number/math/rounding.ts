@@ -60,6 +60,8 @@ export function roundedToFloat32(value: number): number {
 
 /**
  * Returns a floating-point number truncated to its integer part.
+ * Returns `Infinity` if the given value is `Infinity`.
+ * Returns `-Infinity` if the given value is `-Infinity`.
  *
  * @throws {Exception} - if the given value is NaN.
  *

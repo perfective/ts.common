@@ -233,6 +233,8 @@ Throws `Exception` if the given value is `NaN`.
 +
 ** `truncated(value: number): number`
 — returns the integer part of a floating-point number.
+Returns `Infinity` if the given value is `Infinity`.
+Returns `-Infinity` if the given value is `-Infinity`.
 Throws `Exception` if the given value is `NaN`.
 +
 * Trigonometry types and functions:

@@ -146,7 +146,7 @@ export function join<T>(separator: string = ','): Unary<readonly T[], string> {
 }
 
 /**
- * Returns a new array iterator that contains the keys of each index in the array.
+ * Returns a new array iterator that contains the keys of each index in a given `array`.
  *
  * @since v0.2.0
  */
@@ -213,7 +213,7 @@ export function pushInto<T>(array: T[]): (...elements: T[]) => number {
 }
 
 /**
- * A reduce callback that can be passed into the `Array.prototype.reduce()` method.
+ * A reduce callback (without the `array` argument) that can be passed into the `Array.prototype.reduce()` method.
  *
  * @see https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce
  *

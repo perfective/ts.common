@@ -180,6 +180,9 @@ If the input array is empty, the callback throws a `TypeError`.
 `type Compare<T> = (a: T, b: T) => number`
 — a function that defines the sort order
 and can be passed into the `Array.prototype.sort()` method.
+The function should return a negative number if `a` is less than `b`,
+a positive number if `a` is greater than `b`,
+and zero or `NaN` if `a` equals `b`.
 
 * `sort<T>(order?: Compare<T>): Unary<T[], T[]>`
 — creates a callback that returns the input array sorted in-place using a given `order` function.

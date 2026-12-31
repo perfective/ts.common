@@ -110,9 +110,9 @@ rounded to a given `precision`.
 +
 [WARNING]
 ====
-In JavaScript, a `Number` only keeps 17 decimal places of precision,
-while `Digits` is an integer from `0` to `20`,
-and `Precision` is an integer from `1` to `21`.
+In JavaScript, a `Number` only keeps about 17 significant digits,
+while `Digits` (the digits after the decimal point) is an integer from `0` to `20`,
+and `Precision` (all significant digits) is an integer from `1` to `21`.
 So passing digits or precision over 15 requires careful consideration and thorough testing.
 ====
 +

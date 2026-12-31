@@ -38,7 +38,8 @@ export function isNotError<T>(value: Error | T): value is T {
  * A generic output for an {@linkcode Error}.
  * Omits an empty {@linkcode Error.name} or {@linkcode Error.message} and the ": " separator.
  *
- * @returns The same string as {@linkcode Error.toString}.
+ * @returns The same string as `Error.prototype.toString()`.
+ *  For an `Exception`, does not include its previous errors.
  *
  * @since v0.2.0
  */

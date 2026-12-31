@@ -178,7 +178,8 @@ It supports message context as well.
 * `panic(message: string, tokens?: ExceptionTokens, context?: ExceptionContext): Panic`
 — creates a function that throws an `Exception` with a given `message` template with `tokens`
 and additional `context` data.
-If the `cause` is defined, sets the `cause` as a `previous` error.
+If the `cause` is defined (`null` included), sets the `cause` as a `previous` error.
+Wraps a non-`Error` `cause` with `caughtError()`.
 +
 Useful when working with `Promise.catch()` and RxJS `catchError()`.
 +
@@ -295,6 +296,7 @@ Returns `true` when the prototype of the value cannot be read (for example, for 
 * `errorOutput(error: Error): string`
 — returns the same string as `Error.prototype.toString()`.
 It omits an empty `name` or `message` and the `": "` separator.
+For an `Exception`, it does not include the previous errors.
 +
 * `stack(error: Error): string`
 — returns the `Error.stack` value if it is defined.

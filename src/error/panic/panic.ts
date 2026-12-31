@@ -28,16 +28,16 @@ export function throws(message: string, tokens?: ExceptionTokens, context?: Exce
  * Throws a given {@linkcode Error}.
  * If given a callback, throws an {@linkcode Error} returned by the callback.
  *
- * @throws {Error} - created with given parameters.
+ * @throws {Error} - given or returned by the callback.
  *
  * @since v0.1.0
  */
 export function throws<E extends Error>(error: Value<E>): never;
 
 /**
- * Throws a given error.
+ * Throws a given error, or an {@linkcode Exception} with a given message.
  *
- * @throws {Error} - created with given parameters.
+ * @throws {Error} - given, returned by the callback, or created with given parameters.
  */
 // eslint-disable-next-line complexity -- complexity is 2.
 export function throws<E extends Error>(
@@ -56,7 +56,8 @@ export function throws<E extends Error>(
 /**
  * Creates a function that throws an {@linkcode Exception} with a given `message` template
  * with `tokens` and additional `context` data.
- * If the `cause` is defined, sets the `cause` as a `previous` error.
+ * If the `cause` is defined (`null` included), sets the `cause` as a `previous` error.
+ * Wraps a non-{@linkcode Error} `cause` with {@linkcode caughtError}.
  *
  * @since v0.2.0
  */

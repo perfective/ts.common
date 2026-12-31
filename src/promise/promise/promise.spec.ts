@@ -81,18 +81,22 @@ describe(rejected, () => {
 });
 
 describe(settled, () => {
-    it('returns the first callback that creates a fulfilled promise', async () => {
-        const first = settled()[0];
-        const output = await first(0);
+    describe('when the first callback is called with a value', () => {
+        it('creates a fulfilled Promise', async () => {
+            const first = settled()[0];
+            const output = await first(0);
 
-        expect(output).toBe(0);
+            expect(output).toBe(0);
+        });
     });
 
-    it('returns the second callback that creates a rejected promise', async () => {
-        const second = settled()[1];
-        const reason = error('Rejected');
+    describe('when the second callback is called with a reason', () => {
+        it('creates a rejected Promise', async () => {
+            const second = settled()[1];
+            const reason = error('Rejected');
 
-        // eslint-disable-next-line jest/valid-expect-with-promise -- the `second()` function returns a Promise.
-        await expect(() => second(reason)).rejects.toBe(reason);
+            // eslint-disable-next-line jest/valid-expect-with-promise -- the `second()` function returns a Promise.
+            await expect(() => second(reason)).rejects.toBe(reason);
+        });
     });
 });

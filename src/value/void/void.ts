@@ -13,6 +13,8 @@ export type Voidable<T> = T | void;
  * Casts a given {@linkcode Voidable} value into an optional nullable type.
  *
  * Use this function only if you have a 3rd-party package that returns `void`.
+ * Does not check the value at runtime:
+ * a function with the `void` result type can return any value, and `voidable()` returns that value as is.
  *
  * @since v0.2.3
  */

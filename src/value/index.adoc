@@ -191,3 +191,5 @@ so a special type and function are introduced to "type cast" any `void` value in
 +
 * `voidable<T>(value: T | void): T | null | undefined`
 — casts a given `Voidable` value into an optional nullable type.
+Does not check the value at runtime:
+a function with the `void` result type can return any value, and `voidable()` returns that value as is.

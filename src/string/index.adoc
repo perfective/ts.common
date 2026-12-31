@@ -86,6 +86,11 @@ or to a given `end` index (exclusive).
 ** `split(separator: string | RegExp, limit?: number): Unary<string, string[]>`
 — creates a function that creates an ordered list of substrings by splitting the input string
 using a given `separator` and up to an optional `limit`.
++
+If `separator` is a regular expression with capturing groups, the output also has the match of each group.
+A group without a match gives `undefined`, although the result type is `string[]`
+(the same as in the type of `String.prototype.split()`).
++
 ** `startsWith(search: string, from: number = 0): Unary<string, boolean>`
 — creates a function that returns `true` if the input string begins with a given `search` substring
 at a given `from` index.

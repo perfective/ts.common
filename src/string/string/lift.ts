@@ -239,6 +239,9 @@ export function slice(start: number, end?: number): Unary<string, string> {
 /**
  * Creates a function that creates an ordered list of substrings by splitting the input string
  * using a given `separator` and up to an optional `limit`.
+ * If `separator` is a regular expression with capturing groups, the output also has the match of each group.
+ * A group without a match gives `undefined`, although the result type is `string[]`
+ * (the same as in the type of `String.prototype.split()`).
  *
  * @since v0.1.0
  */

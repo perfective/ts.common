@@ -524,6 +524,18 @@ describe(split, () => {
         });
     });
 
+    describe('split(RegExp)', () => {
+        it('returns an array of strings split by a regular expression', () => {
+            expect(split(/[,;]/u)('a,b;c'))
+                .toStrictEqual(['a', 'b', 'c']);
+        });
+
+        it('adds the matches of the capturing groups to the output', () => {
+            expect(split(/(,)|;/u)('a,b;c'))
+                .toStrictEqual(['a', ',', 'b', undefined, 'c']);
+        });
+    });
+
     describe('split(separator, limit)', () => {
         it('returns an array of strings split by a separator up to the limit count', () => {
             expect(split(',', 2)('a,b,c'))

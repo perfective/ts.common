@@ -298,7 +298,7 @@ It omits an empty `name` or `message` and the `": "` separator.
 +
 * `stack(error: Error): string`
 — returns the `Error.stack` value if it is defined.
-Otherwise, creates a similar stack line from the `Error.message` and the `at <unknown>` prefix.
+Otherwise, returns the `Error.message` followed by an `at <unknown>` line.
 +
 * `Trace`
 — one line of a stack trace,

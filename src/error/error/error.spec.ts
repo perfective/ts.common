@@ -134,7 +134,7 @@ describe(stack, () => {
     });
 
     describe('when Error.stack property is undefined', () => {
-        it('returns message with "at <unknown>" suffix', () => {
+        it('returns the message followed by an "at <unknown>" line', () => {
             const error: Error = new Error('No Stack');
             delete error.stack;
 

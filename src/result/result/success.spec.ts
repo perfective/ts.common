@@ -196,7 +196,7 @@ describe(Success, () => {
 
     describe('into', () => {
         describe('into(reduceValue)', () => {
-            it('applies a given `reduce` callback to the Success.value and returns the result', () => {
+            it('applies a given `reduceValue` callback to the Success.value and returns the result', () => {
                 expect(success(0).into(strictNumberOutput)).toBe('0');
 
                 const sb = success(exception('Success of {{number}}', { number: '0' }));

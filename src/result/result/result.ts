@@ -37,7 +37,7 @@ export abstract class Result<T> {
      *
      * Ignores the `flatMap` for the Failure.
      *
-     * @returns The result of the `flatMap`.
+     * @returns The result of the `flatMap` for a {@linkcode Success}, or the same {@linkcode Failure}.
      *
      * @since v0.9.0
      */
@@ -292,10 +292,10 @@ export class Success<T> extends Result<T> {
     }
 
     /**
-     * Applies a given `reduce` callback to the {@linkcode Success.value|value}.
+     * Applies a given `reduceValue` callback to the {@linkcode Success.value|value}.
      * Ignores the `reduceError` callback.
      *
-     * @returns The result of the `reduce`.
+     * @returns The result of the `reduceValue`.
      *
      * @since v0.9.0
      */
@@ -368,7 +368,7 @@ export class Success<T> extends Result<T> {
     public override which<U extends T>(first: TypeGuard<T, U>, second: Value<Error> | Value<string>): Result<U> {
         if (first(this.value)) {
             // When condition is true, this.value is of type U extends T.
-            // Return it as is instead of passing it through just(this.value).
+            // Return it as is instead of passing it through success(this.value).
             return this as unknown as Result<U>;
         }
         const error = valueOf(second);
@@ -468,7 +468,7 @@ export class Failure<T> extends Result<T> {
     /**
      * Constructs a {@linkcode Failure} instance.
      *
-     * @throws {TypeError} - If a passed {@linkcode Failure.value|value} is not an instance of an {@linkcode Error}.
+     * @throws {TypeError} If a passed {@linkcode Failure.value|value} is not an instance of an {@linkcode Error}.
      *
      * @since v0.9.0
      */

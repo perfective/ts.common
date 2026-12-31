@@ -73,18 +73,32 @@ export function resultNumber(input: string): Result<number> {
     }
 }
 
+/**
+ * Returns {@linkcode Error.message} as a {@linkcode Success}.
+ */
 export function successErrorMessage(error: Error): Success<string> {
     return success(error.message);
 }
 
+/**
+ * Converts a given number into a string.
+ */
 export function strictNumberOutput(input: number): string {
     return String(input);
 }
 
+/**
+ * Converts a given number or {@linkcode Error} into a string.
+ */
 export function safeNumberOutput(input: number | Error): string {
     return String(input);
 }
 
+/**
+ * Parses a given string as a decimal number.
+ *
+ * @throws {Error} If a decimal number cannot be parsed.
+ */
 export function unsafeNumberOutput(input: string): number {
     const output = decimal(input);
     if (isNull(output)) {
@@ -100,6 +114,9 @@ export function strictErrorOutput(error: Error): string {
     return error.message;
 }
 
+/**
+ * Returns {@linkcode Exception.template}.
+ */
 export function strictExceptionOutput(exception: Exception): string {
     return exception.template;
 }

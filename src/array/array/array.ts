@@ -62,6 +62,7 @@ export function concatenated<T>(first: T[], ...second: T[][]): T[] {
  * Returns an array of unique elements that are included in both given arrays.
  *
  * The elements have the order of the longer array, or of `array1` when the arrays have the same length.
+ * Skips the holes of sparse arrays, as `unique()` does.
  *
  * @since v0.4.0
  */
@@ -69,9 +70,8 @@ export function intersection<T>(array1: T[], array2: T[]): T[] {
     const [longest, shortest]: [T[], T[]] = array1.length >= array2.length
         ? [array1, array2]
         : [array2, array1];
-    return longest
-        .filter(value => shortest.includes(value))
-        .filter(isFirstOccurrence);
+    const included = unique(shortest);
+    return unique(longest.filter(value => included.includes(value)));
 }
 
 /**

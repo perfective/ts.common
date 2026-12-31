@@ -119,6 +119,23 @@ describe(intersection, () => {
             .toStrictEqual([Number.NaN, 1]);
     });
 
+    describe('when one of the inputs is a sparse array', () => {
+        it('skips the holes in both arrays', () => {
+            const sparse: undefined[] = [];
+            sparse.length = 1;
+
+            expect(intersection([undefined], sparse))
+                .toStrictEqual([]);
+            expect(intersection(sparse, [undefined]))
+                .toStrictEqual([]);
+        });
+
+        it('keeps `undefined` when both arrays include it', () => {
+            expect(intersection([undefined, 1], [undefined]))
+                .toStrictEqual([undefined]);
+        });
+    });
+
     describe('when one of the inputs is empty', () => {
         it('returns an empty array', () => {
             expect(intersection(

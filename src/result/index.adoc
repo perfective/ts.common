@@ -618,7 +618,7 @@ and return the result.
 .Use `Result.when()` to guard based on an external condition.
 [source,typescript]
 ----
-import { Result } from '@perfective/common/result';
+import { Result, success } from '@perfective/common/result';
 
 interface Book {
     isbn: string;
@@ -640,8 +640,9 @@ class BooksService {
     ) {}
 
     public bookByIsbn(isbn: string): Result<Book> { // <.>
-        return this.books.byIsbn(isbn)
-            .when(() => this.user.hasPermission('read book'), 'Access denied'); // <.>
+        return success(isbn)
+            .when(() => this.user.hasPermission('read book'), 'Access denied') // <.>
+            .onto(isbn => this.books.byIsbn(isbn)); // <.>
     }
 }
 ----
@@ -649,6 +650,7 @@ class BooksService {
 only when an active user has permissions to read them.
 <.> If the `hasPermission()` method returns `false`,
 then the `bookByIsbn()` method returns a `Failure` with "Access denied" `Exception`.
+<.> The `BookStore` is called only when the condition is true.
 
 
 === `Result.otherwise()`

@@ -37,7 +37,8 @@ It provides the following functions and additional types.
 — an index of the first match, or `-1` if no match was found.
 +
 ** `charAt(index: number): Unary<string, string>`
-— creates a function that returns a UTF-16 code unit at a given zero-based `index` in the input string.
+— creates a function that returns a UTF-16 code unit at a given zero-based `index` in the input string;
+or returns an empty string if the given `index` is out of range.
 ** `concat(...strings: string[]): Unary<string, string>`
 — creates a function that returns a string built from the input string and concatenated with given `strings`.
 ** `concatTo(value: string): Unary<string | string[], string>`
@@ -92,7 +93,8 @@ at a given `from` index.
 * `type Utf16CodeUnit = number`
 — an integer between `0` and `65535` (`0xFFFF`) representing a UTF-16 code unit.
 ** `charCodeAt(index: number): Unary<string, Utf16CodeUnit>`
-— creates a function that returns a UTF-16 code unit value at a given zero-based `index` in the input string.
+— creates a function that returns a UTF-16 code unit value at a given zero-based `index` in the input string;
+or returns `NaN` if the given `index` is out of range.
 +
 * `type CodePoint = number`
 — an integer between `0` and `0x10FFFF` (inclusive) representing a Unicode code point.

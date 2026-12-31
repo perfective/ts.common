@@ -23,7 +23,7 @@ It provides the following functions and additional types.
 +
 * Operators:
 ** `lines(value: string): string[]`
-— splits a given string into an array of strings based on the line separator (`\n`, `\r\n`, and `\r`).
+— splits a given string into an array of strings based on the line separator (`\r\n`, `\n`, and `\r`).
 ** `lowerCase(value: string): string`
 — converts a given string to lower case.
 ** `upperCase(value: string): string`

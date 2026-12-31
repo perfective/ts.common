@@ -425,7 +425,7 @@ export class Nothing<T> extends Maybe<T> {
     /**
      * Creates an instance of {@linkcode Nothing} from a given undefined or null `value`.
      *
-     * @throws {TypeError} If the given `value` is defined or non-null in runtime.
+     * @throws {TypeError} If the given `value` is defined and non-null in runtime.
      */
     public constructor(
         public readonly value: null | undefined,

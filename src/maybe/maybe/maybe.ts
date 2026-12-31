@@ -555,42 +555,42 @@ export class Nothing<T> extends Maybe<T> {
     /**
      * Returns a given null `fallback` value.
      *
-     * @since v0.1.0
+     * @since v0.1.5
      */
     public or(fallback: Value<null>): null;
 
     /**
      * Returns a given undefined `fallback` value.
      *
-     * @since v0.1.0
+     * @since v0.1.5
      */
     public or(fallback: Value<undefined>): undefined;
 
     /**
      * Returns a given present `fallback` value.
      *
-     * @since v0.1.0
+     * @since v0.1.5
      */
     public or(fallback: Value<T>): T;
 
     /**
      * Returns a given nullable `fallback` value.
      *
-     * @since v0.1.0
+     * @since v0.1.5
      */
     public or(fallback: Value<T | null>): T | null;
 
     /**
      * Returns a given optional `fallback` value.
      *
-     * @since v0.1.0
+     * @since v0.1.5
      */
     public or(fallback: Value<T | undefined>): T | undefined;
 
     /**
      * Returns a given `fallback` value.
      *
-     * @since v0.1.0
+     * @since v0.1.5
      */
     public or(fallback: Value<T | null | undefined>): T | null | undefined;
 

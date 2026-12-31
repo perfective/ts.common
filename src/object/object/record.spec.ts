@@ -17,6 +17,7 @@ import {
     recordWithAssigned,
     recordWithOmitted,
     recordWithPicked,
+    toRecordFromEntries,
 } from './record';
 
 describe(recordFromArray, () => {
@@ -90,6 +91,27 @@ describe(recordFromEntries, () => {
             expect(Object.getPrototypeOf(output))
                 .toBe(Object.prototype);
         });
+    });
+});
+
+describe(toRecordFromEntries, () => {
+    it('adds the entry to the given record and returns the same record', () => {
+        const record: Record<string, unknown> = { a: 1 };
+        const output = toRecordFromEntries(record, ['b', 2]);
+
+        expect(output).toBe(record);
+        expect(record).toStrictEqual({ a: 1, b: 2 });
+    });
+
+    it('replaces the value of an existing key', () => {
+        expect(toRecordFromEntries({ a: 1, b: 2 }, ['a', 3])).toStrictEqual({ a: 3, b: 2 });
+    });
+
+    it('creates an own `__proto__` property and keeps the prototype', () => {
+        const output = toRecordFromEntries({}, ['__proto__', { polluted: true }]);
+
+        expect(Object.keys(output)).toStrictEqual(['__proto__']);
+        expect(Object.getPrototypeOf(output)).toBe(Object.prototype);
     });
 });
 

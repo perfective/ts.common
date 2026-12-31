@@ -172,7 +172,7 @@ export function valueOutput(value: unknown): string {
 }
 
 /**
- * Returns true and narrows the type if a given `value` is an {@linkcode Exception}.
+ * Returns `true` and narrows the type if a given `value` is an {@linkcode Exception}.
  *
  * @since v0.2.0
  */
@@ -181,7 +181,7 @@ export function isException(value: unknown): value is Exception {
 }
 
 /**
- * Returns true and narrows the type if a given `value` is not an {@linkcode Exception}.
+ * Returns `true` and narrows the type if a given `value` is not an {@linkcode Exception}.
  *
  * @since v0.2.0
  */

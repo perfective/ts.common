@@ -167,6 +167,13 @@ describe(replicated, () => {
                     .toThrow('Invalid array length');
             });
         });
+
+        describe('when given a `count` greater than 2^32 - 1', () => {
+            it('throws a RangeError', () => {
+                expect(() => replicated(true, 2 ** 32))
+                    .toThrow(RangeError);
+            });
+        });
     });
 
     describe('replicated(count)', () => {
@@ -193,6 +200,18 @@ describe(replicated, () => {
                 expect(() => replicated(2.71)(0))
                     .toThrow('Invalid array length');
             });
+        });
+
+        describe('when given a `count` greater than 2^32 - 1', () => {
+            it('throws a RangeError', () => {
+                expect(() => replicated(2 ** 32)(0))
+                    .toThrow(RangeError);
+            });
+        });
+
+        it('throws only when the callback is called', () => {
+            expect(() => replicated(-1))
+                .not.toThrow();
         });
     });
 });

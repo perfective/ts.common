@@ -34,7 +34,9 @@ The elements have the order of the longer array, or of `array1` when the arrays 
 * `replicated<T>(count: number): Unary<T, T[]>`
 — creates a callback that replicates the input `value` a given `count` of times.
 +
-Both throw a `RangeError` when a given `count` is negative or is not an integer.
+A `count` that is negative, is not an integer, or is greater than 2^32^ - 1 causes a `RangeError`.
+`replicated(value, count)` throws it immediately,
+and `replicated(count)` creates a callback that throws it.
 +
 * `reversed<T>(array: T[]): T[]`
 — creates a shallow copy of a given `array` with elements in reversed order.

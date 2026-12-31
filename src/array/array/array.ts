@@ -78,9 +78,9 @@ export function intersection<T>(array1: T[], array2: T[]): T[] {
  * Creates an array with a given `value` replicated a given `count` of times.
  *
  * @param value - A value to repeat.
- * @param count - A non-negative integer length of a new array.
+ * @param count - An integer length of a new array, from 0 to 2^32 - 1.
  *
- * @throws {RangeError} - An error when the given length is a negative number or is not an integer.
+ * @throws {RangeError} - An error when the given `count` is negative, is not an integer, or is greater than 2^32 - 1.
  *
  * @since v0.2.1
  */
@@ -89,9 +89,10 @@ export function replicated<T>(value: T, count: number): T[];
 /**
  * Creates a callback that replicates the input `value` a given `count` of times.
  *
- * @param count - A non-negative integer length of a new array.
+ * The callback throws a {@link RangeError}
+ * when the given `count` is negative, is not an integer, or is greater than 2^32 - 1.
  *
- * @throws {RangeError} - An error when the given length is a negative number or is not an integer.
+ * @param count - An integer length of a new array, from 0 to 2^32 - 1.
  *
  * @since v0.2.1
  */

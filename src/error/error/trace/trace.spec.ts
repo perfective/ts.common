@@ -540,6 +540,8 @@ describe(traceFrame, () => {
             .toBe('foo (/foo.js:1:2)');
         expect(traceFrame('asyncFoo (/foo.js:1:2)'))
             .toBe('asyncFoo (/foo.js:1:2)');
+        expect(traceFrame('foo (/async files/foo.js:1:2)'))
+            .toBe('foo (/async files/foo.js:1:2)');
     });
 });
 
@@ -558,6 +560,10 @@ describe(promiseTrace, () => {
         expect(promiseTrace('new Promise (native)'))
             .toBeNull();
         expect(promiseTrace('new Promise (/foo.js:1:2)'))
+            .toBeNull();
+        expect(promiseTrace('at new Promise (<anonymous>)'))
+            .toBeNull();
+        expect(promiseTrace('new Promise (<anonymous>)/foo.js:1:2'))
             .toBeNull();
     });
 });
@@ -583,6 +589,10 @@ describe(constructorTrace, () => {
             .toBeNull();
         expect(constructorTrace('new Foo ()'))
             .toBeNull();
+        expect(constructorTrace('at new Foo (/foo.js:1:2)'))
+            .toBeNull();
+        expect(constructorTrace('new Foo (copy)/foo.js:1:2'))
+            .toBeNull();
     });
 });
 
@@ -607,6 +617,8 @@ describe(objectTrace, () => {
         expect(objectTrace('foo (/foo.js:1:2)'))
             .toBeNull();
         expect(objectTrace('Foo.bar'))
+            .toBeNull();
+        expect(objectTrace('Foo.bar (copy)/foo.js:1:2'))
             .toBeNull();
     });
 });
@@ -665,6 +677,14 @@ describe(location, () => {
             .toStrictEqual({
                 filename: 'index',
             });
+        expect(location('/index 0'))
+            .toStrictEqual({
+                filename: '/index 0',
+            });
+        expect(location('index 0.js'))
+            .toStrictEqual({
+                filename: 'index 0.js',
+            });
     });
 });
 
@@ -710,6 +730,8 @@ describe(traceLine, () => {
         expect(traceLine('Error: Failure'))
             .toBeNull();
         expect(traceLine('  at foo (/foo.js:1:2)'))
+            .toBeNull();
+        expect(traceLine('Error:    at foo (/foo.js:1:2)'))
             .toBeNull();
     });
 });

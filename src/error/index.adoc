@@ -307,7 +307,7 @@ with the optional `class`, `method`, `filename`, `line`, and `column` properties
 — creates a `Trace` by parsing a given `line` with a promise, constructor, object, function, or file tracer.
 It ignores an `async` prefix and an `[as alias]` suffix.
 The `column` (and the `line`) are present only when the location has them.
-A location without a line (for example, `<anonymous>`) is returned as the `filename`,
+A location in parentheses without a line (for example, `(<anonymous>)`) is returned as the `filename`,
 and an `index N` location (for example, in `async Promise.all (index 0)`) is omitted.
 A `new Name (location)` line is returned with `Name` as the `class`,
 except `new Promise (<anonymous>)`, which is returned with `<anonymous>` as the `method`.

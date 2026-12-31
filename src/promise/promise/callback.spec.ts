@@ -18,9 +18,19 @@ async function isErrorPromise<T>(data: T | Error): Promise<T> {
 }
 
 describe(settlement, () => {
-    describe('when `error` is undefined and a value is defined', () => {
+    describe('when `error` is null', () => {
         it('resolves a Promise', async () => {
             await expect(isErrorPromise('example')).resolves.toBe('example');
+        });
+    });
+
+    describe('when `error` is undefined', () => {
+        it('resolves a Promise', async () => {
+            const output = promise<string>((resolve, reject) => {
+                settlement(resolve, reject)(undefined, 'example');
+            });
+
+            await expect(output).resolves.toBe('example');
         });
     });
 

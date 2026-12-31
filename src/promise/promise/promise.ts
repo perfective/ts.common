@@ -20,7 +20,7 @@ export type Resolve<T> = (value: Resolvable<T>) => void;
  * A function called to reject a {@linkcode Promise} with an optional `reason`.
  *
  * This type is stricter than the default type of the reject callback,
- * as it requires an {@linkcode Error} as a `reason`.
+ * as a given `reason` must be an {@linkcode Error}.
  *
  * @since v0.8.0
  */
@@ -63,7 +63,7 @@ export async function promise<T, E extends Error = Error>(executor: Executor<T, 
  * When the `value` is a promise (or another thenable), the created promise follows its state:
  * it stays pending while the `value` is pending, and is rejected when the `value` is rejected.
  *
- * Using the {@linkcode Promise.resolve} directly causes the `@typescript-eslint/unbound-method` linting error
+ * Passing `Promise.resolve` as a callback causes the `@typescript-eslint/unbound-method` linting error
  * and a TSC error: "TS2322: Type 'unknown' is not assignable to type 'T'".
  *
  * @see Promise.resolve()
@@ -82,7 +82,7 @@ export async function fulfilled<T>(value: Resolvable<T>): Promise<Awaited<T>> {
  * Creates a rejected {@linkcode Promise}.
  * A shortcut for the {@linkcode Promise.reject} function.
  *
- * Using the {@linkcode Promise.reject} directly causes the `@typescript-eslint/unbound-method` linting error.
+ * Passing `Promise.reject` as a callback causes the `@typescript-eslint/unbound-method` linting error.
  *
  * @see Promise.reject()
  * @see {@link https://typescript-eslint.io/rules/unbound-method/}

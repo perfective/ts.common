@@ -20,7 +20,7 @@ The `@perfective/common/promise` package provides functions to work with the
 [NOTE]
 ====
 This type is stricter than the default type of the reject callback,
-as it requires an `Error` as a `reason`.
+as a given `reason` must be an `Error`.
 ====
 +
 * `type Executor<T, E extends Error = Error> = (resolve: Resolve<T>, reject: Reject<E>) => void`
@@ -49,7 +49,7 @@ it stays pending while the `value` is pending, and is rejected when the `value` 
 +
 [NOTE]
 ====
-Using `Promise.resolve()` directly causes the `@typescript-eslint/unbound-method` linting error
+Passing `Promise.resolve` as a callback causes the `@typescript-eslint/unbound-method` linting error
 and a TS compiler error: `TS2322: Type 'unknown' is not assignable to type 'T'`.
 ====
 +
@@ -59,7 +59,7 @@ and a TS compiler error: `TS2322: Type 'unknown' is not assignable to type 'T'`.
 +
 [NOTE]
 ====
-Using `Promise.reject()` directly causes the `@typescript-eslint/unbound-method` linting error.
+Passing `Promise.reject` as a callback causes the `@typescript-eslint/unbound-method` linting error.
 ====
 +
 * `settled<T>(): BiFold<Resolvable<T>, Error, Promise<Awaited<T>>>`

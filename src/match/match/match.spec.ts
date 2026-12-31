@@ -147,5 +147,9 @@ describe(concatenate, () => {
         it('returns a list of the given cases', () => {
             expect(concatenate(roots[0], roots[1], roots[2])).toStrictEqual(roots);
         });
+
+        it('returns an empty list when there are no cases', () => {
+            expect(concatenate()).toStrictEqual([]);
+        });
     });
 });

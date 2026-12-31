@@ -1,6 +1,7 @@
 import { isArray } from '../../array/array/array';
 import { Nullary, Value, valueOf } from '../../function/function/nullary';
 import { Maybe, maybe, nothing } from '../../maybe/maybe/maybe';
+import { isPresent } from '../../value/value';
 
 import { Case } from './case';
 
@@ -43,7 +44,7 @@ export class Match<T> {
      */
     public cases<U>(cases: Case<T, U>[]): Maybe<U>;
 
-    public cases<U>(first: Case<T, U>[] | Case<T, U>, ...rest: Case<T, U>[]): Maybe<U> {
+    public cases<U>(first?: Case<T, U>[] | Case<T, U>, ...rest: Case<T, U>[]): Maybe<U> {
         const value: T = valueOf(this.value);
         const allCases: Case<T, U>[] = concatenate(first, ...rest);
         for (const caseValue of allCases) {
@@ -62,8 +63,8 @@ export class Match<T> {
  *
  * @since v0.12.0
  */
-export function concatenate<T, U>(first: Case<T, U>[] | Case<T, U>, ...rest: Case<T, U>[]): Case<T, U>[] {
-    return isArray(first) ? first : [first].concat(rest).filter(Boolean);
+export function concatenate<T, U>(first?: Case<T, U>[] | Case<T, U>, ...rest: Case<T, U>[]): Case<T, U>[] {
+    return isArray(first) ? first : [first, ...rest].filter(isPresent);
 }
 
 /**

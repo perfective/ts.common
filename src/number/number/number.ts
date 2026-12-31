@@ -147,7 +147,7 @@ export function assertIsNotNaN(arg1: string | number, arg2: number | string = 'n
 }
 
 /**
- * Returns `true` if the given `value` is a greater than or equal to 0.
+ * Returns `true` if the given `value` is greater than or equal to 0.
  *
  * @since v0.11.0
  */

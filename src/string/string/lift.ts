@@ -60,8 +60,9 @@ export function concatTo(value: string): Unary<string | string[], string> {
 }
 
 /**
- * Creates a function that returns `true` if a given `search` string is found at a given `endPosition` index
- * of the input string.
+ * Creates a function that returns `true` if the input string ends with a given `search` substring.
+ * If a given `endPosition` index (exclusive) is less than the input string length,
+ * checks only the part of the input string before that index.
  * If `endPosition` is omitted, the input string length is used.
  *
  * @since v0.2.0

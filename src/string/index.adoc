@@ -44,9 +44,10 @@ or returns an empty string if the given `index` is out of range.
 ** `concatTo(value: string): Unary<string | string[], string>`
 — creates a function that returns a string built from the input string(s) concatenated to a given `string`.
 ** `endsWith(search: string, endPosition?: number): Unary<string, boolean>`
-— creates a function that returns `true` if a given `search` string is found at a given `endPosition` index
-of the input string.
+— creates a function that returns `true` if the input string ends with a given `search` substring.
 +
+If a given `endPosition` index (exclusive) is less than the input string length,
+checks only the part of the input string before that index.
 If `endPosition` is omitted, the input string length is used.
 +
 ** `includes(search: string, from: number = 0): Unary<string, boolean>`

@@ -185,18 +185,22 @@ Throws `Exception` if the given value is `NaN`.
 +
 ** `log(value: NonNegativeNumber): number`
 — returns the natural logarithm (base e) of a given non-negative number.
+Returns `-Infinity` if the given value is 0.
 Throws `Exception` if the given value is `NaN` or less than zero.
 +
 ** `log10(value: NonNegativeNumber): number`
 — returns the common (base 10) logarithm of a given non-negative number.
+Returns `-Infinity` if the given value is 0.
 Throws `Exception` if the given value is `NaN` or less than zero.
 +
 ** `log1p(value: number): number`
 — returns the natural logarithm (base e) of 1 plus a given number.
+Returns `-Infinity` if the given value is -1.
 Throws `Exception` if the given value is `NaN` or less than `-1`.
 +
 ** `log2(value: NonNegativeNumber): number`
 — returns the binary (base 2) logarithm of a given non-negative number.
+Returns `-Infinity` if the given value is 0.
 Throws `Exception` if the given value is `NaN` or less than zero.
 +
 * Rounding functions:
@@ -223,6 +227,8 @@ Throws `Exception` if the given value is `NaN`.
 +
 ** `roundedToFloat32(value: number): number`
 — returns the nearest 32-bit single precision float representation of a given number.
+Returns `Infinity` or `-Infinity` if the given value is too large for a 32-bit float:
+`roundedToFloat32(1e39)` is `Infinity`.
 Throws `Exception` if the given value is `NaN`.
 +
 ** `truncated(value: number): number`

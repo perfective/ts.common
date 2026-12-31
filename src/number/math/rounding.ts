@@ -46,6 +46,8 @@ export function roundedUp(value: number): number {
 
 /**
  * Returns the nearest 32-bit single precision float representation of a number.
+ * Returns `Infinity` or `-Infinity` if the given value is too large for a 32-bit float:
+ * `roundedToFloat32(1e39)` is `Infinity`.
  *
  * @throws {Exception} - if the given value is NaN.
  *

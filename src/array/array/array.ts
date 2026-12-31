@@ -25,6 +25,8 @@ export function elements<T>(value: Iterable<T> | ArrayLike<T>): T[] {
 /**
  * Creates a shallow copy of a given `array`.
  *
+ * The holes of a sparse `array` become `undefined` elements.
+ *
  * @since v0.2.0
  */
 export function copy<T>(array: T[]): T[] {
@@ -114,6 +116,8 @@ export function replicated<T>(first: T | number, second?: number): T[] | Unary<T
 /**
  * Creates a shallow copy of a given `array` with elements in reversed order.
  *
+ * The holes of a sparse `array` become `undefined` elements.
+ *
  * @since v0.2.0
  */
 export function reversed<T>(array: T[]): T[] {
@@ -123,12 +127,16 @@ export function reversed<T>(array: T[]): T[] {
 /**
  * Creates a callback to return a shallow copy of the input array sorted with a given `order` callback.
  *
+ * The holes of a sparse input array become `undefined` elements.
+ *
  * @since v0.2.0
  */
 export function sorted<T>(order?: Compare<T>): Unary<T[], T[]>;
 
 /**
  * Returns a shallow copy of a given `array` sorted with a given `order` callback.
+ *
+ * The holes of a sparse `array` become `undefined` elements.
  *
  * @since v0.2.0
  */

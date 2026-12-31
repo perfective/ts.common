@@ -47,6 +47,8 @@ and `replicated(count)` creates a callback that throws it.
 * `sorted<T>(order?: Compare<T>): Unary<T[], T[]>`
 — creates a callback to return a shallow copy of the input array sorted with a given `order` callback.
 +
+In the results of `copy()`, `reversed()`, and `sorted()`, the holes of a sparse array become `undefined` elements.
++
 * `unique<T>(array: T[]): T[]`
 — returns an array with only the first occurrence of each value in a given `array`.
 +

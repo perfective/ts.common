@@ -18,6 +18,8 @@ import {
 } from './array';
 
 const alphabet: string[] = ['a', 'b', 'c', 'd', 'e', 'f'];
+// eslint-disable-next-line no-sparse-arrays -- tests an array with a hole.
+const withHole: (number | undefined)[] = [, 2, 1];
 
 describe(array, () => {
     it('creates an array of given elements', () => {
@@ -60,6 +62,11 @@ describe(copy, () => {
             .toStrictEqual(['a', 'b', 'c', 'd', 'e', 'f']);
         expect(copy(alphabet))
             .not.toBe(alphabet);
+    });
+
+    it('replaces the holes of a sparse array with `undefined`', () => {
+        expect(copy(withHole))
+            .toStrictEqual([undefined, 2, 1]);
     });
 });
 
@@ -240,6 +247,11 @@ describe(reversed, () => {
         expect(reversed(alphabet))
             .not.toBe(alphabet);
     });
+
+    it('replaces the holes of a sparse array with `undefined`', () => {
+        expect(reversed(withHole))
+            .toStrictEqual([1, 2, undefined]);
+    });
 });
 
 describe(sorted, () => {
@@ -251,6 +263,11 @@ describe(sorted, () => {
                 .not.toBe(alphabet);
             expect(sorted([1, 2, 10, 20]))
                 .toStrictEqual([1, 10, 2, 20]);
+        });
+
+        it('replaces the holes of a sparse array with `undefined`', () => {
+            expect(sorted(withHole))
+                .toStrictEqual([1, 2, undefined]);
         });
     });
 
@@ -267,6 +284,11 @@ describe(sorted, () => {
                 .not.toBe(alphabet);
             expect(sorted()([1, 2, 10, 20]))
                 .toStrictEqual([1, 10, 2, 20]);
+        });
+
+        it('replaces the holes of a sparse array with `undefined`', () => {
+            expect(sorted()(withHole))
+                .toStrictEqual([1, 2, undefined]);
         });
     });
 

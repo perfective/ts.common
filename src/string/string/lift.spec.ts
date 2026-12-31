@@ -124,6 +124,12 @@ describe(concatTo, () => {
             expect(concatTo('Hello')([' ', 'World', '!'])).toBe('Hello World!');
         });
 
+        it('concatenates more input strings than a function call accepts as arguments', () => {
+            const input: string[] = Array.from({ length: 200_000 }, () => 'a');
+
+            expect(concatTo('b')(input)).toHaveLength(200_001);
+        });
+
         it('concatenates input string when passed into the unary', async () => {
             const output: string = await Promise.resolve([' ', 'World', '!']).then(concatTo('Hello'));
 

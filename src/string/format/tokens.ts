@@ -9,6 +9,8 @@ export interface Tokens
 /**
  * Creates {@link Tokens} record from a given array of positional tokens,
  * where each token is an index of each value in the given array.
+ * Converts each value with `String()` (for example, `undefined` to `'undefined'`),
+ * and skips the empty slots of a sparse array.
  *
  * If given a {@link Tokens} object returns the given object.
  *

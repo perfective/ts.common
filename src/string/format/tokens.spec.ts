@@ -14,6 +14,25 @@ describe(tokens, () => {
         });
     });
 
+    describe('tokens(unknown[])', () => {
+        it('converts each value to a string', () => {
+            expect(tokens([undefined, null, 1.5, ['a', 'b']]))
+                .toStrictEqual({
+                    0: 'undefined',
+                    1: 'null',
+                    2: '1.5',
+                    3: 'a,b',
+                });
+        });
+
+        it('skips the empty slots of a sparse array', () => {
+            const input: unknown[] = [];
+            input[1] = 'second';
+
+            expect(tokens(input)).toStrictEqual({ 1: 'second' });
+        });
+    });
+
     describe('tokens(Tokens)', () => {
         it('returns original Tokens record', () => {
             const input: Tokens = {

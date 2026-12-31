@@ -147,6 +147,8 @@ A token key cannot be empty, cannot contain curly braces, and has to match exact
 ** `tokens(tokens: unknown[] | Tokens): Tokens`
 — creates `Tokens` record from a given array of positional tokens,
 where each token is an index of each value in the given array.
+Converts each value with `String()` (for example, `undefined` to `'undefined'`),
+and skips the empty slots of a sparse array.
 +
 If given a `Tokens` object, returns the given object.
 

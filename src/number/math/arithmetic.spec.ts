@@ -146,8 +146,8 @@ describe(absolute, () => {
         });
     });
 
-    describe('when input is not a number', () => {
-        it('throws TypeError', () => {
+    describe('when input is NaN', () => {
+        it('throws an exception', () => {
             expect(() => absolute(Number.NaN))
                 .toThrow('`value` must be `number`, but was `NaN`');
         });

@@ -175,7 +175,7 @@ describe(arctan2, () => {
         });
 
         describe('when both x and y are valid numbers', () => {
-            it.each(testCases)('returns the arctangent of y / x', (y, x, expected) => {
+            it.each(testCases)('returns the angle of the ray to the point with y = %d and x = %d', (y, x, expected) => {
                 expect(arctan2(y, x)).toBe(expected);
             });
         });
@@ -197,7 +197,7 @@ describe(arctan2, () => {
         });
 
         describe('when both x and y are valid numbers', () => {
-            it.each(testCases)('returns the arctangent of y / x', (y, x, expected) => {
+            it.each(testCases)('returns the angle of the ray to the point with y = %d and x = %d', (y, x, expected) => {
                 expect(arctan2([y, x])).toBe(expected);
             });
         });
@@ -275,9 +275,10 @@ describe(cos, () => {
 });
 
 describe(cosh, () => {
-    describe('when input is 1 or more', () => {
+    describe('when input is a valid number', () => {
         it('returns the hyperbolic cosine of the given value', () => {
             expect(cosh(1)).toBe(1.543_080_634_815_243_7);
+            expect(cosh(-1)).toBe(1.543_080_634_815_243_7);
             expect(cosh(Math.PI)).toBe(11.591_953_275_521_519);
             expect(cosh(0)).toBe(1);
         });

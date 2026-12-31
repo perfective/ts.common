@@ -101,7 +101,7 @@ describe(negative, () => {
     describe('when given a positive value', () => {
         it('returns a negative value', () => {
             expect(negative(Math.PI)).toBe(-Math.PI);
-            expect(negative(-42)).toBe(42);
+            expect(negative(42)).toBe(-42);
         });
     });
 
@@ -144,7 +144,7 @@ describe(sign, () => {
     });
 
     describe('when input is zero', () => {
-        it('returns 0', () => {
+        it('returns null', () => {
             expect(sign(0)).toBeNull();
             expect(sign(-0)).toBeNull();
         });

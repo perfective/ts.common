@@ -74,6 +74,14 @@ describe(isGreaterThan, () => {
                 expect(isGreaterThan(Math.PI)(2.71)).toBe(false);
             });
         });
+
+        describe('when the input or a given value is NaN', () => {
+            it('returns false', () => {
+                expect(isGreaterThan(Number.NaN)(2.71)).toBe(false);
+                expect(isGreaterThan(2.71)(Number.NaN)).toBe(false);
+                expect(isGreaterThan(Number.NaN)(Number.NaN)).toBe(false);
+            });
+        });
     });
 });
 
@@ -94,6 +102,14 @@ describe(isGreaterThanOrEqualTo, () => {
         describe('when the input is less than a given value', () => {
             it(`returns false`, () => {
                 expect(isGreaterThanOrEqualTo(Math.PI)(2.71)).toBe(false);
+            });
+        });
+
+        describe('when the input or a given value is NaN', () => {
+            it('returns false', () => {
+                expect(isGreaterThanOrEqualTo(Number.NaN)(2.71)).toBe(false);
+                expect(isGreaterThanOrEqualTo(2.71)(Number.NaN)).toBe(false);
+                expect(isGreaterThanOrEqualTo(Number.NaN)(Number.NaN)).toBe(false);
             });
         });
     });
@@ -118,6 +134,14 @@ describe(isLessThan, () => {
                 expect(isLessThan(Math.PI)(2.71)).toBe(true);
             });
         });
+
+        describe('when the input or a given value is NaN', () => {
+            it('returns false', () => {
+                expect(isLessThan(Number.NaN)(2.71)).toBe(false);
+                expect(isLessThan(2.71)(Number.NaN)).toBe(false);
+                expect(isLessThan(Number.NaN)(Number.NaN)).toBe(false);
+            });
+        });
     });
 });
 
@@ -138,6 +162,14 @@ describe(isLessThanOrEqualTo, () => {
         describe('when the input is less than a given value', () => {
             it(`returns true`, () => {
                 expect(isLessThanOrEqualTo(Math.PI)(2.71)).toBe(true);
+            });
+        });
+
+        describe('when the input or a given value is NaN', () => {
+            it('returns false', () => {
+                expect(isLessThanOrEqualTo(Number.NaN)(2.71)).toBe(false);
+                expect(isLessThanOrEqualTo(2.71)(Number.NaN)).toBe(false);
+                expect(isLessThanOrEqualTo(Number.NaN)(Number.NaN)).toBe(false);
             });
         });
     });

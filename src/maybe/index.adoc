@@ -236,8 +236,8 @@ maybe<number>(null).into(maybeFrom(decimal)) == just(decimal(null)); // <.>
 <.> The `decimal()` function returns a default value for the absent values
 instead of returning another absent value
 (or throwing an error).
-<.> As a result, when `decimal()` is applied through the `Maybe.onto()` method,
-it breaks the left-identity monad law.
+<.> The `Maybe.onto()` method does not call `decimal()` for an absent value,
+so the result is `Nothing` instead of the default value.
 <.> Applying `decimal()` through `Maybe.to()` gives the same incorrect result.
 <.> Using the `Maybe.into()` method allows working around this issue
 because `Maybe.into()` is called for all Maybe values
@@ -757,11 +757,12 @@ ma.onto(a => f(a).onto(g)) === ma.onto(f).onto(g)
 
 [WARNING]
 ====
+The _left-identity_ law does not apply to absent values.
 If you have a `flatMap` function with custom handling for `null` or `undefined` values,
-you may break the _left-identity_ and the _associativity_ monad laws.
+`Maybe.onto()` ignores this handling.
 ====
 
-.Custom handling of `null` with `Maybe<T>.onto()` breaking the _left-identity_ law.
+.Custom handling of `null` ignored by `Maybe<T>.onto()`.
 [source,typescript]
 ----
 import { isNull } from '@perfective/common';
@@ -777,9 +778,9 @@ function decimal(value: number | null): Just<string> { // <.>
 just(3.14).onto(decimal) == decimal(3.14); // <.>
 nil<number>().onto(decimal) != decimal(null); // <.>
 ----
-<.> `Maybe<T>.onto()` expects the function of type `Unary<number, Maybe<string>>`,
-but the `decimal` function is of type `Unary<number | null, Maybe<string>>`,
-so the argument type does not match.
+<.> `Maybe<number>.onto()` expects a function of type `Unary<number, Maybe<string>>`.
+The `decimal` function also accepts `null`, so it can be passed to `onto()`,
+but `onto()` never calls it with `null`.
 <.> Applying `decimal` to a present `number` behaves as expected.
 <.> When the value is absent, `onto` does not execute `decimal` at all,
 so the result is not the same as applying `decimal` directly.

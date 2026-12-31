@@ -27,7 +27,15 @@ export function failure(error: Error): Failure {
     return failureFromError(error);
 }
 
-function failureFromError(error: Error): Failure {
+/**
+ * Creates a {@linkcode Failure} from a given {@linkcode Error}.
+ * The {@linkcode Failure.chain} has only the given `error`.
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
+export function failureFromError(error: Error): Failure {
     return {
         name: error.name,
         message: {
@@ -40,7 +48,15 @@ function failureFromError(error: Error): Failure {
     };
 }
 
-function failureFromException(exception: Exception): Failure {
+/**
+ * Creates a {@linkcode Failure} from a given {@linkcode Exception}, with its message template and tokens.
+ * The {@linkcode Failure.chain} has the given `exception` and all its previous errors.
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
+export function failureFromException(exception: Exception): Failure {
     return {
         name: exception.name,
         message: {

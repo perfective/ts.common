@@ -4,7 +4,7 @@ import { error } from '../error/error';
 import { typeError } from '../error/type-error';
 import { causedBy, exception } from '../exception/exception';
 
-import { failure } from './failure';
+import { failure, failureFromError, failureFromException } from './failure';
 
 describe(failure, () => {
     describe('when given an error', () => {
@@ -92,5 +92,44 @@ describe(failure, () => {
                 ],
             });
         });
+    });
+});
+
+describe(failureFromError, () => {
+    it('uses the error message as the template and has only the error in the chain', () => {
+        expect(failureFromError(typeError('Invalid {{type}}')))
+            .toStrictEqual({
+                name: 'TypeError',
+                message: {
+                    template: 'Invalid {{type}}',
+                    tokens: {},
+                },
+                chain: [
+                    'TypeError: Invalid {{type}}',
+                ],
+            });
+    });
+});
+
+describe(failureFromException, () => {
+    it('keeps the template and the tokens, and has the previous errors in the chain', () => {
+        const input = causedBy(typeError('Invalid type'), 'Failed to load {{name}}', {
+            name: 'user',
+        });
+
+        expect(failureFromException(input))
+            .toStrictEqual({
+                name: 'Exception',
+                message: {
+                    template: 'Failed to load {{name}}',
+                    tokens: {
+                        name: 'user',
+                    },
+                },
+                chain: [
+                    'Exception: Failed to load `user`',
+                    'TypeError: Invalid type',
+                ],
+            });
     });
 });

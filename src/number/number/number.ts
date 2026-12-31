@@ -57,7 +57,8 @@ export function isNotNumber<T>(value: number | T): value is T {
 
 /**
  * Returns the negated value of a given number.
- * If the given number is 0, returns 0.
+ * If the given number is 0 or -0, returns 0.
+ * If the given number is `NaN`, returns `NaN`.
  *
  * @since v0.5.1
  */

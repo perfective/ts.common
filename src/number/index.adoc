@@ -92,7 +92,8 @@ Throws an `Exception` if the value is greater than 0 or `NaN`.
 +
 ** `negative(value: number): number`
 — returns the negated value of a given number.
-If the given number is 0, returns 0.
+If the given number is 0 or -0, returns 0.
+If the given number is `NaN`, returns `NaN`.
 +
 ** `sign(value: number): Sign | null`
 — returns 1 if given a positive number, -1 if given a negative number.
@@ -158,14 +159,21 @@ Throws `Exception` if the given value is `NaN` or a negative number.
 +
 ** `sum(augend: number, addend: number): number`
 — returns the result of addition of the given numbers.
+Returns `NaN` if either number is `NaN`.
 ** `difference(minuend: number, subtrahend: number): number`
 — returns the result of subtraction of a given `subtrahend` from a given `minuend`.
+Returns `NaN` if either number is `NaN`.
 ** `product(multiplier: number, multiplicand: number): number`
 — returns the result of multiplication of given numbers.
+Returns `NaN` if either number is `NaN`.
 ** `quotient(dividend: number, divisor: number): number`
 — returns the result of division of a given `dividend` by a given `divisor`.
+Returns `NaN` if either number is `NaN`.
+Returns `Infinity` or `-Infinity` if only the `divisor` is 0, and `NaN` if both numbers are 0.
 ** `remainder(dividend: number, divisor: number): number`
 — returns the remainder of division of a given `dividend` by a given `divisor`.
+Returns `NaN` if either number is `NaN`.
+Returns `NaN` if the `divisor` is 0.
 ** `absolute(value: number): NonNegativeNumber`
 — returns the absolute value of a given number.
 +
@@ -209,12 +217,14 @@ Throws `Exception` if the given value is `NaN` or less than zero.
 — rounds a floating-point number to the nearest integer.
 Rounds a number halfway between two integers up (toward +∞):
 `rounded(2.5)` is `3`, and `rounded(-2.5)` is `-2`.
+Returns `-0` if a negative number becomes 0: `rounded(-0.4)` is `-0`.
 Returns `Infinity` if the given value is `Infinity`.
 Returns `-Infinity` if the given value is `-Infinity`.
 Throws `Exception` if the given value is `NaN`.
 +
 ** `roundedUp(value: number): number`
 — returns the smallest integer greater than or equal to a given number.
+Returns `-0` if a negative number becomes 0: `roundedUp(-0.5)` is `-0`.
 Returns `Infinity` if the given value is `Infinity`.
 Returns `-Infinity` if the given value is `-Infinity`.
 Throws `Exception` if the given value is `NaN`.
@@ -233,6 +243,7 @@ Throws `Exception` if the given value is `NaN`.
 +
 ** `truncated(value: number): number`
 — returns the integer part of a floating-point number.
+Returns `-0` if a negative number becomes 0: `truncated(-0.5)` is `-0`.
 Returns `Infinity` if the given value is `Infinity`.
 Returns `-Infinity` if the given value is `-Infinity`.
 Throws `Exception` if the given value is `NaN`.
@@ -421,6 +432,7 @@ If the string cannot be parsed, returns `null`.
 * `binary(value: Integer): string`
 — returns a string representing a specified integer in binary notation (base 2).
 If given a float, converts only its integer part.
+If given `NaN` or `Infinity`, returns its name (for example, `'NaN'`).
 * `binary(value: string): Integer | null`
 — returns an integer `number` parsed from a given string in binary notation (base 2).
 If the string cannot be parsed or its value is too large for a `number`, returns `null`.
@@ -428,6 +440,7 @@ If the string cannot be parsed or its value is too large for a `number`, returns
 * `octal(value: Integer): string`
 — returns a string representing a specified integer in octal notation (base 8).
 If given a float, converts only its integer part.
+If given `NaN` or `Infinity`, returns its name (for example, `'NaN'`).
 * `octal(value: string): Integer | null`
 — returns an integer `number` parsed from a given string in octal notation (base 8).
 If the string cannot be parsed or its value is too large for a `number`, returns `null`.
@@ -435,6 +448,7 @@ If the string cannot be parsed or its value is too large for a `number`, returns
 * `hexadecimal(value: Integer): string`
 — returns a string representing a specified integer in hexadecimal notation (base 16).
 If given a float, converts only its integer part.
+If given `NaN` or `Infinity`, returns its name (for example, `'NaN'`).
 * `hexadecimal(value: string): Integer | null`
 — returns an integer `number` parsed from a given string in hexadecimal notation (base 16).
 If the string cannot be parsed or its value is too large for a `number`, returns `null`.

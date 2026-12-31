@@ -4,6 +4,7 @@ import { assertIsNotNaN } from '../number/number';
  * Returns the integer nearest to a given number.
  * Rounds a number halfway between two integers up (toward +∞):
  * `rounded(2.5)` is `3`, and `rounded(-2.5)` is `-2`.
+ * Returns `-0` if a negative number becomes 0: `rounded(-0.4)` is `-0`.
  * Returns `Infinity` if the given value is `Infinity`.
  * Returns `-Infinity` if the given value is `-Infinity`.
  *
@@ -32,6 +33,7 @@ export function roundedDown(value: number): number {
 
 /**
  * Returns the smallest integer greater than or equal to a given number.
+ * Returns `-0` if a negative number becomes 0: `roundedUp(-0.5)` is `-0`.
  * Returns `Infinity` if the given value is `Infinity`.
  * Returns `-Infinity` if the given value is `-Infinity`.
  *
@@ -60,6 +62,7 @@ export function roundedToFloat32(value: number): number {
 
 /**
  * Returns a floating-point number truncated to its integer part.
+ * Returns `-0` if a negative number becomes 0: `truncated(-0.5)` is `-0`.
  * Returns `Infinity` if the given value is `Infinity`.
  * Returns `-Infinity` if the given value is `-Infinity`.
  *

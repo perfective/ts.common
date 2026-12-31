@@ -2,6 +2,7 @@ import { assertIsNotNaN, NonNegativeNumber } from '../number/number';
 
 /**
  * Returns the result of addition of the given numbers.
+ * Returns `NaN` if either number is `NaN`.
  *
  * @since v0.4.0
  */
@@ -11,6 +12,7 @@ export function sum(augend: number, addend: number): number {
 
 /**
  * Returns the result of subtraction of a given `subtrahend` from a given `minuend`.
+ * Returns `NaN` if either number is `NaN`.
  *
  * @since v0.4.0
  */
@@ -20,6 +22,7 @@ export function difference(minuend: number, subtrahend: number): number {
 
 /**
  * Returns the result of multiplication of given numbers.
+ * Returns `NaN` if either number is `NaN`.
  *
  * @since v0.4.0
  */
@@ -29,6 +32,8 @@ export function product(multiplier: number, multiplicand: number): number {
 
 /**
  * Returns the result of division of a given `dividend` by a given `divisor`.
+ * Returns `NaN` if either number is `NaN`.
+ * Returns `Infinity` or `-Infinity` if only the `divisor` is 0, and `NaN` if both numbers are 0.
  *
  * @since v0.4.0
  */
@@ -38,6 +43,8 @@ export function quotient(dividend: number, divisor: number): number {
 
 /**
  * Returns the remainder of division of a given `dividend` by a given `divisor`.
+ * Returns `NaN` if either number is `NaN`.
+ * Returns `NaN` if the `divisor` is 0.
  *
  * @since v0.4.0
  */

@@ -35,6 +35,7 @@ export function decimal(value: number | string): string | number | null {
  * Returns a string representing a specified integer in binary notation (base 2).
  *
  * If given a float, converts only its integer part.
+ * If given `NaN` or `Infinity`, returns its name (for example, `'NaN'`).
  *
  * @since v0.1.0
  */
@@ -62,6 +63,7 @@ export function binary(value: Integer | string): string | Integer | null {
  * Returns a string representing a specified integer in octal notation (base 8).
  *
  * If given a float, converts only its integer part.
+ * If given `NaN` or `Infinity`, returns its name (for example, `'NaN'`).
  *
  * @since v0.1.0
  */
@@ -89,6 +91,7 @@ export function octal(value: Integer | string): string | Integer | null {
  * Returns a string representing a specified integer in hexadecimal notation (base 16).
  *
  * If given a float, converts only its integer part.
+ * If given `NaN` or `Infinity`, returns its name (for example, `'NaN'`).
  *
  * @since v0.1.0
  */

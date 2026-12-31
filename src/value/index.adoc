@@ -150,13 +150,19 @@ For a broad object type, it is the union of all possible names:
 +
 * Unit functions:
 ** `ecmaType(type: EcmaType): EcmaType`
-— Type guards an `EcmaType` value in compile time
+— returns a given `type`, if it is an `EcmaType`.
+Throws a `TypeError` otherwise.
++
+Also checks the `type` in compile time
 (unlike the `as` operator which allows to type cast any string as `EcmaType`).
-Throws a `TypeError` when the value in runtime is not an `EcmaType`.
++
 ** `tsType(type: TsType): TsType`
-— Type guards a `TsType` value in compile time
+— returns a given `type`, if it is a `TsType`.
+Throws a `TypeError` otherwise.
++
+Also checks the `type` in compile time
 (unlike the `as` operator which allows to type cast any string as `TsType`).
-Throws a `TypeError` when the value in runtime is not a `TsType`.
++
 ** `typeOf<T>(value: T): TypeOf<T> & TsType`
 — returns the name of a TypeScript type of a given `value`.
 +

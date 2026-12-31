@@ -22,7 +22,9 @@ const ecmaTypes: Set<EcmaType> = new Set<EcmaType>([
 ]);
 
 /**
- * Type guards an EcmaType value in compile time
+ * Returns a given `type`, if it is an EcmaType.
+ *
+ * Also checks the `type` in compile time
  * (unlike the `as` operator which allows to type cast any string as EcmaType).
  *
  * @throws {TypeError} - when the value in runtime is not an EcmaType.
@@ -65,7 +67,9 @@ const tsTypes: Set<TsType> = new Set<TsType>([
 ]);
 
 /**
- * Type guards a TsType value in compile time
+ * Returns a given `type`, if it is a TsType.
+ *
+ * Also checks the `type` in compile time
  * (unlike the `as` operator which allows to type cast any string as TsType).
  *
  * @throws {TypeError} - when the value in runtime is not a TsType.

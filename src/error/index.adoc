@@ -314,6 +314,7 @@ except `new Promise (<anonymous>)`, which is returned with `<anonymous>` as the 
 If the `line` cannot be parsed, returns the same `line` as the `Trace.method`.
 ** `stackTrace(error: Error): Trace[]`
 — parses the stack trace of a given `Error` into a list of `Trace` lines.
+It skips the `Error.message` at the start of the stack, so its lines are not read as stack frames.
 
 [NOTE]
 ====

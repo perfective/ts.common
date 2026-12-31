@@ -9,6 +9,7 @@ import {
     objectTrace,
     position,
     promiseTrace,
+    stackFrames,
     stackTrace,
     Trace,
     trace,
@@ -83,6 +84,14 @@ describe(stackTrace, () => {
             ]);
     });
 
+    it('does not parse the lines of the message', () => {
+        const example: Error = error('Failure\n    at fake (/fake.js:1:2)');
+        const [first] = stackTrace(example);
+
+        expect(first.method).toBe('error');
+        expect(first.filename).toMatch(/error\.ts$/u);
+    });
+
     it('parses the location of an async frame', async () => {
         const traces: Trace[] = await outer();
 
@@ -105,6 +114,31 @@ async function outer(): Promise<Trace[]> {
     const output: Error = await inner();
     return stackTrace(output);
 }
+
+describe(stackFrames, () => {
+    const frame = '\n    at foo (/foo.js:1:2)';
+    const fake = '\n    at fake (/fake.js:1:2)';
+
+    describe('when the message starts on the first line of the stack', () => {
+        it('returns the stack after the message', () => {
+            expect(stackFrames(`Error: Failure${frame}`, 'Failure'))
+                .toBe(frame);
+            expect(stackFrames(`Error: Failure${fake}${frame}`, `Failure${fake}`))
+                .toBe(frame);
+            expect(stackFrames(`Error: ${fake}${frame}`, fake))
+                .toBe(frame);
+        });
+    });
+
+    describe('when the message is not on the first line of the stack', () => {
+        it('returns the whole stack', () => {
+            expect(stackFrames(`Error: Failure${frame}`, 'Changed'))
+                .toBe(`Error: Failure${frame}`);
+            expect(stackFrames(`Error: Failure${frame}`, 'foo'))
+                .toBe(`Error: Failure${frame}`);
+        });
+    });
+});
 
 describe(trace, () => {
     describe('when given an error trace from an object method caller', () => {

@@ -35,15 +35,33 @@ export interface Trace {
 
 /**
  * Parses an {@linkcode Error} input and returns its stack trace as a list of parsed {@linkcode Trace} lines.
+ * Skips the {@linkcode Error.message} at the start of the stack, so its lines are not read as stack frames.
  *
  * @since v0.2.0
  */
 export function stackTrace(error: Error): Trace[] {
-    return stack(error)
+    return stackFrames(stack(error), error.message)
         .split(/\r?\n/u)
         .map(traceLine)
         .filter(isNotNull)
         .map(trace);
+}
+
+/**
+ * Returns the part of a given `stack` after the error `message`.
+ * Returns the whole `stack` when its first line does not have the start of the `message`
+ * (for example, when the message was changed after the stack was created).
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
+export function stackFrames(stack: string, message: string): string {
+    const start: number = stack.indexOf(message);
+    if (start === -1 || stack.slice(0, start).includes('\n')) {
+        return stack;
+    }
+    return stack.slice(start + message.length);
 }
 
 type Tracer = (line: string) => Trace | null;

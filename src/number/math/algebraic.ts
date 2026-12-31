@@ -67,8 +67,12 @@ const hypotenuseChunkLength = 10000;
  * A longer array is split into chunks, and the chunk results replace the array until it fits into one call.
  * The result is the {@link Math.hypot} of the chunk results,
  * so it keeps the overflow and underflow protection of {@link Math.hypot}.
+ *
+ * @protected
+ *
+ * @since v0.12.0
  */
-function hypotenuse(values: readonly number[]): number {
+export function hypotenuse(values: readonly number[]): number {
     let norms: readonly number[] = values;
     while (norms.length > hypotenuseChunkLength) {
         const chunks: number[] = [];

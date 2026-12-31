@@ -100,9 +100,26 @@ export function hexadecimal(value: Integer | string): string | Integer | null {
     return base(16, value);
 }
 
-type Base = 2 | 8 | 16;
+/**
+ * A radix that {@link base} supports.
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
+export type Base = 2 | 8 | 16;
 
-function base(base: Base, value: Integer | string): string | Integer | null {
+/**
+ * Returns a string representing the integer part of a given number in the given `base`.
+ *
+ * If given a string, returns an {@link Integer} parsed from it in the given `base`,
+ * or `null` if the string cannot be parsed.
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
+export function base(base: Base, value: Integer | string): string | Integer | null {
     if (typeof value === 'string') {
         const integer: number = Number.parseInt(value, base);
         return isNumber(integer) ? integer : null;

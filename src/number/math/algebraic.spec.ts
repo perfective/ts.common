@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 // eslint-disable-next-line unicorn/name-replacements -- "VarArgs" is the established term for variadic arguments
-import { cubeRoot, l2norm, l2normVarArgs, power, powerOf, squareRoot } from './algebraic';
+import { cubeRoot, hypotenuse, l2norm, l2normVarArgs, power, powerOf, squareRoot } from './algebraic';
 
 describe(cubeRoot, () => {
     describe('when input is a positive number', () => {
@@ -134,6 +134,19 @@ describe(l2norm, () => {
                 expect(() => l2norm([1, Number.NaN]))
                     .toThrow('`values` must be `number[]`, but contains `NaN`');
             });
+        });
+    });
+});
+
+describe(hypotenuse, () => {
+    it('returns the square root of the sum of squares of the given values', () => {
+        expect(hypotenuse([3, 4])).toBe(5);
+        expect(hypotenuse([-1, 2, -2])).toBe(3);
+    });
+
+    describe('when given an empty array', () => {
+        it('returns 0', () => {
+            expect(hypotenuse([])).toBe(0);
         });
     });
 });

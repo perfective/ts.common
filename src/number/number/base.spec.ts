@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { binary, decimal, hexadecimal, octal } from './base';
+import { base, binary, decimal, hexadecimal, octal } from './base';
 
 describe(decimal, () => {
     describe('decimal(number)', () => {
@@ -199,6 +199,33 @@ describe(hexadecimal, () => {
             it('fails to parse', () => {
                 expect(hexadecimal('sample'))
                     .toBeNull();
+            });
+        });
+    });
+});
+
+describe(base, () => {
+    describe('base(base, number)', () => {
+        it('converts an integer part of a number into its representation in the given base', () => {
+            expect(base(2, 10)).toBe('1010');
+            expect(base(8, 10)).toBe('12');
+            expect(base(16, 10)).toBe('a');
+            expect(base(16, -10.9)).toBe('-a');
+        });
+    });
+
+    describe('base(base, string)', () => {
+        it('parses an integer in the given base', () => {
+            expect(base(2, '10')).toBe(2);
+            expect(base(8, '10')).toBe(8);
+            expect(base(16, '10')).toBe(16);
+        });
+
+        describe('when the string does not start with a digit of the given base', () => {
+            it('returns null', () => {
+                expect(base(2, '2')).toBeNull();
+                expect(base(8, '8')).toBeNull();
+                expect(base(16, 'g')).toBeNull();
             });
         });
     });

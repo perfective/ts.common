@@ -37,6 +37,14 @@ describe(Match, () => {
                 .toBeUndefined();
         });
 
+        describe('when the statement of the matching case is a callback', () => {
+            it('passes the value to the callback', () => {
+                const output = match(-3).cases(powers).or(undefined);
+
+                expect(output).toBe(9);
+            });
+        });
+
         describe('when several cases match', () => {
             it('returns the result of the first matching case', () => {
                 const output = match(5)

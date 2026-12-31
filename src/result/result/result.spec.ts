@@ -180,6 +180,12 @@ describe(result, () => {
 
             expect(output).toStrictEqual(success(true));
         });
+
+        it('returns a Success typed as a Failure for an object literal with the Error properties', () => {
+            const output: Failure<unknown> = result({ name: 'Error', message: 'Error' });
+
+            expect(output).toStrictEqual(success({ name: 'Error', message: 'Error' }));
+        });
     });
 
     describe('when a given value is an Error', () => {

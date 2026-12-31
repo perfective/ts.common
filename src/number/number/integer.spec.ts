@@ -174,6 +174,31 @@ describe(isNonNegativeInteger, () => {
             expect(isNonNegativeInteger(-2.71)).toBe(false);
         });
     });
+
+    describe('when value is -0', () => {
+        it('returns true', () => {
+            expect(isNonNegativeInteger(-0)).toBe(true);
+        });
+    });
+
+    describe('when value is an unsafe integer', () => {
+        it('returns true', () => {
+            expect(isNonNegativeInteger(Number.MAX_VALUE)).toBe(true);
+        });
+    });
+
+    describe('when value is Infinity', () => {
+        it('returns false', () => {
+            expect(isNonNegativeInteger(Number.NEGATIVE_INFINITY)).toBe(false);
+            expect(isNonNegativeInteger(Number.POSITIVE_INFINITY)).toBe(false);
+        });
+    });
+
+    describe('when value is NaN', () => {
+        it('returns false', () => {
+            expect(isNonNegativeInteger(Number.NaN)).toBe(false);
+        });
+    });
 });
 
 describe(isPositiveInteger, () => {
@@ -208,6 +233,31 @@ describe(isPositiveInteger, () => {
     describe('when value is a negative float', () => {
         it('returns false', () => {
             expect(isPositiveInteger(-2.71)).toBe(false);
+        });
+    });
+
+    describe('when value is -0', () => {
+        it('returns false', () => {
+            expect(isPositiveInteger(-0)).toBe(false);
+        });
+    });
+
+    describe('when value is an unsafe integer', () => {
+        it('returns true', () => {
+            expect(isPositiveInteger(Number.MAX_VALUE)).toBe(true);
+        });
+    });
+
+    describe('when value is Infinity', () => {
+        it('returns false', () => {
+            expect(isPositiveInteger(Number.NEGATIVE_INFINITY)).toBe(false);
+            expect(isPositiveInteger(Number.POSITIVE_INFINITY)).toBe(false);
+        });
+    });
+
+    describe('when value is NaN', () => {
+        it('returns false', () => {
+            expect(isPositiveInteger(Number.NaN)).toBe(false);
         });
     });
 });
@@ -246,6 +296,31 @@ describe(isNonPositiveInteger, () => {
             expect(notNonPositiveInteger(-1.5)).toBe('-1.5');
         });
     });
+
+    describe('when value is -0', () => {
+        it('returns true', () => {
+            expect(isNonPositiveInteger(-0)).toBe(true);
+        });
+    });
+
+    describe('when value is an unsafe integer', () => {
+        it('returns true', () => {
+            expect(isNonPositiveInteger(-Number.MAX_VALUE)).toBe(true);
+        });
+    });
+
+    describe('when value is Infinity', () => {
+        it('returns false', () => {
+            expect(isNonPositiveInteger(Number.NEGATIVE_INFINITY)).toBe(false);
+            expect(isNonPositiveInteger(Number.POSITIVE_INFINITY)).toBe(false);
+        });
+    });
+
+    describe('when value is NaN', () => {
+        it('returns false', () => {
+            expect(isNonPositiveInteger(Number.NaN)).toBe(false);
+        });
+    });
 });
 
 describe(isNegativeInteger, () => {
@@ -280,6 +355,31 @@ describe(isNegativeInteger, () => {
 
         it('keeps the number type in the false branch', () => {
             expect(notNegativeInteger(-1.5)).toBe('-1.5');
+        });
+    });
+
+    describe('when value is -0', () => {
+        it('returns false', () => {
+            expect(isNegativeInteger(-0)).toBe(false);
+        });
+    });
+
+    describe('when value is an unsafe integer', () => {
+        it('returns true', () => {
+            expect(isNegativeInteger(-Number.MAX_VALUE)).toBe(true);
+        });
+    });
+
+    describe('when value is Infinity', () => {
+        it('returns false', () => {
+            expect(isNegativeInteger(Number.NEGATIVE_INFINITY)).toBe(false);
+            expect(isNegativeInteger(Number.POSITIVE_INFINITY)).toBe(false);
+        });
+    });
+
+    describe('when value is NaN', () => {
+        it('returns false', () => {
+            expect(isNegativeInteger(Number.NaN)).toBe(false);
         });
     });
 });

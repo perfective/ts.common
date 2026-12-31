@@ -236,12 +236,14 @@ describe(isNonNegativeNumber, () => {
     describe('when value is a equal to 0', () => {
         it('returns true', () => {
             expect(isNonNegativeNumber(0)).toBe(true);
+            expect(isNonNegativeNumber(-0)).toBe(true);
         });
     });
 
     describe('when value is a greater than 0', () => {
         it('returns true', () => {
             expect(isNonNegativeNumber(Math.PI)).toBe(true);
+            expect(isNonNegativeNumber(Number.POSITIVE_INFINITY)).toBe(true);
         });
     });
 
@@ -249,6 +251,7 @@ describe(isNonNegativeNumber, () => {
         it('returns false', () => {
             expect(isNonNegativeNumber(-1)).toBe(false);
             expect(isNonNegativeNumber(-Math.PI)).toBe(false);
+            expect(isNonNegativeNumber(Number.NEGATIVE_INFINITY)).toBe(false);
         });
 
         it('keeps the number type in the false branch', () => {

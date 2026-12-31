@@ -155,6 +155,15 @@ describe(hypotenuse, () => {
             expect(hypotenuse([])).toBe(0);
         });
     });
+
+    // The function passes at most 10,000 values to one Math.hypot() call.
+    describe('when the number of values is at the chunk limit', () => {
+        it('includes each value in the result', () => {
+            expect(hypotenuse(Array.from({ length: 10000 }, () => 1))).toBeCloseTo(100, 10);
+            expect(hypotenuse(Array.from({ length: 10001 }, () => 1))).toBeCloseTo(Math.sqrt(10001), 10);
+            expect(hypotenuse(Array.from({ length: 20000 }, () => 1))).toBeCloseTo(Math.sqrt(20000), 10);
+        });
+    });
 });
 
 describe(l2normVarArgs, () => {
@@ -303,6 +312,14 @@ describe(powerOf, () => {
             expect(powerOf(2)(3)).toBe(9);
             expect(powerOf(0)(3)).toBe(1);
             expect(powerOf(-1)(2)).toBe(0.5);
+        });
+    });
+
+    describe('when exponent is Infinity', () => {
+        it('returns a function that raises the base as IEEE 754 specifies', () => {
+            expect(powerOf(Number.POSITIVE_INFINITY)(-1)).toBe(1);
+            expect(powerOf(Number.NEGATIVE_INFINITY)(1)).toBe(1);
+            expect(powerOf(Number.NEGATIVE_INFINITY)(2)).toBe(0);
         });
     });
 

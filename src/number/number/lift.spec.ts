@@ -4,6 +4,12 @@ import { exponential, fixed, precision } from './lift';
 
 describe(exponential, () => {
     describe('exponential(n)', () => {
+        it('formats negative numbers, NaN, and Infinity', () => {
+            expect(exponential(1)(-1234)).toBe('-1.2e+3');
+            expect(exponential(1)(Number.NaN)).toBe('NaN');
+            expect(exponential(1)(Number.NEGATIVE_INFINITY)).toBe('-Infinity');
+        });
+
         it('returns a string representation of a number in exponential notation', () => {
             expect(exponential(0)(Math.PI))
                 .toBe('3e+0');
@@ -32,6 +38,17 @@ describe(exponential, () => {
 
 describe(fixed, () => {
     describe('fixed(n)', () => {
+        it('formats negative numbers, NaN, and Infinity', () => {
+            expect(fixed(1)(-1234)).toBe('-1234.0');
+            expect(fixed(1)(Number.NaN)).toBe('NaN');
+            expect(fixed(1)(Number.NEGATIVE_INFINITY)).toBe('-Infinity');
+        });
+
+        it('returns exponential notation for an absolute value of 1e21 or greater', () => {
+            expect(fixed(2)(1e21)).toBe('1e+21');
+            expect(fixed(2)(-1e21)).toBe('-1e+21');
+        });
+
         it('returns a string representation of a number in fixed-point notation', () => {
             expect(fixed(0)(Math.PI))
                 .toBe('3');
@@ -64,6 +81,12 @@ describe(fixed, () => {
 
 describe(precision, () => {
     describe('precision(n)', () => {
+        it('formats negative numbers, NaN, and Infinity', () => {
+            expect(precision(2)(-1234)).toBe('-1.2e+3');
+            expect(precision(2)(Number.NaN)).toBe('NaN');
+            expect(precision(2)(Number.NEGATIVE_INFINITY)).toBe('-Infinity');
+        });
+
         it('returns a string representation of a number with a given precision', () => {
             expect(precision(1)(Math.PI))
                 .toBe('3');

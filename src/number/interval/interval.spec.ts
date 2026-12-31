@@ -17,6 +17,11 @@ const segment: Interval = {
     max: Math.PI,
 };
 
+const unbounded: Interval = {
+    min: Number.NEGATIVE_INFINITY,
+    max: Number.POSITIVE_INFINITY,
+};
+
 describe(interval, () => {
     describe('when the first argument is less than the second argument', () => {
         it('returns an Interval', () => {
@@ -223,6 +228,20 @@ describe(isInInterval, () => {
                 expect(isInInterval(segment)(4)).toBe(false);
             });
         });
+
+        describe('when the input is NaN', () => {
+            it('returns false', () => {
+                expect(isInInterval(segment)(Number.NaN)).toBe(false);
+            });
+        });
+
+        describe('when the interval is unbounded', () => {
+            it('treats the infinite endpoints as numbers', () => {
+                expect(isInInterval(unbounded)(0)).toBe(true);
+                expect(isInInterval(unbounded)(Number.NEGATIVE_INFINITY)).toBe(true);
+                expect(isInInterval(unbounded)(Number.POSITIVE_INFINITY)).toBe(true);
+            });
+        });
     });
 });
 
@@ -255,6 +274,20 @@ describe(isInOpenInterval, () => {
         describe('when the value is greater than Interval.max', () => {
             it(`returns false`, () => {
                 expect(isInOpenInterval(segment)(4)).toBe(false);
+            });
+        });
+
+        describe('when the input is NaN', () => {
+            it('returns false', () => {
+                expect(isInOpenInterval(segment)(Number.NaN)).toBe(false);
+            });
+        });
+
+        describe('when the interval is unbounded', () => {
+            it('treats the infinite endpoints as numbers', () => {
+                expect(isInOpenInterval(unbounded)(0)).toBe(true);
+                expect(isInOpenInterval(unbounded)(Number.NEGATIVE_INFINITY)).toBe(false);
+                expect(isInOpenInterval(unbounded)(Number.POSITIVE_INFINITY)).toBe(false);
             });
         });
     });
@@ -291,6 +324,20 @@ describe(isInLeftOpenInterval, () => {
                 expect(isInLeftOpenInterval(segment)(4)).toBe(false);
             });
         });
+
+        describe('when the input is NaN', () => {
+            it('returns false', () => {
+                expect(isInLeftOpenInterval(segment)(Number.NaN)).toBe(false);
+            });
+        });
+
+        describe('when the interval is unbounded', () => {
+            it('treats the infinite endpoints as numbers', () => {
+                expect(isInLeftOpenInterval(unbounded)(0)).toBe(true);
+                expect(isInLeftOpenInterval(unbounded)(Number.NEGATIVE_INFINITY)).toBe(false);
+                expect(isInLeftOpenInterval(unbounded)(Number.POSITIVE_INFINITY)).toBe(true);
+            });
+        });
     });
 });
 
@@ -323,6 +370,20 @@ describe(isInRightOpenInterval, () => {
         describe('when the value is greater than Interval.max', () => {
             it(`returns false`, () => {
                 expect(isInRightOpenInterval(segment)(4)).toBe(false);
+            });
+        });
+
+        describe('when the input is NaN', () => {
+            it('returns false', () => {
+                expect(isInRightOpenInterval(segment)(Number.NaN)).toBe(false);
+            });
+        });
+
+        describe('when the interval is unbounded', () => {
+            it('treats the infinite endpoints as numbers', () => {
+                expect(isInRightOpenInterval(unbounded)(0)).toBe(true);
+                expect(isInRightOpenInterval(unbounded)(Number.NEGATIVE_INFINITY)).toBe(true);
+                expect(isInRightOpenInterval(unbounded)(Number.POSITIVE_INFINITY)).toBe(false);
             });
         });
     });

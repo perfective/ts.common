@@ -33,6 +33,13 @@ enum Style {
     Onset = 128,
 }
 
+enum HighFlag {
+    // eslint-disable-next-line no-bitwise -- the bit-31 flag declared the TypeScript way
+    Signed = 1 << 31,
+    // The positive `2 ** 31`.
+    Positive = 2_147_483_648,
+}
+
 describe('Bitmask<T>', () => {
     it('can be created without a generic type parameter', () => {
         const flags: Bitmask = 0b1001_0110;
@@ -103,6 +110,13 @@ describe(raisedFlags, () => {
                 .toStrictEqual(['A', '2FA']);
         });
     });
+
+    describe('when the bit-31 flag is raised', () => {
+        it('returns only the flag that is declared as `1 << 31`', () => {
+            expect(raisedFlags(HighFlag, bitmask([HighFlag.Signed])))
+                .toStrictEqual(['Signed']);
+        });
+    });
 });
 
 describe(isFlagOn, () => {
@@ -166,6 +180,20 @@ describe(hasFlagOn, () => {
         describe('when flag is 0', () => {
             it('returns false', () => {
                 expect(hasFlagOn<BitBool>(BitBool.False)(BitBool.True))
+                    .toBe(false);
+            });
+        });
+
+        describe('when the bit-31 flag is declared as `1 << 31`', () => {
+            it('returns true for the raised flag', () => {
+                expect(hasFlagOn<HighFlag>(HighFlag.Signed)(bitmask([HighFlag.Signed])))
+                    .toBe(true);
+            });
+        });
+
+        describe('when the bit-31 flag is declared as the positive `2 ** 31`', () => {
+            it('returns false', () => {
+                expect(hasFlagOn<HighFlag>(HighFlag.Positive)(bitmask([HighFlag.Positive])))
                     .toBe(false);
             });
         });

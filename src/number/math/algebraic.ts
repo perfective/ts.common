@@ -18,6 +18,7 @@ export function cubeRoot(value: number): number {
 
 /**
  * Returns the L2 norm (Euclidean norm) of given numbers.
+ * Returns 0 for an empty list.
  *
  * @throws {Exception} - if any of the given values is NaN.
  *
@@ -27,6 +28,7 @@ export function l2norm(...values: number[]): number;
 
 /**
  * Returns the L2 norm (Euclidean norm) of given numbers.
+ * Returns 0 for an empty list.
  *
  * @throws {Exception} - if any of the given values is NaN.
  *

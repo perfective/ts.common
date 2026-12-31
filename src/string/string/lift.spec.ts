@@ -45,9 +45,11 @@ describe(charAt, () => {
             expect(charAt(5)('CharAt')).toBe('t');
         });
 
-        it('returns an empty string for the out of bound index', () => {
-            expect(charAt(-1)('CharAt')).toBe('');
-            expect(charAt(6)('CharAt')).toBe('');
+        describe('when the index is out of range', () => {
+            it('returns an empty string', () => {
+                expect(charAt(-1)('CharAt')).toBe('');
+                expect(charAt(6)('CharAt')).toBe('');
+            });
         });
     });
 });
@@ -60,9 +62,11 @@ describe(charCodeAt, () => {
             expect(charCodeAt(2)('ABC')).toBe(67);
         });
 
-        it('returns NaN for the out of bound index', () => {
-            expect(charCodeAt(-1)('ABC')).toStrictEqual(Number.NaN);
-            expect(charCodeAt(3)('ABC')).toStrictEqual(Number.NaN);
+        describe('when the index is out of range', () => {
+            it('returns NaN', () => {
+                expect(charCodeAt(-1)('ABC')).toStrictEqual(Number.NaN);
+                expect(charCodeAt(3)('ABC')).toStrictEqual(Number.NaN);
+            });
         });
     });
 });
@@ -218,8 +222,10 @@ describe(indexOf, () => {
             });
         });
 
-        it('performs case-sensitive search', () => {
-            expect(indexOf('world')('Hello World')).toBe(-1);
+        describe('when the substring has a different case', () => {
+            it('returns -1', () => {
+                expect(indexOf('world')('Hello World')).toBe(-1);
+            });
         });
     });
 
@@ -262,9 +268,11 @@ describe(lastIndexOf, () => {
             });
         });
 
-        it('performs case-sensitive search', () => {
-            expect(lastIndexOf('one')('One, two, three. One.'))
-                .toBe(-1);
+        describe('when the substring has a different case', () => {
+            it('returns -1', () => {
+                expect(lastIndexOf('one')('One, two, three. One.'))
+                    .toBe(-1);
+            });
         });
     });
 
@@ -284,29 +292,35 @@ describe(lastIndexOf, () => {
         });
 
         describe('when the string starts with the "search"', () => {
-            it('returns 0 for "from" index less or equal 0', () => {
-                expect(lastIndexOf('One', 0)('One, two, three. One, two.'))
-                    .toBe(0);
-                expect(lastIndexOf('One', -24)('One, two, three. One, two.'))
-                    .toBe(0);
+            describe('when the "from" index is less than or equal to 0', () => {
+                it('returns 0', () => {
+                    expect(lastIndexOf('One', 0)('One, two, three. One, two.'))
+                        .toBe(0);
+                    expect(lastIndexOf('One', -24)('One, two, three. One, two.'))
+                        .toBe(0);
+                });
             });
         });
 
         describe('when the string does not start with the "search"', () => {
-            it('returns -1 for "from" index less or equal 0', () => {
-                expect(lastIndexOf('two', 0)('One, two, three. One, two.'))
-                    .toBe(-1);
-                expect(lastIndexOf('two', -24)('One, two, three. One, two.'))
-                    .toBe(-1);
+            describe('when the "from" index is less than or equal to 0', () => {
+                it('returns -1', () => {
+                    expect(lastIndexOf('two', 0)('One, two, three. One, two.'))
+                        .toBe(-1);
+                    expect(lastIndexOf('two', -24)('One, two, three. One, two.'))
+                        .toBe(-1);
+                });
             });
         });
     });
 });
 
 describe(lowerCase, () => {
-    it('returns a string with all characters in lower case', () => {
-        expect(lowerCase('Example String'))
-            .toBe('example string');
+    describe('lowerCase(value)', () => {
+        it('returns a string with all characters in lower case', () => {
+            expect(lowerCase('Example String'))
+                .toBe('example string');
+        });
     });
 });
 
@@ -457,63 +471,69 @@ describe(repeat, () => {
 });
 
 describe(replace, () => {
-    it('replaces the first occurrence of a given substring', () => {
-        expect(replace('One', 'Uno')('One, two, three. One, two.'))
-            .toBe('Uno, two, three. One, two.');
-    });
+    describe('replace(search, replacement)', () => {
+        it('replaces the first occurrence of a given substring', () => {
+            expect(replace('One', 'Uno')('One, two, three. One, two.'))
+                .toBe('Uno, two, three. One, two.');
+        });
 
-    it('replaces the first occurrence of a given RegExp without a global flag', () => {
-        expect(replace(/One/u, 'Uno')('One, two, three. One, two.'))
-            .toBe('Uno, two, three. One, two.');
-    });
+        it('replaces the first occurrence of a given RegExp without a global flag', () => {
+            expect(replace(/One/u, 'Uno')('One, two, three. One, two.'))
+                .toBe('Uno, two, three. One, two.');
+        });
 
-    it('replaces all occurrences of a given RegExp with a global flag', () => {
-        expect(replace(/One/gu, 'Uno')('One, two, three. One, two.'))
-            .toBe('Uno, two, three. Uno, two.');
-    });
+        it('replaces all occurrences of a given RegExp with a global flag', () => {
+            expect(replace(/One/gu, 'Uno')('One, two, three. One, two.'))
+                .toBe('Uno, two, three. Uno, two.');
+        });
 
-    it('expands the special replacement patterns', () => {
-        expect(replace('two', '[$&]')('One, two, three.'))
-            .toBe('One, [two], three.');
-        expect(replace(/(\w+), (\w+)/u, '$2, $1')('One, two, three.'))
-            .toBe('two, One, three.');
-        expect(replace('two', '$$2')('One, two, three.'))
-            .toBe('One, $2, three.');
+        it('expands the special replacement patterns', () => {
+            expect(replace('two', '[$&]')('One, two, three.'))
+                .toBe('One, [two], three.');
+            expect(replace(/(\w+), (\w+)/u, '$2, $1')('One, two, three.'))
+                .toBe('two, One, three.');
+            expect(replace('two', '$$2')('One, two, three.'))
+                .toBe('One, $2, three.');
+        });
     });
 });
 
 describe(replaceWith, () => {
-    it('inserts the special replacement patterns as is', () => {
-        expect(replaceWith('two', () => '[$&]')('One, two, three.'))
-            .toBe('One, [$&], three.');
-    });
+    describe('replaceWith(search, replacement)', () => {
+        it('inserts the special replacement patterns as is', () => {
+            expect(replaceWith('two', () => '[$&]')('One, two, three.'))
+                .toBe('One, [$&], three.');
+        });
 
-    it('replaces the first occurrence of a given substring', () => {
-        expect(replaceWith('One', match => match.toLowerCase())('One, two, three. One, two.'))
-            .toBe('one, two, three. One, two.');
-    });
+        it('replaces the first occurrence of a given substring', () => {
+            expect(replaceWith('One', match => match.toLowerCase())('One, two, three. One, two.'))
+                .toBe('one, two, three. One, two.');
+        });
 
-    it('replaces the first occurrence of a given RegExp without a global flag', () => {
-        expect(replaceWith(/(\w{3}), (\w{3})/u, match => match.toLowerCase())('One, two, three. One, two.'))
-            .toBe('one, two, three. One, two.');
-    });
+        it('replaces the first occurrence of a given RegExp without a global flag', () => {
+            expect(replaceWith(/(\w{3}), (\w{3})/u, match => match.toLowerCase())('One, two, three. One, two.'))
+                .toBe('one, two, three. One, two.');
+        });
 
-    it('replaces all occurrences of a given RegExp with a global flag', () => {
-        expect(replaceWith(/(\w{3}), (\w{3})/gu, match => match.toLowerCase())('One, two, three. One, two.'))
-            .toBe('one, two, three. one, two.');
+        it('replaces all occurrences of a given RegExp with a global flag', () => {
+            expect(replaceWith(/(\w{3}), (\w{3})/gu, match => match.toLowerCase())('One, two, three. One, two.'))
+                .toBe('one, two, three. one, two.');
+        });
     });
 });
 
 describe(search, () => {
-    it('returns an index of the first match between the regular expression and the given string', () => {
-        expect(search(/\w{5}/u)('One, two, three. Six, seven, eight.'))
-            .toBe(10);
-    });
+    describe('search(search)', () => {
+        it('returns an index of the first match between the regular expression and the given string', () => {
+            expect(search(/\w{5}/u)('One, two, three. Six, seven, eight.'))
+                .toBe(10);
+        });
 
-    describe('when no match is found', () => {
-        it('returns -1', () => {
-            expect(search(/\w{6}/u)('One, two, three. Six, seven, eight.'))
-                .toBe(-1);
+        describe('when no match is found', () => {
+            it('returns -1', () => {
+                expect(search(/\w{6}/u)('One, two, three. Six, seven, eight.'))
+                    .toBe(-1);
+            });
         });
     });
 });
@@ -616,9 +636,11 @@ describe(startsWith, () => {
             });
         });
 
-        it('is case sensitive', () => {
-            expect(startsWith('hello')('Hello, World'))
-                .toBe(false);
+        describe('when the "search" has a different case', () => {
+            it('returns false', () => {
+                expect(startsWith('hello')('Hello, World'))
+                    .toBe(false);
+            });
         });
     });
 
@@ -640,15 +662,19 @@ describe(startsWith, () => {
 });
 
 describe(trim, () => {
-    it('removes the leading and trailing white spaces, line terminators from a string', () => {
-        expect(trim(` \tabc${noBreakSpace}\n`))
-            .toBe('abc');
+    describe('trim(value)', () => {
+        it('removes the leading and trailing white spaces, line terminators from a string', () => {
+            expect(trim(` \tabc${noBreakSpace}\n`))
+                .toBe('abc');
+        });
     });
 });
 
 describe(upperCase, () => {
-    it('returns a string with all characters in upper case', () => {
-        expect(upperCase('Example String'))
-            .toBe('EXAMPLE STRING');
+    describe('upperCase(value)', () => {
+        it('returns a string with all characters in upper case', () => {
+            expect(upperCase('Example String'))
+                .toBe('EXAMPLE STRING');
+        });
     });
 });

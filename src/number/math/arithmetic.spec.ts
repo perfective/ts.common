@@ -63,11 +63,13 @@ describe(product, () => {
             .toBe(0);
     });
 
-    it('negates value when multiplied by -1', () => {
-        expect(product(3, -1))
-            .toBe(-3);
-        expect(product(-1, -1))
-            .toBe(1);
+    describe('when multiplied by -1', () => {
+        it('negates value', () => {
+            expect(product(3, -1))
+                .toBe(-3);
+            expect(product(-1, -1))
+                .toBe(1);
+        });
     });
 
     it('can be used to reduce array of numbers', () => {
@@ -82,18 +84,22 @@ describe(quotient, () => {
             .toBe(2.5);
     });
 
-    it('returns Infinity when divisor is 0', () => {
-        expect(quotient(5, 0))
-            .toStrictEqual(Number.POSITIVE_INFINITY);
-        expect(quotient(-5, 0))
-            .toStrictEqual(Number.NEGATIVE_INFINITY);
-        expect(quotient(5, -0))
-            .toStrictEqual(Number.NEGATIVE_INFINITY);
+    describe('when the divisor is 0', () => {
+        it('returns Infinity', () => {
+            expect(quotient(5, 0))
+                .toStrictEqual(Number.POSITIVE_INFINITY);
+            expect(quotient(-5, 0))
+                .toStrictEqual(Number.NEGATIVE_INFINITY);
+            expect(quotient(5, -0))
+                .toStrictEqual(Number.NEGATIVE_INFINITY);
+        });
     });
 
-    it('returns NaN when both dividend and divisor are 0', () => {
-        expect(quotient(0, 0))
-            .toBeNaN();
+    describe('when both the dividend and divisor are 0', () => {
+        it('returns NaN', () => {
+            expect(quotient(0, 0))
+                .toBeNaN();
+        });
     });
 });
 
@@ -114,9 +120,11 @@ describe(remainder, () => {
             .toBe(-0);
     });
 
-    it('returns NaN when divisor is 0', () => {
-        expect(remainder(5, 0))
-            .toStrictEqual(Number.NaN);
+    describe('when the divisor is 0', () => {
+        it('returns NaN', () => {
+            expect(remainder(5, 0))
+                .toStrictEqual(Number.NaN);
+        });
     });
 });
 

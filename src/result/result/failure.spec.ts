@@ -123,11 +123,13 @@ describe(Failure, () => {
                 expect(input.into(strictNumberOutput, strictErrorOutput)).toBe('Failure');
             });
 
-            it('requires a `reduceError` when the instance is typed as a `Result`', () => {
-                const input: Result<number> = failure<number>(error('Failure'));
+            describe('when the instance is typed as a `Result`', () => {
+                it('requires a `reduceError`', () => {
+                    const input: Result<number> = failure<number>(error('Failure'));
 
-                // @ts-expect-error -- TS2345: Argument is not assignable to parameter of type 'BiFoldResult<number>'.
-                expect(() => input.into(strictNumberOutput)).toThrow('Value is undefined');
+                    // @ts-expect-error -- TS2345: Argument is not assignable to type 'BiFoldResult<number>'.
+                    expect(() => input.into(strictNumberOutput)).toThrow('Value is undefined');
+                });
             });
         });
 
@@ -282,13 +284,15 @@ describe(Failure, () => {
                 expect(errors).toStrictEqual(['Failure']);
             });
 
-            it('requires an `errorProcedure` when the instance is typed as a `Result`', () => {
-                const values: number[] = [];
-                const input: Result<number> = failure<number>(error('Failure'));
+            describe('when the instance is typed as a `Result`', () => {
+                it('requires an `errorProcedure`', () => {
+                    const values: number[] = [];
+                    const input: Result<number> = failure<number>(error('Failure'));
 
-                // @ts-expect-error -- TS2345: Argument is not assignable to parameter of type 'BiVoidResult<number>'.
-                expect(() => input.through(appendTo(values))).toThrow('Value is undefined');
-                expect(values).toStrictEqual([]);
+                    // @ts-expect-error -- TS2345: Argument is not assignable to type 'BiVoidResult<number>'.
+                    expect(() => input.through(appendTo(values))).toThrow('Value is undefined');
+                    expect(values).toStrictEqual([]);
+                });
             });
         });
 

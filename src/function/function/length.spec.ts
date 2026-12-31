@@ -123,24 +123,28 @@ describe(toLongest, () => {
         ].reduce(toLongest, [0, 1, 2, 3])).toStrictEqual([0, 1, 2, 3]);
     });
 
-    it('returns the second value when both values have the same length', () => {
-        expect(toLongest('ab', 'cd')).toBe('cd');
+    describe('when both values have the same length', () => {
+        it('returns the second value', () => {
+            expect(toLongest('ab', 'cd')).toBe('cd');
+        });
     });
 
     it('reduces an array to the last of the longest values', () => {
         expect(['a', 'bc', 'de', 'f'].reduce(toLongest)).toBe('de');
     });
 
-    it('reduces an empty array to the given initial value', () => {
-        const numbers: number[][] = [];
-        const strings: string[] = [];
+    describe('when the array is empty', () => {
+        it('reduces the array to the given initial value', () => {
+            const numbers: number[][] = [];
+            const strings: string[] = [];
 
-        expect(numbers.reduce(toLongest, []))
-            .toStrictEqual([]);
-        expect(numbers.reduce(toLongest, [0]))
-            .toStrictEqual([0]);
-        expect(strings.reduce(toLongest, ''))
-            .toBe('');
+            expect(numbers.reduce(toLongest, []))
+                .toStrictEqual([]);
+            expect(numbers.reduce(toLongest, [0]))
+                .toStrictEqual([0]);
+            expect(strings.reduce(toLongest, ''))
+                .toBe('');
+        });
     });
 });
 
@@ -169,20 +173,24 @@ describe(toShortest, () => {
         ].reduce(toShortest, [])).toStrictEqual([]);
     });
 
-    it('returns the second value when both values have the same length', () => {
-        expect(toShortest('ab', 'cd')).toBe('cd');
+    describe('when both values have the same length', () => {
+        it('returns the second value', () => {
+            expect(toShortest('ab', 'cd')).toBe('cd');
+        });
     });
 
     it('reduces an array to the last of the shortest values', () => {
         expect(['abc', 'd', 'ef', 'g'].reduce(toShortest)).toBe('g');
     });
 
-    it('reduces an empty array to the given initial value', () => {
-        const numbers: number[][] = [];
+    describe('when the array is empty', () => {
+        it('reduces the array to the given initial value', () => {
+            const numbers: number[][] = [];
 
-        expect(numbers.reduce(toShortest, []))
-            .toStrictEqual([]);
-        expect(numbers.reduce(toShortest, [0]))
-            .toStrictEqual([0]);
+            expect(numbers.reduce(toShortest, []))
+                .toStrictEqual([]);
+            expect(numbers.reduce(toShortest, [0]))
+                .toStrictEqual([0]);
+        });
     });
 });

@@ -140,55 +140,61 @@ function isNonBlank(value: string): boolean {
 type UnionRow = { name: string; } | { name: string; count: number; };
 
 describe(pick, () => {
-    it('creates a copy of a record with the given properties', () => {
-        const output: Pick<Example, 'a' | 'b'> = pick(input, 'a', 'b');
+    describe('pick(record, ...properties)', () => {
+        it('creates a copy of a record with the given properties', () => {
+            const output: Pick<Example, 'a' | 'b'> = pick(input, 'a', 'b');
 
-        expect(output).toStrictEqual({
-            a: '',
-            b: 0,
-        });
-    });
-
-    it('picks number keys', () => {
-        const output = pick<Record<number | 'b', unknown>, 1 | 'b'>({ 1: 'a', 2: 'c', b: 2 }, 1, 'b');
-
-        expect(output).toStrictEqual({ 1: 'a', b: 2 });
-    });
-
-    it('picks symbol keys', () => {
-        const key = Symbol('key');
-        const output = pick({ [key]: 1, a: 2 }, key);
-
-        expect(output).toStrictEqual({ [key]: 1 });
-    });
-
-    it('skips non-enumerable keys', () => {
-        const key = Symbol('key');
-        const record: Record<string | symbol, number> = {};
-        Object.defineProperties(record, {
-            [key]: { value: 1, enumerable: false },
-            a: { value: 2, enumerable: false },
+            expect(output).toStrictEqual({
+                a: '',
+                b: 0,
+            });
         });
 
-        expect(pick<Record<string | symbol, number>, string | symbol>(record, key, 'a')).toStrictEqual({});
-    });
+        describe('when the given properties are number keys', () => {
+            it('picks the properties', () => {
+                const output = pick<Record<number | 'b', unknown>, 1 | 'b'>({ 1: 'a', 2: 'c', b: 2 }, 1, 'b');
 
-    it('skips inherited keys', () => {
-        const output: Pick<Date, 'getTime'> = pick(new Date(), 'getTime');
+                expect(output).toStrictEqual({ 1: 'a', b: 2 });
+            });
+        });
 
-        expect(output).toStrictEqual({});
-    });
+        describe('when the given properties are symbol keys', () => {
+            it('picks the properties', () => {
+                const key = Symbol('key');
+                const output = pick({ [key]: 1, a: 2 }, key);
 
-    it('picks the indexes of a string', () => {
-        expect(pick('ab', 0)).toStrictEqual({ 0: 'a' });
-    });
+                expect(output).toStrictEqual({ [key]: 1 });
+            });
+        });
 
-    it('creates an own `__proto__` property and keeps the prototype', () => {
-        const record = recordFromEntries([['__proto__', { polluted: true }]]);
-        const output = pick(record, '__proto__');
+        it('skips non-enumerable keys', () => {
+            const key = Symbol('key');
+            const record: Record<string | symbol, number> = {};
+            Object.defineProperties(record, {
+                [key]: { value: 1, enumerable: false },
+                a: { value: 2, enumerable: false },
+            });
 
-        expect(Object.keys(output)).toStrictEqual(['__proto__']);
-        expect(Object.getPrototypeOf(output)).toBe(Object.prototype);
+            expect(pick<Record<string | symbol, number>, string | symbol>(record, key, 'a')).toStrictEqual({});
+        });
+
+        it('skips inherited keys', () => {
+            const output: Pick<Date, 'getTime'> = pick(new Date(), 'getTime');
+
+            expect(output).toStrictEqual({});
+        });
+
+        it('picks the indexes of a string', () => {
+            expect(pick('ab', 0)).toStrictEqual({ 0: 'a' });
+        });
+
+        it('creates an own `__proto__` property and keeps the prototype', () => {
+            const record = recordFromEntries([['__proto__', { polluted: true }]]);
+            const output = pick(record, '__proto__');
+
+            expect(Object.keys(output)).toStrictEqual(['__proto__']);
+            expect(Object.getPrototypeOf(output)).toBe(Object.prototype);
+        });
     });
 });
 
@@ -206,45 +212,51 @@ describe(recordWithPicked, () => {
 });
 
 describe(omit, () => {
-    it('creates a copy of a record without the given properties', () => {
-        const output: Omit<Example, 'a' | 'b'> = omit(input, 'a', 'b');
+    describe('omit(record, ...properties)', () => {
+        it('creates a copy of a record without the given properties', () => {
+            const output: Omit<Example, 'a' | 'b'> = omit(input, 'a', 'b');
 
-        expect(output).toStrictEqual({
-            c: false,
-            d: [],
+            expect(output).toStrictEqual({
+                c: false,
+                d: [],
+            });
         });
-    });
 
-    it('omits number keys', () => {
-        const output = omit<Record<number | 'b', unknown>, 1>({ 1: 'a', b: 2 }, 1);
+        describe('when the given properties are number keys', () => {
+            it('omits the properties', () => {
+                const output = omit<Record<number | 'b', unknown>, 1>({ 1: 'a', b: 2 }, 1);
 
-        expect(output).toStrictEqual({ b: 2 });
-    });
+                expect(output).toStrictEqual({ b: 2 });
+            });
+        });
 
-    it('omits symbol keys', () => {
-        const key = Symbol('key');
-        const output = omit({ [key]: 1, a: 2 }, key);
+        describe('when the given properties are symbol keys', () => {
+            it('omits the properties', () => {
+                const key = Symbol('key');
+                const output = omit({ [key]: 1, a: 2 }, key);
 
-        expect(output).toStrictEqual({ a: 2 });
-    });
+                expect(output).toStrictEqual({ a: 2 });
+            });
+        });
 
-    it('keeps enumerable symbol keys and skips non-enumerable keys', () => {
-        const key = Symbol('key');
-        const hidden = Symbol('hidden');
-        const record: Record<string | symbol, number> = { [key]: 1, a: 2 };
-        Object.defineProperty(record, hidden, { value: 3, enumerable: false });
+        it('keeps enumerable symbol keys and skips non-enumerable keys', () => {
+            const key = Symbol('key');
+            const hidden = Symbol('hidden');
+            const record: Record<string | symbol, number> = { [key]: 1, a: 2 };
+            Object.defineProperty(record, hidden, { value: 3, enumerable: false });
 
-        expect(omit(record, 'a')).toStrictEqual({ [key]: 1 });
-    });
+            expect(omit(record, 'a')).toStrictEqual({ [key]: 1 });
+        });
 
-    it('skips inherited keys', () => {
-        const output: Omit<Date, 'getTime'> = omit(new Date(), 'getTime');
+        it('skips inherited keys', () => {
+            const output: Omit<Date, 'getTime'> = omit(new Date(), 'getTime');
 
-        expect(output).toStrictEqual({});
-    });
+            expect(output).toStrictEqual({});
+        });
 
-    it('keeps the indexes of a string', () => {
-        expect(omit('ab')).toStrictEqual({ 0: 'a', 1: 'b' });
+        it('keeps the indexes of a string', () => {
+            expect(omit('ab')).toStrictEqual({ 0: 'a', 1: 'b' });
+        });
     });
 });
 
@@ -356,39 +368,43 @@ describe(copyOf, () => {
         expect(Object.getPrototypeOf(output)).toBe(Object.prototype);
     });
 
-    it('creates an empty object when given no keys', () => {
-        expect(copyOf({ a: 1 }, [])).toStrictEqual({});
+    describe('when given no keys', () => {
+        it('creates an empty object', () => {
+            expect(copyOf({ a: 1 }, [])).toStrictEqual({});
+        });
     });
 });
 
 describe(filter, () => {
-    it('keeps only values that pass the filter', () => {
-        const output: Partial<Example> = filter(input, isTruthy);
+    describe('filter(record, condition)', () => {
+        it('keeps only values that pass the filter', () => {
+            const output: Partial<Example> = filter(input, isTruthy);
 
-        expect(output)
-            .toStrictEqual({
-                d: [],
-            });
-    });
+            expect(output)
+                .toStrictEqual({
+                    d: [],
+                });
+        });
 
-    it('skips symbol keys', () => {
-        const key = Symbol('key');
+        it('skips symbol keys', () => {
+            const key = Symbol('key');
 
-        expect(filter({ [key]: 1, a: 2 }, isTruthy)).toStrictEqual({ a: 2 });
-    });
+            expect(filter({ [key]: 1, a: 2 }, isTruthy)).toStrictEqual({ a: 2 });
+        });
 
-    it('requires a condition that accepts the value of each property', () => {
-        // @ts-expect-error -- TS2345: Argument of type '(value: string) => boolean' is not assignable.
-        expect(() => filter(input, isNonBlank))
-            .toThrow(TypeError);
-    });
+        it('requires a condition that accepts the value of each property', () => {
+            // @ts-expect-error -- TS2345: Argument of type '(value: string) => boolean' is not assignable.
+            expect(() => filter(input, isNonBlank))
+                .toThrow(TypeError);
+        });
 
-    it('requires a condition that accepts the value of each property of each union member', () => {
-        const row = { name: 'Ada', count: 1 } as UnionRow;
+        it('requires a condition that accepts the value of each property of each union member', () => {
+            const row = { name: 'Ada', count: 1 } as UnionRow;
 
-        // @ts-expect-error -- TS2345: Argument of type '(value: string) => boolean' is not assignable.
-        expect(() => filter(row, isNonBlank))
-            .toThrow(TypeError);
+            // @ts-expect-error -- TS2345: Argument of type '(value: string) => boolean' is not assignable.
+            expect(() => filter(row, isNonBlank))
+                .toThrow(TypeError);
+        });
     });
 });
 
@@ -420,71 +436,73 @@ describe(recordFiltered, () => {
 });
 
 describe(assigned, () => {
-    interface ExampleA {
-        a: number;
-        b: number;
-    }
-    const input: ExampleA = {
-        a: 0,
-        b: 1,
-    };
-
-    it('creates a shallow copy of the given value with the given overrides', () => {
-        const output: ExampleA = assigned(input, {
-            a: -1,
-        });
-
-        expect(output).toStrictEqual({
-            a: -1,
-            b: 1,
-        });
-        expect(output).not.toBe(input);
-    });
-
-    it('creates a record instead of the original object', () => {
-        const output: Date & ExampleA = assigned(new Date(), {
+    describe('assigned(value, ...overrides)', () => {
+        interface ExampleA {
+            a: number;
+            b: number;
+        }
+        const input: ExampleA = {
             a: 0,
             b: 1,
+        };
+
+        it('creates a shallow copy of the given value with the given overrides', () => {
+            const output: ExampleA = assigned(input, {
+                a: -1,
+            });
+
+            expect(output).toStrictEqual({
+                a: -1,
+                b: 1,
+            });
+            expect(output).not.toBe(input);
         });
 
-        expect(output).toBeInstanceOf(Object);
-        expect(output).not.toBeInstanceOf(Date);
-        expect(output).toStrictEqual({
-            a: 0,
-            b: 1,
-        });
-    });
+        it('creates a record instead of the original object', () => {
+            const output: Date & ExampleA = assigned(new Date(), {
+                a: 0,
+                b: 1,
+            });
 
-    interface ExampleB {
-        a: string;
-        c: string;
-    }
-
-    it('extends a shallow copy of the given value with the given overrides', () => {
-        const output: ExampleA & ExampleB = assigned(input, {
-            a: '0',
-            c: '1',
+            expect(output).toBeInstanceOf(Object);
+            expect(output).not.toBeInstanceOf(Date);
+            expect(output).toStrictEqual({
+                a: 0,
+                b: 1,
+            });
         });
 
-        expect(output).toStrictEqual({
-            a: '0',
-            b: 1,
-            c: '1',
-        });
-    });
+        interface ExampleB {
+            a: string;
+            c: string;
+        }
 
-    it('extends a shallow copy of the given value with the given multiple overrides', () => {
-        const output: ExampleA & ExampleB = assigned(input, {
-            a: '0',
-            c: '1',
-        }, {
-            b: -1,
+        it('extends a shallow copy of the given value with the given overrides', () => {
+            const output: ExampleA & ExampleB = assigned(input, {
+                a: '0',
+                c: '1',
+            });
+
+            expect(output).toStrictEqual({
+                a: '0',
+                b: 1,
+                c: '1',
+            });
         });
 
-        expect(output).toStrictEqual({
-            a: '0',
-            b: -1,
-            c: '1',
+        it('extends a shallow copy of the given value with the given multiple overrides', () => {
+            const output: ExampleA & ExampleB = assigned(input, {
+                a: '0',
+                c: '1',
+            }, {
+                b: -1,
+            });
+
+            expect(output).toStrictEqual({
+                a: '0',
+                b: -1,
+                c: '1',
+            });
         });
     });
 });

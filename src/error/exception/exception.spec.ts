@@ -465,7 +465,7 @@ describe(unchained, () => {
     describe('when given an error without previous errors', () => {
         const input = rangeError('The precision is out of range');
 
-        it('returns an array with the error itself for a single error', () => {
+        it('returns an array with the error itself', () => {
             const output = unchained(input);
 
             expect(output).toHaveLength(1);

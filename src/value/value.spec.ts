@@ -64,15 +64,19 @@ describe(defined, () => {
 });
 
 describe(isDefined, () => {
-    it('returns true when value is defined', () => {
-        expect(isDefined('')).toBe(true);
-        expect(isDefined(0)).toBe(true);
-        expect(isDefined(false)).toBe(true);
-        expect(isDefined(null)).toBe(true);
+    describe('when the value is defined', () => {
+        it('returns true', () => {
+            expect(isDefined('')).toBe(true);
+            expect(isDefined(0)).toBe(true);
+            expect(isDefined(false)).toBe(true);
+            expect(isDefined(null)).toBe(true);
+        });
     });
 
-    it('returns false when value is undefined', () => {
-        expect(isDefined(undefined)).toBe(false);
+    describe('when the value is undefined', () => {
+        it('returns false', () => {
+            expect(isDefined(undefined)).toBe(false);
+        });
     });
 
     it('narrows an unknown value in both branches', () => {
@@ -82,15 +86,19 @@ describe(isDefined, () => {
 });
 
 describe(isUndefined, () => {
-    it('returns false when value is defined', () => {
-        expect(isUndefined('')).toBe(false);
-        expect(isUndefined(0)).toBe(false);
-        expect(isUndefined(false)).toBe(false);
-        expect(isUndefined(null)).toBe(false);
+    describe('when the value is defined', () => {
+        it('returns false', () => {
+            expect(isUndefined('')).toBe(false);
+            expect(isUndefined(0)).toBe(false);
+            expect(isUndefined(false)).toBe(false);
+            expect(isUndefined(null)).toBe(false);
+        });
     });
 
-    it('returns true when value is undefined', () => {
-        expect(isUndefined(undefined)).toBe(true);
+    describe('when the value is undefined', () => {
+        it('returns true', () => {
+            expect(isUndefined(undefined)).toBe(true);
+        });
     });
 });
 
@@ -114,15 +122,19 @@ describe(notNull, () => {
 });
 
 describe(isNotNull, () => {
-    it('returns true when value is not null', () => {
-        expect(isNotNull('')).toBe(true);
-        expect(isNotNull(0)).toBe(true);
-        expect(isNotNull(false)).toBe(true);
-        expect(isNotNull(undefined)).toBe(true);
+    describe('when the value is not null', () => {
+        it('returns true', () => {
+            expect(isNotNull('')).toBe(true);
+            expect(isNotNull(0)).toBe(true);
+            expect(isNotNull(false)).toBe(true);
+            expect(isNotNull(undefined)).toBe(true);
+        });
     });
 
-    it('returns false when value is null', () => {
-        expect(isNotNull(null)).toBe(false);
+    describe('when the value is null', () => {
+        it('returns false', () => {
+            expect(isNotNull(null)).toBe(false);
+        });
     });
 
     it('narrows an unknown value in both branches', () => {
@@ -132,15 +144,19 @@ describe(isNotNull, () => {
 });
 
 describe(isNull, () => {
-    it('returns false when value is not null', () => {
-        expect(isNull('')).toBe(false);
-        expect(isNull(0)).toBe(false);
-        expect(isNull(false)).toBe(false);
-        expect(isNull(undefined)).toBe(false);
+    describe('when the value is not null', () => {
+        it('returns false', () => {
+            expect(isNull('')).toBe(false);
+            expect(isNull(0)).toBe(false);
+            expect(isNull(false)).toBe(false);
+            expect(isNull(undefined)).toBe(false);
+        });
     });
 
-    it('returns true when value is null', () => {
-        expect(isNull(null)).toBe(true);
+    describe('when the value is null', () => {
+        it('returns true', () => {
+            expect(isNull(null)).toBe(true);
+        });
     });
 });
 
@@ -169,20 +185,26 @@ describe(present, () => {
 });
 
 describe(isPresent, () => {
-    it('returns true when value is defined and not null', () => {
-        expect(isPresent('')).toBe(true);
-        expect(isPresent(0)).toBe(true);
-        expect(isPresent(false)).toBe(true);
-        expect(isPresent([])).toBe(true);
-        expect(isPresent({})).toBe(true);
+    describe('when the value is defined and not null', () => {
+        it('returns true', () => {
+            expect(isPresent('')).toBe(true);
+            expect(isPresent(0)).toBe(true);
+            expect(isPresent(false)).toBe(true);
+            expect(isPresent([])).toBe(true);
+            expect(isPresent({})).toBe(true);
+        });
     });
 
-    it('returns false when value is undefined', () => {
-        expect(isPresent(undefined)).toBe(false);
+    describe('when the value is undefined', () => {
+        it('returns false', () => {
+            expect(isPresent(undefined)).toBe(false);
+        });
     });
 
-    it('returns false when value is null', () => {
-        expect(isPresent(null)).toBe(false);
+    describe('when the value is null', () => {
+        it('returns false', () => {
+            expect(isPresent(null)).toBe(false);
+        });
     });
 
     it('narrows an unknown value in both branches', () => {
@@ -199,19 +221,25 @@ describe(isPresent, () => {
 });
 
 describe(isAbsent, () => {
-    it('returns false when value is defined and not null', () => {
-        expect(isAbsent('')).toBe(false);
-        expect(isAbsent(0)).toBe(false);
-        expect(isAbsent(false)).toBe(false);
-        expect(isAbsent([])).toBe(false);
-        expect(isAbsent({})).toBe(false);
+    describe('when the value is defined and not null', () => {
+        it('returns false', () => {
+            expect(isAbsent('')).toBe(false);
+            expect(isAbsent(0)).toBe(false);
+            expect(isAbsent(false)).toBe(false);
+            expect(isAbsent([])).toBe(false);
+            expect(isAbsent({})).toBe(false);
+        });
     });
 
-    it('returns true when value is undefined', () => {
-        expect(isAbsent(undefined)).toBe(true);
+    describe('when the value is undefined', () => {
+        it('returns true', () => {
+            expect(isAbsent(undefined)).toBe(true);
+        });
     });
 
-    it('returns true when value is null', () => {
-        expect(isAbsent(null)).toBe(true);
+    describe('when the value is null', () => {
+        it('returns true', () => {
+            expect(isAbsent(null)).toBe(true);
+        });
     });
 });

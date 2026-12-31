@@ -297,9 +297,11 @@ describe(insert, () => {
                     .toStrictEqual([Math.PI, 1, 2, 3]);
             });
 
-            it('adds the `element` as the first element when the `index` is before the start of the array', () => {
-                expect(insert(-4, Math.PI)(numbers))
-                    .toStrictEqual([Math.PI, 1, 2, 3]);
+            describe('when the `index` is before the start of the array', () => {
+                it('adds the `element` as the first element', () => {
+                    expect(insert(-4, Math.PI)(numbers))
+                        .toStrictEqual([Math.PI, 1, 2, 3]);
+                });
             });
         });
 
@@ -311,9 +313,11 @@ describe(insert, () => {
                     .toStrictEqual([1, 2, Math.PI, 3]);
             });
 
-            it('adds the `element` as the first element when the `index` is `NaN`', () => {
-                expect(insert(Number.NaN, Math.PI)(numbers))
-                    .toStrictEqual([Math.PI, 1, 2, 3]);
+            describe('when the `index` is `NaN`', () => {
+                it('adds the `element` as the first element', () => {
+                    expect(insert(Number.NaN, Math.PI)(numbers))
+                        .toStrictEqual([Math.PI, 1, 2, 3]);
+                });
             });
         });
     });
@@ -376,11 +380,13 @@ describe(replace, () => {
                     .toStrictEqual([Math.PI, 2, 3]);
             });
 
-            it('adds the `element` as the first element when the `index` is before the start of the array', () => {
-                expect(replace(-1, Math.PI)([]))
-                    .toStrictEqual([Math.PI]);
-                expect(replace(-4, Math.PI)(numbers))
-                    .toStrictEqual([Math.PI, 1, 2, 3]);
+            describe('when the `index` is before the start of the array', () => {
+                it('adds the `element` as the first element', () => {
+                    expect(replace(-1, Math.PI)([]))
+                        .toStrictEqual([Math.PI]);
+                    expect(replace(-4, Math.PI)(numbers))
+                        .toStrictEqual([Math.PI, 1, 2, 3]);
+                });
             });
         });
 
@@ -422,11 +428,13 @@ describe(remove, () => {
                     .toStrictEqual([2, 3]);
             });
 
-            it('returns a copy of the input `array` when the `index` is before the start of the array', () => {
-                expect(remove(-1)([]))
-                    .toStrictEqual([]);
-                expect(remove(-4)(numbers))
-                    .toStrictEqual([1, 2, 3]);
+            describe('when the `index` is before the start of the array', () => {
+                it('returns a copy of the input `array`', () => {
+                    expect(remove(-1)([]))
+                        .toStrictEqual([]);
+                    expect(remove(-4)(numbers))
+                        .toStrictEqual([1, 2, 3]);
+                });
             });
         });
 
@@ -489,9 +497,11 @@ describe(indexAfter, () => {
                 .toBe(-1);
         });
 
-        it('returns 1 when the `index` is `NaN`, as `NaN` is `0`', () => {
-            expect(indexAfter(Number.NaN, 3))
-                .toBe(1);
+        describe('when the `index` is `NaN`', () => {
+            it('returns 1, as `NaN` is `0`', () => {
+                expect(indexAfter(Number.NaN, 3))
+                    .toBe(1);
+            });
         });
     });
 });

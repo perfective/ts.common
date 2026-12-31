@@ -218,10 +218,12 @@ describe(resultOf, () => {
             expect(output).toStrictEqual(success('0'));
         });
 
-        it('returns a `Success` when the callback returns an `Error`', () => {
-            const output: Result<Error> = resultOf(() => error('Returned'));
+        describe('when the callback returns an `Error`', () => {
+            it('returns a `Success`', () => {
+                const output: Result<Error> = resultOf(() => error('Returned'));
 
-            expect(output).toStrictEqual(success(error('Returned')));
+                expect(output).toStrictEqual(success(error('Returned')));
+            });
         });
     });
 
@@ -268,8 +270,10 @@ describe(resultFrom, () => {
             expect(output('')).toStrictEqual(success(''));
         });
 
-        it('returns a Success when the callback returns an Error', () => {
-            expect(resultFrom(typeError)('Returned')).toStrictEqual(success(typeError('Returned')));
+        describe('when the callback returns an Error', () => {
+            it('returns a Success', () => {
+                expect(resultFrom(typeError)('Returned')).toStrictEqual(success(typeError('Returned')));
+            });
         });
     });
 

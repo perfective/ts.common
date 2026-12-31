@@ -71,11 +71,13 @@ describe(copyWithin, () => {
     });
 
     describe('copyWithin(target)', () => {
-        it('returns the original array without changes when the target is 0', () => {
-            expect(copyWithin(0)(copy))
-                .toBe(copy);
-            expect(copyWithin(0)(copy))
-                .toStrictEqual(input);
+        describe('when the target is 0', () => {
+            it('returns the original array without changes', () => {
+                expect(copyWithin(0)(copy))
+                    .toBe(copy);
+                expect(copyWithin(0)(copy))
+                    .toStrictEqual(input);
+            });
         });
 
         it('copies elements from the beginning of the array into the given target index', () => {
@@ -97,9 +99,11 @@ describe(copyWithin, () => {
                 .toStrictEqual([input[0], input[4], input[2], input[3], input[4], input[5], input[6]]);
         });
 
-        it('does not change the array when the end index is less than the start index', () => {
-            expect(copyWithin(1, 4, 2)(copy))
-                .toStrictEqual(input);
+        describe('when the end index is less than the start index', () => {
+            it('does not change the array', () => {
+                expect(copyWithin(1, 4, 2)(copy))
+                    .toStrictEqual(input);
+            });
         });
 
         it('counts a negative end index back from the end of the array', () => {
@@ -627,7 +631,7 @@ describe(shift, () => {
         });
 
         describe('when given an empty array', () => {
-            it('returns undefined when array is empty', () => {
+            it('returns undefined', () => {
                 expect(shift<string>([]))
                     .toBeUndefined();
             });
@@ -756,13 +760,15 @@ describe(splice, () => {
                 .toStrictEqual([1.73, 2.23, 2.71, Math.PI]);
         });
 
-        it('removes all elements from the input array when `start` is 0', () => {
-            const copy: number[] = input.map(same);
+        describe('when `start` is 0', () => {
+            it('removes all elements from the input array', () => {
+                const copy: number[] = input.map(same);
 
-            expect(splice(0)(copy))
-                .toStrictEqual(input);
-            expect(copy)
-                .toStrictEqual([]);
+                expect(splice(0)(copy))
+                    .toStrictEqual(input);
+                expect(copy)
+                    .toStrictEqual([]);
+            });
         });
     });
 
@@ -782,13 +788,15 @@ describe(splice, () => {
                 .toStrictEqual([1.73, 2.23]);
         });
 
-        it('does not remove elements when the `count` is 0', () => {
-            const copy: number[] = input.map(same);
+        describe('when the `count` is 0', () => {
+            it('does not remove elements', () => {
+                const copy: number[] = input.map(same);
 
-            expect(splice(3, 0)(copy))
-                .toStrictEqual([]);
-            expect(copy)
-                .toStrictEqual(input);
+                expect(splice(3, 0)(copy))
+                    .toStrictEqual([]);
+                expect(copy)
+                    .toStrictEqual(input);
+            });
         });
     });
 });

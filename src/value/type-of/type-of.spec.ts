@@ -29,15 +29,19 @@ describe(ecmaType, () => {
 });
 
 describe(isEcmaType, () => {
-    it('returns true if the given input is an EcmaType', () => {
-        expect(ecmaTypes.filter(type => isEcmaType(type))).toStrictEqual(ecmaTypes);
+    describe('when the given input is an EcmaType', () => {
+        it('returns true', () => {
+            expect(ecmaTypes.filter(type => isEcmaType(type))).toStrictEqual(ecmaTypes);
+        });
     });
 
-    it('returns false if the given input is not an EcmaType', () => {
-        expect(isEcmaType('UNDEFINED')).toBe(false);
-        expect(isEcmaType('null')).toBe(false);
-        expect(isEcmaType('array')).toBe(false);
-        expect(isEcmaType('unknown')).toBe(false);
+    describe('when the given input is not an EcmaType', () => {
+        it('returns false', () => {
+            expect(isEcmaType('UNDEFINED')).toBe(false);
+            expect(isEcmaType('null')).toBe(false);
+            expect(isEcmaType('array')).toBe(false);
+            expect(isEcmaType('unknown')).toBe(false);
+        });
     });
 });
 
@@ -56,13 +60,17 @@ describe(tsType, () => {
 });
 
 describe(isTsType, () => {
-    it('returns true if the given input is a TsType', () => {
-        expect(tsTypes.filter(type => isTsType(type))).toStrictEqual(tsTypes);
+    describe('when the given input is a TsType', () => {
+        it('returns true', () => {
+            expect(tsTypes.filter(type => isTsType(type))).toStrictEqual(tsTypes);
+        });
     });
 
-    it('returns false if the given input is not a TsType', () => {
-        expect(isTsType('any')).toBe(false);
-        expect(isTsType('never')).toBe(false);
+    describe('when the given input is not a TsType', () => {
+        it('returns false', () => {
+            expect(isTsType('any')).toBe(false);
+            expect(isTsType('never')).toBe(false);
+        });
     });
 });
 
@@ -151,179 +159,229 @@ describe(typeOf, () => {
     });
 
     describe('typeOf(undefined)', () => {
-        it('returns "undefined" when value is undefined', () => {
-            const output: 'undefined' = typeOf(undefined);
+        describe('when the value is undefined', () => {
+            it('returns "undefined"', () => {
+                const output: 'undefined' = typeOf(undefined);
 
-            expect(output).toBe('undefined');
+                expect(output).toBe('undefined');
+            });
         });
 
-        it('returns "undefined" when value is void', () => {
-            // eslint-disable-next-line no-void -- testing undefined value
-            const output: 'undefined' = typeOf(void 0);
+        describe('when the value is void', () => {
+            it('returns "undefined"', () => {
+                // eslint-disable-next-line no-void -- testing undefined value
+                const output: 'undefined' = typeOf(void 0);
 
-            expect(output).toBe('undefined');
+                expect(output).toBe('undefined');
+            });
         });
     });
 
     describe('typeOf(null)', () => {
-        it('returns "null" when value is null', () => {
-            const output: 'null' = typeOf(null);
+        describe('when the value is null', () => {
+            it('returns "null"', () => {
+                const output: 'null' = typeOf(null);
 
-            expect(output).toBe('null');
+                expect(output).toBe('null');
+            });
         });
     });
 
     describe('typeOf(boolean)', () => {
-        it('returns "boolean" when value is false', () => {
-            const output: 'boolean' = typeOf(false);
+        describe('when the value is false', () => {
+            it('returns "boolean"', () => {
+                const output: 'boolean' = typeOf(false);
 
-            expect(output).toBe('boolean');
+                expect(output).toBe('boolean');
+            });
         });
 
-        it('returns "boolean" when value is true', () => {
-            const output: 'boolean' = typeOf(true);
+        describe('when the value is true', () => {
+            it('returns "boolean"', () => {
+                const output: 'boolean' = typeOf(true);
 
-            expect(output).toBe('boolean');
+                expect(output).toBe('boolean');
+            });
         });
     });
 
     describe('typeOf(number)', () => {
-        it('returns "number" when value is NaN', () => {
-            const output: 'number' = typeOf(Number.NaN);
+        describe('when the value is NaN', () => {
+            it('returns "number"', () => {
+                const output: 'number' = typeOf(Number.NaN);
 
-            expect(output).toBe('number');
+                expect(output).toBe('number');
+            });
         });
 
-        it('returns "number" when value is a number', () => {
-            const output: 'number' = typeOf(0);
+        describe('when the value is a number', () => {
+            it('returns "number"', () => {
+                const output: 'number' = typeOf(0);
 
-            expect(output).toBe('number');
+                expect(output).toBe('number');
+            });
         });
 
-        it('returns "number" when value is +Infinity', () => {
-            const output: 'number' = typeOf(Number.POSITIVE_INFINITY);
+        describe('when the value is +Infinity', () => {
+            it('returns "number"', () => {
+                const output: 'number' = typeOf(Number.POSITIVE_INFINITY);
 
-            expect(output).toBe('number');
+                expect(output).toBe('number');
+            });
         });
 
-        it('returns "number" when value is -Infinity', () => {
-            expect(typeOf(Number.NEGATIVE_INFINITY)).toBe('number');
+        describe('when the value is -Infinity', () => {
+            it('returns "number"', () => {
+                expect(typeOf(Number.NEGATIVE_INFINITY)).toBe('number');
+            });
         });
 
-        it('returns "number" when value is MIN_SAFE_INTEGER', () => {
-            expect(typeOf(Number.MIN_SAFE_INTEGER)).toBe('number');
+        describe('when the value is MIN_SAFE_INTEGER', () => {
+            it('returns "number"', () => {
+                expect(typeOf(Number.MIN_SAFE_INTEGER)).toBe('number');
+            });
         });
 
-        it('returns "number" when value is MAX_SAFE_INTEGER', () => {
-            expect(typeOf(Number.MAX_SAFE_INTEGER)).toBe('number');
+        describe('when the value is MAX_SAFE_INTEGER', () => {
+            it('returns "number"', () => {
+                expect(typeOf(Number.MAX_SAFE_INTEGER)).toBe('number');
+            });
         });
 
-        it('returns "number" when value is MIN_VALUE', () => {
-            expect(typeOf(Number.MIN_VALUE)).toBe('number');
+        describe('when the value is MIN_VALUE', () => {
+            it('returns "number"', () => {
+                expect(typeOf(Number.MIN_VALUE)).toBe('number');
+            });
         });
 
-        it('returns "number" when value is MAX_VALUE', () => {
-            expect(typeOf(Number.MAX_VALUE)).toBe('number');
+        describe('when the value is MAX_VALUE', () => {
+            it('returns "number"', () => {
+                expect(typeOf(Number.MAX_VALUE)).toBe('number');
+            });
         });
 
-        it('returns "number" when value is EPSILON', () => {
-            expect(typeOf(Number.EPSILON)).toBe('number');
+        describe('when the value is EPSILON', () => {
+            it('returns "number"', () => {
+                expect(typeOf(Number.EPSILON)).toBe('number');
+            });
         });
     });
 
     describe('typeOf(bigint)', () => {
-        it('returns "bigint" when value is a BigInt', () => {
-            // eslint-disable-next-line unicorn/prefer-bigint-literals -- bigint literals require the ES2020 target
-            const output: 'bigint' = typeOf(BigInt(0));
+        describe('when the value is a BigInt', () => {
+            it('returns "bigint"', () => {
+                // eslint-disable-next-line unicorn/prefer-bigint-literals -- bigint literals require the ES2020 target
+                const output: 'bigint' = typeOf(BigInt(0));
 
-            expect(output).toBe('bigint');
+                expect(output).toBe('bigint');
+            });
         });
     });
 
     describe('typeOf(string)', () => {
-        it('returns "string" when value is a string', () => {
-            const output: 'string' = typeOf('');
+        describe('when the value is a string', () => {
+            it('returns "string"', () => {
+                const output: 'string' = typeOf('');
 
-            expect(output).toBe('string');
+                expect(output).toBe('string');
+            });
         });
     });
 
     describe('typeOf(symbol)', () => {
-        it('returns "symbol" when value is a symbol', () => {
-            const output: 'symbol' = typeOf(Symbol('TypeOf'));
+        describe('when the value is a symbol', () => {
+            it('returns "symbol"', () => {
+                const output: 'symbol' = typeOf(Symbol('TypeOf'));
 
-            expect(output).toBe('symbol');
+                expect(output).toBe('symbol');
+            });
         });
     });
 
     describe('typeOf(function)', () => {
-        it('returns "function" when value is a function', () => {
-            const output: 'function' = typeOf(typeOf);
+        describe('when the value is a function', () => {
+            it('returns "function"', () => {
+                const output: 'function' = typeOf(typeOf);
 
-            expect(output).toBe('function');
+                expect(output).toBe('function');
+            });
         });
     });
 
     describe('typeOf(array)', () => {
-        it('returns "array" when value is an array', () => {
-            const output: 'array' = typeOf([]);
+        describe('when the value is an array', () => {
+            it('returns "array"', () => {
+                const output: 'array' = typeOf([]);
 
-            expect(output).toBe('array');
+                expect(output).toBe('array');
+            });
         });
 
-        it('returns "array" when value is a readonly array', () => {
-            const value: readonly number[] = [1, 2];
-            const output: 'array' = typeOf(value);
+        describe('when the value is a readonly array', () => {
+            it('returns "array"', () => {
+                const value: readonly number[] = [1, 2];
+                const output: 'array' = typeOf(value);
 
-            expect(output).toBe('array');
+                expect(output).toBe('array');
+            });
         });
 
-        it('returns "array" when value is a readonly tuple', () => {
-            const output: 'array' = typeOf([1, 2] as const);
+        describe('when the value is a readonly tuple', () => {
+            it('returns "array"', () => {
+                const output: 'array' = typeOf([1, 2] as const);
 
-            expect(output).toBe('array');
+                expect(output).toBe('array');
+            });
         });
     });
 
     describe('typeOf(object)', () => {
-        it('returns "object" when value is not an array', () => {
-            const output: 'object' = typeOf(new Date());
+        describe('when the value is not an array', () => {
+            it('returns "object"', () => {
+                const output: 'object' = typeOf(new Date());
 
-            expect(output).toBe('object');
+                expect(output).toBe('object');
+            });
         });
 
-        it('returns TsType when value is a null object', () => {
-            const output: TsType = typeOf(Object.create(null));
+        describe('when the value is a null object', () => {
+            it('returns TsType', () => {
+                const output: TsType = typeOf(Object.create(null));
 
-            expect(output).toBe('object');
+                expect(output).toBe('object');
+            });
         });
     });
 });
 
 describe(isTypeOf, () => {
     describe('isTypeOf(type)', () => {
-        it('returns true when the type of the given value matches the given type', async () => {
-            const isNull: boolean = await Promise.resolve(null).then(isTypeOf('null'));
+        describe('when the type of the given value matches the given type', () => {
+            it('returns true', async () => {
+                const isNull: boolean = await Promise.resolve(null).then(isTypeOf('null'));
 
-            expect(isNull).toBe(true);
+                expect(isNull).toBe(true);
 
-            const isArray: boolean = await Promise.resolve(Array.from({ length: 1 })).then(isTypeOf('array'));
+                const isArray: boolean = await Promise.resolve(Array.from({ length: 1 })).then(isTypeOf('array'));
 
-            expect(isArray).toBe(true);
+                expect(isArray).toBe(true);
 
-            const isObject: boolean = await Promise.resolve(new Date()).then(isTypeOf('object'));
+                const isObject: boolean = await Promise.resolve(new Date()).then(isTypeOf('object'));
 
-            expect(isObject).toBe(true);
+                expect(isObject).toBe(true);
+            });
         });
 
-        it('returns false when the type of the given value does not match the given type', async () => {
-            const isUndefined: boolean = await Promise.resolve(null).then(isTypeOf('undefined'));
+        describe('when the type of the given value does not match the given type', () => {
+            it('returns false', async () => {
+                const isUndefined: boolean = await Promise.resolve(null).then(isTypeOf('undefined'));
 
-            expect(isUndefined).toBe(false);
+                expect(isUndefined).toBe(false);
 
-            const isString: boolean = await Promise.resolve(0).then(isTypeOf('string'));
+                const isString: boolean = await Promise.resolve(0).then(isTypeOf('string'));
 
-            expect(isString).toBe(false);
+                expect(isString).toBe(false);
+            });
         });
 
         describe('when the given type is "unknown"', () => {
@@ -338,28 +396,32 @@ describe(isTypeOf, () => {
 
 describe(isNotTypeOf, () => {
     describe('isNotTypeOf(type)', () => {
-        it('returns false when the type of the given value matches the given type', async () => {
-            const isNull: boolean = await Promise.resolve(null).then(isNotTypeOf('null'));
+        describe('when the type of the given value matches the given type', () => {
+            it('returns false', async () => {
+                const isNull: boolean = await Promise.resolve(null).then(isNotTypeOf('null'));
 
-            expect(isNull).toBe(false);
+                expect(isNull).toBe(false);
 
-            const isArray: boolean = await Promise.resolve(Array.from({ length: 1 })).then(isNotTypeOf('array'));
+                const isArray: boolean = await Promise.resolve(Array.from({ length: 1 })).then(isNotTypeOf('array'));
 
-            expect(isArray).toBe(false);
+                expect(isArray).toBe(false);
 
-            const isObject: boolean = await Promise.resolve(new Date()).then(isNotTypeOf('object'));
+                const isObject: boolean = await Promise.resolve(new Date()).then(isNotTypeOf('object'));
 
-            expect(isObject).toBe(false);
+                expect(isObject).toBe(false);
+            });
         });
 
-        it('returns true when the type of the given value does not match the given type', async () => {
-            const isUndefined: boolean = await Promise.resolve(null).then(isNotTypeOf('undefined'));
+        describe('when the type of the given value does not match the given type', () => {
+            it('returns true', async () => {
+                const isUndefined: boolean = await Promise.resolve(null).then(isNotTypeOf('undefined'));
 
-            expect(isUndefined).toBe(true);
+                expect(isUndefined).toBe(true);
 
-            const isString: boolean = await Promise.resolve(0).then(isNotTypeOf('string'));
+                const isString: boolean = await Promise.resolve(0).then(isNotTypeOf('string'));
 
-            expect(isString).toBe(true);
+                expect(isString).toBe(true);
+            });
         });
 
         describe('when the given type is "unknown"', () => {

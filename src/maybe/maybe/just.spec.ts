@@ -45,14 +45,18 @@ describe(just, () => {
         expect(output).toStrictEqual(just(0));
     });
 
-    it('throws an error if instantiated with null', () => {
-        // @ts-expect-error -- TS2345: Argument of type 'null' is not assignable to parameter of type 'never'.
-        expect(() => just(null)).toThrow(new TypeError('The value of `Just` must not be `null`'));
+    describe('when instantiated with null', () => {
+        it('throws an error', () => {
+            // @ts-expect-error -- TS2345: Argument of type 'null' is not assignable to parameter of type 'never'.
+            expect(() => just(null)).toThrow(new TypeError('The value of `Just` must not be `null`'));
+        });
     });
 
-    it('throws an error if instantiated with undefined', () => {
-        // @ts-expect-error -- TS2345: Argument of type 'undefined' is not assignable to parameter of type 'never'.
-        expect(() => just(undefined)).toThrow(new TypeError('The value of `Just` must not be `undefined`'));
+    describe('when instantiated with undefined', () => {
+        it('throws an error', () => {
+            // @ts-expect-error -- TS2345: Argument of type 'undefined' is not assignable to parameter of type 'never'.
+            expect(() => just(undefined)).toThrow(new TypeError('The value of `Just` must not be `undefined`'));
+        });
     });
 });
 
@@ -65,12 +69,14 @@ describe(justFrom, () => {
         expect(justIsPresent(0)).toStrictEqual(just(true));
     });
 
-    it('creates a function that throws an error when the `map` returns an absent value in runtime', () => {
-        // @ts-expect-error -- TS2769: No overload matches this call.
-        const output = justFrom(absentNumber);
+    describe('when the `map` returns an absent value in runtime', () => {
+        it('creates a function that throws an error', () => {
+            // @ts-expect-error -- TS2769: No overload matches this call.
+            const output = justFrom(absentNumber);
 
-        expect(() => output(null)).toThrow(new TypeError('The value of `Just` must not be `null`'));
-        expect(() => output(undefined)).toThrow(new TypeError('The value of `Just` must not be `undefined`'));
+            expect(() => output(null)).toThrow(new TypeError('The value of `Just` must not be `null`'));
+            expect(() => output(undefined)).toThrow(new TypeError('The value of `Just` must not be `undefined`'));
+        });
     });
 
     describe('when the "map" function requires present input', () => {

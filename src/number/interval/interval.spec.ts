@@ -167,16 +167,20 @@ describe(intervalFromNullable, () => {
     });
 
     describe('intervalFromNullable(null, null)', () => {
-        it('returns unbounded interval when min of negative infinity and max of positive infinity', () => {
-            expect(intervalFromNullable(null, null))
-                .toStrictEqual(interval(Number.NEGATIVE_INFINITY, Number.POSITIVE_INFINITY));
+        describe('when min is negative infinity and max is positive infinity', () => {
+            it('returns unbounded interval', () => {
+                expect(intervalFromNullable(null, null))
+                    .toStrictEqual(interval(Number.NEGATIVE_INFINITY, Number.POSITIVE_INFINITY));
+            });
         });
     });
 
     describe('intervalFromNullable(NaN, NaN)', () => {
-        it('returns unbounded interval when min of negative infinity and max of positive infinity', () => {
-            expect(intervalFromNullable(Number.NaN, Number.NaN))
-                .toStrictEqual(interval(Number.NEGATIVE_INFINITY, Number.POSITIVE_INFINITY));
+        describe('when min is negative infinity and max is positive infinity', () => {
+            it('returns unbounded interval', () => {
+                expect(intervalFromNullable(Number.NaN, Number.NaN))
+                    .toStrictEqual(interval(Number.NEGATIVE_INFINITY, Number.POSITIVE_INFINITY));
+            });
         });
     });
 

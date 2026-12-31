@@ -148,8 +148,10 @@ describe(concatenate, () => {
             expect(concatenate(roots[0], roots[1], roots[2])).toStrictEqual(roots);
         });
 
-        it('returns an empty list when there are no cases', () => {
-            expect(concatenate()).toStrictEqual([]);
+        describe('when there are no cases', () => {
+            it('returns an empty list', () => {
+                expect(concatenate()).toStrictEqual([]);
+            });
         });
     });
 });

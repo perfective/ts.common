@@ -61,7 +61,7 @@ describe(maybe, () => {
     });
 
     describe('when the value is present', () => {
-        it('creates Just<T> when value is present', () => {
+        it('creates Just<T>', () => {
             expect(maybe(unsafeNumber(0)))
                 .toStrictEqual(just(0));
         });

@@ -41,11 +41,13 @@ describe(isFirstOccurrence, () => {
             .toBe(false);
     });
 
-    it('returns false for the index -1 when the array does not have the value', () => {
-        expect(isFirstOccurrence(2, -1, [1]))
-            .toBe(false);
-        expect(isFirstOccurrence(Number.NaN, -1, [1]))
-            .toBe(false);
+    describe('when the array does not have the value', () => {
+        it('returns false for the index -1', () => {
+            expect(isFirstOccurrence(2, -1, [1]))
+                .toBe(false);
+            expect(isFirstOccurrence(Number.NaN, -1, [1]))
+                .toBe(false);
+        });
     });
 });
 
@@ -69,16 +71,20 @@ describe(isLastOccurrence, () => {
             .toBe(false);
     });
 
-    it('returns false for NaN when the array has no NaN', () => {
-        expect(isLastOccurrence(Number.NaN, 0, [1, 2]))
-            .toBe(false);
+    describe('when the array has no NaN', () => {
+        it('returns false for NaN', () => {
+            expect(isLastOccurrence(Number.NaN, 0, [1, 2]))
+                .toBe(false);
+        });
     });
 
-    it('returns false for the index -1 when the array does not have the value', () => {
-        expect(isLastOccurrence(2, -1, [1]))
-            .toBe(false);
-        expect(isLastOccurrence(Number.NaN, -1, [1]))
-            .toBe(false);
+    describe('when the array does not have the value', () => {
+        it('returns false for the index -1', () => {
+            expect(isLastOccurrence(2, -1, [1]))
+                .toBe(false);
+            expect(isLastOccurrence(Number.NaN, -1, [1]))
+                .toBe(false);
+        });
     });
 });
 

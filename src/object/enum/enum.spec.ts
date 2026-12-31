@@ -47,60 +47,68 @@ enum Zero {
 /* eslint-enable @typescript-eslint/naming-convention */
 
 describe(members, () => {
-    it('returns keys of a numeric enum', () => {
-        const directions: Member<NumericDirection>[] = members(NumericDirection);
+    describe('members(value)', () => {
+        describe('when the enum is numeric', () => {
+            it('returns the keys', () => {
+                const directions: Member<NumericDirection>[] = members(NumericDirection);
 
-        expect(directions).toStrictEqual(['Up', 'Down', 'Left', 'Right']);
-    });
-
-    it('returns keys of a string enum', () => {
-        const directions: Member<StringDirection>[] = members(StringDirection);
-
-        expect(directions).toStrictEqual(['Up', 'Down', 'Left', 'Right']);
-    });
-
-    it('returns keys of a mixed enum', () => {
-        const directions: Member<MixedDirection>[] = members(MixedDirection);
-
-        expect(directions).toStrictEqual(['Up', 'Right', 'Down', 'Left']);
-    });
-
-    /* eslint-disable @typescript-eslint/naming-convention -- testing enum-like objects with enum keys */
-    describe('when the keys start with a number', () => {
-        it('keeps the keys', () => {
-            expect(members(Mode)).toStrictEqual(['3D', 'Other']);
-            expect(members(Factor)).toStrictEqual(['A', '2FA']);
-            expect(members({ '2xx': 'Success', '4xx': 'ClientError', 'Ok': 'ok' }))
-                .toStrictEqual(['2xx', '4xx', 'Ok']);
+                expect(directions).toStrictEqual(['Up', 'Down', 'Left', 'Right']);
+            });
         });
-    });
 
-    describe('when the members have the Infinity and NaN keys', () => {
-        it('keeps the keys', () => {
-            expect(members(Limit)).toStrictEqual(['Infinity', 'B']);
-            expect(members({ NaN: 'nan', Infinity: 'infinity' })).toStrictEqual(['NaN', 'Infinity']);
-        });
-    });
+        describe('when the enum has string values', () => {
+            it('returns the keys', () => {
+                const directions: Member<StringDirection>[] = members(StringDirection);
 
-    describe('when a member has the NaN value', () => {
-        it('skips the NaN reverse-mapping key', () => {
-            expect(members({ A: Number.NaN, NaN: 'A' })).toStrictEqual(['A']);
+                expect(directions).toStrictEqual(['Up', 'Down', 'Left', 'Right']);
+            });
         });
-    });
 
-    describe('when a member has the negative zero value', () => {
-        it('skips the reverse-mapping key', () => {
-            expect(members(Zero)).toStrictEqual(['Negative']);
-        });
-    });
+        describe('when the enum is mixed', () => {
+            it('returns the keys', () => {
+                const directions: Member<MixedDirection>[] = members(MixedDirection);
 
-    describe('when the numeric keys are not reverse mappings', () => {
-        it('keeps the keys', () => {
-            expect(members({ 0: 'A', 1: 'toString', A: 1, B: 0 })).toStrictEqual(['0', '1', 'A', 'B']);
-            expect(members({ '01': 'A', 'A': 1 })).toStrictEqual(['01', 'A']);
+                expect(directions).toStrictEqual(['Up', 'Right', 'Down', 'Left']);
+            });
         });
+
+        /* eslint-disable @typescript-eslint/naming-convention -- testing enum-like objects with enum keys */
+        describe('when the keys start with a number', () => {
+            it('keeps the keys', () => {
+                expect(members(Mode)).toStrictEqual(['3D', 'Other']);
+                expect(members(Factor)).toStrictEqual(['A', '2FA']);
+                expect(members({ '2xx': 'Success', '4xx': 'ClientError', 'Ok': 'ok' }))
+                    .toStrictEqual(['2xx', '4xx', 'Ok']);
+            });
+        });
+
+        describe('when the members have the Infinity and NaN keys', () => {
+            it('keeps the keys', () => {
+                expect(members(Limit)).toStrictEqual(['Infinity', 'B']);
+                expect(members({ NaN: 'nan', Infinity: 'infinity' })).toStrictEqual(['NaN', 'Infinity']);
+            });
+        });
+
+        describe('when a member has the NaN value', () => {
+            it('skips the NaN reverse-mapping key', () => {
+                expect(members({ A: Number.NaN, NaN: 'A' })).toStrictEqual(['A']);
+            });
+        });
+
+        describe('when a member has the negative zero value', () => {
+            it('skips the reverse-mapping key', () => {
+                expect(members(Zero)).toStrictEqual(['Negative']);
+            });
+        });
+
+        describe('when the numeric keys are not reverse mappings', () => {
+            it('keeps the keys', () => {
+                expect(members({ 0: 'A', 1: 'toString', A: 1, B: 0 })).toStrictEqual(['0', '1', 'A', 'B']);
+                expect(members({ '01': 'A', 'A': 1 })).toStrictEqual(['01', 'A']);
+            });
+        });
+        /* eslint-enable @typescript-eslint/naming-convention */
     });
-    /* eslint-enable @typescript-eslint/naming-convention */
 });
 
 describe(isReverseMapping, () => {

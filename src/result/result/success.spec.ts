@@ -390,13 +390,17 @@ describe(Success, () => {
         });
 
         describe('when a given `condition` is lazy', () => {
-            it('returns itself if the `condition` returns true', () => {
-                expect(input.when(() => true, error('Never'))).toBe(input);
+            describe('when the `condition` returns true', () => {
+                it('returns itself', () => {
+                    expect(input.when(() => true, error('Never'))).toBe(input);
+                });
             });
 
-            it('returns a Failure if the `condition` returns false', () => {
-                expect(input.when(() => false, error('Condition is false')))
-                    .toStrictEqual(failure(error('Condition is false')));
+            describe('when the `condition` returns false', () => {
+                it('returns a Failure', () => {
+                    expect(input.when(() => false, error('Condition is false')))
+                        .toStrictEqual(failure(error('Condition is false')));
+                });
             });
         });
 

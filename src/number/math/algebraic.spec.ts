@@ -118,11 +118,13 @@ describe(l2norm, () => {
                     .toBeCloseTo(Math.sqrt(200_000), 10);
             });
 
-            it('returns Infinity when the array contains Infinity', () => {
-                const values = Array.from({ length: 200_000 }, () => 1);
-                values[150_000] = Number.NEGATIVE_INFINITY;
+            describe('when the array contains Infinity', () => {
+                it('returns Infinity', () => {
+                    const values = Array.from({ length: 200_000 }, () => 1);
+                    values[150_000] = Number.NEGATIVE_INFINITY;
 
-                expect(l2norm(values)).toBe(Number.POSITIVE_INFINITY);
+                    expect(l2norm(values)).toBe(Number.POSITIVE_INFINITY);
+                });
             });
         });
 

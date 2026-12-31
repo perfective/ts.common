@@ -65,10 +65,12 @@ describe(promisedResult, () => {
             expect(output).toStrictEqual(success(0));
         });
 
-        it('creates a `Success` when the fulfilled `Promise` value is an `Error`', async () => {
-            const output: Result<Error> = await promisedResult(Promise.resolve(error('Fulfilled')));
+        describe('when the fulfilled `Promise` value is an `Error`', () => {
+            it('creates a `Success`', async () => {
+                const output: Result<Error> = await promisedResult(Promise.resolve(error('Fulfilled')));
 
-            expect(output).toStrictEqual(success(error('Fulfilled')));
+                expect(output).toStrictEqual(success(error('Fulfilled')));
+            });
         });
     });
 
@@ -111,10 +113,12 @@ describe(settledResult, () => {
             expect(output).toBe(0);
         });
 
-        it('returns a fulfilled `Promise` when the `Success` value is an `Error`', async () => {
-            const output: Promise<Error> = settledResult(success(reason));
+        describe('when the `Success` value is an `Error`', () => {
+            it('returns a fulfilled `Promise`', async () => {
+                const output: Promise<Error> = settledResult(success(reason));
 
-            await expect(output).resolves.toBe(reason);
+                await expect(output).resolves.toBe(reason);
+            });
         });
     });
 

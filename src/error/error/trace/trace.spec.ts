@@ -592,15 +592,17 @@ describe(constructorTrace, () => {
             });
     });
 
-    it('returns null when a line is not a constructor trace', () => {
-        expect(constructorTrace('Foo (/foo.js:1:2)'))
-            .toBeNull();
-        expect(constructorTrace('new Foo ()'))
-            .toBeNull();
-        expect(constructorTrace('at new Foo (/foo.js:1:2)'))
-            .toBeNull();
-        expect(constructorTrace('new Foo (copy)/foo.js:1:2'))
-            .toBeNull();
+    describe('when the line is not a constructor trace', () => {
+        it('returns null', () => {
+            expect(constructorTrace('Foo (/foo.js:1:2)'))
+                .toBeNull();
+            expect(constructorTrace('new Foo ()'))
+                .toBeNull();
+            expect(constructorTrace('at new Foo (/foo.js:1:2)'))
+                .toBeNull();
+            expect(constructorTrace('new Foo (copy)/foo.js:1:2'))
+                .toBeNull();
+        });
     });
 });
 
@@ -621,13 +623,15 @@ describe(objectTrace, () => {
             });
     });
 
-    it('returns null when a line is not an object trace', () => {
-        expect(objectTrace('foo (/foo.js:1:2)'))
-            .toBeNull();
-        expect(objectTrace('Foo.bar'))
-            .toBeNull();
-        expect(objectTrace('Foo.bar (copy)/foo.js:1:2'))
-            .toBeNull();
+    describe('when the line is not an object trace', () => {
+        it('returns null', () => {
+            expect(objectTrace('foo (/foo.js:1:2)'))
+                .toBeNull();
+            expect(objectTrace('Foo.bar'))
+                .toBeNull();
+            expect(objectTrace('Foo.bar (copy)/foo.js:1:2'))
+                .toBeNull();
+        });
     });
 });
 
@@ -648,11 +652,13 @@ describe(functionTrace, () => {
             });
     });
 
-    it('returns null when a line is not a function trace', () => {
-        expect(functionTrace('foo'))
-            .toBeNull();
-        expect(functionTrace('/foo.js:1:2'))
-            .toBeNull();
+    describe('when the line is not a function trace', () => {
+        it('returns null', () => {
+            expect(functionTrace('foo'))
+                .toBeNull();
+            expect(functionTrace('/foo.js:1:2'))
+                .toBeNull();
+        });
     });
 });
 
@@ -720,11 +726,13 @@ describe(position, () => {
             });
     });
 
-    it('returns null when an input does not end with a line', () => {
-        expect(position('/foo.js'))
-            .toBeNull();
-        expect(position(':10'))
-            .toBeNull();
+    describe('when the input does not end with a line', () => {
+        it('returns null', () => {
+            expect(position('/foo.js'))
+                .toBeNull();
+            expect(position(':10'))
+                .toBeNull();
+        });
     });
 });
 

@@ -82,19 +82,23 @@ describe(concatenated, () => {
                 .toStrictEqual([['a'], ['b'], ['c']]);
         });
 
-        it('concatenates `initial` as the list of arrays when `arrays` is empty', () => {
-            const rest: string[][][] = [];
+        describe('when `arrays` is empty', () => {
+            it('concatenates `initial` as the list of arrays', () => {
+                const rest: string[][][] = [];
 
-            // eslint-disable-next-line @typescript-eslint/no-deprecated -- tests the deprecated overload.
-            expect(concatenated([['a'], ['b'], ['c']], ...rest))
-                .toStrictEqual(['a', 'b', 'c']);
+                // eslint-disable-next-line @typescript-eslint/no-deprecated -- tests the deprecated overload.
+                expect(concatenated([['a'], ['b'], ['c']], ...rest))
+                    .toStrictEqual(['a', 'b', 'c']);
+            });
         });
     });
 
     describe('concatenated(arrays)', () => {
-        it('creates an empty array when `arrays` is empty', () => {
-            expect(concatenated([]))
-                .toStrictEqual([]);
+        describe('when `arrays` is empty', () => {
+            it('creates an empty array', () => {
+                expect(concatenated([]))
+                    .toStrictEqual([]);
+            });
         });
 
         it('concatenates given arrays in order they were given', () => {
@@ -117,11 +121,13 @@ describe(intersection, () => {
         )).toStrictEqual([3, 2, 1]);
     });
 
-    it('keeps NaN when both arrays include it', () => {
-        expect(intersection([Number.NaN, 1], [Number.NaN, 1]))
-            .toStrictEqual([Number.NaN, 1]);
-        expect(intersection([Number.NaN, Number.NaN, 1], [1, Number.NaN]))
-            .toStrictEqual([Number.NaN, 1]);
+    describe('when both arrays include NaN', () => {
+        it('keeps NaN', () => {
+            expect(intersection([Number.NaN, 1], [Number.NaN, 1]))
+                .toStrictEqual([Number.NaN, 1]);
+            expect(intersection([Number.NaN, Number.NaN, 1], [1, Number.NaN]))
+                .toStrictEqual([Number.NaN, 1]);
+        });
     });
 
     describe('when one of the inputs is a sparse array', () => {
@@ -135,9 +141,11 @@ describe(intersection, () => {
                 .toStrictEqual([]);
         });
 
-        it('keeps `undefined` when both arrays include it', () => {
-            expect(intersection([undefined, 1], [undefined]))
-                .toStrictEqual([undefined]);
+        describe('when both arrays include `undefined`', () => {
+            it('keeps `undefined`', () => {
+                expect(intersection([undefined, 1], [undefined]))
+                    .toStrictEqual([undefined]);
+            });
         });
     });
 
@@ -156,9 +164,11 @@ describe(intersection, () => {
                 .toStrictEqual([1, 3]);
         });
 
-        it('returns an empty array when the inputs have no common values', () => {
-            expect(intersection(alphabet, ['g', 'h']))
-                .toStrictEqual([]);
+        describe('when the inputs have no common values', () => {
+            it('returns an empty array', () => {
+                expect(intersection(alphabet, ['g', 'h']))
+                    .toStrictEqual([]);
+            });
         });
     });
 });
@@ -332,9 +342,11 @@ describe(wrapped, () => {
                 .toBe(letters);
         });
 
-        it('does not wrap the given array when the element type is an array', () => {
-            expect(wrapped<number[]>([1, 2]))
-                .toStrictEqual([1, 2]);
+        describe('when the element type is an array', () => {
+            it('does not wrap the given array', () => {
+                expect(wrapped<number[]>([1, 2]))
+                    .toStrictEqual([1, 2]);
+            });
         });
     });
 

@@ -14,6 +14,7 @@ export interface Trace {
 
     /**
      * Present in object, function, and promise traces.
+     * For a line that cannot be parsed, has the whole line, and the other properties are absent.
      */
     method?: string;
 
@@ -77,7 +78,7 @@ const tracers: Tracer[] = [
 /**
  * Creates a {@linkcode Trace} by parsing a given `line` with a promise, constructor, object, function, or file tracer.
  * Ignores an `async` prefix and an `[as alias]` suffix.
- * If a line cannot be parsed, returns the same line set as a {@linkcode Trace.method}.
+ * If a line cannot be parsed, returns the original `line` (with its `async` prefix) as the {@linkcode Trace.method}.
  *
  * @since v0.2.0
  */

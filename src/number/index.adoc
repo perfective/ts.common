@@ -106,6 +106,8 @@ Throws `Exception` if the given value is `NaN`.
 rounded to a given number of `fraction` digits.
 ** `fixed(fraction: Digits): Unary<number, string>`
 — creates a function that returns the input number in fixed-point notation with a given number of `fraction` digits.
+If the absolute value of the input is `1e21` or greater, the function returns it in exponential notation,
+as `Number.prototype.toFixed()` does: `fixed(2)(1e21)` is `'1e+21'`.
 ** `precision(precision: Precision): Unary<number, string>`
 — creates a function that returns the input number in fixed-point or exponential notation
 rounded to a given `precision`.

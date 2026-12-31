@@ -28,6 +28,8 @@ export function exponential(fraction: Digits): Unary<number, string> {
 
 /**
  * Creates a function that returns the input number in fixed-point notation with a given number of `fraction` digits.
+ * If the absolute value of the input is `1e21` or greater, the function returns it in exponential notation,
+ * as `Number.prototype.toFixed()` does: `fixed(2)(1e21)` is `'1e+21'`.
  *
  * @since v0.3.0
  */

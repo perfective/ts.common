@@ -42,7 +42,7 @@ describe(tsType, () => {
 });
 
 describe(isTsType, () => {
-    it('returns true if the given input is an EcmaType', () => {
+    it('returns true if the given input is a TsType', () => {
         expect(isTsType('null')).toBe(true);
         expect(isTsType('array')).toBe(true);
     });
@@ -54,7 +54,7 @@ describe(isTsType, () => {
 });
 
 // NOTE: Explicitly defining each constant with a type to verify correct TypeOf<T> type
-describe('typeof', () => {
+describe(typeOf, () => {
     describe('typeOf<T>', () => {
         it('is of type TsType for the "any" type', () => {
             // eslint-disable-next-line @typescript-eslint/no-explicit-any -- testing types
@@ -303,7 +303,7 @@ describe('isTypeOf', () => {
             expect(isObject).toBe(true);
         });
 
-        it('returns false when the type of the given value matches the given type', async () => {
+        it('returns false when the type of the given value does not match the given type', async () => {
             const isUndefined: boolean = await Promise.resolve(null).then(isTypeOf('undefined'));
 
             expect(isUndefined).toBe(false);
@@ -339,7 +339,7 @@ describe('isNotTypeOf', () => {
             expect(isObject).toBe(false);
         });
 
-        it('returns true when the type of the given value matches the given type', async () => {
+        it('returns true when the type of the given value does not match the given type', async () => {
             const isUndefined: boolean = await Promise.resolve(null).then(isNotTypeOf('undefined'));
 
             expect(isUndefined).toBe(true);

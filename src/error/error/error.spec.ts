@@ -10,6 +10,15 @@ describe(error, () => {
     });
 });
 
+/**
+ * Creates a `Proxy` that throws on each operation.
+ */
+function revokedProxy(): unknown {
+    const { proxy, revoke } = Proxy.revocable({}, {});
+    revoke();
+    return proxy;
+}
+
 describe(isError, () => {
     describe('when a given value is an Error', () => {
         it('returns true', () => {
@@ -24,12 +33,26 @@ describe(isError, () => {
                 .toBe(false);
         });
     });
+
+    describe('when the prototype of a given value cannot be read', () => {
+        it('returns false', () => {
+            expect(isError(revokedProxy()))
+                .toBe(false);
+        });
+    });
 });
 
 describe(isNotError, () => {
     describe('when a given value is not an Error', () => {
         it('returns true when value is not an Error', () => {
             expect(isNotError('Error'))
+                .toBe(true);
+        });
+    });
+
+    describe('when the prototype of a given value cannot be read', () => {
+        it('returns true', () => {
+            expect(isNotError(revokedProxy()))
                 .toBe(true);
         });
     });

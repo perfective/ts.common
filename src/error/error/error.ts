@@ -11,20 +11,27 @@ export function error(message: string): Error {
 
 /**
  * Returns `true` and narrows the type if a given `value` is an {@linkcode Error}.
+ * Returns `false` when the prototype of the `value` cannot be read (for example, for a revoked `Proxy`).
  *
  * @since v0.1.0
  */
 export function isError(value: unknown): value is Error {
-    return value instanceof Error;
+    try {
+        return value instanceof Error;
+    }
+    catch {
+        return false;
+    }
 }
 
 /**
  * Returns `true` and narrows the type if a given `value` is not an {@linkcode Error}.
+ * Returns `true` when the prototype of the `value` cannot be read (for example, for a revoked `Proxy`).
  *
  * @since v0.1.0
  */
 export function isNotError<T>(value: Error | T): value is T {
-    return !(value instanceof Error);
+    return !isError(value);
 }
 
 /**

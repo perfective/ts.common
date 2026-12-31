@@ -345,6 +345,18 @@ describe(caughtError, () => {
             expect(output.context).toStrictEqual({ error: input });
         });
     });
+
+    describe('when given a revoked Proxy', () => {
+        it('returns an Exception with the typeof the value and the original value', () => {
+            const { proxy, revoke } = Proxy.revocable({}, {});
+            revoke();
+            const output = caughtError(proxy) as Exception;
+
+            expect(output).toBeInstanceOf(Exception);
+            expect(output.message).toBe('Caught `object`');
+            expect(output.context['error']).toBe(proxy);
+        });
+    });
 });
 
 describe(valueOutput, () => {

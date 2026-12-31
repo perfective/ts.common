@@ -245,8 +245,10 @@ Otherwise, the `chain` has only the given `error`.
 — instantiates a new `Error`.
 ** `isError(value: unknown): value is Error`
 — returns `true` when the value is an instance of `Error`.
+Returns `false` when the prototype of the value cannot be read (for example, for a revoked `Proxy`).
 ** `isNotError<T>(value: Error | T): value is T`
 — returns `true` when the value is not an instance of `Error`.
+Returns `true` when the prototype of the value cannot be read (for example, for a revoked `Proxy`).
 +
 * `link:{mdn-js-globals}/EvalError[EvalError]`:
 ** `evalError(message: string): EvalError`

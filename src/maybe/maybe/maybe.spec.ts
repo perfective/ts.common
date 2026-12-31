@@ -238,11 +238,11 @@ describe(Maybe, () => {
 
         it('is a right-identity for Maybe.onto() as the "bind" operator', () => {
             // Right-identity: ma >>= x -> unit(x) <=> ma
-            expect(maybeDecimalOutput(0).onto(maybe))
+            expect(maybeDecimalOutput(0).onto(just))
                 .toStrictEqual(maybeDecimalOutput(0));
-            expect(maybeDecimalOutput(null).onto(maybe))
+            expect(maybeDecimalOutput(null).onto(just))
                 .toStrictEqual(maybeDecimalOutput(null));
-            expect(maybeDecimalOutput(undefined).onto(maybe))
+            expect(maybeDecimalOutput(undefined).onto(just))
                 .toStrictEqual(maybeDecimalOutput(undefined));
         });
 

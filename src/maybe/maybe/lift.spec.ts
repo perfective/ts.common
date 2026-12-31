@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unsafe-class-instance-assignment -- tests of assignments that TS rejects */
 import { describe, expect, it } from '@jest/globals';
 
 import { constant } from '../../function/function/nullary';
@@ -14,7 +15,7 @@ import {
 import { isPresent } from '../../value/value';
 
 import { into, onto, or, otherwise, pick, that, through, to, when, which } from './lift';
-import { just, Maybe, maybeFrom, nil, nothing } from './maybe';
+import { Just, just, Maybe, maybeFrom, nil, nothing } from './maybe';
 import { TypeGuardCheck } from './type-guard-check.mock';
 
 const list: Maybe<number>[] = [just(2.71), just(Math.PI), nothing(), nil()];
@@ -146,6 +147,19 @@ describe('otherwise', () => {
             .toStrictEqual([2.71, Math.PI, undefined, undefined]);
     });
 
+    it('returns Just for a present fallback', () => {
+        const output: Just<number>[] = list.map(otherwise(0));
+
+        expect(output).toStrictEqual([just(2.71), just(Math.PI), just(0), just(0)]);
+    });
+
+    it('returns Maybe for a fallback that may be absent', () => {
+        // @ts-expect-error -- TS2322: Type 'Maybe<number>[]' is not assignable to type 'Just<number>[]'.
+        const output: Just<number>[] = list.map(otherwise<number>(null));
+
+        expect(output).toStrictEqual([just(2.71), just(Math.PI), nil(), nil()]);
+    });
+
     it('lifts a fallback constant to the Maybe.otherwise()', () => {
         expect(list.map(otherwise(Number.POSITIVE_INFINITY)).map(v => v.value))
             .toStrictEqual([2.71, Math.PI, Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY]);
@@ -158,8 +172,9 @@ describe('otherwise', () => {
 
 describe('or', () => {
     it('lifts a fallback constant to the Maybe.or()', () => {
-        expect(list.map(or(-0)))
-            .toStrictEqual([2.71, Math.PI, -0, -0]);
+        const output: number[] = list.map(or(-0));
+
+        expect(output).toStrictEqual([2.71, Math.PI, -0, -0]);
     });
 
     it('lifts a fallback function to the Maybe.or()', () => {
@@ -210,3 +225,4 @@ describe('through', () => {
             .toStrictEqual([2.71, Math.PI]);
     });
 });
+/* eslint-enable @typescript-eslint/no-unsafe-class-instance-assignment */

@@ -19,6 +19,7 @@ import { isPresent } from '../../value/value';
 
 import { isJust, isNotJust, Just, just, justFrom, Maybe, nil, Nothing, nothing } from './maybe';
 import {
+    absentNumber,
     Boxed,
     justDecimalOutput,
     maybeDecimalOutput,
@@ -61,6 +62,15 @@ describe(justFrom, () => {
         const output: Just<boolean> = justIsPresent(null);
 
         expect(output).toStrictEqual(just(false));
+        expect(justIsPresent(0)).toStrictEqual(just(true));
+    });
+
+    it('creates a function that throws an error when the `map` returns an absent value in runtime', () => {
+        // @ts-expect-error -- TS2769: No overload matches this call.
+        const output = justFrom(absentNumber);
+
+        expect(() => output(null)).toThrow(new TypeError('The value of `Just` must not be `null`'));
+        expect(() => output(undefined)).toThrow(new TypeError('The value of `Just` must not be `undefined`'));
     });
 
     describe('when the "map" function requires present input', () => {

@@ -14,6 +14,11 @@ interface Example {
     list: Nested[];
     optionalList?: Nested[];
     mixedList: string[] | Nested[];
+    tuple: [number, number];
+    restTuple: [number, ...string[]];
+    tupleUnion: [1, 2] | [3, 4];
+    tupleOrArray: [number, number] | string[];
+    tupleList: [string, number][];
     optionalTuple?: [number, number];
     nullableTuple: [number, number] | null;
     optionalRestTuple?: [number, ...string[]];
@@ -67,6 +72,41 @@ describe('RecursivePartial', () => {
         const output: RecursivePartial<Example> = { mixedList: list };
 
         expect(output).toStrictEqual({ mixedList: ['one', { first: 'one', second: 'two' }] });
+    });
+
+    it('keeps the length of a required tuple', () => {
+        const output: RecursivePartial<Example> = { tuple: [1, 2] };
+        const tuple: [number, number] | undefined = output.tuple;
+
+        expect(tuple).toStrictEqual([1, 2]);
+    });
+
+    it('keeps the element types of a required tuple with a rest element', () => {
+        const output: RecursivePartial<Example> = { restTuple: [1, 'one'] };
+        const tuple: [number, ...string[]] | undefined = output.restTuple;
+
+        expect(tuple).toStrictEqual([1, 'one']);
+    });
+
+    it('keeps each tuple of a union of tuples', () => {
+        const output: RecursivePartial<Example> = { tupleUnion: [3, 4] };
+        const tuple: [1, 2] | [3, 4] | undefined = output.tupleUnion;
+
+        expect(tuple).toStrictEqual([3, 4]);
+    });
+
+    it('keeps the tuple of a union of a tuple and an array', () => {
+        const output: RecursivePartial<Example> = { tupleOrArray: ['one'] };
+        const tuple: [number, number] | string[] | undefined = output.tupleOrArray;
+
+        expect(tuple).toStrictEqual(['one']);
+    });
+
+    it('keeps the length of the tuples of an array', () => {
+        const output: RecursivePartial<Example> = { tupleList: [['one', 1]] };
+        const tuples: [string, number][] | undefined = output.tupleList;
+
+        expect(tuples).toStrictEqual([['one', 1]]);
     });
 
     it('keeps the length of an optional tuple', () => {
@@ -132,6 +172,20 @@ describe('RecursivePartial', () => {
         const output: RecursivePartial<Example> = { optionalRestTuple: [] };
 
         expect(output).toStrictEqual({ optionalRestTuple: [] });
+    });
+
+    it('does not allow a tuple of a different length for a required tuple', () => {
+        // @ts-expect-error -- TS2322: Type '[number, number, number]' is not assignable to type '[number, number]'.
+        const output: RecursivePartial<Example> = { tuple: [1, 2, 3] };
+
+        expect(output).toStrictEqual({ tuple: [1, 2, 3] });
+    });
+
+    it('does not allow a mix of the elements of a union of tuples', () => {
+        // @ts-expect-error -- TS2322: Type '[1, 4]' is not assignable to type '[1, 2] | [3, 4]'.
+        const output: RecursivePartial<Example> = { tupleUnion: [1, 4] };
+
+        expect(output).toStrictEqual({ tupleUnion: [1, 4] });
     });
 
     it('does not allow a tuple of a different length for an optional tuple', () => {

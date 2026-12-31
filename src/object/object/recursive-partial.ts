@@ -4,6 +4,7 @@
  * Recurses through the object members of a union property type (for example, an optional or a nullable property),
  * and keeps the `null` and `undefined` members.
  * A function or a class (constructor) stays as it is.
+ * A tuple (also a tuple with a rest element) stays as it is, so it keeps its length and its element types.
  * The same rules apply to the elements of an array.
  *
  * @see Partial
@@ -12,10 +13,21 @@
  * @since v0.3.0
  */
 export type RecursivePartial<T> = {
-    [P in keyof T]?: T[P] extends (infer U)[]
-        ? RecursivePartialMember<U>[]
+    [P in keyof T]?: [TupleMember<T[P]>] extends [never]
+        ? T[P] extends (infer U)[] ? RecursivePartialMember<U>[] : RecursivePartialMember<T[P]>
         : RecursivePartialMember<T[P]>;
 };
+
+/**
+ * A tuple member (also a tuple with a rest element) of a given type `T`.
+ * When a given type `T` does not have tuple members (for example, an array type), it is `never`.
+ *
+ * Distributes over a union type `T`.
+ * An array of the elements is assignable to an array type, but not to a tuple type.
+ */
+type TupleMember<T> = T extends readonly (infer U)[]
+    ? U[] extends T ? never : T
+    : never;
 
 /**
  * A generic type that applies {@link RecursivePartial} to each object member of a given type `T`.

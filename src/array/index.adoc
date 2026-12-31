@@ -12,20 +12,20 @@ The `@perfective/common/array` package provides functions for the standard JS
 * `elements<T>(value: Iterable<T> | ArrayLike<T>): T[]`
 — creates an array from elements of a given `Iterable` or an `ArrayLike` `value`.
 +
-* `copy<T>(array: T[]): T[]`
+* `copy<T>(array: readonly T[]): T[]`
 — creates a shallow copy of a given `array`.
 +
-* `concatenated<T>(arrays: T[][]): T[]`
+* `concatenated<T>(arrays: readonly (readonly T[])[]): T[]`
 — concatenates given `arrays` in order they are given.
 A single argument is always the list of arrays to concatenate.
-* `concatenated<T>(initial: T[], ...arrays: T[][]): T[]`
+* `concatenated<T>(initial: readonly T[], ...arrays: readonly (readonly T[])[]): T[]`
 — concatenates given arrays in order they are given.
 Deprecated since v0.12.0: use `concatenated([initial, ...arrays])` instead.
 When `arrays` is empty, the call has a single argument,
 so `initial` is concatenated as the list of arrays
 (for example, `concatenated([[1], [2]], ...[])` returns `[1, 2]`, not `[[1], [2]]`).
 +
-* `intersection<T>(array1: T[], array2: T[]): T[]`
+* `intersection<T>(array1: readonly T[], array2: readonly T[]): T[]`
 — returns an array of unique elements that are included in both given arrays.
 The elements have the order of the longer array, or of `array1` when the arrays have the same length.
 Skips the holes of sparse arrays, as `unique()` does.
@@ -39,17 +39,17 @@ A `count` that is negative, is not an integer, or is greater than 2^32^ - 1 caus
 `replicated(value, count)` throws it immediately,
 and `replicated(count)` creates a callback that throws it.
 +
-* `reversed<T>(array: T[]): T[]`
+* `reversed<T>(array: readonly T[]): T[]`
 — creates a shallow copy of a given `array` with elements in reversed order.
 +
-* `sorted<T>(array: T[], order?: Compare<T>): T[]`
+* `sorted<T>(array: readonly T[], order?: Compare<T>): T[]`
 — returns a shallow copy of a given `array` sorted with a given `order` callback.
-* `sorted<T>(order?: Compare<T>): Unary<T[], T[]>`
+* `sorted<T>(order?: Compare<T>): Unary<readonly T[], T[]>`
 — creates a callback to return a shallow copy of the input array sorted with a given `order` callback.
 +
 In the results of `copy()`, `reversed()`, and `sorted()`, the holes of a sparse array become `undefined` elements.
 +
-* `unique<T>(array: T[]): T[]`
+* `unique<T>(array: readonly T[]): T[]`
 — returns an array with only the first occurrence of each value in a given `array`.
 +
 `intersection()` and `unique()` compare the values with SameValueZero, so they keep one `NaN`.
@@ -74,27 +74,27 @@ Otherwise, returns `false`.
 
 == Predicates
 
-* `isEmpty(array: unknown[]): boolean`
+* `isEmpty(array: readonly unknown[]): boolean`
 — returns `true` if a given `array` is empty.
 Otherwise, returns `false`.
 +
-* `isNotEmpty(array: unknown[]): boolean`
+* `isNotEmpty(array: readonly unknown[]): boolean`
 — returns `true` if a given `array` is not empty.
 Otherwise, returns `false`.
 +
-* `includes<T>(value: T, from?: number): Predicate<T[]>`
+* `includes<T>(value: T, from?: number): Predicate<readonly T[]>`
 — creates a callback that returns `true` if a given `value` is included in the input array
 (optionally, starting `from` a given index).
 +
-* `includedIn<T>(array: T[], from?: number): Predicate<T>`
+* `includedIn<T>(array: readonly T[], from?: number): Predicate<T>`
 — creates a callback that returns `true` if the input value is present in a given `array`
 (optionally, checking `from` a given index).
 +
-* `every<T>(condition: Predicate<T>): Predicate<T[]>`
+* `every<T>(condition: Predicate<T>): Predicate<readonly T[]>`
 — creates a callback that returns `true` if all elements of the input `array` satisfy a given `condition`.
 The `condition` gets only the element, without the index and the array.
 +
-* `some<T>(condition: Predicate<T>): Predicate<T[]>`
+* `some<T>(condition: Predicate<T>): Predicate<readonly T[]>`
 — creates a callback that returns `true` if the input array contains at least one element
 that satisfies a given `condition`.
 The `condition` gets only the element, without the index and the array.
@@ -102,13 +102,13 @@ The `condition` gets only the element, without the index and the array.
 
 == Iterators
 
-* `entries<T>(array: T[]): IterableIterator<[number, T]>`
+* `entries<T>(array: readonly T[]): IterableIterator<[number, T]>`
 — returns a new array iterator that contains the key/value pairs for each index of a given array.
 +
-* `keys(array: unknown[]): IterableIterator<number>`
+* `keys(array: readonly unknown[]): IterableIterator<number>`
 — returns a new array iterator that contains the keys of each index in a given `array`.
 +
-* `values<T>(array: T[]): IterableIterator<T>`
+* `values<T>(array: readonly T[]): IterableIterator<T>`
 — returns a new array iterator that iterates the value of each item in a given `array`.
 
 
@@ -117,7 +117,7 @@ The `condition` gets only the element, without the index and the array.
 `type Filter<T, S extends T> = (value: T, index: number, array: T[]) => value is S`
 — a callback that can be passed into the `Array.prototype.filter()` method.
 
-* `filter<T>(condition: Predicate<T>): Unary<T[], T[]>`
+* `filter<T>(condition: Predicate<T>): Unary<readonly T[], T[]>`
 — creates a callback that returns an array with the elements of the input `array` that satisfy a given `condition`.
 The `condition` gets only the element, without the index and the array.
 +
@@ -125,11 +125,11 @@ The `condition` gets only the element, without the index and the array.
 — creates a filter callback that returns `true`
 if a given `property` of the input `value` satisfies a given `condition`.
 +
-* `isFirstOccurrence<T>(value: T, index: number, array: T[]): boolean`
+* `isFirstOccurrence<T>(value: T, index: number, array: readonly T[]): boolean`
 — returns `true`, if a given `value` has its first occurrence at given `index` in a given `array`.
 Otherwise, returns `false`.
 +
-* `isLastOccurrence<T>(value: T, index: number, array: T[]): boolean`
+* `isLastOccurrence<T>(value: T, index: number, array: readonly T[]): boolean`
 — returns `true`, if a given `value` has its last occurrence at given `index` in a given `array`.
 Otherwise, returns `false`.
 +
@@ -141,7 +141,7 @@ Both compare the values with SameValueZero, so `NaN` is equal to `NaN`.
 `type Map<T, U> = (value: T, index: number, array: T[]) => U`
 — a callback that can be passed into the `Array.prototype.map()` method.
 
-* `map<T, V>(callback: Unary<T, V>): Unary<T[], V[]>`
+* `map<T, V>(callback: Unary<T, V>): Unary<readonly T[], V[]>`
 — creates a callback that returns an array of results of a given `callback` applied to each element of the input array.
 The `callback` gets only the element, without the index and the array.
 
@@ -155,23 +155,23 @@ the `Array.prototype.reduce()` and `Array.prototype.reduceRight()` methods.
 that can be passed into the `Array.prototype.reduce()` method.
 
 
-* `reduce<T, V>(reducer: Reducer<T, V>, initial: V): Unary<T[], V>`
+* `reduce<T, V>(reducer: Reducer<T, V>, initial: V): Unary<readonly T[], V>`
 — creates a callback that reduces the input array with a given `reducer` callback using a given `initial` value.
 +
-* `reduceTo<T>(reducer: Reducer<T, T>): Unary<T[], T>`
+* `reduceTo<T>(reducer: Reducer<T, T>): Unary<readonly T[], T>`
 — creates a callback that reduces the input array with a given `reducer` callback without an initial value.
 If the input array is empty, the callback throws a `TypeError`.
 +
-* `reduceRight<T, V>(reducer: Reducer<T, V>, initial: V): Unary<T[], V>`
+* `reduceRight<T, V>(reducer: Reducer<T, V>, initial: V): Unary<readonly T[], V>`
 — creates a callback that reduces the input array with a given `reducer` callback using a given `initial` value
 starting from the end of the array.
 +
-* `reduceRightTo<T>(reducer: Reducer<T, T>): Unary<T[], T>`
+* `reduceRightTo<T>(reducer: Reducer<T, T>): Unary<readonly T[], T>`
 — creates a callback that reduces the input array with a given `reducer` callback without an initial value
 starting from the end of the array.
 If the input array is empty, the callback throws a `TypeError`.
 +
-* `join<T>(separator: string = ','): Unary<T[], string>`
+* `join<T>(separator: string = ','): Unary<readonly T[], string>`
 — creates a callback that returns a string concatenated from elements of the input `array` with a given `separator`.
 
 
@@ -192,28 +192,28 @@ If type `A` is not an array, falls back to `undefined`.
 * `type NumberOrErrorCode = number | -1`
 — an index of an element, or `-1` if the element is not found.
 
-* `head<T>(array: T[]): T | undefined`
+* `head<T>(array: readonly T[]): T | undefined`
 — returns the first element of a given `array`.
 If the `array` is empty, returns `undefined`.
 +
-* `tail<T>(array: T[]): T[]`
+* `tail<T>(array: readonly T[]): T[]`
 — returns a sub-array of a given `array`, without the first element.
 If the `array` is empty, returns an empty array.
 +
-* `end<T>(array: T[]): T | undefined`
+* `end<T>(array: readonly T[]): T | undefined`
 — returns the last element of a given `array`.
 If the `array` is empty, returns `undefined`.
 +
-* `init<T>(array: T[]): T[]`
+* `init<T>(array: readonly T[]): T[]`
 — returns a sub-array of a given `array`, without the last element.
 If the `array` is empty, returns an empty array.
 +
-* `element<T>(index: number): Unary<T[], T | undefined>`
+* `element<T>(index: number): Unary<readonly T[], T | undefined>`
 — creates a callback that returns an element at a given `index` in the `array` input.
 If the `index` is out of range, negative, or not an integer, the callback returns `undefined`:
 a negative `index` does not count back from the end of the array (unlike in `insert()`).
 +
-* `find<T>(condition: Predicate<T>): Unary<T[], T | undefined>`
+* `find<T>(condition: Predicate<T>): Unary<readonly T[], T | undefined>`
 — creates a callback that returns the first element of the input `array` that satisfies a given `condition`;
 or returns `undefined` if no elements satisfy the `condition`.
 The `condition` gets only the element, without the index and the array.
@@ -235,39 +235,39 @@ Returns `undefined` if the array is empty.
 * `unshift<T>(...elements: T[]): Unary<T[], number>`
 — creates a callback that adds given `elements` to the beginning of the input array and returns its new length.
 +
-* `findIndex<T>(condition: Predicate<T>): Unary<T[], NumberOrErrorCode>`
+* `findIndex<T>(condition: Predicate<T>): Unary<readonly T[], NumberOrErrorCode>`
 — creates a callback that returns the index of the first element of the input `array`
 that satisfies a given `condition`;
 or returns `-1` if no elements satisfy the `condition`.
 The `condition` gets only the element, without the index and the array.
 +
-* `indexOf<T>(value: T, from?: number): Unary<T[], NumberOrErrorCode>`
+* `indexOf<T>(value: T, from?: number): Unary<readonly T[], NumberOrErrorCode>`
 — creates a callback that returns the first index of a given `value` in the input array
 (optionally, starting `from` a given index);
 or returns `-1` if the `value` is not present.
 +
-* `lastIndexOf<T>(value: T, from?: number): Unary<T[], NumberOrErrorCode>`
+* `lastIndexOf<T>(value: T, from?: number): Unary<readonly T[], NumberOrErrorCode>`
 — creates a callback that returns the last index of a given `value` in the input array
 (optionally, searching backwards `from` a given index);
 or returns `-1` if the `value` is not present.
 +
-* `first<T>(count: number = 1): Unary<T[], T[]>`
+* `first<T>(count: number = 1): Unary<readonly T[], T[]>`
 — creates a callback that returns an array of the first `count` of the input `array` elements.
 +
-* `last<T>(count: number = 1): Unary<T[], T[]>`
+* `last<T>(count: number = 1): Unary<readonly T[], T[]>`
 — creates a callback that returns an array of the last `count` of the input `array` elements.
 +
 The `count` of `first()` and `last()` must be a non-negative integer.
 If the `count` is greater than the input `array` length, they return a shallow copy of the input `array`.
 The result for a negative, non-integer, or `NaN` `count` is not specified.
 +
-* `append<T>(element: T): Unary<T[], T[]>`
+* `append<T>(element: T): Unary<readonly T[], T[]>`
 — creates a callback that returns a shallow copy of the input `array` with a given `element` added as the last element.
 +
-* `prepend<T>(element: T): Unary<T[], T[]>`
+* `prepend<T>(element: T): Unary<readonly T[], T[]>`
 — creates a callback that returns a shallow copy of the input `array` with a given `element` added as the first element.
 +
-* `insert<T>(index: number, element: T): Unary<T[], T[]>`
+* `insert<T>(index: number, element: T): Unary<readonly T[], T[]>`
 — creates a callback that returns a shallow copy of the input `array` with a given `element` inserted
 at a given `index`.
 A negative `index` counts back from the end of the array
@@ -276,12 +276,12 @@ A non-integer `index` is truncated to an integer, and `NaN` is `0`.
 An `index` before the start of the array adds the `element` as the first element,
 and an `index` past the end of the array adds the `element` as the last element.
 +
-* `insertInto<T>(array: T[], index: number): Unary<T, T[]>`
+* `insertInto<T>(array: readonly T[], index: number): Unary<T, T[]>`
 — creates a callback that returns a shallow copy of a given `array` with the input `element` inserted
 at a given `index`.
 The `index` is the same as in `insert()`.
 +
-* `replace<T>(index: number, element: T): Unary<T[], T[]>`
+* `replace<T>(index: number, element: T): Unary<readonly T[], T[]>`
 — creates a callback that returns a shallow copy of the input `array` with a given `element` replacing
 the input array element at a given `index`.
 A negative `index` counts back from the end of the array (`-1` is the last element), as in `insert()`.
@@ -289,16 +289,16 @@ A non-integer `index` is truncated to an integer, as in `insert()`.
 An `index` before the start of the array adds the `element` as the first element,
 and an `index` past the end of the array adds the `element` as the last element.
 +
-* `remove<T>(index: number): Unary<T[], T[]>`
+* `remove<T>(index: number): Unary<readonly T[], T[]>`
 — creates a callback that returns a shallow copy of the input `array` without an element at a given `index`.
 A negative `index` counts back from the end of the array (`-1` is the last element), as in `insert()`.
 A non-integer `index` is truncated to an integer, as in `insert()`.
 An `index` before the start or past the end of the array returns a copy of the input `array`.
 +
-* `concat<T>(...arrays: ConcatArray<T>[]): Unary<T[], T[]>`
+* `concat<T>(...arrays: ConcatArray<T>[]): Unary<readonly T[], T[]>`
 — creates a callback that merges given `arrays` to the input `array`.
 +
-* `slice<T>(start?: number, end?: number): Unary<T[], T[]>`
+* `slice<T>(start?: number, end?: number): Unary<readonly T[], T[]>`
 — creates a callback that returns an array of elements between given `start` and `end` (exclusive) indices
 of the input array.
 +
@@ -322,6 +322,6 @@ If `count` is not defined, it removes all elements from the `start` index to the
 — creates a callback that replaces (in-place) `count` number of elements of the input array from a given `start` index
 with given `elements` and returns an array of the removed elements.
 +
-* `forEach<T>(procedure: UnaryVoid<T>): UnaryVoid<T[]>`
+* `forEach<T>(procedure: UnaryVoid<T>): UnaryVoid<readonly T[]>`
 — creates a callback that executes a given `procedure` on every element of the input `array`.
 The `procedure` gets only the element, without the index and the array.

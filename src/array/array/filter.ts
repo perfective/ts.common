@@ -18,7 +18,7 @@ export type Filter<T, S extends T> = (value: T, index: number, array: T[]) => va
  *
  * @since v0.3.0
  */
-export function isFirstOccurrence<T>(value: T, index: number, array: T[]): boolean {
+export function isFirstOccurrence<T>(value: T, index: number, array: readonly T[]): boolean {
     if (index < 0) {
         return false;
     }
@@ -37,7 +37,7 @@ export function isFirstOccurrence<T>(value: T, index: number, array: T[]): boole
  *
  * @since v0.3.0
  */
-export function isLastOccurrence<T>(value: T, index: number, array: T[]): boolean {
+export function isLastOccurrence<T>(value: T, index: number, array: readonly T[]): boolean {
     if (index < 0) {
         return false;
     }
@@ -56,7 +56,7 @@ export function isLastOccurrence<T>(value: T, index: number, array: T[]): boolea
  *
  * @since v0.12.0
  */
-export function lastNanIndex(array: unknown[]): number {
+export function lastNanIndex(array: readonly unknown[]): number {
     for (let index = array.length - 1; index >= 0; index--) {
         // eslint-disable-next-line security/detect-object-injection -- array index.
         if (Number.isNaN(array[index])) {

@@ -5,6 +5,8 @@ import { isInteger } from '../../number/number/integer';
 import { by, isFirstOccurrence, isLastOccurrence, lastNanIndex } from './filter';
 import { filter } from './lift';
 
+const numbers: readonly number[] = [0, 0, 1, 2.71, 2.71, Math.PI];
+
 interface Example {
     value: number;
 }
@@ -21,7 +23,7 @@ function rejectedValue(example: Example): number | null {
 
 describe(isFirstOccurrence, () => {
     it('filters an array keeping the first occurrence of each value', () => {
-        expect([0, 0, 1, 2.71, 2.71, Math.PI].filter(isFirstOccurrence))
+        expect(numbers.filter(isFirstOccurrence))
             .toStrictEqual([0, 1, 2.71, Math.PI]);
         expect([0, 1, 2.71, 0, Math.PI, 2.71].filter(isFirstOccurrence))
             .toStrictEqual([0, 1, 2.71, Math.PI]);
@@ -49,7 +51,7 @@ describe(isFirstOccurrence, () => {
 
 describe(isLastOccurrence, () => {
     it('filters an array keeping the last occurrence of each value', () => {
-        expect([0, 0, 1, 2.71, 2.71, Math.PI].filter(isLastOccurrence))
+        expect(numbers.filter(isLastOccurrence))
             .toStrictEqual([0, 1, 2.71, Math.PI]);
         expect([0, 1, 2.71, 0, Math.PI, 2.71].filter(isLastOccurrence))
             .toStrictEqual([1, 0, Math.PI, 2.71]);

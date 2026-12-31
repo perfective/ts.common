@@ -39,7 +39,7 @@ import {
     values,
 } from './lift';
 
-const input: number[] = [1.20, 1.41, 1.61, 1.73, 2.23, 2.71, Math.PI];
+const input: readonly number[] = [1.20, 1.41, 1.61, 1.73, 2.23, 2.71, Math.PI];
 
 /**
  * A unary function by its type (the second parameter is optional).
@@ -48,7 +48,7 @@ function hasOneArgument(_value: number, second?: unknown): boolean {
     return second === undefined;
 }
 
-function copyOf(input: number[]): number[] {
+function copyOf(input: readonly number[]): number[] {
     return input.map(same);
 }
 

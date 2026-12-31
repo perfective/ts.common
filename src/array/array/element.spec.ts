@@ -17,11 +17,13 @@ import {
     tail,
 } from './element';
 
+const numbers: readonly number[] = [1, 2, 3];
+
 describe(head, () => {
     describe('when given a non-empty array', () => {
         it('returns the first element', () => {
-            expect(head([2.71, Math.PI]))
-                .toBe(2.71);
+            expect(head(numbers))
+                .toBe(1);
             expect(head([null, Math.PI]))
                 .toBeNull();
             expect(head([undefined, Math.PI]))
@@ -40,8 +42,8 @@ describe(head, () => {
 describe(tail, () => {
     describe('when given an array with at least 2 elements', () => {
         it('returns a sub-array of the given array without the first element', () => {
-            expect(tail([0, 1, 2.71, Math.PI]))
-                .toStrictEqual([1, 2.71, Math.PI]);
+            expect(tail(numbers))
+                .toStrictEqual([2, 3]);
             expect(tail([2.71, null]))
                 .toStrictEqual([null]);
             expect(tail([2.71, undefined]))
@@ -67,8 +69,8 @@ describe(tail, () => {
 describe(end, () => {
     describe('when given a non-empty array', () => {
         it('returns the last element', () => {
-            expect(end([Math.PI]))
-                .toBe(Math.PI);
+            expect(end(numbers))
+                .toBe(3);
             expect(end([Math.PI, null]))
                 .toBeNull();
             expect(end([Math.PI, 2.71, undefined]))
@@ -87,8 +89,8 @@ describe(end, () => {
 describe(init, () => {
     describe('when a given array has at least two elements', () => {
         it('returns a sub-array of the given array without the last element', () => {
-            expect(init([0, 1, 2.71, Math.PI]))
-                .toStrictEqual([0, 1, 2.71]);
+            expect(init(numbers))
+                .toStrictEqual([1, 2]);
             expect(init([null, 2.71]))
                 .toStrictEqual([null]);
             expect(init([undefined, 2.71]))
@@ -115,8 +117,8 @@ describe(element, () => {
     describe('element(n)', () => {
         describe('when element at a given index is defined', () => {
             it('returns the element', () => {
-                expect(element(2)([0, 2.71, Math.PI]))
-                    .toBe(Math.PI);
+                expect(element(2)(numbers))
+                    .toBe(3);
             });
         });
 
@@ -144,8 +146,8 @@ describe(first, () => {
     describe('first()', () => {
         describe('when input is a non-empty array', () => {
             it('returns a sub-array with the first element of an array', () => {
-                expect(first()([2.71, Math.PI]))
-                    .toStrictEqual([2.71]);
+                expect(first()(numbers))
+                    .toStrictEqual([1]);
             });
         });
 
@@ -192,8 +194,8 @@ describe(last, () => {
     describe('last()', () => {
         describe('when the input array is not empty', () => {
             it('returns a sub-array with the last element of the input array', () => {
-                expect(last()([2.71, Math.PI]))
-                    .toStrictEqual([Math.PI]);
+                expect(last()(numbers))
+                    .toStrictEqual([3]);
             });
         });
 
@@ -241,8 +243,8 @@ describe(append, () => {
         it('creates a new array with the "element" added to the end of the array', () => {
             expect(append(Math.PI)([]))
                 .toStrictEqual([Math.PI]);
-            expect(append(Math.PI)([2.71]))
-                .toStrictEqual([2.71, Math.PI]);
+            expect(append(Math.PI)(numbers))
+                .toStrictEqual([1, 2, 3, Math.PI]);
         });
     });
 });
@@ -252,8 +254,8 @@ describe('prepend', () => {
         it('creates a new array with the "element" added to the beginning of the array', () => {
             expect(prepend(Math.PI)([]))
                 .toStrictEqual([Math.PI]);
-            expect(prepend(Math.PI)([2.71]))
-                .toStrictEqual([Math.PI, 2.71]);
+            expect(prepend(Math.PI)(numbers))
+                .toStrictEqual([Math.PI, 1, 2, 3]);
         });
     });
 });
@@ -281,28 +283,28 @@ describe(insert, () => {
 
         describe('when the `index` is negative', () => {
             it('inserts the `element` before the element counted back from the end of the array', () => {
-                expect(insert(-1, Math.PI)([1, 2, 3]))
+                expect(insert(-1, Math.PI)(numbers))
                     .toStrictEqual([1, 2, Math.PI, 3]);
-                expect(insert(-3, Math.PI)([1, 2, 3]))
+                expect(insert(-3, Math.PI)(numbers))
                     .toStrictEqual([Math.PI, 1, 2, 3]);
             });
 
             it('adds the `element` as the first element when the `index` is before the start of the array', () => {
-                expect(insert(-4, Math.PI)([1, 2, 3]))
+                expect(insert(-4, Math.PI)(numbers))
                     .toStrictEqual([Math.PI, 1, 2, 3]);
             });
         });
 
         describe('when the `index` is not an integer', () => {
             it('truncates the `index` to an integer', () => {
-                expect(insert(1.5, Math.PI)([1, 2, 3]))
+                expect(insert(1.5, Math.PI)(numbers))
                     .toStrictEqual([1, Math.PI, 2, 3]);
-                expect(insert(-1.5, Math.PI)([1, 2, 3]))
+                expect(insert(-1.5, Math.PI)(numbers))
                     .toStrictEqual([1, 2, Math.PI, 3]);
             });
 
             it('adds the `element` as the first element when the `index` is `NaN`', () => {
-                expect(insert(Number.NaN, Math.PI)([1, 2, 3]))
+                expect(insert(Number.NaN, Math.PI)(numbers))
                     .toStrictEqual([Math.PI, 1, 2, 3]);
             });
         });
@@ -310,7 +312,7 @@ describe(insert, () => {
 });
 
 describe(insertInto, () => {
-    const input: number[] = [0, Math.PI];
+    const input: readonly number[] = [0, Math.PI];
     const element: number = 2.71;
 
     describe('insert element into the 0 index', () => {
@@ -349,40 +351,40 @@ describe(replace, () => {
             it('creates a new array with a given `index` replaced by a given `element`', () => {
                 expect(replace(1, Math.PI)([]))
                     .toStrictEqual([Math.PI]);
-                expect(replace(1, Math.PI)([1, 2, 3]))
+                expect(replace(1, Math.PI)(numbers))
                     .toStrictEqual([1, Math.PI, 3]);
-                expect(replace(2, Math.PI)([1, 2, 3]))
+                expect(replace(2, Math.PI)(numbers))
                     .toStrictEqual([1, 2, Math.PI]);
             });
         });
 
         describe('when the `index` is negative', () => {
             it('replaces the element counted back from the end of the array', () => {
-                expect(replace(-1, Math.PI)([1, 2, 3]))
+                expect(replace(-1, Math.PI)(numbers))
                     .toStrictEqual([1, 2, Math.PI]);
-                expect(replace(-2, Math.PI)([1, 2, 3]))
+                expect(replace(-2, Math.PI)(numbers))
                     .toStrictEqual([1, Math.PI, 3]);
-                expect(replace(-3, Math.PI)([1, 2, 3]))
+                expect(replace(-3, Math.PI)(numbers))
                     .toStrictEqual([Math.PI, 2, 3]);
             });
 
             it('adds the `element` as the first element when the `index` is before the start of the array', () => {
                 expect(replace(-1, Math.PI)([]))
                     .toStrictEqual([Math.PI]);
-                expect(replace(-4, Math.PI)([1, 2, 3]))
+                expect(replace(-4, Math.PI)(numbers))
                     .toStrictEqual([Math.PI, 1, 2, 3]);
             });
         });
 
         describe('when the `index` is not an integer', () => {
             it('truncates the `index` to an integer, as `insert()` does', () => {
-                expect(replace(-1.5, Math.PI)([1, 2, 3]))
+                expect(replace(-1.5, Math.PI)(numbers))
                     .toStrictEqual([1, 2, Math.PI]);
-                expect(replace(-0.5, Math.PI)([1, 2, 3]))
+                expect(replace(-0.5, Math.PI)(numbers))
                     .toStrictEqual([Math.PI, 2, 3]);
-                expect(replace(1.5, Math.PI)([1, 2, 3]))
+                expect(replace(1.5, Math.PI)(numbers))
                     .toStrictEqual([1, Math.PI, 3]);
-                expect(replace(Number.NaN, Math.PI)([1, 2, 3]))
+                expect(replace(Number.NaN, Math.PI)(numbers))
                     .toStrictEqual([Math.PI, 2, 3]);
             });
         });
@@ -404,31 +406,31 @@ describe(remove, () => {
 
         describe('when the `index` is negative', () => {
             it('removes the element counted back from the end of the array', () => {
-                expect(remove(-1)([1, 2, 3]))
+                expect(remove(-1)(numbers))
                     .toStrictEqual([1, 2]);
-                expect(remove(-2)([1, 2, 3]))
+                expect(remove(-2)(numbers))
                     .toStrictEqual([1, 3]);
-                expect(remove(-3)([1, 2, 3]))
+                expect(remove(-3)(numbers))
                     .toStrictEqual([2, 3]);
             });
 
             it('returns a copy of the input `array` when the `index` is before the start of the array', () => {
                 expect(remove(-1)([]))
                     .toStrictEqual([]);
-                expect(remove(-4)([1, 2, 3]))
+                expect(remove(-4)(numbers))
                     .toStrictEqual([1, 2, 3]);
             });
         });
 
         describe('when the `index` is not an integer', () => {
             it('truncates the `index` to an integer, as `insert()` does', () => {
-                expect(remove(-1.5)([1, 2, 3]))
+                expect(remove(-1.5)(numbers))
                     .toStrictEqual([1, 2]);
-                expect(remove(-0.5)([1, 2, 3]))
+                expect(remove(-0.5)(numbers))
                     .toStrictEqual([2, 3]);
-                expect(remove(1.5)([1, 2, 3]))
+                expect(remove(1.5)(numbers))
                     .toStrictEqual([1, 3]);
-                expect(remove(Number.NaN)([1, 2, 3]))
+                expect(remove(Number.NaN)(numbers))
                     .toStrictEqual([2, 3]);
             });
         });

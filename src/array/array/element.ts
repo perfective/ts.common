@@ -16,7 +16,7 @@ export type Element<A> = A extends readonly (infer T)[] ? T : undefined;
  *
  * @since v0.1.0
  */
-export function head<T>(array: T[]): T | undefined {
+export function head<T>(array: readonly T[]): T | undefined {
     return array[0];
 }
 
@@ -27,7 +27,7 @@ export function head<T>(array: T[]): T | undefined {
  *
  * @since v0.1.0
  */
-export function tail<T>(array: T[]): T[] {
+export function tail<T>(array: readonly T[]): T[] {
     return array.slice(1);
 }
 
@@ -38,7 +38,7 @@ export function tail<T>(array: T[]): T[] {
  *
  * @since v0.4.0
  */
-export function end<T>(array: T[]): T | undefined {
+export function end<T>(array: readonly T[]): T | undefined {
     return array[array.length - 1];
 }
 
@@ -51,7 +51,7 @@ export function end<T>(array: T[]): T | undefined {
  *
  * @since v0.4.0
  */
-export function init<T>(array: T[]): T[] {
+export function init<T>(array: readonly T[]): T[] {
     if (array.length === 0) {
         return [];
     }
@@ -66,9 +66,9 @@ export function init<T>(array: T[]): T[] {
  *
  * @since v0.1.0
  */
-export function element<T>(index: number): Unary<T[], T | undefined> {
+export function element<T>(index: number): Unary<readonly T[], T | undefined> {
     // eslint-disable-next-line security/detect-object-injection -- array index.
-    return (array: T[]): T | undefined => array[index];
+    return (array: readonly T[]): T | undefined => array[index];
 }
 
 /**
@@ -80,8 +80,8 @@ export function element<T>(index: number): Unary<T[], T | undefined> {
  *
  * @since v0.1.0
  */
-export function first<T>(count: number = 1): Unary<T[], T[]> {
-    return (array: T[]): T[] => array.slice(0, count);
+export function first<T>(count: number = 1): Unary<readonly T[], T[]> {
+    return (array: readonly T[]): T[] => array.slice(0, count);
 }
 
 /**
@@ -93,8 +93,8 @@ export function first<T>(count: number = 1): Unary<T[], T[]> {
  *
  * @since v0.1.0
  */
-export function last<T>(count: number = 1): Unary<T[], T[]> {
-    return (array: T[]): T[] => array.slice(Math.max(array.length - count, 0));
+export function last<T>(count: number = 1): Unary<readonly T[], T[]> {
+    return (array: readonly T[]): T[] => array.slice(Math.max(array.length - count, 0));
 }
 
 /**
@@ -104,8 +104,8 @@ export function last<T>(count: number = 1): Unary<T[], T[]> {
  *
  * @since v0.2.0
  */
-export function append<T>(element: T): Unary<T[], T[]> {
-    return (array: T[]): T[] => [
+export function append<T>(element: T): Unary<readonly T[], T[]> {
+    return (array: readonly T[]): T[] => [
         ...array,
         element,
     ];
@@ -119,8 +119,8 @@ export function append<T>(element: T): Unary<T[], T[]> {
  *
  * @since v0.2.0
  */
-export function prepend<T>(element: T): Unary<T[], T[]> {
-    return (array: T[]): T[] => [
+export function prepend<T>(element: T): Unary<readonly T[], T[]> {
+    return (array: readonly T[]): T[] => [
         element,
         ...array,
     ];
@@ -140,8 +140,8 @@ export function prepend<T>(element: T): Unary<T[], T[]> {
  *
  * @since v0.2.0
  */
-export function insert<T>(index: number, element: T): Unary<T[], T[]> {
-    return (array: T[]): T[] => [
+export function insert<T>(index: number, element: T): Unary<readonly T[], T[]> {
+    return (array: readonly T[]): T[] => [
         ...array.slice(0, index),
         element,
         ...array.slice(index),
@@ -156,7 +156,7 @@ export function insert<T>(index: number, element: T): Unary<T[], T[]> {
  *
  * @since v0.3.0
  */
-export function insertInto<T>(array: T[], index: number): Unary<T, T[]> {
+export function insertInto<T>(array: readonly T[], index: number): Unary<T, T[]> {
     return (element: T): T[] => insert(index, element)(array);
 }
 
@@ -171,8 +171,8 @@ export function insertInto<T>(array: T[], index: number): Unary<T, T[]> {
  *
  * @since v0.2.0
  */
-export function replace<T>(index: number, element: T): Unary<T[], T[]> {
-    return (array: T[]): T[] => [
+export function replace<T>(index: number, element: T): Unary<readonly T[], T[]> {
+    return (array: readonly T[]): T[] => [
         ...array.slice(0, index),
         element,
         ...array.slice(indexAfter(index, array.length)),
@@ -188,8 +188,8 @@ export function replace<T>(index: number, element: T): Unary<T[], T[]> {
  *
  * @since v0.2.0
  */
-export function remove<T>(index: number): Unary<T[], T[]> {
-    return (array: T[]): T[] => [
+export function remove<T>(index: number): Unary<readonly T[], T[]> {
+    return (array: readonly T[]): T[] => [
         ...array.slice(0, index),
         ...array.slice(indexAfter(index, array.length)),
     ];

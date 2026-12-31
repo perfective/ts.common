@@ -6,7 +6,7 @@ import { Predicate } from '../../boolean/predicate/predicate';
  *
  * @since v0.1.1
  */
-export function includedIn<T>(array: T[], from?: number): Predicate<T> {
+export function includedIn<T>(array: readonly T[], from?: number): Predicate<T> {
     return (value: T): boolean => array.includes(value, from);
 }
 
@@ -16,7 +16,7 @@ export function includedIn<T>(array: T[], from?: number): Predicate<T> {
  *
  * @since v0.2.0
  */
-export function isEmpty(array: unknown[]): boolean {
+export function isEmpty(array: readonly unknown[]): boolean {
     return array.length === 0;
 }
 
@@ -26,6 +26,6 @@ export function isEmpty(array: unknown[]): boolean {
  *
  * @since v0.2.0
  */
-export function isNotEmpty(array: unknown[]): boolean {
+export function isNotEmpty(array: readonly unknown[]): boolean {
     return array.length > 0;
 }

@@ -17,7 +17,7 @@ import {
     wrapped,
 } from './array';
 
-const alphabet: string[] = ['a', 'b', 'c', 'd', 'e', 'f'];
+const alphabet: readonly string[] = ['a', 'b', 'c', 'd', 'e', 'f'];
 // eslint-disable-next-line no-sparse-arrays -- tests an array with a hole.
 const withHole: (number | undefined)[] = [, 2, 1];
 
@@ -81,8 +81,8 @@ describe(concatenated, () => {
     describe('concatenated(initial, arrays)', () => {
         it('concatenates given arrays in order they were given', () => {
             // eslint-disable-next-line @typescript-eslint/no-deprecated -- tests the deprecated overload.
-            expect(concatenated(['a', 'b', 'c'], ['d', 'e'], ['f']))
-                .toStrictEqual(['a', 'b', 'c', 'd', 'e', 'f']);
+            expect(concatenated(alphabet, ['g', 'h'], ['i']))
+                .toStrictEqual(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i']);
 
             // eslint-disable-next-line @typescript-eslint/no-deprecated -- tests the deprecated overload.
             expect(concatenated([['a'], ['b'], ['c']], []))
@@ -100,8 +100,8 @@ describe(concatenated, () => {
 
     describe('concatenated(arrays)', () => {
         it('concatenates given arrays in order they were given', () => {
-            expect(concatenated([['a', 'b'], ['c', 'd'], ['e', 'f']]))
-                .toStrictEqual(['a', 'b', 'c', 'd', 'e', 'f']);
+            expect(concatenated([alphabet, ['g', 'h']]))
+                .toStrictEqual(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']);
         });
 
         it('concatenates a single array of arrays of arrays one level deep', () => {
@@ -159,7 +159,7 @@ describe(intersection, () => {
         });
 
         it('returns an empty array when the inputs have no common values', () => {
-            expect(intersection([1, 2], [3, 4]))
+            expect(intersection(alphabet, ['g', 'h']))
                 .toStrictEqual([]);
         });
     });
@@ -308,6 +308,8 @@ describe(unique, () => {
             .toStrictEqual([0]);
         expect(unique(['a', 'b', 'c', 'd', 'd', 'c', 'b', 'a']))
             .toStrictEqual(['a', 'b', 'c', 'd']);
+        expect(unique(alphabet))
+            .toStrictEqual(alphabet);
     });
 
     it('keeps the first NaN', () => {
@@ -326,8 +328,10 @@ describe(unique, () => {
 describe(wrapped, () => {
     describe('when given an array', () => {
         it('returns the given array', () => {
-            expect(wrapped(alphabet))
-                .toBe(alphabet);
+            const letters: string[] = ['a', 'b', 'c'];
+
+            expect(wrapped(letters))
+                .toBe(letters);
         });
 
         it('does not wrap the given array when the element type is an array', () => {

@@ -15,8 +15,8 @@ export type NumberOrErrorCode = number | -1;
  *
  * @since v0.1.0
  */
-export function concat<T>(...arrays: ConcatArray<T>[]): Unary<T[], T[]> {
-    return (array: T[]): T[] => array.concat(...arrays);
+export function concat<T>(...arrays: ConcatArray<T>[]): Unary<readonly T[], T[]> {
+    return (array: readonly T[]): T[] => array.concat(...arrays);
 }
 
 /**
@@ -35,7 +35,7 @@ export function copyWithin<T>(target: number, start: number = 0, end?: number): 
  *
  * @since v0.2.0
  */
-export function entries<T>(array: T[]): IterableIterator<[number, T]> {
+export function entries<T>(array: readonly T[]): IterableIterator<[number, T]> {
     return array.entries();
 }
 
@@ -46,8 +46,8 @@ export function entries<T>(array: T[]): IterableIterator<[number, T]> {
  *
  * @since v0.2.0
  */
-export function every<T>(condition: Predicate<T>): Predicate<T[]> {
-    return (array: T[]): boolean => array.every(value => condition(value));
+export function every<T>(condition: Predicate<T>): Predicate<readonly T[]> {
+    return (array: readonly T[]): boolean => array.every(value => condition(value));
 }
 
 /**
@@ -68,8 +68,8 @@ export function fill<T>(value: T, start?: number, end?: number): Unary<T[], T[]>
  *
  * @since v0.2.0
  */
-export function filter<T>(condition: Predicate<T>): Unary<T[], T[]> {
-    return (array: T[]): T[] => array.filter(value => condition(value));
+export function filter<T>(condition: Predicate<T>): Unary<readonly T[], T[]> {
+    return (array: readonly T[]): T[] => array.filter(value => condition(value));
 }
 
 /**
@@ -80,8 +80,8 @@ export function filter<T>(condition: Predicate<T>): Unary<T[], T[]> {
  *
  * @since v0.2.0
  */
-export function find<T>(condition: Predicate<T>): Unary<T[], T | undefined> {
-    return (array: T[]): T | undefined => array.find(value => condition(value));
+export function find<T>(condition: Predicate<T>): Unary<readonly T[], T | undefined> {
+    return (array: readonly T[]): T | undefined => array.find(value => condition(value));
 }
 
 /**
@@ -95,8 +95,8 @@ export function find<T>(condition: Predicate<T>): Unary<T[], T | undefined> {
  *
  * @since v0.2.0
  */
-export function findIndex<T>(condition: Predicate<T>): Unary<T[], NumberOrErrorCode> {
-    return (array: T[]): NumberOrErrorCode => array.findIndex(value => condition(value));
+export function findIndex<T>(condition: Predicate<T>): Unary<readonly T[], NumberOrErrorCode> {
+    return (array: readonly T[]): NumberOrErrorCode => array.findIndex(value => condition(value));
 }
 
 /**
@@ -106,8 +106,8 @@ export function findIndex<T>(condition: Predicate<T>): Unary<T[], NumberOrErrorC
  *
  * @since v0.2.0
  */
-export function forEach<T>(procedure: UnaryVoid<T>): UnaryVoid<T[]> {
-    return (array: T[]): void => array.forEach(value => {
+export function forEach<T>(procedure: UnaryVoid<T>): UnaryVoid<readonly T[]> {
+    return (array: readonly T[]): void => array.forEach(value => {
         procedure(value);
     });
 }
@@ -118,8 +118,8 @@ export function forEach<T>(procedure: UnaryVoid<T>): UnaryVoid<T[]> {
  *
  * @since v0.2.0
  */
-export function includes<T>(value: T, from?: number): Predicate<T[]> {
-    return (array: T[]): boolean => array.includes(value, from);
+export function includes<T>(value: T, from?: number): Predicate<readonly T[]> {
+    return (array: readonly T[]): boolean => array.includes(value, from);
 }
 
 /**
@@ -131,8 +131,8 @@ export function includes<T>(value: T, from?: number): Predicate<T[]> {
  *
  * @since v0.2.0
  */
-export function indexOf<T>(value: T, from?: number): Unary<T[], NumberOrErrorCode> {
-    return (array: T[]): NumberOrErrorCode => array.indexOf(value, from);
+export function indexOf<T>(value: T, from?: number): Unary<readonly T[], NumberOrErrorCode> {
+    return (array: readonly T[]): NumberOrErrorCode => array.indexOf(value, from);
 }
 
 /**
@@ -140,9 +140,9 @@ export function indexOf<T>(value: T, from?: number): Unary<T[], NumberOrErrorCod
  *
  * @since v0.2.0
  */
-export function join<T>(separator: string = ','): Unary<T[], string> {
+export function join<T>(separator: string = ','): Unary<readonly T[], string> {
     // eslint-disable-next-line @typescript-eslint/no-base-to-string -- generic function
-    return (array: T[]): string => array.join(separator);
+    return (array: readonly T[]): string => array.join(separator);
 }
 
 /**
@@ -150,7 +150,7 @@ export function join<T>(separator: string = ','): Unary<T[], string> {
  *
  * @since v0.2.0
  */
-export function keys(array: unknown[]): IterableIterator<number> {
+export function keys(array: readonly unknown[]): IterableIterator<number> {
     return array.keys();
 }
 
@@ -163,8 +163,8 @@ export function keys(array: unknown[]): IterableIterator<number> {
  *
  * @since v0.2.0
  */
-export function lastIndexOf<T>(value: T, from?: number): Unary<T[], NumberOrErrorCode> {
-    return (array: T[]): NumberOrErrorCode => array.lastIndexOf(
+export function lastIndexOf<T>(value: T, from?: number): Unary<readonly T[], NumberOrErrorCode> {
+    return (array: readonly T[]): NumberOrErrorCode => array.lastIndexOf(
         value,
         isDefined(from) ? from : array.length - 1,
     );
@@ -177,8 +177,8 @@ export function lastIndexOf<T>(value: T, from?: number): Unary<T[], NumberOrErro
  *
  * @since v0.2.0
  */
-export function map<T, V>(callback: Unary<T, V>): Unary<T[], V[]> {
-    return (array: T[]): V[] => array.map(value => callback(value));
+export function map<T, V>(callback: Unary<T, V>): Unary<readonly T[], V[]> {
+    return (array: readonly T[]): V[] => array.map(value => callback(value));
 }
 
 /**
@@ -228,8 +228,8 @@ export type Reducer<T, V> = (result: V, element: T, index: number) => V;
  *
  * @since v0.2.0
  */
-export function reduce<T, V>(reducer: Reducer<T, V>, initial: V): Unary<T[], V> {
-    return (array: T[]): V => array.reduce(reducer, initial);
+export function reduce<T, V>(reducer: Reducer<T, V>, initial: V): Unary<readonly T[], V> {
+    return (array: readonly T[]): V => array.reduce(reducer, initial);
 }
 
 /**
@@ -238,8 +238,8 @@ export function reduce<T, V>(reducer: Reducer<T, V>, initial: V): Unary<T[], V> 
  *
  * @since v0.2.0
  */
-export function reduceTo<T>(reducer: Reducer<T, T>): Unary<T[], T> {
-    return (array: T[]): T => array.reduce(reducer);
+export function reduceTo<T>(reducer: Reducer<T, T>): Unary<readonly T[], T> {
+    return (array: readonly T[]): T => array.reduce(reducer);
 }
 
 /**
@@ -248,8 +248,8 @@ export function reduceTo<T>(reducer: Reducer<T, T>): Unary<T[], T> {
  *
  * @since v0.2.0
  */
-export function reduceRight<T, V>(reducer: Reducer<T, V>, initial: V): Unary<T[], V> {
-    return (array: T[]): V => array.reduceRight(reducer, initial);
+export function reduceRight<T, V>(reducer: Reducer<T, V>, initial: V): Unary<readonly T[], V> {
+    return (array: readonly T[]): V => array.reduceRight(reducer, initial);
 }
 
 /**
@@ -259,8 +259,8 @@ export function reduceRight<T, V>(reducer: Reducer<T, V>, initial: V): Unary<T[]
  *
  * @since v0.2.0
  */
-export function reduceRightTo<T>(reducer: Reducer<T, T>): Unary<T[], T> {
-    return (array: T[]): T => array.reduceRight(reducer);
+export function reduceRightTo<T>(reducer: Reducer<T, T>): Unary<readonly T[], T> {
+    return (array: readonly T[]): T => array.reduceRight(reducer);
 }
 
 /**
@@ -291,8 +291,8 @@ export function shift<T>(array: T[]): T | undefined {
  * @since v0.1.0
  */
 // eslint-disable-next-line unicorn/prefer-options-parameter -- mirrors the parameters of Array#slice()
-export function slice<T>(start?: number, end?: number): Unary<T[], T[]> {
-    return (array: T[]): T[] => array.slice(start, end);
+export function slice<T>(start?: number, end?: number): Unary<readonly T[], T[]> {
+    return (array: readonly T[]): T[] => array.slice(start, end);
 }
 
 /**
@@ -303,8 +303,8 @@ export function slice<T>(start?: number, end?: number): Unary<T[], T[]> {
  *
  * @since v0.2.0
  */
-export function some<T>(condition: Predicate<T>): Predicate<T[]> {
-    return (array: T[]): boolean => array.some(value => condition(value));
+export function some<T>(condition: Predicate<T>): Predicate<readonly T[]> {
+    return (array: readonly T[]): boolean => array.some(value => condition(value));
 }
 
 /**
@@ -371,6 +371,6 @@ export function unshift<T>(...elements: T[]): Unary<T[], number> {
  *
  * @since v0.2.0
  */
-export function values<T>(array: T[]): IterableIterator<T> {
+export function values<T>(array: readonly T[]): IterableIterator<T> {
     return array.values();
 }

@@ -29,7 +29,7 @@ export function elements<T>(value: Iterable<T> | ArrayLike<T>): T[] {
  *
  * @since v0.2.0
  */
-export function copy<T>(array: T[]): T[] {
+export function copy<T>(array: readonly T[]): T[] {
     return Array.from(array);
 }
 
@@ -40,7 +40,7 @@ export function copy<T>(array: T[]): T[] {
  *
  * @since v0.9.0
  */
-export function concatenated<T>(arrays: T[][]): T[];
+export function concatenated<T>(arrays: readonly (readonly T[])[]): T[];
 
 /**
  * Concatenates given arrays in order they are given.
@@ -52,12 +52,11 @@ export function concatenated<T>(arrays: T[][]): T[];
  * @since v0.1.0
  * @deprecated Since v0.12.0. Use `concatenated([initial, ...arrays])` instead.
  */
-export function concatenated<T>(initial: T[], ...arrays: T[][]): T[];
+export function concatenated<T>(initial: readonly T[], ...arrays: readonly (readonly T[])[]): T[];
 
-export function concatenated<T>(first: T[], ...second: T[][]): T[] {
-    const hasRest = Array.isArray(second) && second.length > 0;
-    const [initial, arrays] = hasRest ? [first, second] : [[], first as T[][]];
-    return arrays.reduce((result, array) => result.concat(array), initial);
+export function concatenated<T>(first: readonly T[], ...second: readonly (readonly T[])[]): T[] {
+    const arrays = second.length > 0 ? [first, ...second] : first as readonly (readonly T[])[];
+    return arrays.reduce<T[]>((result, array) => result.concat(array), []);
 }
 
 /**
@@ -68,8 +67,8 @@ export function concatenated<T>(first: T[], ...second: T[][]): T[] {
  *
  * @since v0.4.0
  */
-export function intersection<T>(array1: T[], array2: T[]): T[] {
-    const [longest, shortest]: [T[], T[]] = array1.length >= array2.length
+export function intersection<T>(array1: readonly T[], array2: readonly T[]): T[] {
+    const [longest, shortest] = array1.length >= array2.length
         ? [array1, array2]
         : [array2, array1];
     const included = unique(shortest);
@@ -120,7 +119,7 @@ export function replicated<T>(first: T | number, second?: number): T[] | Unary<T
  *
  * @since v0.2.0
  */
-export function reversed<T>(array: T[]): T[] {
+export function reversed<T>(array: readonly T[]): T[] {
     return Array.from(array).reverse();
 }
 
@@ -131,7 +130,7 @@ export function reversed<T>(array: T[]): T[] {
  *
  * @since v0.2.0
  */
-export function sorted<T>(order?: Compare<T>): Unary<T[], T[]>;
+export function sorted<T>(order?: Compare<T>): Unary<readonly T[], T[]>;
 
 /**
  * Returns a shallow copy of a given `array` sorted with a given `order` callback.
@@ -140,14 +139,14 @@ export function sorted<T>(order?: Compare<T>): Unary<T[], T[]>;
  *
  * @since v0.2.0
  */
-export function sorted<T>(array: T[], order?: Compare<T>): T[];
+export function sorted<T>(array: readonly T[], order?: Compare<T>): T[];
 
 // eslint-disable-next-line unicorn/prefer-options-parameter -- mirrors the parameters of Array#sort()
-export function sorted<T>(first?: T[] | Compare<T>, second?: Compare<T>): Unary<T[], T[]> | T[] {
-    if (Array.isArray(first)) {
-        return Array.from(first).sort(second);
+export function sorted<T>(first?: readonly T[] | Compare<T>, second?: Compare<T>): Unary<readonly T[], T[]> | T[] {
+    if (first === undefined || typeof first === 'function') {
+        return (array: readonly T[]): T[] => Array.from(array).sort(first);
     }
-    return (array: T[]): T[] => Array.from(array).sort(first);
+    return Array.from(first).sort(second);
 }
 
 /**
@@ -157,7 +156,7 @@ export function sorted<T>(first?: T[] | Compare<T>, second?: Compare<T>): Unary<
  *
  * @since v0.2.0
  */
-export function unique<T>(array: T[]): T[] {
+export function unique<T>(array: readonly T[]): T[] {
     return array.filter(isFirstOccurrence);
 }
 

@@ -119,8 +119,8 @@ describe(minimum, () => {
         });
     });
 
-    describe('when an array contains Number.MIN_VALUE', () => {
-        it('returns Number.MIN_VALUE', () => {
+    describe('when an array contains Number.MIN_VALUE and Number.MIN_SAFE_INTEGER', () => {
+        it('returns Number.MIN_SAFE_INTEGER', () => {
             expect(minimum([Number.NaN, Number.MIN_VALUE, 0, Number.MIN_SAFE_INTEGER]))
                 .toStrictEqual(Number.MIN_SAFE_INTEGER);
         });

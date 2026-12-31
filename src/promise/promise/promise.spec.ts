@@ -2,7 +2,41 @@ import { describe, expect, it } from '@jest/globals';
 
 import { error } from '../../error/error/error';
 
-import { fulfilled, rejected, settled } from './promise';
+import { fulfilled, promise, rejected, settled } from './promise';
+
+describe(promise, () => {
+    describe('when the executor resolves a value', () => {
+        it('creates a fulfilled Promise', async () => {
+            const output = promise<number>(resolve => {
+                resolve(0);
+            });
+
+            await expect(output).resolves.toBe(0);
+        });
+    });
+
+    describe('when the executor rejects with a reason', () => {
+        it('creates a rejected Promise', async () => {
+            const reason = error('Rejected');
+            const output = promise<number>((_, reject) => {
+                reject(reason);
+            });
+
+            await expect(output).rejects.toBe(reason);
+        });
+    });
+
+    describe('when the executor throws an error', () => {
+        it('creates a rejected Promise', async () => {
+            const reason = error('Thrown');
+            const output = promise<number>(() => {
+                throw reason;
+            });
+
+            await expect(output).rejects.toBe(reason);
+        });
+    });
+});
 
 describe(fulfilled, () => {
     describe('when given a non-Promise value', () => {

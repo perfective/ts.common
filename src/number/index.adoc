@@ -329,7 +329,7 @@ Use this function instead of `Math.min`, as it returns `Infinity` or `NaN` for e
 
 * Nominal types (aliases of `number`):
 ** `Integer`
-— a positive natural number, zero, and negative integer number.
+— a number without a fractional part: positive, negative, or zero.
 ** `SafeInteger`
 — integers from `-(2^53 - 1)` to `2^53 - 1`, inclusive.
 ** `PositiveInteger`

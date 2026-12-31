@@ -1,5 +1,5 @@
 /**
- * A positive natural number, zero, and negative integer number.
+ * A number without a fractional part: positive, negative, or zero.
  *
  * @since v0.6.0
  */

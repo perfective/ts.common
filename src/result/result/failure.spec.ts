@@ -66,7 +66,7 @@ describe(isNotFailure, () => {
     });
 
     describe('when a given `value` is a `Failure`', () => {
-        it('returns true', () => {
+        it('returns false', () => {
             expect(isNotFailure(failure(error('Failure')))).toBe(false);
         });
     });

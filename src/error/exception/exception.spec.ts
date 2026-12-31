@@ -448,8 +448,7 @@ describe(fault, () => {
 
     describe('when given an error without a previous error', () => {
         it('returns the error itself', () => {
-            // eslint-disable-next-line jest/no-error-equal -- testing error constructor
-            expect(fault(cause)).toStrictEqual(cause);
+            expect(fault(cause)).toBe(cause);
         });
     });
 
@@ -457,8 +456,7 @@ describe(fault, () => {
         const input = causedBy(cause, 'Build failed');
 
         it('returns the original cause error', () => {
-            // eslint-disable-next-line jest/no-error-equal -- testing error constructor
-            expect(fault(input)).toStrictEqual(cause);
+            expect(fault(input)).toBe(cause);
         });
     });
 });
@@ -468,8 +466,10 @@ describe(unchained, () => {
         const input = rangeError('The precision is out of range');
 
         it('returns an array with the error itself for a single error', () => {
-            expect(unchained(input))
-                .toStrictEqual([input]);
+            const output = unchained(input);
+
+            expect(output).toHaveLength(1);
+            expect(output[0]).toBe(input);
         });
     });
 
@@ -478,10 +478,11 @@ describe(unchained, () => {
         const input = causedBy(cause, 'Failed to output a float');
 
         it('returns an array with all the errors in the chain starting from the latest', () => {
-            expect(unchained(input)).toStrictEqual([
-                exception('Failed to output a float'),
-                cause,
-            ]);
+            const output = unchained(input);
+
+            expect(output).toHaveLength(2);
+            expect(output[0]).toBe(input);
+            expect(output[1]).toBe(cause);
         });
     });
 });

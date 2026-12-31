@@ -64,6 +64,7 @@ export function intervalFromValues(values: number[]): Interval | null {
 /**
  * Creates an {@link Interval} from the given `min` and `max` numbers, which can be null.
  *
+ * If `min` is greater than `max`, returns `null`.
  * If the `min` is `null`, the interval will have a minimum of -∞.
  * If the `max` is `null`, the interval will have a maximum of +∞.
  * Unlike {@link interval}, treats `NaN` as `null`.

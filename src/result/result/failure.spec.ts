@@ -3,6 +3,7 @@ import { describe, expect, it } from '@jest/globals';
 import { error } from '../../error/error/error';
 import { causedBy, chained, Exception, exception } from '../../error/exception/exception';
 import { panic } from '../../error/panic/panic';
+import { same } from '../../function/function/unary';
 import { isGreaterThan } from '../../number/number/order';
 import { isNotNull } from '../../value/value';
 
@@ -214,6 +215,10 @@ describe(Failure, () => {
             it('returns a Success with the result of the given callback', () => {
                 expect(output).toStrictEqual(success(0));
             });
+
+            it('passes the Failure.value to the given callback', () => {
+                expect(failure<Error>(input.value).otherwise(same).value).toBe(input.value);
+            });
         });
 
         describe('when a given callback throws an error', () => {
@@ -232,6 +237,10 @@ describe(Failure, () => {
 
             it('returns the result of the given callback', () => {
                 expect(output).toBe(0);
+            });
+
+            it('passes the Failure.value to the given callback', () => {
+                expect(failure<Error>(input.value).or(same)).toBe(input.value);
             });
         });
 

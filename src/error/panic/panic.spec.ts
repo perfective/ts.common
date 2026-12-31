@@ -152,10 +152,14 @@ describe(panic, () => {
     });
 
     describe('panic(Error)', () => {
-        const input = panic(typeError('Error'));
+        const output = typeError('Error');
 
         it('throws a given error', () => {
-            expect(input).toThrow(TypeError);
+            expect(thrown(panic(output))).toBe(output);
+        });
+
+        it('ignores a defined `cause`', () => {
+            expect(thrown(() => panic(output)(error('Previous')))).toBe(output);
         });
 
         it('throws a given error of another realm', () => {
@@ -166,10 +170,14 @@ describe(panic, () => {
     });
 
     describe('panic(Function)', () => {
-        const input = panic(() => rangeError('Error'));
+        const output = rangeError('Error');
 
         it('throws an error created by a given function', () => {
-            expect(input).toThrow(RangeError);
+            expect(thrown(panic(() => output))).toBe(output);
+        });
+
+        it('ignores a defined `cause`', () => {
+            expect(thrown(() => panic(() => output)(error('Previous')))).toBe(output);
         });
     });
 });

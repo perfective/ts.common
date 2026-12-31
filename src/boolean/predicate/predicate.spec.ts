@@ -432,6 +432,12 @@ describe(atLeast, () => {
                 expect(atLeastTwo(0)).toBe(false);
             });
         });
+
+        describe('when there are no predicates and the threshold is 0', () => {
+            it('returns true', () => {
+                expect(atLeast(0)(1)).toBe(true);
+            });
+        });
     });
 });
 
@@ -449,6 +455,12 @@ describe(atMost, () => {
         describe('when the number of matching predicates is above a given maximum', () => {
             it('returns false', () => {
                 expect(atMostTwo(3)).toBe(false);
+            });
+        });
+
+        describe('when there are no predicates and the threshold is 0', () => {
+            it('returns true', () => {
+                expect(atMost(0)(1)).toBe(true);
             });
         });
     });
@@ -473,6 +485,12 @@ describe(exactly, () => {
         describe('when the number of matching predicates is above a given count', () => {
             it('returns false', () => {
                 expect(exactlyTwo(3)).toBe(false);
+            });
+        });
+
+        describe('when there are no predicates and the threshold is 0', () => {
+            it('returns true', () => {
+                expect(exactly(0)(1)).toBe(true);
             });
         });
     });

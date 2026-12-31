@@ -63,6 +63,9 @@ export function concatenate<T, U>(first: Case<T, U>[] | Case<T, U>, ...rest: Cas
 /**
  * Creates an object to match a given `value`.
  *
+ * A function `value` is always evaluated, and the result is matched.
+ * To match a function `f` as a value, use `match(constant(f))`.
+ *
  * @since v0.1.0
  */
 export function match<T>(value: T | Nullary<T>): Match<T> {

@@ -23,6 +23,9 @@ export class When<T> {
     /**
      * Creates a statement with a {@linkcode When.condition|condition} and a given `value`.
      *
+     * A function `value` is always a callback.
+     * To return a function `f` as a value, use `to(constant(f))`.
+     *
      * @since v0.9.0
      */
     public to<U>(value: U | Unary<T, U>): Case<T, U> {
@@ -35,6 +38,9 @@ export class When<T> {
 
 /**
  * Creates a {@link Case} builder for a given `condition`.
+ *
+ * A function `condition` is always a predicate.
+ * To match a function `f` as a value, use `when(is(f))`.
  *
  * @since v0.1.0
  */

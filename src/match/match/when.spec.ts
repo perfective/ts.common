@@ -1,7 +1,35 @@
 import { describe, expect, it } from '@jest/globals';
 
+import { is } from '../../boolean/predicate/predicate';
+import { constant, Nullary } from '../../function/function/nullary';
+
+import { Case } from './case';
 import { match } from './match';
-import { isNotWhen, isWhen, when } from './when';
+import { isNotWhen, isWhen, When, when } from './when';
+
+const zero: Nullary<number> = constant(0);
+
+describe(when, () => {
+    describe('when a condition is a function wrapped with `is()`', () => {
+        it('matches the function as a value', () => {
+            const output = match(constant(zero)).cases(when(is(zero)).to('zero')).or(undefined);
+
+            expect(output).toBe('zero');
+        });
+    });
+});
+
+describe(When, () => {
+    describe('to', () => {
+        describe('when a value is a function wrapped with `constant()`', () => {
+            it('returns the function as a value', () => {
+                const output: Case<number, Nullary<number>> = when(0).to(constant(zero));
+
+                expect(output.statement(0)).toBe(zero);
+            });
+        });
+    });
+});
 
 describe(isWhen, () => {
     describe('when given a `When`', () => {

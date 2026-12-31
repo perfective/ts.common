@@ -21,12 +21,12 @@ export function settlement<T, E extends Error = Error>(
     resolve: Resolve<T>,
     reject: Reject<E>,
 ): Callback<T, E> {
-    return (error: E | null | undefined, data: T): void => {
+    return (error: E | null | undefined, value: T): void => {
         if (isPresent(error)) {
             reject(error);
         }
         else {
-            resolve(data);
+            resolve(value);
         }
     };
 }

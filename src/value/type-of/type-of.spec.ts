@@ -77,6 +77,35 @@ describe('typeof', () => {
             expect(output).toBe('number');
         });
 
+        it('is a union of "array", "function", and "object" for the "object" type', () => {
+            // eslint-disable-next-line @typescript-eslint/no-restricted-types -- testing types
+            const value: object = [];
+            const output: 'array' | 'function' | 'object' = typeOf(value);
+            // @ts-expect-error -- TS2322: Type '"object" | "function" | "array"' is not assignable to type '"object"'.
+            const objectOnly: 'object' = typeOf(value);
+
+            expect(output).toBe('array');
+            expect(objectOnly).toBe('array');
+        });
+
+        it('is a union of the present types for a type that a string is assignable to', () => {
+            const value = 'abc' as { length: number; };
+            const output: Exclude<TsType, 'undefined' | 'null' | 'unknown'> = typeOf(value);
+            // @ts-expect-error -- TS2322: The union type is not assignable to type '"object"'.
+            const objectOnly: 'object' = typeOf(value);
+
+            expect(output).toBe('string');
+            expect(objectOnly).toBe('string');
+        });
+
+        it('is "object" for an object type with properties', () => {
+            const required: 'object' = typeOf<{ a: number; }>({ a: 1 });
+            const optional: 'object' = typeOf<{ a?: number; }>({});
+
+            expect(required).toBe('object');
+            expect(optional).toBe('object');
+        });
+
         it('returns a union type for a union type', () => {
             const output: 'undefined' | 'null' = typeOf<undefined | null>(undefined);
 

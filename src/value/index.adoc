@@ -142,6 +142,8 @@ The `unknown` type is only a name: `typeOf()` never returns it.
 — a conditional type that returns `TsType` dynamically.
 For a type that none of its checks match (for example, `unknown`),
 it is the union of all `TsType` names except `unknown`.
+For a broad object type, it is the union of all possible names:
+`'array' | 'function' | 'object'` for `object`, and all names of the present values for `{}`.
 +
 * Unit functions:
 ** `ecmaType(type: EcmaType): EcmaType`

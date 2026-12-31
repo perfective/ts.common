@@ -93,6 +93,8 @@ export function isTsType(input: string): input is TsType {
  *
  * Resolves to each name that `typeOf()` can return (all `TsType` names except `'unknown'`)
  * for a type that none of the checks match (for example, `unknown`).
+ * Resolves to each possible name for a broad object type:
+ * `'array' | 'function' | 'object'` for `object`, and all names of the present values for `{}`.
  *
  * @see {@link https://www.typescriptlang.org/docs/handbook/2/conditional-types.html}
  *
@@ -119,8 +121,19 @@ export type TypeOf<T> = T extends undefined
                                     ? 'array'
                                     // eslint-disable-next-line @typescript-eslint/no-restricted-types -- type check
                                     : T extends object
-                                        ? 'object'
+                                        ? ObjectTypeOf<T>
                                         : Exclude<TsType, 'unknown'>;
+
+/**
+ * Resolves to the names of the types that can be assigned to a given object type.
+ *
+ * @since v0.12.0
+ */
+type ObjectTypeOf<T> = string extends T
+    ? Exclude<TsType, 'undefined' | 'null' | 'unknown'>
+    : [keyof T] extends [never]
+        ? 'array' | 'function' | 'object'
+        : 'object';
 
 /**
  * Returns the name of a TypeScript type of a given `value`.

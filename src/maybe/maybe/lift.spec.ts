@@ -110,8 +110,17 @@ describe('which', () => {
 });
 
 describe('when', () => {
-    it('lifts the filter function to the Maybe.when()', () => {
+    it('lifts a boolean condition to the Maybe.when()', () => {
+        expect(list.map(when(true)))
+            .toStrictEqual([just(2.71), just(Math.PI), nothing(), nil()]);
         expect(list.map(when(false)))
+            .toStrictEqual([nothing(), nothing(), nothing(), nil()]);
+    });
+
+    it('lifts a condition function to the Maybe.when()', () => {
+        expect(list.map(when(constant(true))))
+            .toStrictEqual([just(2.71), just(Math.PI), nothing(), nil()]);
+        expect(list.map(when(constant(false))))
             .toStrictEqual([nothing(), nothing(), nothing(), nil()]);
     });
 });

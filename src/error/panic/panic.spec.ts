@@ -4,7 +4,7 @@ import { error } from '../error/error';
 import { rangeError } from '../error/range-error';
 import { referenceError } from '../error/reference-error';
 import { typeError } from '../error/type-error';
-import { causedBy, Exception, exception } from '../exception/exception';
+import { Exception, exception } from '../exception/exception';
 
 import { panic, rethrows, throws } from './panic';
 
@@ -38,15 +38,17 @@ describe(throws, () => {
 
     describe('throws(String, ExceptionTokens, ExceptionContext)', () => {
         it('throws an Exception with the given message template and tokens and given context', () => {
-            expect(() => throws('Failed to load user {{id}}', {
-                name: 'Forty Two',
+            const output = thrown(() => throws('Failed to load user {{id}}', {
+                id: '42',
             }, {
                 id: 42,
-            })).toThrow(exception('Failed to load user {{id}}', {
-                name: 'Forty Two',
-            }, {
-                id: 42,
-            }));
+            })) as Exception;
+
+            expect(output).toBeInstanceOf(Exception);
+            expect(output.message).toBe('Failed to load user `42`');
+            expect(output.tokens).toStrictEqual({ id: '42' });
+            expect(output.context).toStrictEqual({ id: 42 });
+            expect(output.previous).toBeNull();
         });
     });
 
@@ -78,7 +80,11 @@ describe(panic, () => {
 
         describe('when `cause` is defined', () => {
             it('throws an Exception with a message and the previous error', () => {
-                expect(() => input(cause)).toThrow(causedBy(cause, 'Failure', {}, {}));
+                const output = thrown(() => input(cause)) as Exception;
+
+                expect(output).toBeInstanceOf(Exception);
+                expect(output.message).toBe('Failure');
+                expect(output.previous).toBe(cause);
             });
         });
 
@@ -113,17 +119,19 @@ describe(panic, () => {
 
     describe('panic(String, ExceptionTokens, ExceptionContext)', () => {
         const input = panic('Failed to load user {{id}}', {
-            name: 'Forty Two',
+            id: '42',
         }, {
             id: 42,
         });
 
         it('throws an Exception with a tokenized message and context', () => {
-            expect(input).toThrow(exception('Failed to load user {{id}}', {
-                name: 'Forty Two',
-            }, {
-                id: 42,
-            }));
+            const output = thrown(input) as Exception;
+
+            expect(output).toBeInstanceOf(Exception);
+            expect(output.message).toBe('Failed to load user `42`');
+            expect(output.tokens).toStrictEqual({ id: '42' });
+            expect(output.context).toStrictEqual({ id: 42 });
+            expect(output.previous).toBeNull();
         });
     });
 
@@ -145,17 +153,22 @@ describe(panic, () => {
 });
 
 describe(rethrows, () => {
+    const previous = rangeError('Invalid code point -1');
+
     describe('rethrows(Error, String)', () => {
         it('throws an Exception with given previous error and message', () => {
-            expect(() => rethrows(rangeError('Invalid code point -1'), 'Failed to process input'))
-                .toThrow('Failed to process input');
+            const output = thrown(() => rethrows(previous, 'Failed to process input')) as Exception;
+
+            expect(output).toBeInstanceOf(Exception);
+            expect(output.message).toBe('Failed to process input');
+            expect(output.previous).toBe(previous);
         });
     });
 
     describe('rethrows(Error, String, ExceptionTokens)', () => {
         it('throws an Exception with given previous error and tokenized message', () => {
             expect(() => rethrows(
-                rangeError('Invalid code point -1'),
+                previous,
                 'Failed to process input {{value}}',
                 {
                     value: '-1',
@@ -166,20 +179,22 @@ describe(rethrows, () => {
 
     describe('rethrows(Error, String, ExceptionTokens, ExceptionContext)', () => {
         it('throws an Exception with given previous error, tokenized message and context', () => {
-            expect(() => rethrows(
-                rangeError('Invalid code point -1'),
+            const output = thrown(() => rethrows(
+                previous,
                 'Failed to process input {{value}}',
                 {
-                    value: 'None',
+                    value: '-1',
                 },
                 {
-                    value: 0,
+                    value: -1,
                 },
-            )).toThrow(causedBy(rangeError('Invalid code point -1'), 'Failed to process input {{value}}', {
-                value: 'None',
-            }, {
-                value: 0,
-            }));
+            )) as Exception;
+
+            expect(output).toBeInstanceOf(Exception);
+            expect(output.message).toBe('Failed to process input `-1`');
+            expect(output.tokens).toStrictEqual({ value: '-1' });
+            expect(output.context).toStrictEqual({ value: -1 });
+            expect(output.previous).toBe(previous);
         });
     });
 });

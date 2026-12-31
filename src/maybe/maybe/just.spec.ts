@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from '@jest/globals';
 
 import { panic } from '../../error/panic/panic';
 import { constant } from '../../function/function/nullary';
+import { Unary } from '../../function/function/unary';
 import { decimal } from '../../number/number/base';
 import { isGreaterThan, isLessThan } from '../../number/number/order';
 import {
@@ -60,6 +61,16 @@ describe(justFrom, () => {
         const output: Just<boolean> = justIsPresent(null);
 
         expect(output).toStrictEqual(just(false));
+    });
+
+    describe('when the "map" function requires present input', () => {
+        it('returns an unary function that requires present input and returns Just', () => {
+            const output: Unary<number, Just<string>> = justFrom(strictDecimalOutput);
+
+            expect(output(0)).toStrictEqual(just('0'));
+            // @ts-expect-error -- TS2345: Argument of type 'null' is not assignable to parameter of type 'number'.
+            expect(() => output(null)).toThrow(TypeError);
+        });
     });
 });
 

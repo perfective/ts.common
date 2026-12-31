@@ -29,6 +29,10 @@ function maybeSplit(value: string | null | undefined): Maybe<string[]> {
     return maybe(value).to(v => v.split('.'));
 }
 
+function nullOutput(_input: number): null {
+    return null;
+}
+
 describe(maybe, () => {
     describe('when the value maybe be present or absent', () => {
         it('must be assigned to Maybe<T>', () => {
@@ -138,6 +142,29 @@ describe(maybeFrom, () => {
             expect(output(0)).toStrictEqual(just(0));
             expect(output(null)).toBe(nil());
             expect(output(undefined)).toBe(nothing());
+        });
+    });
+
+    describe('when the "map" function requires present input and returns absent output', () => {
+        it('creates an unary function that returns Nothing', () => {
+            const output: Unary<number, Nothing<string>> = maybeFrom(nullOutput);
+
+            expect(output(0)).toBe(nil());
+        });
+    });
+
+    describe('when the "map" function requires present input and returns present or absent output', () => {
+        it('creates an unary function that returns Maybe', () => {
+            const output: Unary<number, Maybe<string>> = maybeFrom(unsafeDecimalOutput);
+
+            expect(output(0)).toStrictEqual(just('0'));
+        });
+
+        it('does not accept absent input', () => {
+            const output = maybeFrom(unsafeDecimalOutput);
+
+            // @ts-expect-error -- TS2345: Argument of type 'null' is not assignable to parameter of type 'number'.
+            expect(() => output(null)).toThrow(TypeError);
         });
     });
 });

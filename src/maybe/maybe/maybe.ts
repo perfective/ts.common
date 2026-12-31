@@ -672,11 +672,25 @@ export function maybeFrom<T, U>(
 ): Unary<T | null | undefined, Maybe<U>>;
 
 /**
- * Creates a function that applies a given `map` to a `value`
+ * Creates a function that applies a given `map` to a present `value`
+ * and returns the null or undefined result wrapped into a {@linkcode Nothing}.
+ *
+ * @since v0.12.0
+ */
+export function maybeFrom<T, U>(
+    map: (value: Present<T>) => null | undefined,
+): Unary<Present<T>, Nothing<U>>;
+
+/**
+ * Creates a function that applies a given `map` to a present `value`
  * and returns the result wrapped into a {@linkcode Maybe}.
  *
- * @since v0.9.0
+ * @since v0.12.0
  */
+export function maybeFrom<T, U>(
+    map: (value: Present<T>) => U | null | undefined,
+): Unary<Present<T>, Maybe<U>>;
+
 export function maybeFrom<T, U>(
     map: (value: T | null | undefined) => U | null | undefined,
 ): Unary<T | null | undefined, Maybe<U>> {
@@ -700,6 +714,20 @@ export function just<T>(value: Present<T>): Just<T> {
  *
  * @since v0.9.0
  */
+export function justFrom<T, U>(
+    map: (value: T | null | undefined) => Present<U>,
+): Unary<T | null | undefined, Just<U>>;
+
+/**
+ * Creates a function that applies a given `map` to a present `value`
+ * and returns the result wrapped into a {@linkcode Just}.
+ *
+ * @since v0.12.0
+ */
+export function justFrom<T, U>(
+    map: (value: Present<T>) => Present<U>,
+): Unary<Present<T>, Just<U>>;
+
 export function justFrom<T, U>(
     map: (value: T | null | undefined) => Present<U>,
 ): Unary<T | null | undefined, Just<U>> {

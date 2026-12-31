@@ -275,6 +275,8 @@ with either `null` or `undefined` `value`.
 * `maybeFrom<T, U>(map: (value: Present<T>) => Present<U>): Unary<Present<T>, Just<Present<U>>>`
 * `maybeFrom<T, U>(map: (value: T | null | undefined) => null | undefined): Unary<T | null | undefined, Nothing<U>>`
 * `maybeFrom<T, U>(map: (value: T | null | undefined) => U | null | undefined): Unary<T | null | undefined, Maybe<U>>`
+* `maybeFrom<T, U>(map: (value: Present<T>) => null | undefined): Unary<Present<T>, Nothing<U>>`
+* `maybeFrom<T, U>(map: (value: Present<T>) => U | null | undefined): Unary<Present<T>, Maybe<U>>`
 — creates a function that applies a given `map` to a value
 and returns the result wrapped into a `Maybe`
 (`Just` when the `map` always returns a present value,
@@ -283,6 +285,7 @@ or `Nothing` when the `map` always returns an absent value).
 — creates an instance of `Just` with a given defined non-null `value`.
 A _unit_ (_return_) function for the `Maybe` monad.
 * `justFrom<T, U>(map: (value: T | null | undefined) => Present<U>): Unary<T | null | undefined, Just<U>>`
+* `justFrom<T, U>(map: (value: Present<T>) => Present<U>): Unary<Present<T>, Just<U>>`
 — creates a function that applies a given `map` to a value
 and returns the result wrapped into a `Just`.
 * `nothing<T>(): Nothing<Present<T>>`

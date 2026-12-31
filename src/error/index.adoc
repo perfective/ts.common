@@ -13,9 +13,9 @@ and provides functions to handle error stack output.
 .`Exception` type definition.
 [source,typescript]
 ----
-class Exception extends Error {
-    public readonly name: string = 'Exception';
-    public message: string; // <.>
+declare class Exception extends Error {
+    public override readonly name: string; // Always `Exception`.
+    public override message: string; // <.>
 
     public readonly template: string; // <.>
     public readonly tokens: ExceptionTokens; // <.>
@@ -24,7 +24,7 @@ class Exception extends Error {
 
     public constructor(message: ExceptionMessage, context: ExceptionContext, previous: Error | null);
 
-    public toString(): string; // <.>
+    public override toString(): string; // <.>
 }
 ----
 <1> Inherited from `Error`, message is generated from the `template` and `tokens`.

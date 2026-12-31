@@ -4,6 +4,31 @@
 The `@perfective/common/promise` package provides functions to work with the
 `link:{mdn-js-globals}/Promise[Promise]` class.
 
+[source,typescript]
+----
+import { readFile } from 'node:fs';
+
+import { typeError } from '@perfective/common/error';
+import { fulfilled, promise, rejected, settlement } from '@perfective/common/promise';
+
+function content(path: string): Promise<string> {
+    return promise<string>((resolve, reject) => {
+        readFile(path, 'utf8', settlement(resolve, reject)); // <.>
+    });
+}
+
+function config(path: string): Promise<string> {
+    if (path.endsWith('.json')) {
+        return content(path).catch(() => fulfilled('{}')); // <.>
+    }
+    return rejected(typeError('Config must be a JSON file')); // <.>
+}
+----
+<.> `settlement()` creates an error-first callback that rejects the promise with an error,
+or resolves it with a value.
+<.> `fulfilled()` creates a promise resolved with the default config when the file cannot be read.
+<.> `rejected()` creates a rejected promise. Its reason must be an `Error`.
+
 == Reference
 
 === Types

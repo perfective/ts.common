@@ -4,6 +4,46 @@
 The `@perfective/common/array` package provides functions for the standard JS
 `link:{mdn-js-globals}/Array[Array]` class.
 
+Many of the functions create a callback for an input array,
+so they can be passed into the `Maybe`, `Result`, or `Promise` methods.
+
+[source,typescript]
+----
+import { by, element, filter, insert, join, map, replace, sorted, unique } from '@perfective/common/array';
+import { isFalse } from '@perfective/common/boolean';
+import { just } from '@perfective/common/maybe';
+
+interface Tag {
+    name: string;
+    archived: boolean;
+}
+
+function tagNames(tags: readonly Tag[]): string {
+    return just(tags)
+        .to(filter(by('archived', isFalse))) // <.>
+        .to(map(tag => tag.name))
+        .to(unique)
+        .to(sorted()) // <.>
+        .to(join(', '))
+        .value;
+}
+
+tagNames([
+    { name: 'maybe', archived: false },
+    { name: 'legacy', archived: true },
+    { name: 'array', archived: false },
+    { name: 'maybe', archived: false },
+]); // 'array, maybe'
+
+insert(-1, 'c')(['a', 'b', 'd']); // ['a', 'b', 'c', 'd'] <.>
+replace(-1, 'c')(['a', 'b', 'd']); // ['a', 'b', 'c']
+element(-1)(['a', 'b', 'd']); // undefined <.>
+----
+<.> `by()` creates a predicate for a property of an element.
+<.> `sorted()` returns a sorted copy, and does not change the input array (unlike `sort()`).
+<.> In `insert()` and `replace()`, a negative index counts back from the end of the array.
+<.> In `element()`, a negative index is out of range.
+
 == Constructors
 
 * `array<T>(...elements: T[]): T[]`

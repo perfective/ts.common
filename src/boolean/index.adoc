@@ -2,6 +2,23 @@
 
 The `@perfective/common/boolean` package provides types and functions to work with the `boolean` type.
 
+[source,typescript]
+----
+import { all, either, is, isTrue, not } from '@perfective/common/boolean';
+import { isGreaterThan, isInteger, isLessThan } from '@perfective/common/number';
+
+const isPort = all<number>(isInteger, isGreaterThan(0), isLessThan(65_536)); // <.>
+const isWebPort = either<number>(is(80), is(443));
+
+[80, 443, 8080, 0, 3.14].filter(isPort); // [80, 443, 8080]
+[80, 443, 8080].filter(not(isWebPort)); // [8080]
+
+isTrue(true); // true
+isTrue(() => isPort(0)); // false <.>
+----
+<.> `all()`, `either()`, and other functions combine predicates into a new predicate.
+<.> A `Proposition` is a `boolean` value or a function that returns it.
+
 
 == Proposition
 

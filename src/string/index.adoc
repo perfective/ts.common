@@ -5,6 +5,29 @@ The `@perfective/common/string` package works with the standard JS
 `link:{mdn-js-globals}/String[String]` type.
 It provides the following functions and additional types.
 
+[source,typescript]
+----
+import { filter, map } from '@perfective/common/array';
+import { just } from '@perfective/common/maybe';
+import { format, formatted, isNotEmpty, lowerCase, split, trim } from '@perfective/common/string';
+
+function keywords(input: string): string[] {
+    return just(input)
+        .to(lowerCase)
+        .to(split(',')) // <.>
+        .to(map(trim))
+        .to(filter(isNotEmpty))
+        .value;
+}
+
+keywords('Maybe, Result,, Match '); // ['maybe', 'result', 'match']
+
+formatted(format('Hello, {{name}}!', { name: 'World' })); // 'Hello, World!'
+formatted(format('{{0}} of {{1}}', [1, 10])); // '1 of 10' <.>
+----
+<.> The curried functions take the options first, and the input string last.
+<.> The tokens of an array are the indexes of its elements.
+
 * Type guards:
 ** `isString(value: unknown): value is string`
 — returns `true` if a given value is a `string`.

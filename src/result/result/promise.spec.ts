@@ -5,6 +5,7 @@ import { Exception, exception } from '../../error/exception/exception';
 
 import { promisedResult, rejection, settledResult } from './promise';
 import { Failure, failure, Result, Success, success } from './result';
+import { revokedProxy } from './result.mock';
 
 const reason = error('Rejected');
 const rejected = Promise.reject<number>(reason);
@@ -87,6 +88,17 @@ describe(promisedResult, () => {
 
             expect(output).toStrictEqual(failure(exception('Caught {{error}}', { error: '[object Object]' })));
             expect((output.value as Exception).context).toStrictEqual({ error: input });
+        });
+    });
+
+    describe('when Promise is rejected with a revoked Proxy', () => {
+        it('creates a `Failure` with an `Exception` that keeps the Proxy in the context', async () => {
+            const input = revokedProxy();
+            // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- tests a non-Error reason
+            const output: Result<number> = await promisedResult(Promise.reject<number>(input));
+
+            expect(output.value).toBeInstanceOf(Exception);
+            expect((output.value as Exception).context['error']).toBe(input);
         });
     });
 });

@@ -27,6 +27,7 @@ import {
     eitherResult,
     resultDecimal,
     resultNumber,
+    revokedProxy,
     strictErrorOutput,
     strictExceptionOutput,
     strictNumberOutput,
@@ -244,6 +245,19 @@ describe(resultOf, () => {
             expect((output.value as Exception).context).toStrictEqual({ error: reason });
         });
     });
+
+    describe('given a callback that throws a revoked Proxy', () => {
+        it('returns a `Failure` with an `Exception` that keeps the Proxy in the context', () => {
+            const reason = revokedProxy();
+            const output: Result<unknown> = resultOf(() => {
+                // eslint-disable-next-line @typescript-eslint/only-throw-error -- tests a non-Error value
+                throw reason;
+            });
+
+            expect(output.value).toBeInstanceOf(Exception);
+            expect((output.value as Exception).context['error']).toBe(reason);
+        });
+    });
 });
 
 describe(resultFrom, () => {
@@ -276,6 +290,19 @@ describe(resultFrom, () => {
 
             expect(output).toStrictEqual(failure(exception('Caught {{error}}', { error: '[object Object]' })));
             expect((output.value as Exception).context).toStrictEqual({ error: reason });
+        });
+    });
+
+    describe('when a given callback throws a revoked Proxy', () => {
+        it('returns a Failure with an Exception that keeps the Proxy in the context', () => {
+            const reason = revokedProxy();
+            const output: Result<number> = resultFrom((): number => {
+                // eslint-disable-next-line @typescript-eslint/only-throw-error -- tests a non-Error value
+                throw reason;
+            })(123);
+
+            expect(output.value).toBeInstanceOf(Exception);
+            expect((output.value as Exception).context['error']).toBe(reason);
         });
     });
 });

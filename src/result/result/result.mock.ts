@@ -129,3 +129,12 @@ export function appendTo<T>(array: T[]): (value: T) => void {
         array.push(value);
     };
 }
+
+/**
+ * Returns a proxy that throws a `TypeError` for any operation, so `instanceof` also throws.
+ */
+export function revokedProxy(): unknown {
+    const { proxy, revoke } = Proxy.revocable({}, {});
+    revoke();
+    return proxy;
+}

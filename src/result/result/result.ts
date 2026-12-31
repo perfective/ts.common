@@ -652,18 +652,22 @@ export class Failure<T> extends Result<T> {
 
 /**
  * Resolves to a {@linkcode Result} of the non-error types,
- * if a given type `T` is a union that has an {@linkcode Error} type.
+ * if a given type `T` is a union that has an {@linkcode Error} type,
+ * or is a broad type that can hold any {@linkcode Error} (for example, `unknown` or `object`).
  * Otherwise, resolves to a {@linkcode Success} of `T`.
  *
  * It is the return type of the {@linkcode result} function for a non-error value.
  *
  * @since v0.12.0
  */
-export type ResultOf<T> = IsUnion<T> extends true
-    ? Extract<T, Error> extends never
-        ? Success<T>
-        : Result<Exclude<T, Error>>
-    : Success<T>;
+// eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches `unknown`, `object`, and `{}`
+export type ResultOf<T> = [Error | object] extends [T]
+    ? Result<Exclude<T, Error>>
+    : IsUnion<T> extends true
+        ? Extract<T, Error> extends never
+            ? Success<T>
+            : Result<Exclude<T, Error>>
+        : Success<T>;
 
 /**
  * Creates a {@linkcode Failure} from a given error value.
@@ -681,6 +685,8 @@ export function result<T>(value: Error): Failure<T>;
  *
  * If the type of a given `value` is a union with an {@linkcode Error} type (for example, `number | Error`),
  * returns a {@linkcode Result} of the non-error types.
+ * If the type of a given `value` is `unknown` or `object`, it can hold an {@linkcode Error},
+ * so the function also returns a {@linkcode Result}.
  *
  * @since v0.9.0
  */

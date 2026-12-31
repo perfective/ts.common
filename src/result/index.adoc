@@ -96,7 +96,8 @@ then a `Promise` is rejected.
 +
 * `ResultOf<T>`
 — resolves to `Result<Exclude<T, Error>>`,
-if a given type `T` is a union with an `Error` type (for example, `number | Error`).
+if a given type `T` is a union with an `Error` type (for example, `number | Error`),
+or is a broad type that can hold any `Error` (for example, `unknown` or `object`).
 Otherwise, resolves to `Success<T>`.
 It is the return type of the `result()` function for a non-error value.
 
@@ -142,6 +143,8 @@ otherwise creates a `Success`.
 If the type of a given `value` is a union with an `Error` type (for example, `number | Error`),
 the return type is a `Result` of the other types (`Result<number>`) instead of a `Success`,
 so the code must handle both outcomes.
+The return type is also a `Result` for an `unknown` or `object` value (for example, a caught error),
+because the value can be an `Error`.
 +
 [WARNING]
 ====

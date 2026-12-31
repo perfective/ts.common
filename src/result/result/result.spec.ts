@@ -40,6 +40,9 @@ function unionOf<T>(value: T): T {
     return value;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-restricted-types -- tests the `object` type
+type AnyObject = object;
+
 describe('ResultOf', () => {
     it('resolves to a Result of the non-error types for a union with an Error type', () => {
         const output: ResultOf<number | Error> = failure<number>(error('Failure'));
@@ -54,6 +57,26 @@ describe('ResultOf', () => {
         const output: Success<number | Error> = input;
 
         expect(output).toStrictEqual(success(0));
+    });
+
+    it('resolves to a Result for a broad type that can hold an Error', () => {
+        const inputUnknown: ResultOf<unknown> = failure<unknown>(error('Failure'));
+        const inputNullable: ResultOf<AnyObject | null> = failure<AnyObject | null>(error('Failure'));
+        // @ts-expect-error -- TS2322: Type 'Result<unknown>' is not assignable to type 'Success<unknown>'.
+        const outputUnknown: Success<unknown> = inputUnknown;
+        // @ts-expect-error -- TS2322:
+        //  Type 'Result<AnyObject | null>' is not assignable to type 'Success<AnyObject | null>'.
+        const outputNullable: Success<AnyObject | null> = inputNullable;
+
+        expect(outputUnknown).toStrictEqual(failure(error('Failure')));
+        expect(outputNullable).toStrictEqual(failure(error('Failure')));
+    });
+
+    it('resolves to a Success for an object type that is not an Error', () => {
+        const input: ResultOf<{ status?: string; }> = success<{ status?: string; }>({});
+        const output: Success<{ status?: string; }> = input;
+
+        expect(output).toStrictEqual(success({}));
     });
 
     it('resolves to a Success for a union without an Error type', () => {
@@ -110,6 +133,30 @@ describe(result, () => {
             const output: Result<boolean> = result(value);
 
             expect(output).toStrictEqual(success(true));
+        });
+    });
+
+    describe('when a given value has a broad type that can hold an Error', () => {
+        it('returns a Result for an `unknown` value', () => {
+            const output: Result<unknown> = result(unionOf<unknown>(error('Failure')));
+
+            expect(output).toStrictEqual(failure(error('Failure')));
+        });
+
+        it('returns a Result for an `object` value', () => {
+            const output: Result<AnyObject> = result(unionOf<AnyObject>(error('Failure')));
+
+            expect(output).toStrictEqual(failure(error('Failure')));
+        });
+
+        it('cannot be assigned to type Success', () => {
+            // @ts-expect-error -- TS2322: Type 'Result<unknown>' is not assignable to type 'Success<unknown>'.
+            const outputUnknown: Success<unknown> = result(unionOf<unknown>(0));
+            // @ts-expect-error -- TS2322: Type 'Result<object>' is not assignable to type 'Success<object>'.
+            const outputObject: Success<AnyObject> = result(unionOf<AnyObject>([]));
+
+            expect(outputUnknown).toStrictEqual(success(0));
+            expect(outputObject).toStrictEqual(success([]));
         });
     });
 

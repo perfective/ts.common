@@ -32,7 +32,7 @@ export function isInfinity(value: number): boolean {
 }
 
 /**
- * Nominal type for a non-Infinity number.
+ * Nominal type for a number that is not {@link Infinity}, nor `NaN`.
  *
  * @since v0.11.0
  */

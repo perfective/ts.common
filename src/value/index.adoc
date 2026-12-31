@@ -86,10 +86,11 @@ The `boolean` type is a union of `true` and `false`, so `IsUnion<boolean>` is `t
 
 [WARNING]
 ====
-The `isInstanceOf`/`isNotInstanceOf` functions generic parameters
-are not always correctly recognized by the compiler.
-It works as expected for the concrete classes,
-but requires explicit type parameter for the TypeScript classes.
+The compiler does not always narrow a type with the `isInstanceOf`/`isNotInstanceOf` functions
+as it does with the `instanceof` operator.
+For the built-in subclasses of `Error`, it infers the `Error` type, so provide the type parameter explicitly.
+It also cannot tell apart two classes with the same structure.
+At runtime, the functions work correctly in all these cases.
 
 [source,typescript]
 ----

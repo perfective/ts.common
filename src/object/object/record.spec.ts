@@ -367,6 +367,12 @@ describe(filter, () => {
             });
     });
 
+    it('skips symbol keys', () => {
+        const key = Symbol('key');
+
+        expect(filter({ [key]: 1, a: 2 }, isTruthy)).toStrictEqual({ a: 2 });
+    });
+
     it('requires a condition that accepts the value of each property', () => {
         // @ts-expect-error -- TS2345: Argument of type '(value: string) => boolean' is not assignable.
         expect(() => filter(input, isNonBlank))

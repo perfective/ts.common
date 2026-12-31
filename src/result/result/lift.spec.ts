@@ -153,11 +153,32 @@ describe(which, () => {
 });
 
 describe(when, () => {
-    it('applies given `condition` and `error` to the `Result.when()` method', () => {
-        const output: Result<number | Error>[] = [successNumber, successError, failureNumber]
-            .map(when<number | Error>(true, 'Never'));
+    describe('when(condition, error)', () => {
+        it('applies given `condition` and `error` to the `Result.when()` method', () => {
+            const outputTrue: Result<number | Error>[] = results.map(when(true, error('Never')));
+            const outputFalse: Result<number | Error>[] = results.map(when(false, error('Denied')));
 
-        expect(output).toStrictEqual([successNumber, successError, failureNumber]);
+            expect(outputTrue).toStrictEqual(results);
+            expect(outputFalse).toStrictEqual([
+                failure(error('Denied')),
+                failure(error('Denied')),
+                failureNumber,
+            ]);
+        });
+    });
+
+    describe('when(condition, message)', () => {
+        it('applies given `condition` and `message` to the `Result.when()` method', () => {
+            const outputTrue: Result<number | Error>[] = results.map(when(true, 'Never'));
+            const outputFalse: Result<number | Error>[] = results.map(when(false, 'Denied'));
+
+            expect(outputTrue).toStrictEqual(results);
+            expect(outputFalse).toStrictEqual([
+                failure(exception('Denied')),
+                failure(exception('Denied')),
+                failureNumber,
+            ]);
+        });
     });
 });
 

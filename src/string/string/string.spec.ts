@@ -9,15 +9,16 @@ import {
 } from './string';
 
 describe(isString, () => {
-    describe('when the value is a string literal', () => {
+    describe('when the value is a string', () => {
         it('returns true', () => {
             expect(isString('3.14')).toBe(true);
+            expect(isString(String(Math.PI))).toBe(true);
         });
     });
 
     describe('when the value is a String object', () => {
-        it('returns true', () => {
-            expect(isString(String(Math.PI))).toBe(true);
+        it('returns false', () => {
+            expect(isString(new Object('3.14'))).toBe(false);
         });
     });
 
@@ -60,15 +61,16 @@ describe(isString, () => {
 });
 
 describe(isNotString, () => {
-    describe('when the value is a string literal', () => {
+    describe('when the value is a string', () => {
         it('returns false', () => {
             expect(isNotString('3.14')).toBe(false);
+            expect(isNotString(String(Math.PI))).toBe(false);
         });
     });
 
     describe('when the value is a String object', () => {
-        it('returns false', () => {
-            expect(isNotString(String(Math.PI))).toBe(false);
+        it('returns true', () => {
+            expect(isNotString(new Object('3.14'))).toBe(true);
         });
     });
 

@@ -172,6 +172,7 @@ describe(includes, () => {
     describe('includes(search)', () => {
         describe('when the given value includes the search substring', () => {
             it('returns true', () => {
+                expect(includes('H')('Hello World')).toBe(true);
                 expect(includes('W')('Hello World')).toBe(true);
                 expect(includes('o W')('Hello World')).toBe(true);
             });

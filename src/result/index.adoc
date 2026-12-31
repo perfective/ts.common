@@ -543,8 +543,9 @@ function validId(id: string): Result<number> { // <.>
 the function returns `Success` with a parsed number `value`.
 <.> For an empty string, the function returns a `Failure` with a `TypeError` message `Input id is empty`.
 <.> For an input that cannot be parsed as a number, like `Zero`,
-the function returns a `Failure` with an `Exception` with a tokenized message
-(e.g. `+Failed to parse input `Zero` as a number+`).
+the function returns a `Failure` with an `Exception` with a tokenized message.
+The `{\{value\}}` token is the value after the `Number` conversion, not the original input,
+so the message is `+Failed to parse input `NaN` as a number+`.
 <.> For an input that is not greater than 0,
 the function returns a `Failure` with an `Exception` with message `Input id must be greater than 0`.
 

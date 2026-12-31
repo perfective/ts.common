@@ -17,6 +17,7 @@ export function isObject<T>(value: T | null): value is T & object {
  * Checks the prototype of the value, not its `constructor` property,
  * so an own `constructor` property does not change the result,
  * and an object from another realm is a record.
+ * A null-prototype object (`Object.create(null)`) is not a record.
  *
  * At the moment, the type guard does not narrow down the object types.
  *  - when isRecord() returns true, it is possible to assign the checked value to non-Object value (e.g. Date);

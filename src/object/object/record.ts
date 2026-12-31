@@ -58,6 +58,7 @@ export function toRecordFromEntries(record: Record<string, unknown>, value: Entr
 /**
  * Creates a copy of a given `record` only with given `properties`.
  *
+ * Copies the own enumerable string, number, and symbol keys, like the spread operator.
  * Does not copy inherited and non-enumerable properties (for example, the methods of a class instance),
  * but the return type can still have them.
  *
@@ -84,6 +85,7 @@ export function recordWithPicked<T, K extends keyof T>(...properties: readonly K
 /**
  * Creates a copy of a given `record` without given `properties`.
  *
+ * Copies the other own enumerable string, number, and symbol keys, like the spread operator.
  * Does not copy inherited and non-enumerable properties (for example, the methods of a class instance),
  * but the return type can still have them.
  *

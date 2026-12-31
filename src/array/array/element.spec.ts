@@ -169,8 +169,12 @@ describe(first, () => {
 
         describe('when the input array length is less than or equal a given `count`', () => {
             it('returns a shallow copy of the input array', () => {
-                expect(first(3)([0, 2.71]))
-                    .toStrictEqual([0, 2.71]);
+                expect(first(3)(numbers))
+                    .toStrictEqual(numbers);
+                expect(first(3)(numbers))
+                    .not.toBe(numbers);
+                expect(first(4)(numbers))
+                    .toStrictEqual(numbers);
             });
         });
 
@@ -217,8 +221,12 @@ describe(last, () => {
 
         describe('when the input array length is less than or equal to a given `count`', () => {
             it('returns a shallow copy of the input array', () => {
-                expect(last(3)([0, 2.71]))
-                    .toStrictEqual([0, 2.71]);
+                expect(last(3)(numbers))
+                    .toStrictEqual(numbers);
+                expect(last(3)(numbers))
+                    .not.toBe(numbers);
+                expect(last(4)(numbers))
+                    .toStrictEqual(numbers);
             });
         });
 

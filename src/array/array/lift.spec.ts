@@ -111,8 +111,10 @@ describe(copyWithin, () => {
 
 describe(entries, () => {
     it('returns a new Array Iterator that contains key/value pairs for each index in the input array', () => {
-        expect(entries(input).next().value)
-            .toStrictEqual([0, 1.20]);
+        expect(Array.from(entries(['a', 'b'])))
+            .toStrictEqual([[0, 'a'], [1, 'b']]);
+        expect(Array.from(entries([])))
+            .toStrictEqual([]);
     });
 });
 
@@ -299,6 +301,13 @@ describe(includes, () => {
                 expect(includes(1.61, 3)(input)).toBe(false);
             });
         });
+
+        describe('when the `from` index is negative', () => {
+            it('counts the `from` index back from the end of the array', () => {
+                expect(includes(2.71, -2)(input)).toBe(true);
+                expect(includes(2.71, -1)(input)).toBe(false);
+            });
+        });
     });
 });
 
@@ -330,6 +339,15 @@ describe(indexOf, () => {
         describe('when a given `value` is not present in the input array after or at the `from` index', () => {
             it('returns -1', () => {
                 expect(indexOf<number>(1.41, 5)(input))
+                    .toBe(-1);
+            });
+        });
+
+        describe('when the `from` index is negative', () => {
+            it('counts the `from` index back from the end of the array', () => {
+                expect(indexOf<number>(2.71, -2)(input))
+                    .toBe(5);
+                expect(indexOf<number>(2.71, -1)(input))
                     .toBe(-1);
             });
         });
@@ -368,8 +386,10 @@ describe(join, () => {
 
 describe(keys, () => {
     it('returns a new Array Iterator that contains keys for each index in the array', () => {
-        expect(keys([0]).next().value)
-            .toBe(0);
+        expect(Array.from(keys(['a', 'b'])))
+            .toStrictEqual([0, 1]);
+        expect(Array.from(keys([])))
+            .toStrictEqual([]);
     });
 });
 
@@ -401,6 +421,15 @@ describe(lastIndexOf, () => {
         describe('when a given `value` is not present at or before a given `from` index in the input array', () => {
             it('returns -1', () => {
                 expect(lastIndexOf<number>(2.71, 4)(input))
+                    .toBe(-1);
+            });
+        });
+
+        describe('when the `from` index is negative', () => {
+            it('counts the `from` index back from the end of the array', () => {
+                expect(lastIndexOf<number>(2.71, -2)(input))
+                    .toBe(5);
+                expect(lastIndexOf<number>(2.71, -3)(input))
                     .toBe(-1);
             });
         });
@@ -803,7 +832,9 @@ describe(unshift, () => {
 
 describe(values, () => {
     it('returns a new Array Iterator that contains values for each index in the array', () => {
-        expect(values(input).next().value)
-            .toBe(1.20);
+        expect(Array.from(values(input)))
+            .toStrictEqual(input);
+        expect(Array.from(values([])))
+            .toStrictEqual([]);
     });
 });

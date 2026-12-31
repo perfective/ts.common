@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { isMatch, isNotMatch, Match, match } from './match';
+import { concatenate, isMatch, isNotMatch, Match, match } from './match';
 import { when } from './when';
 
 const roots = [
@@ -68,6 +68,20 @@ describe(isNotMatch, () => {
             expect(isNotMatch(when(42))).toBe(true);
             expect(isNotMatch(null)).toBe(true);
             expect(isNotMatch(undefined)).toBe(true);
+        });
+    });
+});
+
+describe(concatenate, () => {
+    describe('concatenate(Case[])', () => {
+        it('returns the given list of cases', () => {
+            expect(concatenate(roots)).toBe(roots);
+        });
+    });
+
+    describe('concatenate(...Case[])', () => {
+        it('returns a list of the given cases', () => {
+            expect(concatenate(roots[0], roots[1], roots[2])).toStrictEqual(roots);
         });
     });
 });

@@ -52,9 +52,11 @@ export class Match<T> {
 /**
  * Creates a list of cases for the {@linkcode Match.cases} method input.
  *
- * @internal
+ * @protected
+ *
+ * @since v0.12.0
  */
-function concatenate<T, U>(first: Case<T, U>[] | Case<T, U>, ...rest: Case<T, U>[]): Case<T, U>[] {
+export function concatenate<T, U>(first: Case<T, U>[] | Case<T, U>, ...rest: Case<T, U>[]): Case<T, U>[] {
     return isArray(first) ? first : [first].concat(rest).filter(Boolean);
 }
 

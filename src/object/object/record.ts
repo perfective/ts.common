@@ -3,6 +3,7 @@ import { Unary } from '../../function/function/unary';
 
 /**
  * Creates an object from a given array with the array values as keys and their indexes as values.
+ * For a repeated value, keeps its last index.
  *
  * @since v0.2.0
  */
@@ -41,6 +42,7 @@ export function recordFromEntries(entries: Entry[]): Record<string, unknown> {
 
 /**
  * A reducer to build a record from entries.
+ * Adds a given entry to a given `record` and returns the same `record`, not a copy.
  *
  * @since v0.3.0
  */

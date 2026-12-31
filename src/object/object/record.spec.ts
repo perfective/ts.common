@@ -37,6 +37,10 @@ describe(recordFromArray, () => {
                 });
         });
 
+        it('keeps the last index of a repeated value', () => {
+            expect(recordFromArray(['a', 'b', 'a'])).toStrictEqual({ a: 2, b: 1 });
+        });
+
         it('creates an own property for the `__proto__` value', () => {
             const output = recordFromArray(['__proto__', 'a']);
 

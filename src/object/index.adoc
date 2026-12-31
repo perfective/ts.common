@@ -37,6 +37,7 @@ The same rules apply to the elements of an array.
 * Constructors:
 ** `recordFromArray(array: string[]): Record<string, number>`
 — creates an object from a given array with the array values as keys and their indexes as values.
+For a repeated value, keeps its last index.
 ** `recordFromEntries(entries: Entry[]): Record<string, unknown>`
 — creates an object from a given array of entries. An inverse for `Object.entries()`.
 +
@@ -102,9 +103,9 @@ Thus, a key with a union type narrows only to one of the keys of the union.
 For example, for `key: 'a' | 'b'`, `hasPresentProperty(key)` narrows to
 `ObjectWithPresent<T, 'a'> | ObjectWithPresent<T, 'b'>`,
 and `hasPresentProperty('a', 'b')` narrows to both `a` and `b`.
-Explicit type arguments are now a tuple with one element for each argument.
-For one union key, `hasPresentProperty<T, 'a' | 'b'>(key)` is now `hasPresentProperty<T, ['a' | 'b']>(key)`.
-For two literal keys, `hasPresentProperty<T, 'a' | 'b'>('a', 'b')` is now `hasPresentProperty<T, ['a', 'b']>('a', 'b')`.
+Explicit type arguments are a tuple with one element for each argument:
+`hasPresentProperty<T, ['a' | 'b']>(key)` for one union key,
+and `hasPresentProperty<T, ['a', 'b']>('a', 'b')` for two literal keys.
 ====
 +
 * Predicates:
@@ -132,6 +133,7 @@ also for an empty `Map`, an empty `Set`, and a null-prototype object without pro
 * Reducers:
 ** `toRecordFromEntries(record: Record<string, unknown>, value: Entry): Record<string, unknown>`
 — a reducer to build a record from entries.
+Adds a given entry to a given `record` and returns the same `record`, not a copy.
 +
 * Property functions:
 ** `property<T, K extends keyof T>(property: K): Unary<T, T[K]>`

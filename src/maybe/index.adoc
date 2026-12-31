@@ -492,7 +492,8 @@ and the `filter` method in `java.util.Optional`.
 * `Maybe.which<U extends T>(filter: TypeGuard<T, U>): Maybe<U>`
 ** for a `Just`, if the value matches a given `filter`
 link:https://www.typescriptlang.org/docs/handbook/2/narrowing.html[_type guard_],
-returns the same `Just` with a narrowed-down (differentiated) type.
+returns the same `Just` with a narrowed-down (differentiated) type,
+otherwise returns `Nothing`.
 ** for a `Nothing`, ignores the `filter` and returns itself.
 
 

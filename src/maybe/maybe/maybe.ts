@@ -92,7 +92,8 @@ export abstract class Maybe<T> {
      * If an instance is a {@linkcode Just},
      * applies a given `filter` type guard to the {@linkcode Just.value}.
      * Returns the original {@linkcode Just} with a narrowed down type of the {@linkcode Just.value},
-     * when the `filter` returns true.
+     * when the `filter` returns true,
+     * otherwise returns {@linkcode Nothing}.
      *
      * If an instance is a {@linkcode Nothing},
      * ignores the `filter` callback and returns itself.

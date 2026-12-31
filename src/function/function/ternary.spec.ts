@@ -28,6 +28,20 @@ describe(isTernary, () => {
         });
     });
 
+    describe('when the third argument is variadic', () => {
+        it('returns false', () => {
+            expect(isTernary((a: number, b: number, ...c: number[]): number[] => [a, b, ...c]))
+                .toBe(false);
+        });
+    });
+
+    describe('when the fourth argument is variadic', () => {
+        it('returns true', () => {
+            expect(isTernary((a: number, b: number, c: number, ...d: number[]): number[] => [a, b, c, ...d]))
+                .toBe(true);
+        });
+    });
+
     describe('when the third argument has a default value', () => {
         it('returns false', () => {
             expect(isTernary((a: number, b: number, c: number = 0): number => a + b + c))

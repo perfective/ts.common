@@ -22,6 +22,16 @@ class Extension
     }
 }
 
+// Compiles only if the type guard narrows the value in both branches.
+function dateOutput(value: Date | string): string {
+    if (isNotInstanceOf(Date)(value)) {
+        return value.toUpperCase();
+    }
+    // @ts-expect-error -- TS2322: Type 'Date' is not assignable to type 'never'.
+    const excluded: never = value;
+    return (excluded as Date).toISOString();
+}
+
 describe(isInstanceOf, () => {
     describe('isInstanceOf() an abstract class', () => {
         const isAbstraction: TypeGuard<unknown, Abstraction> = isInstanceOf(Abstraction);
@@ -74,6 +84,18 @@ describe(isInstanceOf, () => {
 });
 
 describe(isNotInstanceOf, () => {
+    it('narrows a value of a union type in both branches', () => {
+        expect(dateOutput('abc')).toBe('ABC');
+        expect(dateOutput(new Date(0))).toBe('1970-01-01T00:00:00.000Z');
+    });
+
+    it('narrows the elements of an array of a union type', () => {
+        const input: (Date | string)[] = [new Date(0), 'abc'];
+        const output: string[] = input.filter(isNotInstanceOf(Date));
+
+        expect(output).toStrictEqual(['abc']);
+    });
+
     describe('isNotInstanceOf() an abstract class', () => {
         const isNotAbstraction = isNotInstanceOf(Abstraction);
 

@@ -85,8 +85,10 @@ The `boolean` type is a union of `true` and `false`, so `IsUnion<boolean>` is `t
 — definition for class type reference:
 ** `isInstanceOf<T, U extends any[] = any[]>(type: Instance<T, U>): (value: unknown) => value is T`
 — creates a type guard that returns true if a passed argument is an instance of a given `type`.
-** `isNotInstanceOf<T, U extends any[] = any[], V = unknown>(type: Instance<T, U>): (value: T | V) => value is V`
+** `isNotInstanceOf<T, U extends any[] = any[]>(type: Instance<T, U>): <V>(value: T | V) => value is V`
 — creates a type guard that returns true if a passed argument is not an instance of a given `type`.
+The type guard infers the other types from the passed argument.
+For an `unknown` argument, the compiler narrows the `false` branch to `never`: use `isInstanceOf` instead.
 
 [WARNING]
 ====

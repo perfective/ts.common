@@ -20,13 +20,14 @@ export function isInstanceOf<T, U extends any[] = any[]>(
 
 /**
  * Creates a type guard that returns true if a passed argument is not an instance of a given `type`.
+ * The type guard infers the other types from the passed argument.
  *
  * @since v0.3.0
  */
-export function isNotInstanceOf<T, U extends any[] = any[], V = unknown>(
+export function isNotInstanceOf<T, U extends any[] = any[]>(
     type: Instance<T, U>,
-): (value: T | V) => value is V {
-    return (value: T | V): value is V => !(value instanceof type);
+): <V>(value: T | V) => value is V {
+    return <V>(value: T | V): value is V => !(value instanceof type);
 }
 
 /* eslint-enable @typescript-eslint/no-explicit-any */

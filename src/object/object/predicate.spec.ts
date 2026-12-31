@@ -161,7 +161,7 @@ describe(isEmpty, () => {
         });
     });
 
-    describe('when the value returns false', () => {
+    describe('when the value is false', () => {
         it('returns true', () => {
             expect(isEmpty(false)).toBe(true);
         });
@@ -207,8 +207,8 @@ describe(isEmpty, () => {
         });
     });
 
-    describe('when the value returns true', () => {
-        it('returns true', () => {
+    describe('when the value is true', () => {
+        it('returns false', () => {
             expect(isEmpty(true)).toBe(false);
         });
     });

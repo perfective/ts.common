@@ -140,7 +140,7 @@ export function power(arg1: number | [number, number], arg2?: number): number | 
     assertIsNotNaN('base', base);
 
     // eslint-disable-next-line prefer-arrow/prefer-arrow-functions -- conflicts with func-style
-    function powerOf(exponent: number): number {
+    function raised(exponent: number): number {
         assertIsNotNaN('exponent', exponent);
 
         // Override the default NaN result to match IEEE 754: pow(±1, ±∞) is 1.
@@ -151,9 +151,9 @@ export function power(arg1: number | [number, number], arg2?: number): number | 
     }
 
     if (isDefined(exponent)) {
-        return powerOf(exponent);
+        return raised(exponent);
     }
-    return powerOf;
+    return raised;
 }
 
 /**

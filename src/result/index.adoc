@@ -409,12 +409,15 @@ You can also combine both callbacks into one `Result.to(apiRequest(...), chained
 [source,typescript]
 .The following calls are equivalent
 ----
+let result: Result<T>;
+let mapValue: (value: T) => U;
+let mapError: (error: Error) => Error;
 
-Result.to([mapValue, mapError]) === Result.to(mapValue, mapError);
-Result.to([mapValue, mapError]) === Result.to(successWith(mapValue)).to(failureWith(mapError));
-Result.to(successWith(mapValue)) === Result.to(mapValue);
-Result.to(successWith(mapValue)) === Result.to(mapValue, same);
-Result.to(failureWith(mapError)) === Result.to(same, mapError);
+result.to([mapValue, mapError]) === result.to(mapValue, mapError);
+result.to([mapValue, mapError]) === result.to(successWith(mapValue)).to(failureWith(mapError));
+result.to(successWith(mapValue)) === result.to(mapValue);
+result.to(successWith(mapValue)) === result.to(mapValue, same);
+result.to(failureWith(mapError)) === result.to(same, mapError);
 ----
 ====
 

@@ -108,8 +108,10 @@ For two literal keys, `hasPresentProperty<T, 'a' | 'b'>('a', 'b')` is now `hasPr
 ====
 +
 * Predicates:
-** `isObject<T>(value: T | null): value is T & object`
+** `isObject<T>(value: T | null): value is Exclude<T, Function> & object`
 — returns `true` when the value is not null and is not a primitive (or a function).
+The type guard excludes the function members of a union type `T`,
+so they stay in the type of the value when `isObject()` returns `false`.
 ** `isRecord<T>(value: T): value is T & Record<string, unknown>`
 — returns `true` when the value is an object created from the `Object` class (not an `Array`, `Date`, etc.).
 It checks the prototype of the value, not its `constructor` property,

@@ -4,6 +4,17 @@ import { describe, expect, it } from '@jest/globals';
 
 import { isEmpty, isEmptyArray, isEmptyRecord, isObject, isObjectPrototype, isRecord } from './predicate';
 
+interface Titled {
+    title: string;
+}
+
+/**
+ * Compiles only if the type guard keeps the function in the false branch.
+ */
+function titleOf(value: Titled | (() => string)): string {
+    return isObject(value) ? value.title : value();
+}
+
 describe(isObject, () => {
     describe('when the value is a plain object', () => {
         it('returns true', () => {
@@ -68,6 +79,11 @@ describe(isObject, () => {
         it('returns false', () => {
             expect(isObject(() => null)).toBe(false);
             expect(isObject(Date)).toBe(false);
+        });
+
+        it('keeps the function type in the false branch', () => {
+            expect(titleOf(() => 'function')).toBe('function');
+            expect(titleOf({ title: 'object' })).toBe('object');
         });
     });
 });

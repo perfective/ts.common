@@ -3,10 +3,13 @@ import { isFalsy } from '../../boolean/predicate/predicate';
 /**
  * Returns true when the value is not null and is not a primitive (or a function).
  *
+ * The type guard excludes the function members of a union type `T`,
+ * so they stay in the type of the value when isObject() returns false.
+ *
  * @since v0.3.0
  */
-// eslint-disable-next-line @typescript-eslint/no-restricted-types -- type guard
-export function isObject<T>(value: T | null): value is T & object {
+// eslint-disable-next-line @typescript-eslint/no-restricted-types, @typescript-eslint/no-unsafe-function-type -- guard
+export function isObject<T>(value: T | null): value is Exclude<T, Function> & object {
     return value !== null
         && typeof value === 'object';
 }

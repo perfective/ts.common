@@ -49,7 +49,7 @@ export function bitmask<T extends Flags | number = number>(flags: readonly Bitma
 }
 
 /**
- * Returns flags that are raised on the given bitmask.
+ * Returns the names of the flags that are raised on the given bitmask (the keys of the enum, not the flag values).
  *
  * Supports flags up to bit 31 (see {@link Bitmask}).
  *

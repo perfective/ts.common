@@ -584,7 +584,7 @@ and is less than the given `interval` maximum.
 * Functions:
 +
 ** `raisedFlags<T extends number>(type: object, bitmask: Bitmask<T>): Member<T>[]`
-— returns flags that are raised on the given bitmask.
+— returns the names of the flags that are raised on the given bitmask (the keys of the enum, not the flag values).
 
 [NOTE]
 ====

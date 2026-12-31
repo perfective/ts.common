@@ -30,7 +30,7 @@ describe(isInfinity, () => {
     });
 
     describe('when given NaN', () => {
-        it('returns true', () => {
+        it('returns false', () => {
             expect(isInfinity(Number.NaN)).toBe(false);
         });
     });
@@ -64,7 +64,7 @@ describe(isFinite, () => {
     });
 
     describe('when given NaN', () => {
-        it('returns true', () => {
+        it('returns false', () => {
             expect(isFinite(Number.NaN)).toBe(false);
         });
     });

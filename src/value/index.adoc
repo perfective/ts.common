@@ -95,34 +95,30 @@ but requires explicit type parameter for the TypeScript classes.
 ----
 import { isInstanceOf } from '@perfective/common';
 
-
 class A { public readonly value: string = 'a'; }
-class B extends A {}
 class C { public readonly c: string = 'value'; }
 
-let x: A | C = new B();
-
-if (isInstanceOf(A)(x)) { // <.>
-    x.value; // <.>
+function example(input: A | C, error: unknown, typeOrRangeError: TypeError | RangeError): void {
+    if (isInstanceOf(A)(input)) {
+        input.value; // <.>
+    }
+    if (isInstanceOf(TypeError)(error)) {
+        error.message; // <.>
+    }
+    if (isInstanceOf<TypeError>(TypeError)(error)) {
+        error.message; // <.>
+    }
+    if (isInstanceOf<TypeError>(TypeError)(typeOrRangeError)) {
+        typeOrRangeError.message; // <.>
+    }
 }
-
-let xOrError: A | TypeError = new TypeError();
-if (isInstanceOf<TypeError>(TypeError)(xOrError)) { // <.>
-}
-
-let typeOrRangeError: TypeError | RangeError = new RangeError();
-if (isInstanceOf<TypeError>(TypeError)(typeOrRangeError)) { // <.>
-}
-
 ----
-<1> `isInstanceOf` infers class `A` as the type parameter.
-<2> Compiler type guards `x` as an instance of `A`.
-<3> Explicitly providing the built-in type.
-Otherwise, compiler considers `xOrError` as `A | TypeError`.
-The function works correctly.
-<4> For the union of two built-in types,
-even explicit type parameter does not work.
-The function works correctly.
+<1> `input` is `A`: `isInstanceOf` infers the type parameter from the class.
+<2> `error` is `Error`, not `TypeError`.
+<3> `error` is `TypeError`, because the type parameter is explicit.
+<4> `typeOrRangeError` is still `TypeError | RangeError`, because both types have the same structure.
+In the `else` branch, it is `never`.
+The `instanceof` operator narrows both branches correctly.
 ====
 
 

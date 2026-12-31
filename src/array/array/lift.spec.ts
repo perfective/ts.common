@@ -699,10 +699,8 @@ describe(sort, () => {
         });
 
         it('returns an array sorted in ascending order (after converting elements into strings)', () => {
-            const copy: number[] = input.map(same);
-
-            expect(sort()(copy))
-                .toStrictEqual(input);
+            expect(sort()([20, 1, 10, 2]))
+                .toStrictEqual([1, 10, 2, 20]);
         });
     });
 

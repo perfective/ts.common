@@ -61,6 +61,9 @@ export function init<T>(array: T[]): T[] {
 /**
  * Creates a callback that returns an element at a given `index` in the `array` input.
  *
+ * If the `index` is out of range, negative, or not an integer, the callback returns `undefined`:
+ * a negative `index` does not count back from the end of the array (unlike in `insert()`).
+ *
  * @since v0.1.0
  */
 export function element<T>(index: number): Unary<T[], T | undefined> {

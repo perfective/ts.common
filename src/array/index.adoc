@@ -200,6 +200,8 @@ If the `array` is empty, returns `undefined`.
 +
 * `element<T>(index: number): Unary<T[], T | undefined>`
 — creates a callback that returns an element at a given `index` in the `array` input.
+If the `index` is out of range, negative, or not an integer, the callback returns `undefined`:
+a negative `index` does not count back from the end of the array (unlike in `insert()`).
 +
 * `find<T>(condition: Predicate<T>): Unary<T[], T | undefined>`
 — creates a callback that returns the first element of the input `array` that satisfies a given `condition`;

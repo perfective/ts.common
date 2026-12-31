@@ -53,5 +53,16 @@ describe(valueOf, () => {
             expect(valueOf(constant(Math.PI)))
                 .toBe(Math.PI);
         });
+
+        it('calls the function without arguments', () => {
+            expect(valueOf((...args: number[]): number => args.length))
+                .toBe(0);
+        });
+
+        it('returns a function wrapped with constant()', () => {
+            const output: (x: number) => number = valueOf(constant(Math.sqrt));
+
+            expect(output).toBe(Math.sqrt);
+        });
     });
 });

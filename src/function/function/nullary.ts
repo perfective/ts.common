@@ -55,8 +55,11 @@ export function naught(): void {
 }
 
 /**
- * When given a nullary function, evaluates the function and returns the result.
+ * When given a function, calls the function without arguments and returns the result.
  * Otherwise, returns the given `value`.
+ *
+ * Any function is a lazy value, even when it has arguments.
+ * To get a function as the result, wrap it with {@linkcode constant}.
  *
  * @since v0.3.0
  */

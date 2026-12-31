@@ -25,6 +25,9 @@ export class Match<T> {
      * Finds the first case with a matching {@linkcode Case.condition}
      * and applies the {@linkcode Case.statement} to the {@linkcode Match.value}.
      *
+     * Returns `Nothing` when no case matches,
+     * or when the statement of the first matching case returns `null` or `undefined`.
+     *
      * @since v0.9.0
      */
     public cases<U>(...cases: Case<T, U>[]): Maybe<U>;
@@ -32,6 +35,9 @@ export class Match<T> {
     /**
      * Finds the first case with a matching {@linkcode Case.condition}
      * and applies the {@linkcode Case.statement} to the {@linkcode Match.value}.
+     *
+     * Returns `Nothing` when no case matches,
+     * or when the statement of the first matching case returns `null` or `undefined`.
      *
      * @since v0.9.0
      */

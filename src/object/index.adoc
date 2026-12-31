@@ -122,6 +122,8 @@ A null-prototype object (`Object.create(null)`) is not a record.
 — returns `true` when the value is falsy, an empty array or a `Record` without properties.
 It checks only the own enumerable string keys of a record (as `Object.keys()` returns them),
 so a record that has only symbol keys or non-enumerable keys is empty.
+It returns `false` for any object that is not an array or a record (see `isRecord()`),
+also for an empty `Map`, an empty `Set`, and a null-prototype object without properties.
 ** `hasMethod(value: unknown, method: string): boolean`
 — returns `true` when a given value implements a given `method`.
 ** `hasNoMethod(value: unknown, method: string): boolean`

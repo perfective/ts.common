@@ -38,6 +38,8 @@ export function isRecord<T>(value: T): value is T & Record<string, unknown> {
  *
  * Checks only the own enumerable string keys of a record (as `Object.keys()` returns them),
  * so a record that has only symbol keys or non-enumerable keys is empty.
+ * Returns false for any object that is not an array or a record (see {@link isRecord}),
+ * also for an empty `Map`, an empty `Set`, and a null-prototype object without properties.
  *
  * @see isFalsy
  *

@@ -250,6 +250,14 @@ describe(isEmpty, () => {
             expect(isEmpty({ constructor: 42 })).toBe(false);
         });
     });
+
+    describe('when the value is an empty object that is not a record or an array', () => {
+        it('returns false', () => {
+            expect(isEmpty(new Map())).toBe(false);
+            expect(isEmpty(new Set())).toBe(false);
+            expect(isEmpty(Object.create(null))).toBe(false);
+        });
+    });
 });
 
 describe(isEmptyArray, () => {

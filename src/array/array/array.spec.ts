@@ -71,14 +71,7 @@ describe(copy, () => {
 });
 
 describe(concatenated, () => {
-    describe('concatenated(initial)', () => {
-        it('creates an empty array', () => {
-            expect(concatenated([]))
-                .toStrictEqual([]);
-        });
-    });
-
-    describe('concatenated(initial, arrays)', () => {
+    describe('concatenated(initial, ...arrays)', () => {
         it('concatenates given arrays in order they were given', () => {
             // eslint-disable-next-line @typescript-eslint/no-deprecated -- tests the deprecated overload.
             expect(concatenated(alphabet, ['g', 'h'], ['i']))
@@ -99,6 +92,11 @@ describe(concatenated, () => {
     });
 
     describe('concatenated(arrays)', () => {
+        it('creates an empty array when `arrays` is empty', () => {
+            expect(concatenated([]))
+                .toStrictEqual([]);
+        });
+
         it('concatenates given arrays in order they were given', () => {
             expect(concatenated([alphabet, ['g', 'h']]))
                 .toStrictEqual(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']);
@@ -319,7 +317,7 @@ describe(unique, () => {
             .toStrictEqual([Number.NaN, 1]);
     });
 
-    it('filters values using a strict equality check', () => {
+    it('compares objects by reference', () => {
         expect(unique([{}, {}]))
             .toStrictEqual([{}, {}]);
     });

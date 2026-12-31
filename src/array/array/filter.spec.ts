@@ -103,7 +103,7 @@ describe(lastNanIndex, () => {
 });
 
 describe(by, () => {
-    describe('by(property)', () => {
+    describe('by(property, condition)', () => {
         it('filters array of objects by the given property', () => {
             const values: Example[] = [
                 { value: 0 },

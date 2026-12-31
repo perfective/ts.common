@@ -70,46 +70,42 @@ describe(copyWithin, () => {
         copy = copyOf(input);
     });
 
-    describe('given the target 0', () => {
-        it('returns the original array', () => {
+    describe('copyWithin(target)', () => {
+        it('returns the original array without changes when the target is 0', () => {
             expect(copyWithin(0)(copy))
                 .toBe(copy);
             expect(copyWithin(0)(copy))
                 .toStrictEqual(input);
         });
-    });
 
-    describe('given a positive target index without a start', () => {
         it('copies elements from the beginning of the array into the given target index', () => {
             expect(copyWithin(2)(copy))
                 .toStrictEqual([input[0], input[1], input[0], input[1], input[2], input[3], input[4]]);
         });
     });
 
-    describe('given a positive target index with a start index', () => {
-        it('copies elements from the given start index into the the given target index', () => {
+    describe('copyWithin(target, start)', () => {
+        it('copies elements from the given start index into the given target index', () => {
             expect(copyWithin(2, 4)(copy))
                 .toStrictEqual([input[0], input[1], input[4], input[5], input[6], input[5], input[6]]);
         });
     });
 
-    describe('given the positive target index, start index, and an end index', () => {
+    describe('copyWithin(target, start, end)', () => {
         it('copies elements from the given start index to the given end index into the given target index', () => {
             expect(copyWithin(1, 4, 5)(copy))
                 .toStrictEqual([input[0], input[4], input[2], input[3], input[4], input[5], input[6]]);
         });
-    });
 
-    describe('given the positive target index, start index, and an end index less than start index', () => {
-        it('copies elements from the given start index to the given end index into the given target index', () => {
+        it('does not change the array when the end index is less than the start index', () => {
             expect(copyWithin(1, 4, 2)(copy))
                 .toStrictEqual(input);
         });
-    });
 
-    it('shallow copies elements of an array to another location in the array', () => {
-        expect(copyWithin(1, 4, -1)(copy))
-            .toStrictEqual([input[0], input[4], input[5], input[3], input[4], input[5], input[6]]);
+        it('counts a negative end index back from the end of the array', () => {
+            expect(copyWithin(1, 4, -1)(copy))
+                .toStrictEqual([input[0], input[4], input[5], input[3], input[4], input[5], input[6]]);
+        });
     });
 });
 
@@ -395,14 +391,14 @@ describe(lastIndexOf, () => {
     });
 
     describe('lastIndexOf(value, from)', () => {
-        describe('when a given `value` is present at or after a given `from` index in the input array', () => {
+        describe('when a given `value` is present at or before a given `from` index in the input array', () => {
             it('returns the index of the value', () => {
                 expect(lastIndexOf<number>(2.71, 5)(input.concat(input)))
                     .toBe(5);
             });
         });
 
-        describe('when a given `value` is not present at or after a given `from` index in the input array', () => {
+        describe('when a given `value` is not present at or before a given `from` index in the input array', () => {
             it('returns -1', () => {
                 expect(lastIndexOf<number>(2.71, 4)(input))
                     .toBe(-1);
@@ -453,8 +449,8 @@ describe(pop, () => {
 });
 
 describe('push', () => {
-    describe('push(...items)', () => {
-        it('adds given items to the end of the input array', () => {
+    describe('push(...elements)', () => {
+        it('adds given `elements` to the end of the input array', () => {
             const copy: number[] = input.map(same);
 
             push(5, 7, 11)(copy);
@@ -741,7 +737,7 @@ describe(splice, () => {
         });
     });
 
-    describe('splice(start, deleteCount)', () => {
+    describe('splice(start, count)', () => {
         it('removes elements from the input array', () => {
             const copy: number[] = input.map(same);
             splice(3, 2)(copy);
@@ -750,14 +746,14 @@ describe(splice, () => {
                 .toStrictEqual([1.20, 1.41, 1.61, 2.71, Math.PI]);
         });
 
-        it('returns an array of `deleteCount` elements from the input array starting at the "start" index', () => {
+        it('returns an array of `count` elements from the input array starting at the "start" index', () => {
             const copy: number[] = input.map(same);
 
             expect(splice(3, 2)(copy))
                 .toStrictEqual([1.73, 2.23]);
         });
 
-        it('does not remove elements when the count is 0', () => {
+        it('does not remove elements when the `count` is 0', () => {
             const copy: number[] = input.map(same);
 
             expect(splice(3, 0)(copy))
@@ -769,7 +765,7 @@ describe(splice, () => {
 });
 
 describe(spliceWith, () => {
-    describe('spliceWith(start, deleteCount, ...items)', () => {
+    describe('spliceWith(start, count, ...elements)', () => {
         it('removes elements from the input array', () => {
             const copy: number[] = input.map(same);
             spliceWith(3, 2, 1.73205, 2.23606)(copy);
@@ -788,8 +784,8 @@ describe(spliceWith, () => {
 });
 
 describe(unshift, () => {
-    describe('unshift(...items)', () => {
-        it('adds given `items` to the beginning of the input array', () => {
+    describe('unshift(...elements)', () => {
+        it('adds given `elements` to the beginning of the input array', () => {
             const copy: number[] = [1, 2, 3].map(same);
 
             unshift(-1, 0)(copy);

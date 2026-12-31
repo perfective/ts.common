@@ -41,13 +41,25 @@ describe(includedIn, () => {
         describe('when the input value is present in a given array', () => {
             it('returns true', () => {
                 expect(includedIn(numbers)(Math.PI)).toBe(true);
-                expect(includedIn([1.41, 1.73, 2.23], 1)(1.73)).toBe(true);
             });
         });
 
         describe('when the input value is absent in a given array', () => {
             it('returns false', () => {
                 expect(includedIn(numbers)(1.41)).toBe(false);
+            });
+        });
+    });
+
+    describe('includedIn(array, from)', () => {
+        describe('when the input value is present in a given array at or after the `from` index', () => {
+            it('returns true', () => {
+                expect(includedIn([1.41, 1.73, 2.23], 1)(1.73)).toBe(true);
+            });
+        });
+
+        describe('when the input value is absent in a given array at or after the `from` index', () => {
+            it('returns false', () => {
                 expect(includedIn([1.41, 1.73, 2.23], 2)(1.73)).toBe(false);
             });
         });

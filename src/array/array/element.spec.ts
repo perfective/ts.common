@@ -114,7 +114,7 @@ describe(init, () => {
 });
 
 describe(element, () => {
-    describe('element(n)', () => {
+    describe('element(index)', () => {
         describe('when element at a given index is defined', () => {
             it('returns the element', () => {
                 expect(element(2)(numbers))

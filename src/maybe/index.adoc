@@ -591,6 +591,15 @@ function range(min?: number, max?: number): Just<number> {
 ----
 <.> `otherwise` wraps the fallback value into the next `Maybe`.
 
+[NOTE]
+====
+When the value is absent,
+`Maybe.otherwise()` and `Maybe.or()` always call a `fallback` that is a function.
+When `T` is a function type,
+use `constant()` from `@perfective/common/function` to return a function as the fallback:
+`or(constant(f))` instead of `or(f)`.
+====
+
 
 === `Maybe.or()`
 

@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from '@jest/globals';
 
 import { panic } from '../../error/panic/panic';
 import { constant } from '../../function/function/nullary';
+import { Unary } from '../../function/function/unary';
 import { hasPresentProperty, ObjectWithPresent } from '../../object/property/property';
 
 import { isNothing, isNotNothing, Just, just, Maybe, maybeFrom, nil, Nothing, nothing } from './maybe';
@@ -510,6 +511,16 @@ describe(Nothing, () => {
                 .toThrow('Value is absent');
         });
 
+        describe('when the value type is a function', () => {
+            it('returns a "fallback" function that is wrapped with constant()', () => {
+                const fallback: Unary<number, string> = strictDecimalOutput;
+                const output: Just<Unary<number, string>> = nothing<Unary<number, string>>()
+                    .otherwise(constant(fallback));
+
+                expect(output.value).toBe(fallback);
+            });
+        });
+
         describe('when the "fallback" is a present value', () => {
             it('can be assigned to Maybe', () => {
                 const output: Maybe<number> = nothing<number>().otherwise(0);
@@ -694,6 +705,15 @@ describe(Nothing, () => {
                 .toThrow('Value is absent');
             expect(() => nil<number>().or(panic('Value is absent')))
                 .toThrow('Value is absent');
+        });
+
+        describe('when the value type is a function', () => {
+            it('returns a "fallback" function that is wrapped with constant()', () => {
+                const fallback: Unary<number, string> = strictDecimalOutput;
+                const output: Unary<number, string> = nothing<Unary<number, string>>().or(constant(fallback));
+
+                expect(output).toBe(fallback);
+            });
         });
 
         describe('when the "fallback" is present', () => {

@@ -146,18 +146,16 @@ catch (error) {
     console.error(chainStack(caughtError(error))); // <.>
     // Outputs:
     //  Exception: Failed to build a record
-    //      at Object.rethrows (...)
-    //      at Object.record (...)
+    //      at rethrows (...)
+    //      at record (...)
     //      ...
     //  Caused by: Exception: Failed to output field `username`
-    //      at Object.causedBy (...)
-    //      at Object.throws (...)
-    //      at Object.field (...)
+    //      at causedBy (...)
+    //      at field (...)
     //      ...
     //  Caused by: Exception: Invalid input `-42`
-    //      at Object.exception (...)
-    //      at Object.throws (...)
-    //      at Object.positive (...)
+    //      at exception (...)
+    //      at positive (...)
     //      ...
 }
 ----

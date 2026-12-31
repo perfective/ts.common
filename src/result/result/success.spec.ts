@@ -1,10 +1,11 @@
 /* eslint-disable @typescript-eslint/no-unsafe-class-instance-assignment -- tests of assignments that TS rejects */
 import { describe, expect, it } from '@jest/globals';
 
-import { error } from '../../error/error/error';
+import { error, isError } from '../../error/error/error';
 import { chained, Exception, exception } from '../../error/exception/exception';
 import { panic } from '../../error/panic/panic';
 import { constant } from '../../function/function/nullary';
+import { same } from '../../function/function/unary';
 import { isEqualTo, isGreaterThan } from '../../number/number/order';
 import { isNotNull, isNull } from '../../value/value';
 
@@ -118,6 +119,29 @@ describe(isNotSuccess, () => {
 });
 
 describe(Success, () => {
+    describe('when the Success.value is an Error', () => {
+        const input: Success<Error> = success(error('Success'));
+
+        it('is processed as a Success by the methods that return a Result', () => {
+            expect(input.to(same)).toStrictEqual(input);
+            expect(input.that(isError, 'Never')).toBe(input);
+            expect(input.which(isError, 'Never')).toBe(input);
+            expect(input.when(true, 'Never')).toBe(input);
+        });
+
+        it('is not recovered', () => {
+            expect(input.otherwise(panic('Never'))).toBe(input);
+            expect(input.or(panic('Never'))).toBe(input.value);
+        });
+
+        it('is passed through the `valueProcedure`', () => {
+            const values: Error[] = [];
+
+            expect(input.through(appendTo(values), panic('Never'))).toBe(input);
+            expect(values).toStrictEqual([error('Success')]);
+        });
+    });
+
     describe('onto', () => {
         it('applies a given `flatMap` callback to the Success.value. and returns the result', () => {
             expect(success(0).onto(successDecimal)).toStrictEqual(success('0'));

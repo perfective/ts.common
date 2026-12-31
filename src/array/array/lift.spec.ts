@@ -140,6 +140,13 @@ describe(every, () => {
                     .toBe(false);
             });
         });
+
+        describe('when the input array is empty', () => {
+            it('returns true', () => {
+                expect(every<number>(isLessThan(3))([]))
+                    .toBe(true);
+            });
+        });
     });
 });
 
@@ -668,6 +675,13 @@ describe(some, () => {
         describe('when none of the input array elements satisfy a given `condition`', () => {
             it('returns false', () => {
                 expect(some(isGreaterThan(4))(input))
+                    .toBe(false);
+            });
+        });
+
+        describe('when the input array is empty', () => {
+            it('returns false', () => {
+                expect(some(isGreaterThan(4))([]))
                     .toBe(false);
             });
         });

@@ -32,6 +32,9 @@ export function isRecord<T>(value: T): value is T & Record<string, unknown> {
 /**
  * Returns true when the value is falsy, an empty array or a {@linkcode Record} without properties.
  *
+ * Checks only the own enumerable string keys of a record (as `Object.keys()` returns them),
+ * so a record that has only symbol keys or non-enumerable keys is empty.
+ *
  * @see isFalsy
  *
  * @since v0.3.0

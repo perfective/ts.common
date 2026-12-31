@@ -113,6 +113,8 @@ and an object from another realm (for example, `vm`) is a record.
 A null-prototype object (`Object.create(null)`) is not a record.
 ** `isEmpty(value: unknown): boolean`
 — returns `true` when the value is falsy, an empty array or a `Record` without properties.
+It checks only the own enumerable string keys of a record (as `Object.keys()` returns them),
+so a record that has only symbol keys or non-enumerable keys is empty.
 ** `hasMethod(value: unknown, method: string): boolean`
 — returns `true` when a given value implements a given `method`.
 ** `hasNoMethod(value: unknown, method: string): boolean`

@@ -200,6 +200,13 @@ describe(isEmpty, () => {
         });
     });
 
+    describe('when the value is an object with only symbol keys or non-enumerable keys', () => {
+        it('returns true', () => {
+            expect(isEmpty({ [Symbol('key')]: 1 })).toBe(true);
+            expect(isEmpty(Object.defineProperty({}, 'a', { value: 1, enumerable: false }))).toBe(true);
+        });
+    });
+
     describe('when the value returns true', () => {
         it('returns true', () => {
             expect(isEmpty(true)).toBe(false);

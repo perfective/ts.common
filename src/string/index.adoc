@@ -43,7 +43,7 @@ or returns an empty string if the given `index` is out of range.
 ** `concat(...strings: string[]): Unary<string, string>`
 — creates a function that returns a string built from the input string and concatenated with given `strings`.
 ** `concatTo(value: string): Unary<string | string[], string>`
-— creates a function that returns a string built from the input string(s) concatenated to a given `string`.
+— creates a function that returns a string built from the input string(s) concatenated to a given `value`.
 ** `endsWith(search: string, endPosition?: number): Unary<string, boolean>`
 — creates a function that returns `true` if the input string ends with a given `search` substring.
 +

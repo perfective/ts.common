@@ -52,7 +52,7 @@ export function concat(...strings: string[]): Unary<string, string> {
 }
 
 /**
- * Creates a function that returns a string built from the input string(s) concatenated to a given `string`.
+ * Creates a function that returns a string built from the input string(s) concatenated to a given `value`.
  *
  * @since v0.2.3
  */

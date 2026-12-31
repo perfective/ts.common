@@ -58,6 +58,31 @@ describe(stackTrace, () => {
             ] as Trace[]);
     });
 
+    it('parses a stack with CRLF line endings', () => {
+        const example: Error = error('Failure');
+        example.stack = [
+            'Error: Failure',
+            '    at foo (/foo.js:1:2)',
+            '    at bar (/bar.js:3:4)',
+        ].join('\r\n');
+
+        expect(stackTrace(example))
+            .toStrictEqual([
+                {
+                    method: 'foo',
+                    filename: '/foo.js',
+                    line: 1,
+                    column: 2,
+                },
+                {
+                    method: 'bar',
+                    filename: '/bar.js',
+                    line: 3,
+                    column: 4,
+                },
+            ]);
+    });
+
     it('parses the location of an async frame', async () => {
         const traces: Trace[] = await outer();
 

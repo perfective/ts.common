@@ -40,7 +40,7 @@ export interface Trace {
  */
 export function stackTrace(error: Error): Trace[] {
     return stack(error)
-        .split('\n')
+        .split(/\r?\n/u)
         .map(traceLine)
         .filter(isNotNull)
         .map(trace);

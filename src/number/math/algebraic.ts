@@ -126,6 +126,7 @@ export function power([base, exponent]: [number, number]): number;
  * Returns a function that raises the base to the given exponent.
  *
  * @throws {Exception} - if the base is NaN.
+ * The returned function throws if the exponent is NaN.
  *
  * @since v0.11.0
  */
@@ -156,7 +157,8 @@ export function power(arg1: number | [number, number], arg2?: number): number | 
 /**
  * Returns a function that raises a given base to the specified exponent.
  *
- * @throws {Exception} - if the base or exponent is NaN.
+ * @throws {Exception} - if the exponent is NaN.
+ * The returned function throws if the base is NaN.
  *
  * @since v0.11.0
  */

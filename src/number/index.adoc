@@ -144,6 +144,7 @@ Throws `Exception` if the base or exponent is `NaN`.
 ** `powerOf(exponent: number): (base: number) => number`
 — returns a function that raises a given base to the specified exponent.
 Throws `Exception` if the exponent is `NaN`.
+The returned function throws `Exception` if the base is `NaN`.
 +
 ** `squareRoot(value: NonNegativeNumber): number`
 — returns the square root of a given non-negative number.

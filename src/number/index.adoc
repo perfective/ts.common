@@ -331,7 +331,7 @@ so a type guard would narrow a `false` result to `never`.
 ** `isInteger(value: number): boolean`
 — returns `true` if a given number is an integer.
 ** `isSafeInteger(value: number): boolean`
-— returns `true` if a given number is from `-(2^53 - 1)` to `2^53 - 1`, inclusive.
+— returns `true` if a given number is an integer from `-(2^53 - 1)` to `2^53 - 1`, inclusive.
 ** `isNonNegativeInteger(value: number): boolean`
 — returns `true` if a given number is an integer and is greater than or equal to 0.
 ** `isPositiveInteger(value: number): boolean`

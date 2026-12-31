@@ -1,5 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
+import { constant } from '../../function/function/nullary';
 import { testCase } from '../../jest';
 import { isGreaterThan, isLessThan } from '../../number/number/order';
 
@@ -149,6 +150,18 @@ describe(isTruthy, () => {
             expect(isTruthy(new RegExp('', 'u'))).toBe(true);
         });
     });
+
+    describe('when the value is a symbol', () => {
+        it('returns true', () => {
+            expect(isTruthy(Symbol('example'))).toBe(true);
+        });
+    });
+
+    describe('when the value is a function', () => {
+        it('returns true without calling the function', () => {
+            expect(isTruthy(constant(false))).toBe(true);
+        });
+    });
 });
 
 describe(isFalsy, () => {
@@ -239,6 +252,18 @@ describe(isFalsy, () => {
     describe('when the value is an empty RegExp', () => {
         it('returns false', () => {
             expect(isFalsy(new RegExp('', 'u'))).toBe(false);
+        });
+    });
+
+    describe('when the value is a symbol', () => {
+        it('returns false', () => {
+            expect(isFalsy(Symbol('example'))).toBe(false);
+        });
+    });
+
+    describe('when the value is a function', () => {
+        it('returns false without calling the function', () => {
+            expect(isFalsy(constant(false))).toBe(false);
         });
     });
 });

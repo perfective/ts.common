@@ -127,6 +127,12 @@ export function prepend<T>(element: T): Unary<T[], T[]> {
  * Creates a callback that returns a shallow copy of the input `array` with a given `element` inserted
  * at a given `index`.
  *
+ * A negative `index` counts back from the end of the array
+ * (`-1` is the last element, so the `element` is inserted before it).
+ * A non-integer `index` is truncated to an integer, and `NaN` is `0`.
+ * An `index` before the start of the array adds the `element` as the first element,
+ * and an `index` past the end of the array adds the `element` as the last element.
+ *
  * TODO(https://github.com/perfective/ts.common/issues/27): Add support for an array/vararg input.
  *
  * @since v0.2.0
@@ -142,6 +148,8 @@ export function insert<T>(index: number, element: T): Unary<T[], T[]> {
 /**
  * Creates a callback that returns a shallow copy of a given `array` with the input `element` inserted
  * at a given `index`.
+ *
+ * The `index` is the same as in `insert()`.
  *
  * @since v0.3.0
  */

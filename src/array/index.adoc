@@ -258,10 +258,16 @@ The result for a negative, non-integer, or `NaN` `count` is not specified.
 * `insert<T>(index: number, element: T): Unary<T[], T[]>`
 — creates a callback that returns a shallow copy of the input `array` with a given `element` inserted
 at a given `index`.
+A negative `index` counts back from the end of the array
+(`-1` is the last element, so the `element` is inserted before it).
+A non-integer `index` is truncated to an integer, and `NaN` is `0`.
+An `index` before the start of the array adds the `element` as the first element,
+and an `index` past the end of the array adds the `element` as the last element.
 +
 * `insertInto<T>(array: T[], index: number): Unary<T, T[]>`
 — creates a callback that returns a shallow copy of a given `array` with the input `element` inserted
 at a given `index`.
+The `index` is the same as in `insert()`.
 +
 * `replace<T>(index: number, element: T): Unary<T[], T[]>`
 — creates a callback that returns a shallow copy of the input `array` with a given `element` replacing

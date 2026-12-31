@@ -188,7 +188,7 @@ describe(includes, () => {
         });
 
         describe('when the given value starting from position does not include the search substring', () => {
-            it('returns true', () => {
+            it('returns false', () => {
                 expect(includes('W', 7)('Hello World')).toBe(false);
                 expect(includes('W', 11)('Hello World')).toBe(false);
             });

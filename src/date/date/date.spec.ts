@@ -55,6 +55,11 @@ describe(date, () => {
                 expect(date(Number.MIN_SAFE_INTEGER)).toBeNull();
             });
 
+            it('returns null for an infinity', () => {
+                expect(date(Number.POSITIVE_INFINITY)).toBeNull();
+                expect(date(Number.NEGATIVE_INFINITY)).toBeNull();
+            });
+
             it('returns null just beyond the limits of the valid time range', () => {
                 expect(date(8_640_000_000_000_001)).toBeNull();
                 expect(date(-8_640_000_000_000_001)).toBeNull();

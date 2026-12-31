@@ -3,6 +3,8 @@
  *
  * Recurses through the object members of a union property type (for example, an optional or a nullable property),
  * and keeps the `null` and `undefined` members.
+ * A function or a class (constructor) stays as it is.
+ * The same rules apply to the elements of an array.
  *
  * @see Partial
  * @see {@link https://stackoverflow.com/questions/41980195/recursive-partialt-in-typescript}
@@ -11,7 +13,7 @@
  */
 export type RecursivePartial<T> = {
     [P in keyof T]?: T[P] extends (infer U)[]
-        ? RecursivePartial<U>[]
+        ? RecursivePartialMember<U>[]
         : RecursivePartialMember<T[P]>;
 };
 
@@ -20,13 +22,17 @@ export type RecursivePartial<T> = {
  *
  * Distributes over a union type `T`, so the `null`, `undefined`, and other primitive members stay as they are.
  * A tuple member (also a tuple with a rest element) stays as it is, so it keeps its length and its element types.
+ * A function member stays as it is, because a mapped type does not keep the call signature.
  */
-type RecursivePartialMember<T> = T extends readonly (infer U)[]
-    ? U[] extends T ? RecursivePartialArray<T> : T
-    // eslint-disable-next-line @typescript-eslint/no-restricted-types -- object for correct type determination
-    : T extends object ? RecursivePartial<T> : T;
+// eslint-disable-next-line @typescript-eslint/no-unsafe-function-type -- includes functions and constructors
+type RecursivePartialMember<T> = T extends Function
+    ? T
+    : T extends readonly (infer U)[]
+        ? U[] extends T ? RecursivePartialArray<T> : T
+        // eslint-disable-next-line @typescript-eslint/no-restricted-types -- object for correct type determination
+        : T extends object ? RecursivePartial<T> : T;
 
 /**
  * A generic type that applies {@link RecursivePartial} to the elements of a given array type `T`.
  */
-type RecursivePartialArray<T> = T extends (infer U)[] ? RecursivePartial<U>[] : RecursivePartial<T>;
+type RecursivePartialArray<T> = T extends (infer U)[] ? RecursivePartialMember<U>[] : RecursivePartial<T>;

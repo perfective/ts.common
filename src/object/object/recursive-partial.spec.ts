@@ -18,6 +18,10 @@ interface Example {
     nullableTuple: [number, number] | null;
     optionalRestTuple?: [number, ...string[]];
     nullableRestTuple: [number, ...string[]] | null;
+    callback: (value: number) => string;
+    optionalCallback?: () => string;
+    constructable: new (value: number) => Date;
+    callbacks: (() => string)[];
     value: number;
 }
 
@@ -91,6 +95,36 @@ describe('RecursivePartial', () => {
         const tuple: [number, ...string[]] | null | undefined = output.nullableRestTuple;
 
         expect(tuple).toStrictEqual([1, 'one']);
+    });
+
+    it('keeps a function property callable', () => {
+        const output: RecursivePartial<Example> = { callback: String, optionalCallback: String };
+        const callback: ((value: number) => string) | undefined = output.callback;
+        const optionalCallback: (() => string) | undefined = output.optionalCallback;
+
+        expect(callback).toBe(String);
+        expect(optionalCallback).toBe(String);
+    });
+
+    it('keeps the functions of an array callable', () => {
+        const output: RecursivePartial<Example> = { callbacks: [String] };
+        const callbacks: (() => string)[] | undefined = output.callbacks;
+
+        expect(callbacks).toStrictEqual([String]);
+    });
+
+    it('keeps a constructor property constructable', () => {
+        const output: RecursivePartial<Example> = { constructable: Date };
+        const constructable: (new (value: number) => Date) | undefined = output.constructable;
+
+        expect(constructable).toBe(Date);
+    });
+
+    it('does not allow an object for a function property', () => {
+        // @ts-expect-error -- TS2322: Type '{}' is not assignable to type '(value: number) => string'.
+        const output: RecursivePartial<Example> = { callback: {} };
+
+        expect(output).toStrictEqual({ callback: {} });
     });
 
     it('does not allow a tuple without the required elements for an optional tuple with a rest element', () => {

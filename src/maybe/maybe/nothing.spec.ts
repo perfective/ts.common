@@ -828,7 +828,7 @@ describe(Nothing, () => {
         });
         /* eslint-enable @typescript-eslint/no-confusing-void-expression */
 
-        describe('when the fallback may return undefined', () => {
+        describe('when the "fallback" may return undefined', () => {
             it('must be assigned to the fallback return type', () => {
                 const output: number | undefined = nil<number>().or(constant<number | undefined>(0));
 
@@ -836,7 +836,7 @@ describe(Nothing, () => {
             });
 
             it('cannot be assigned to the value type', () => {
-                // @ts-expect-error -- TS2322: Type 'string | undefined' is not assignable to type 'string'.
+                // @ts-expect-error -- TS2322: Type 'number | undefined' is not assignable to type 'number'.
                 const output: number = nil<number>().or(constant<number | undefined>(0));
 
                 expect(output).toBe(0);

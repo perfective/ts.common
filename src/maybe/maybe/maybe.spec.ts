@@ -34,7 +34,7 @@ function nullOutput(_input: number): null {
 }
 
 describe(maybe, () => {
-    describe('when the value maybe be present or absent', () => {
+    describe('when the value may be present or absent', () => {
         it('must be assigned to Maybe<T>', () => {
             const output: Maybe<number> = maybe(unsafeNumber(0));
 
@@ -591,7 +591,7 @@ describe(Maybe, () => {
                 expect(output).toStrictEqual(just('3.14'));
             });
 
-            it('cannot be assign to Nothing', () => {
+            it('cannot be assigned to Nothing', () => {
                 // @ts-expect-error -- TS2322:
                 //  Type 'Maybe<ObjectWithPresent<string, "length">>' is not assignable to type 'Nothing<string>'.
                 const output: Nothing<string> = maybe(unsafe('3.14')).which(hasPresentProperty('length'));
@@ -618,7 +618,7 @@ describe(Maybe, () => {
                 expect(output).toBe(nothing());
             });
 
-            it('cannot be assign to Nothing', () => {
+            it('cannot be assigned to Nothing', () => {
                 // @ts-expect-error -- TS2322:
                 //  Type 'Maybe<ObjectWithAbsent<string, "length">>'
                 //  is not assignable to type 'Nothing<ObjectWithAbsent<string, "length">>'.
@@ -1066,7 +1066,7 @@ describe(Maybe, () => {
                 expect(output).toBeUndefined();
             });
 
-            it('cannot be assigned to the union of the value type and undefined', () => {
+            it('cannot be assigned to the union of the value type and null', () => {
                 // @ts-expect-error -- TS2322: Type 'number | undefined' is not assignable to type 'number | null'.
                 const output: number | null = maybe(unsafeNumber(null)).or(undefined);
 
@@ -1090,7 +1090,7 @@ describe(Maybe, () => {
                 expect(output).toBeUndefined();
             });
 
-            it('cannot be assigned to the union of the value type and undefined', () => {
+            it('cannot be assigned to the union of the value type and null', () => {
                 // @ts-expect-error -- TS2322: Type 'number | undefined' is not assignable to type 'number | null'.
                 const output: number | null = maybe(unsafeNumber(null)).or(constant(undefined));
 
@@ -1123,7 +1123,7 @@ describe(Maybe, () => {
             expect(output).toStrictEqual(just(0));
         });
 
-        it('cannot be assign to Just', () => {
+        it('cannot be assigned to Just', () => {
             // @ts-expect-error -- TS2322: Type 'Maybe' is not assignable to type 'Just'.
             const output: Just<number> = maybe(unsafe(value)).through(assignOne);
 

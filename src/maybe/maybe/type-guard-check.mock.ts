@@ -1,3 +1,6 @@
+/**
+ * An object with a property for each combination of the optional and nullable modifiers.
+ */
 export interface TypeGuardCheck<T = number> {
     readonly required: T;
     readonly optional?: T;
@@ -7,6 +10,9 @@ export interface TypeGuardCheck<T = number> {
     readonly possible?: T | null | undefined;
 }
 
+/**
+ * An input to test the property type guards.
+ */
 export const typeGuardCheck: TypeGuardCheck = {
     required: Math.PI,
     option: undefined,

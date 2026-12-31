@@ -529,7 +529,7 @@ describe(Just, () => {
     });
 
     describe('when', () => {
-        describe('when the "filter" condition is true', () => {
+        describe('when the "condition" is true', () => {
             it('must be assigned to Maybe', () => {
                 const output: Maybe<number> = just(0).when(constant(true));
 
@@ -551,7 +551,7 @@ describe(Just, () => {
             });
         });
 
-        describe('when the "filter" condition is false', () => {
+        describe('when the "condition" is false', () => {
             it('must be assigned to Maybe', () => {
                 const output: Maybe<number> = just(0).when(constant(false));
 
@@ -575,7 +575,7 @@ describe(Just, () => {
     });
 
     describe('otherwise', () => {
-        describe('fallback may be present', () => {
+        describe('when the "fallback" may be an absent value', () => {
             it('returns Just (itself)', () => {
                 const output: Just<number> = just(0).otherwise(unsafe(2.71));
 
@@ -596,7 +596,7 @@ describe(Just, () => {
             });
         });
 
-        describe('fallback is present', () => {
+        describe('when the "fallback" is a present value', () => {
             it('returns Just (itself)', () => {
                 const output: Just<number> = just(0).otherwise(2.71);
 
@@ -741,7 +741,7 @@ describe(Just, () => {
                 .not.toThrow('Value is not present');
         });
 
-        describe('fallback is present', () => {
+        describe('when the "fallback" is a present value', () => {
             it('returns the original value', () => {
                 const output: number = just(0).or(2.71);
 

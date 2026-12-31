@@ -28,6 +28,12 @@ describe(fromEntries, () => {
         expect(output[1].condition).toBe(isPositiveInteger);
         expect(output[1].statement).toBe(cube);
     });
+
+    describe('when there are no entries', () => {
+        it('returns an empty list', () => {
+            expect(fromEntries([])).toStrictEqual([]);
+        });
+    });
 });
 
 describe(caseFromEntry, () => {
@@ -46,6 +52,27 @@ describe(caseFromEntry, () => {
 
             expect(output.condition(0)).toBe(true);
             expect(output.statement(0)).toBe(Number.POSITIVE_INFINITY);
+        });
+    });
+
+    describe('when given a false condition', () => {
+        it('creates a condition that never matches', () => {
+            const output = caseFromEntry<number, number>([false, 0]);
+
+            expect(output.condition(0)).toBe(false);
+        });
+    });
+
+    describe('when given a nullary function as a condition', () => {
+        it('evaluates the function for each condition check', () => {
+            let isEnabled = false;
+            const output = caseFromEntry<number, number>([(): boolean => isEnabled, 0]);
+
+            expect(output.condition(0)).toBe(false);
+
+            isEnabled = true;
+
+            expect(output.condition(0)).toBe(true);
         });
     });
 });

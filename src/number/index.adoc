@@ -59,6 +59,8 @@ Returns `false` if the value is greater than 0 or is `NaN`.
 `assertIsNotNaN(name: string, value: number, expected: string): asserts value is number`
 — asserts that the given number value is not `NaN`.
 Throws `Exception` if the given number value is `NaN`.
+The exception message has the `name` of the argument (`value` by default)
+and the `expected` type or range (`number` by default).
 +
 ** `assertIsPositiveNumber(value: number): asserts value is PositiveNumber`
 +
@@ -102,6 +104,11 @@ Throws `Exception` if the given value is `NaN`.
 +
 * `Number` methods:
 +
+** `Digits`
+— a number of digits after the decimal point: an integer from `0` to `20`.
+** `Precision`
+— a number of significant digits (all digits, before and after the decimal point): an integer from `1` to `21`.
++
 ** `exponential(fraction: Digits): Unary<number, string>`
 — creates a function that returns the input number in exponential notation
 rounded to a given number of `fraction` digits.
@@ -115,9 +122,7 @@ rounded to a given `precision`.
 +
 [WARNING]
 ====
-In JavaScript, a `Number` only keeps about 17 significant digits,
-while `Digits` (the digits after the decimal point) is an integer from `0` to `20`,
-and `Precision` (all significant digits) is an integer from `1` to `21`.
+In JavaScript, a `Number` only keeps about 17 significant digits.
 So passing digits or precision over 15 requires careful consideration and thorough testing.
 ====
 +
@@ -309,6 +314,7 @@ Throws `Exception` if the given value is `NaN`.
 +
 ** `tan(angle: Radians): number`
 — returns the tangent (-∞, +∞) of a given angle in radians.
+For `Math.PI / 2`, the result is a finite number, because `Math.PI` is not exactly π.
 +
 Throws `Exception` if the given angle is `NaN` or `Infinity`.
 +

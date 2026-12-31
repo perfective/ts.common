@@ -1,7 +1,7 @@
 import { Unary } from '../../function/function/unary';
 
 /**
- * A nominal type (alias) for number of fraction digits after decimal point.
+ * A number of digits after the decimal point.
  *
  * @since v0.3.0
  */

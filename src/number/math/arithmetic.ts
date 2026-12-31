@@ -55,7 +55,7 @@ export function remainder(dividend: number, divisor: number): number {
 /**
  * Returns the absolute value of a given number.
  *
- * @throws {Exception} - If the given value is NaN.
+ * @throws {Exception} - if the given value is NaN.
  *
  * @since v0.11.0
  */

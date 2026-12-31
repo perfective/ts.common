@@ -181,10 +181,9 @@ export function sinh(value: number): number {
 
 /**
  * Returns the tangent (-∞, +∞) of a given finite angle in radians.
+ * For `Math.PI / 2`, the result is a finite number, because `Math.PI` is not exactly π.
  *
  * @throws {Exception} - if the given angle is NaN or Infinity.
- *
- * NOTE: For Math.PI / 2 the result is a finite number due to floating point precision issues.
  *
  * @since v0.11.0
  */

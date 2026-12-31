@@ -9,6 +9,8 @@ import { Failure, failure, Result, success } from './result';
 
 /**
  * Creates a {@linkcode Failure} from an `unknown` `reason`.
+ * If the `reason` is not an {@linkcode Error},
+ * wraps it into an {@linkcode Exception} with the {@linkcode caughtError} function.
  *
  * Pass this function into {@linkcode Promise.catch} or {@linkcode Promise.then} as an `onRejected` callback
  * to wrap a `reason` into a {@linkcode Failure}.
@@ -24,6 +26,8 @@ export function rejection<T = never>(reason: unknown): Failure<T> {
  *
  * Returns a {@linkcode Success} with a value if a {@linkcode Promise} is fulfilled.
  * Returns a {@linkcode Failure} with a reason if a {@linkcode Promise} is rejected.
+ * If the reason is not an {@linkcode Error},
+ * wraps it into an {@linkcode Exception} with the {@linkcode caughtError} function.
  *
  * @since v0.9.0
  */

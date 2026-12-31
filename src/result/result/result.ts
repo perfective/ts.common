@@ -724,6 +724,8 @@ export function result<T>(value: T | Error): Result<T> {
  *
  * If the `callback` call throws an error,
  * catches that error and returns it as a {@linkcode Failure}.
+ * If the thrown value is not an {@linkcode Error},
+ * wraps it into an {@linkcode Exception} with the {@linkcode caughtError} function.
  * Otherwise, returns a result of the `callback` wrapped into a {@linkcode Success}.
  *
  * Use this function to wrap up legacy functions that throw errors into a {@linkcode Result}.
@@ -743,6 +745,8 @@ export function resultOf<T>(callback: Nullary<T>): Result<T> {
  * Creates a function to try transforming a `value` with a given `map` callback
  * and return it as a {@linkcode Success}.
  * If the `map` callback throws, returns a {@linkcode Failure}.
+ * If the thrown value is not an {@linkcode Error},
+ * wraps it into an {@linkcode Exception} with the {@linkcode caughtError} function.
  *
  * @since v0.9.0
  */

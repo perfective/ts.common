@@ -131,6 +131,7 @@ and return the result as a `Failure`.
 +
 * `rejection<T = never>(reason: unknown): Failure<T>`
 — creates a `Failure` from an `unknown` `reason`.
+If the `reason` is not an `Error`, wraps it into an `Exception` with the `caughtError()` function.
 Pass `rejection` into `Promise.catch()` or `Promise.then()` as an `onRejected` callback
 to wrap a `reason` into a `Failure`.
 +
@@ -163,6 +164,7 @@ Use the `success()` or the `failure()` function for such values.
 — calls a given `callback` in a `try-catch` block.
 If the `callback` throws an error,
 catches the error and returns it as a `Failure`.
+If the thrown value is not an `Error`, wraps it into an `Exception`, as `rejection()` does.
 Otherwise, returns the result of the `callback` as a `Success`.
 +
 Use the `resultOf` to wrap up unsafe functions into a `Result`.
@@ -170,9 +172,12 @@ Use the `resultOf` to wrap up unsafe functions into a `Result`.
 * `resultFrom<T, U>(map: (value: T) => U): Unary<T, Result<U>>`
 — creates a function to try transforming a `value` with a given `map` callback and return it as a `Success`.
 If the `map` callback throws, returns a `Failure`.
+If the thrown value is not an `Error`, wraps it into an `Exception`, as `rejection()` does.
 +
 * `promisedResult<T>(promise: Promise<T>): Promise<Result<T>>`
 — wraps a `Promise` _value_ into a `Result`.
+If the `Promise` is rejected, returns a `Failure` with the rejection reason.
+If the reason is not an `Error`, wraps it into an `Exception`, as `rejection()` does.
 +
 * `settledResult<T>(result: Result<T>): Promise<Awaited<T>>`
 — creates a _settled_ `Promise` from a given `Result`.

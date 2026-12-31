@@ -34,7 +34,7 @@ It provides the following functions and additional types.
 * Curried functions:
 +
 `type NumberOrErrorCode = number | -1`
-— an index of the first match, or `-1` if no match was found.
+— an index of a match, or `-1` if no match was found.
 +
 ** `charAt(index: number): Unary<string, string>`
 — creates a function that returns a UTF-16 code unit at a given zero-based `index` in the input string;

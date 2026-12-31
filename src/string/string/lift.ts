@@ -3,7 +3,7 @@ import { Unary } from '../../function/function/unary';
 import { CodePoint, Utf16CodeUnit } from './string';
 
 /**
- * Index of the first match or `-1` if no match was found.
+ * An index of a match, or `-1` if no match was found.
  *
  * @since v0.8.1
  */

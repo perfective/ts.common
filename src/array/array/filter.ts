@@ -74,7 +74,7 @@ export function lastNanIndex(array: unknown[]): number {
  *
  * @since v0.3.1
  */
-export function by<T, K extends keyof T>(property: K, condition: Predicate<T[K]>): Filter<T, T> {
+export function by<T, K extends keyof T>(property: K, condition: Predicate<T[K]>): Predicate<T> {
     // eslint-disable-next-line security/detect-object-injection -- property checked statically
-    return (value: T): value is T => condition(value[property]);
+    return (value: T): boolean => condition(value[property]);
 }

@@ -119,7 +119,7 @@ The `condition` gets only the element, without the index and the array.
 — creates a callback that returns an array with the elements of the input `array` that satisfy a given `condition`.
 The `condition` gets only the element, without the index and the array.
 +
-* `by<T, K extends keyof T>(property: K, condition: Predicate<T[K]>): Filter<T, T>`
+* `by<T, K extends keyof T>(property: K, condition: Predicate<T[K]>): Predicate<T>`
 — creates a filter callback that returns `true`
 if a given `property` of the input `value` satisfies a given `condition`.
 +

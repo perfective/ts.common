@@ -3,6 +3,21 @@ import { describe, expect, it } from '@jest/globals';
 import { isInteger } from '../../number/number/integer';
 
 import { by, isFirstOccurrence, isLastOccurrence, lastNanIndex } from './filter';
+import { filter } from './lift';
+
+interface Example {
+    value: number;
+}
+
+/**
+ * Compiles only when a `false` result of the `by()` callback does not narrow the `example` to `never`.
+ */
+function rejectedValue(example: Example): number | null {
+    if (by<Example, 'value'>('value', isInteger)(example)) {
+        return null;
+    }
+    return example.value;
+}
 
 describe(isFirstOccurrence, () => {
     it('filters an array keeping the first occurrence of each value', () => {
@@ -87,10 +102,6 @@ describe(lastNanIndex, () => {
 
 describe(by, () => {
     describe('by(property)', () => {
-        interface Example {
-            value: number;
-        }
-
         it('filters array of objects by the given property', () => {
             const values: Example[] = [
                 { value: 0 },
@@ -107,6 +118,16 @@ describe(by, () => {
                     { value: 1 },
                     { value: 2 },
                 ]);
+        });
+
+        it('creates a condition for the lifted `filter()`', () => {
+            expect(filter(by<Example, 'value'>('value', isInteger))([{ value: 1 }, { value: Math.PI }]))
+                .toStrictEqual([{ value: 1 }]);
+        });
+
+        it('keeps the type of a value that does not satisfy the condition', () => {
+            expect(rejectedValue({ value: Math.PI }))
+                .toBe(Math.PI);
         });
     });
 });

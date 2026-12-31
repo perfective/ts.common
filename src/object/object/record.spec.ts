@@ -169,6 +169,12 @@ describe(pick, () => {
         expect(pick<Record<string | symbol, number>, string | symbol>(record, key, 'a')).toStrictEqual({});
     });
 
+    it('skips inherited keys', () => {
+        const output: Pick<Date, 'getTime'> = pick(new Date(), 'getTime');
+
+        expect(output).toStrictEqual({});
+    });
+
     it('picks the indexes of a string', () => {
         expect(pick('ab', 0)).toStrictEqual({ 0: 'a' });
     });
@@ -225,6 +231,12 @@ describe(omit, () => {
         Object.defineProperty(record, hidden, { value: 3, enumerable: false });
 
         expect(omit(record, 'a')).toStrictEqual({ [key]: 1 });
+    });
+
+    it('skips inherited keys', () => {
+        const output: Omit<Date, 'getTime'> = omit(new Date(), 'getTime');
+
+        expect(output).toStrictEqual({});
     });
 
     it('keeps the indexes of a string', () => {

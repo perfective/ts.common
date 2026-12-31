@@ -53,6 +53,8 @@ export function isFalsy(value: unknown): boolean {
 /**
  * Creates a {@linkcode Predicate} that is true if its argument strictly equals a given `input`.
  *
+ * As with `===`, `NaN` does not equal `NaN`, and `0` equals `-0`.
+ *
  * @since v0.2.0
  */
 export function is<T>(input: T): Predicate<T> {
@@ -61,6 +63,8 @@ export function is<T>(input: T): Predicate<T> {
 
 /**
  * Creates a {@linkcode Predicate} that is true if its argument does not strictly equal a given `input`.
+ *
+ * As with `!==`, `NaN` does not equal `NaN`, and `0` equals `-0`.
  *
  * @since v0.2.0
  */

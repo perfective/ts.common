@@ -258,6 +258,18 @@ describe(is, () => {
                 expect(isZero(Math.PI)).toBe(false);
             });
         });
+
+        describe('when both values are NaN', () => {
+            it('returns false', () => {
+                expect(is(Number.NaN)(Number.NaN)).toBe(false);
+            });
+        });
+
+        describe('when the values are 0 and -0', () => {
+            it('returns true', () => {
+                expect(is(0)(-0)).toBe(true);
+            });
+        });
     });
 });
 
@@ -274,6 +286,18 @@ describe(isNot, () => {
         describe('when value is not the same', () => {
             it('returns true', () => {
                 expect(isNotZero(1)).toBe(true);
+            });
+        });
+
+        describe('when both values are NaN', () => {
+            it('returns true', () => {
+                expect(isNot(Number.NaN)(Number.NaN)).toBe(true);
+            });
+        });
+
+        describe('when the values are 0 and -0', () => {
+            it('returns false', () => {
+                expect(isNot(0)(-0)).toBe(false);
             });
         });
     });

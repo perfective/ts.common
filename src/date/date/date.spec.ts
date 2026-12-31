@@ -33,6 +33,11 @@ describe(date, () => {
                 expect(date(0)).toStrictEqual(epoch());
                 expect(date(Number.MIN_VALUE)).toStrictEqual(new Date('1970-01-01T00:00:00.000Z'));
             });
+
+            it('accepts the limits of the valid time range', () => {
+                expect(date(8_640_000_000_000_000)).toStrictEqual(new Date('+275760-09-13T00:00:00.000Z'));
+                expect(date(-8_640_000_000_000_000)).toStrictEqual(new Date('-271821-04-20T00:00:00.000Z'));
+            });
         });
 
         describe('when given an invalid Timestamp', () => {
@@ -41,6 +46,11 @@ describe(date, () => {
                 expect(date(Number.MAX_VALUE)).toBeNull();
                 expect(date(Number.MAX_SAFE_INTEGER)).toBeNull();
                 expect(date(Number.MIN_SAFE_INTEGER)).toBeNull();
+            });
+
+            it('returns null just beyond the limits of the valid time range', () => {
+                expect(date(8_640_000_000_000_001)).toBeNull();
+                expect(date(-8_640_000_000_000_001)).toBeNull();
             });
         });
     });

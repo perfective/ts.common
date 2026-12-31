@@ -67,7 +67,7 @@ export abstract class Result<T> {
 
     /**
      * Applies a given `reduceValue` callback to the {@linkcode Success.value} property.
-     * Or applies a given `reduceError` callback to the {@linkcode Error.value}.
+     * Or applies a given `reduceError` callback to the {@linkcode Failure.value}.
      *
      * Returns the result of the `reduceValue` for a {@linkcode Success}
      * or the result of the `reduceError` for a {@linkcode Failure}.

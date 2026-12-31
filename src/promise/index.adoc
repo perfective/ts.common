@@ -38,7 +38,7 @@ as it requires an `Error` as a `reason`.
 
 === Constructors
 
-* `promise<T, E extends Error = Error>(executor: Executor<T, E>): Promise<T>`
+* `promise<T, E extends Error = Error>(executor: Executor<T, E>): Promise<Awaited<T>>`
 — creates a new `Promise` with a given `executor` callback.
 +
 * `fulfilled<T>(value: Resolvable<T>): Promise<Awaited<T>>`

@@ -15,6 +15,16 @@ describe(promise, () => {
         });
     });
 
+    describe('when the value type is a Promise', () => {
+        it('creates a Promise of the settled value', async () => {
+            const output: Promise<number> = promise<Promise<number>>(resolve => {
+                resolve(fulfilled(0));
+            });
+
+            await expect(output).resolves.toBe(0);
+        });
+    });
+
     describe('when the executor rejects with a reason', () => {
         it('creates a rejected Promise', async () => {
             const reason = error('Rejected');

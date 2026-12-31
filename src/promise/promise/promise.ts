@@ -52,8 +52,8 @@ export type OnRejected<T = never> = (reason: unknown) => Resolvable<T>;
  *
  * @since v0.8.0
  */
-export async function promise<T, E extends Error = Error>(executor: Executor<T, E>): Promise<T> {
-    return new Promise<T>(executor);
+export async function promise<T, E extends Error = Error>(executor: Executor<T, E>): Promise<Awaited<T>> {
+    return await new Promise<T>(executor);
 }
 
 /**

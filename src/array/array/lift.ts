@@ -11,7 +11,7 @@ import { isDefined } from '../../value/value';
 export type NumberOrErrorCode = number | -1;
 
 /**
- * Creates a callback that merges given `arrays` to the input `array`.
+ * Creates a callback that returns a new array with the elements of the input `array` and of given `arrays`.
  *
  * @since v0.1.0
  */

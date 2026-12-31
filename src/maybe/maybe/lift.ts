@@ -73,7 +73,7 @@ export function which<T, U extends T>(filter: TypeGuard<T, U>): Unary<Maybe<T>, 
 
 /**
  * Creates a function that calls the {@linkcode Maybe.when} method of the input `value`
- * with a given `condition` callback.
+ * with a given `condition`.
  *
  * @since v0.4.0
  */

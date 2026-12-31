@@ -104,14 +104,14 @@ export abstract class Maybe<T> {
 
     /**
      * If an instance is a {@linkcode Just},
-     * evaluates a given `condition` callback
-     * (regardless of the {@linkcode Just.value}).
+     * evaluates a given `condition` (a boolean or a nullary function that returns a boolean)
+     * regardless of the {@linkcode Just.value}.
      *
      * Returns the original {@linkcode Just} when the `condition` returns true,
      * otherwise returns {@linkcode nothing}().
      *
      * If an instance is a {@linkcode Nothing},
-     * ignores the `condition` callback and returns itself.
+     * ignores the `condition` and returns itself.
      *
      * @since v0.3.0
      */
@@ -367,8 +367,8 @@ export class Just<T> extends Maybe<T> {
     }
 
     /**
-     * Evaluates a given `condition` callback
-     * (regardless of the {@linkcode Just.value}).
+     * Evaluates a given `condition` (a boolean or a nullary function that returns a boolean)
+     * regardless of the {@linkcode Just.value}.
      *
      * @returns The original {@linkcode Just} when the `condition` returns true,
      * otherwise returns {@linkcode nothing}().
@@ -504,7 +504,7 @@ export class Nothing<T> extends Maybe<T> {
     }
 
     /**
-     * Ignores a given `condition` callback and returns itself.
+     * Ignores a given `condition` and returns itself.
      *
      * @since v0.3.0
      */

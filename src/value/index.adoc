@@ -195,7 +195,7 @@ so a special type and function are introduced to "type cast" any `void` value in
 * `type Voidable<T> = T | void`
 — a value that is either of type `T` or is `void`.
 +
-* `voidable<T>(value: T | void): T | null | undefined`
+* `voidable<T>(value: Voidable<T>): T | null | undefined`
 — casts a given `Voidable` value into an optional nullable type.
 Does not check the value at runtime:
 a function with the `void` result type can return any value, and `voidable()` returns that value as is.

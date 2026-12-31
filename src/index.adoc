@@ -4,6 +4,14 @@
 :icons: font
 :sourcedir: ./
 
+[NOTE]
+====
+The package has an ES module build and a CommonJS build, and each build has its own classes.
+Class guards such as `isJust()`, `isSuccess()`, and `isException()` use `instanceof`,
+so they return `false` for an instance that the other build created.
+Do not mix `import` and `require()` of this package in one application.
+====
+
 include::./value/index.adoc[leveloffset=+1]
 
 include::./array/index.adoc[leveloffset=+1]

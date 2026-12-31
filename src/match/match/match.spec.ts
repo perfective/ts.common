@@ -58,6 +58,17 @@ describe(Match, () => {
     });
 });
 
+describe(match, () => {
+    describe('match(T)', () => {
+        it('creates a Match with the value', () => {
+            const output = match(42);
+
+            expect(output).toBeInstanceOf(Match);
+            expect(output.value).toBe(42);
+        });
+    });
+});
+
 describe(isMatch, () => {
     describe('when given a `Match`', () => {
         it('returns true', () => {

@@ -2,6 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 
 import { is } from '../../boolean/predicate/predicate';
 import { constant, Nullary } from '../../function/function/nullary';
+import { isPositiveInteger } from '../../number/number/integer';
 
 import { Case } from './case';
 import { match } from './match';
@@ -10,6 +11,27 @@ import { isNotWhen, isWhen, When, when } from './when';
 const zero: Nullary<number> = constant(0);
 
 describe(when, () => {
+    describe('when a condition is a value', () => {
+        const output = when(42).to('answer');
+
+        it('matches a value that strictly equals the condition', () => {
+            expect(output.condition(42)).toBe(true);
+            expect(output.condition(0)).toBe(false);
+        });
+    });
+
+    describe('when a condition is NaN', () => {
+        it('does not match NaN', () => {
+            expect(when(Number.NaN).to('NaN').condition(Number.NaN)).toBe(false);
+        });
+    });
+
+    describe('when a condition is a predicate', () => {
+        it('uses the predicate as the condition', () => {
+            expect(when(isPositiveInteger).to('positive').condition).toBe(isPositiveInteger);
+        });
+    });
+
     describe('when a condition is a function wrapped with `is()`', () => {
         it('matches the function as a value', () => {
             const output = match(constant(zero)).cases(when(is(zero)).to('zero')).or(undefined);
@@ -21,6 +43,18 @@ describe(when, () => {
 
 describe(When, () => {
     describe('to', () => {
+        describe('when a value is not a function', () => {
+            it('creates a statement that returns the value', () => {
+                expect(when(42).to('answer').statement(42)).toBe('answer');
+            });
+        });
+
+        describe('when a value is a callback', () => {
+            it('uses the callback as the statement', () => {
+                expect(when(42).to(String).statement).toBe(String);
+            });
+        });
+
         describe('when a value is a function wrapped with `constant()`', () => {
             it('returns the function as a value', () => {
                 const output: Case<number, Nullary<number>> = when(0).to(constant(zero));

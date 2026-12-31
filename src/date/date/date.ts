@@ -14,7 +14,9 @@ export function date(date: Date): Date | null;
 /**
  * Creates a {@link Date} for a given {@link Timestamp}.
  *
- * If the `timestamp` is invalid, returns `null`.
+ * If the `timestamp` is invalid
+ * (`NaN`, infinite, or more than 8,640,000,000,000,000 milliseconds before or after the Unix epoch),
+ * returns `null`.
  * If the `timestamp` is not an integer, truncates it to an integer.
  *
  * @see {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/Date}

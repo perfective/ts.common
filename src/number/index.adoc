@@ -416,6 +416,14 @@ If the string cannot be parsed, returns `null`.
 — returns an integer `number` parsed from a given string in hexadecimal notation (base 16).
 If the string cannot be parsed, returns `null`.
 
+Given a string, these functions parse its longest valid prefix and ignore the rest,
+as `parseFloat()` and `parseInt()` do:
+
+* `decimal('12abc')` is `12`, `binary('12')` is `1`, and `hexadecimal('example')` is `14`.
+* `hexadecimal()` accepts the `0x` prefix: `hexadecimal('0x1f')` is `31`.
+`binary()` and `octal()` do not accept the `0b` and `0o` prefixes:
+`binary('0b11')` and `octal('0o17')` are `0`.
+
 [NOTE]
 ====
 When any of these functions is passed as a parameter to a generic function or method,

@@ -12,6 +12,9 @@ export function decimal(value: number): string;
  * Returns a `number` parsed from a given string in decimal notation (base 10).
  * If the string cannot be parsed, returns `null`.
  *
+ * Parses the longest valid prefix of the string, as {@link Number.parseFloat} does, and ignores the rest:
+ * `decimal('12abc')` is `12`.
+ *
  * This function is convenient in the `Maybe` chain, because `decimal` returns `null`
  * while {@link Number.parseFloat} and {@link Number.parseInt} return {@link NaN}.
  *
@@ -41,6 +44,9 @@ export function binary(value: Integer): string;
  * Returns an {@link Integer} `number` parsed from a given string in binary notation (base 2).
  * If the string cannot be parsed, returns `null`.
  *
+ * Parses the longest valid prefix of the string, as {@link Number.parseInt} does, and ignores the rest:
+ * `binary('12')` is `1`, and `binary('0b11')` is `0`.
+ *
  * This function is convenient in the `Maybe` chain, because `binary` returns `null`
  * while {@link Number.parseInt} returns {@link NaN}.
  *
@@ -65,6 +71,9 @@ export function octal(value: Integer): string;
  * Returns an {@link Integer} `number` parsed from a given string in octal notation (base 8).
  * If the string cannot be parsed, returns `null`.
  *
+ * Parses the longest valid prefix of the string, as {@link Number.parseInt} does, and ignores the rest:
+ * `octal('18')` is `1`, and `octal('0o17')` is `0`.
+ *
  * This function is convenient in the `Maybe` chain, because `octal` returns `null`
  * while {@link Number.parseInt} returns {@link NaN}.
  *
@@ -88,6 +97,10 @@ export function hexadecimal(value: Integer): string;
 /**
  * Returns an {@link Integer} `number` parsed from a given string in hexadecimal notation (base 16).
  * If the string cannot be parsed, returns `null`.
+ *
+ * Parses the longest valid prefix of the string, as {@link Number.parseInt} does, and ignores the rest:
+ * `hexadecimal('1fg')` is `31`, and `hexadecimal('example')` is `14`.
+ * The string can start with `0x`: `hexadecimal('0x1f')` is `31`.
  *
  * This function is convenient in the `Maybe` chain, because `hexadecimal` returns `null`
  * while {@link Number.parseInt} returns {@link NaN}.

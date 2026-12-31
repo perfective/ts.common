@@ -38,6 +38,8 @@ describe(isNotEmpty, () => {
         it('returns false', () => {
             expect(isNotEmpty({ length: 0 }))
                 .toBe(false);
+            expect(isNotEmpty({ length: -1 }))
+                .toBe(false);
             expect(isNotEmpty(() => null))
                 .toBe(false);
         });
@@ -149,6 +151,14 @@ describe(toShortest, () => {
             [0, 1],
             [0],
         ].reduce(toShortest)).toStrictEqual([0]);
+    });
+
+    it('reduces array of strings to the shortest string', () => {
+        expect([
+            'Hello, World',
+            'Hello',
+            'Hi',
+        ].reduce(toShortest)).toBe('Hi');
     });
 
     it('includes the initial value when determining the shortest array', () => {

@@ -257,7 +257,7 @@ describe(append, () => {
     });
 });
 
-describe('prepend', () => {
+describe(prepend, () => {
     describe('prepend(element)', () => {
         it('creates a new array with the "element" added to the beginning of the array', () => {
             expect(prepend(Math.PI)([]))

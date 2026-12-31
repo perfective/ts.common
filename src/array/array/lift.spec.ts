@@ -185,7 +185,7 @@ describe(fill, () => {
     });
 });
 
-describe('filter', () => {
+describe(filter, () => {
     describe('filter(condition)', () => {
         it('passes only the element to a given `condition`', () => {
             expect(filter(hasOneArgument)(input))
@@ -477,7 +477,7 @@ describe(pop, () => {
     });
 });
 
-describe('push', () => {
+describe(push, () => {
     describe('push(...elements)', () => {
         it('adds given `elements` to the end of the input array', () => {
             const copy: number[] = input.map(same);

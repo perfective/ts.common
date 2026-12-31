@@ -203,7 +203,7 @@ describe(includes, () => {
     });
 });
 
-describe('indexOf', () => {
+describe(indexOf, () => {
     describe('indexOf(search)', () => {
         describe('when substring is present', () => {
             it('returns the index of the search substring in the given value', () => {
@@ -248,7 +248,7 @@ describe('indexOf', () => {
     });
 });
 
-describe('lastIndexOf', () => {
+describe(lastIndexOf, () => {
     describe('lastIndexOf(search)', () => {
         it('returns the index of the last occurrence of the search value', () => {
             expect(lastIndexOf('One')('One, two, three. One.'))

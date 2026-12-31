@@ -63,7 +63,7 @@ describe(defined, () => {
     });
 });
 
-describe('isDefined', () => {
+describe(isDefined, () => {
     it('returns true when value is defined', () => {
         expect(isDefined('')).toBe(true);
         expect(isDefined(0)).toBe(true);
@@ -81,7 +81,7 @@ describe('isDefined', () => {
     });
 });
 
-describe('isUndefined', () => {
+describe(isUndefined, () => {
     it('returns false when value is defined', () => {
         expect(isUndefined('')).toBe(false);
         expect(isUndefined(0)).toBe(false);
@@ -113,7 +113,7 @@ describe(notNull, () => {
     });
 });
 
-describe('isNotNull', () => {
+describe(isNotNull, () => {
     it('returns true when value is not null', () => {
         expect(isNotNull('')).toBe(true);
         expect(isNotNull(0)).toBe(true);
@@ -131,7 +131,7 @@ describe('isNotNull', () => {
     });
 });
 
-describe('isNull', () => {
+describe(isNull, () => {
     it('returns false when value is not null', () => {
         expect(isNull('')).toBe(false);
         expect(isNull(0)).toBe(false);
@@ -168,7 +168,7 @@ describe(present, () => {
     });
 });
 
-describe('isPresent', () => {
+describe(isPresent, () => {
     it('returns true when value is defined and not null', () => {
         expect(isPresent('')).toBe(true);
         expect(isPresent(0)).toBe(true);
@@ -198,7 +198,7 @@ describe('isPresent', () => {
     });
 });
 
-describe('isAbsent', () => {
+describe(isAbsent, () => {
     it('returns false when value is defined and not null', () => {
         expect(isAbsent('')).toBe(false);
         expect(isAbsent(0)).toBe(false);

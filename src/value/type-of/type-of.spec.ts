@@ -300,7 +300,7 @@ describe(typeOf, () => {
     });
 });
 
-describe('isTypeOf', () => {
+describe(isTypeOf, () => {
     describe('isTypeOf(type)', () => {
         it('returns true when the type of the given value matches the given type', async () => {
             const isNull: boolean = await Promise.resolve(null).then(isTypeOf('null'));
@@ -336,7 +336,7 @@ describe('isTypeOf', () => {
     });
 });
 
-describe('isNotTypeOf', () => {
+describe(isNotTypeOf, () => {
     describe('isNotTypeOf(type)', () => {
         it('returns false when the type of the given value matches the given type', async () => {
             const isNull: boolean = await Promise.resolve(null).then(isNotTypeOf('null'));

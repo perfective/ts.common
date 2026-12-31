@@ -42,14 +42,14 @@ const checkPi: Maybe<TypeGuardCheck> = just<TypeGuardCheck>({
 
 const checks: Maybe<TypeGuardCheck>[] = [checkEuler, checkPi, nothing(), nil()];
 
-describe('onto', () => {
+describe(onto, () => {
     it('lifts the bind function to the Maybe.onto()', () => {
         expect(list.map(onto(maybeDecimal)))
             .toStrictEqual([just('2.71'), just('3.141592653589793'), nothing(), nil()]);
     });
 });
 
-describe('to', () => {
+describe(to, () => {
     it('lifts the map function to the Maybe.to()', () => {
         expect(list.map(to<number, string>(decimal)))
             .toStrictEqual([just('2.71'), just('3.141592653589793'), nothing(), nil()]);
@@ -72,14 +72,14 @@ describe(into, () => {
     });
 });
 
-describe('that', () => {
+describe(that, () => {
     it('lifts the filter function to the Maybe.that()', () => {
         expect(list.map(that(isGreaterThan(3))))
             .toStrictEqual([nothing(), just(Math.PI), nothing(), nil()]);
     });
 });
 
-describe('which', () => {
+describe(which, () => {
     it('lifts the filter function to the Maybe.which()', () => {
         /* eslint-disable jest/max-expects -- check all test properties */
         expect(checks.map(which(hasPresentProperty('required'))).map(pick('required')))
@@ -110,7 +110,7 @@ describe('which', () => {
     });
 });
 
-describe('when', () => {
+describe(when, () => {
     it('lifts a boolean condition to the Maybe.when()', () => {
         expect(list.map(when(true)))
             .toStrictEqual([just(2.71), just(Math.PI), nothing(), nil()]);
@@ -126,7 +126,7 @@ describe('when', () => {
     });
 });
 
-describe('pick', () => {
+describe(pick, () => {
     it('lifts the property selector to the Maybe.pick()', () => {
         expect(checks.map(pick('maybe')))
             .toStrictEqual([just(2.75), just(3.25), nothing(), nil()]);
@@ -137,7 +137,7 @@ describe('pick', () => {
     });
 });
 
-describe('otherwise', () => {
+describe(otherwise, () => {
     it('lifts a fallback function to the Maybe.otherwise()', () => {
         expect(list.map(otherwise(constant(Number.NEGATIVE_INFINITY))).map(v => v.value))
             .toStrictEqual([2.71, Math.PI, Number.NEGATIVE_INFINITY, Number.NEGATIVE_INFINITY]);
@@ -170,7 +170,7 @@ describe('otherwise', () => {
     });
 });
 
-describe('or', () => {
+describe(or, () => {
     it('lifts a fallback constant to the Maybe.or()', () => {
         const output: number[] = list.map(or(-0));
 
@@ -213,7 +213,7 @@ describe('or', () => {
     });
 });
 
-describe('through', () => {
+describe(through, () => {
     it('lifts a procedure to the Maybe.through()', () => {
         const a: (number | null | undefined)[] = [];
 

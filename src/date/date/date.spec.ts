@@ -18,11 +18,7 @@ describe(date, () => {
 
         describe('when given an invalid Date', () => {
             it('returns null', () => {
-                const input = new Date(Number.NaN);
-                const copy = date(input);
-
-                expect(copy).toBeNull();
-                expect(copy).not.toBe(input);
+                expect(date(new Date(Number.NaN))).toBeNull();
             });
         });
     });
@@ -77,6 +73,7 @@ describe(date, () => {
         describe('when a given string cannot be parsed', () => {
             it('returns null', () => {
                 expect(date('xyz')).toBeNull();
+                expect(date('')).toBeNull();
             });
         });
     });

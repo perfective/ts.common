@@ -193,6 +193,7 @@ If the `array` is empty, returns `undefined`.
 +
 * `tail<T>(array: T[]): T[]`
 — returns a sub-array of a given `array`, without the first element.
+If the `array` is empty, returns an empty array.
 +
 * `end<T>(array: T[]): T | undefined`
 — returns the last element of a given `array`.
@@ -200,6 +201,7 @@ If the `array` is empty, returns `undefined`.
 +
 * `init<T>(array: T[]): T[]`
 — returns a sub-array of a given `array`, without the last element.
+If the `array` is empty, returns an empty array.
 +
 * `element<T>(index: number): Unary<T[], T | undefined>`
 — creates a callback that returns an element at a given `index` in the `array` input.

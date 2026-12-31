@@ -22,7 +22,7 @@ describe(failure, () => {
         });
     });
 
-    describe('when a given input is not an instance of an Error or a string', () => {
+    describe('when a given input is not an instance of an Error', () => {
         it('throws a TypeError', () => {
             // @ts-expect-error -- TS2345: Argument of type 'number' is not assignable to parameter of type 'Error'.
             expect(() => failure(404))
@@ -122,6 +122,13 @@ describe(Failure, () => {
             it('returns the result of a given `reduceError` callback applied to the Failure.value', () => {
                 expect(input.into(strictNumberOutput, strictErrorOutput)).toBe('Failure');
             });
+
+            it('requires a `reduceError` when the instance is typed as a `Result`', () => {
+                const input: Result<number> = failure<number>(error('Failure'));
+
+                // @ts-expect-error -- TS2345: Argument is not assignable to parameter of type 'BiFoldResult<number>'.
+                expect(() => input.into(strictNumberOutput)).toThrow('Value is undefined');
+            });
         });
 
         describe('into(fold)', () => {
@@ -133,6 +140,7 @@ describe(Failure, () => {
 
     describe('that', () => {
         it('returns itself', () => {
+            expect(input.that(isGreaterThan(0), error('Is not greater than 0'))).toBe(input);
             expect(input.that(isGreaterThan(0), 'Is not greater than 0')).toBe(input);
         });
 

@@ -278,7 +278,7 @@ describe(Success, () => {
             describe('when a given error is a string', () => {
                 const errorInput = 'Value {{value}} is not greater than zero';
 
-                it('returns a Failure with the given error', () => {
+                it('returns a Failure with an Exception with the given message', () => {
                     expect(input.that(isGreaterThan(0), errorInput))
                         .toStrictEqual(failure(exception(errorInput, {
                             value: '0',

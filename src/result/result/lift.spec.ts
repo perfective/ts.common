@@ -119,36 +119,70 @@ describe(into, () => {
 });
 
 describe(that, () => {
-    it('applies given `filter` predicate and `error` fallback to the `Result.that()` method', () => {
-        const output: Result<number>[] = [successNumber, success(1), failureNumber]
-            .map(that(isGreaterThan(0), 'Value {{value}} must be greater than zero'));
+    const inputs: Result<number>[] = [successNumber, success(1), failureNumber];
 
-        expect(output).toStrictEqual([
-            failure(exception('Value {{value}} must be greater than zero', {
-                value: '0',
-            }, {
-                value: 0,
-            })),
-            success(1),
-            failureNumber,
-        ]);
+    describe('that(filter, error)', () => {
+        it('applies given `filter` predicate and `error` to the `Result.that()` method', () => {
+            const output: Result<number>[] = inputs
+                .map(that(isGreaterThan(0), error('Value must be greater than zero')));
+
+            expect(output).toStrictEqual([
+                failure(error('Value must be greater than zero')),
+                success(1),
+                failureNumber,
+            ]);
+        });
+    });
+
+    describe('that(filter, message)', () => {
+        it('applies given `filter` predicate and `message` to the `Result.that()` method', () => {
+            const output: Result<number>[] = inputs
+                .map(that(isGreaterThan(0), 'Value {{value}} must be greater than zero'));
+
+            expect(output).toStrictEqual([
+                failure(exception('Value {{value}} must be greater than zero', {
+                    value: '0',
+                }, {
+                    value: 0,
+                })),
+                success(1),
+                failureNumber,
+            ]);
+        });
     });
 });
 
 describe(which, () => {
-    it('applies given `typeGuard` predicate and `error` fallback to the `Result.which()` method', () => {
-        const output: Result<number | null>[] = [successNumber, success(null), failureNumber]
-            .map(which<number | null, number>(isNotNull, 'Value is {{value}}'));
+    const inputs: Result<number | null>[] = [successNumber, success(null), failureNumber];
 
-        expect(output).toStrictEqual([
-            successNumber,
-            failure(exception('Value is {{value}}', {
-                value: 'null',
-            }, {
-                value: null,
-            })),
-            failureNumber,
-        ]);
+    describe('which(typeGuard, error)', () => {
+        it('applies given `typeGuard` and `error` to the `Result.which()` method', () => {
+            const output: Result<number>[] = inputs
+                .map(which<number | null, number>(isNotNull, error('Value is null')));
+
+            expect(output).toStrictEqual([
+                successNumber,
+                failure(error('Value is null')),
+                failureNumber,
+            ]);
+        });
+    });
+
+    describe('which(typeGuard, message)', () => {
+        it('applies given `typeGuard` and `message` to the `Result.which()` method', () => {
+            const output: Result<number>[] = inputs
+                .map(which<number | null, number>(isNotNull, 'Value is {{value}}'));
+
+            expect(output).toStrictEqual([
+                successNumber,
+                failure(exception('Value is {{value}}', {
+                    value: 'null',
+                }, {
+                    value: null,
+                })),
+                failureNumber,
+            ]);
+        });
     });
 });
 

@@ -92,6 +92,16 @@ describe(formatted, () => {
             .toBe('{{1}} and b');
     });
 
+    it('keeps the tokens with an empty key', () => {
+        expect(formatted(format('{{}} {{a}}', { '': 'x', 'a': 'y' })))
+            .toBe('{{}} y');
+    });
+
+    it('keeps the tokens with a key in other spaces', () => {
+        expect(formatted(format('{{ a }} {{a}}', { a: 'x' })))
+            .toBe('{{ a }} x');
+    });
+
     it('keeps the tokens of the inherited keys', () => {
         expect(formatted(format('{{constructor}}')))
             .toBe('{{constructor}}');

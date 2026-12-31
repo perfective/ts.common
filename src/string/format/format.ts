@@ -29,6 +29,7 @@ export function format(template: string, tokens: Tokens | unknown[] = {}): Forma
  * For example, a template with a token `{{foo}}` will be replaced by the string value of the token `foo`.
  * Replaces all tokens in one pass, so the tokens in the token values stay as they are.
  * Keeps the tokens that are not own keys of {@link Format.tokens} as they are.
+ * A token key cannot be empty, cannot contain curly braces, and has to match exactly, including spaces.
  *
  * @since v0.3.0
  */

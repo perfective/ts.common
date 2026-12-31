@@ -420,6 +420,9 @@ and continue the chain with that new type.
 ** for a `Just`, returns the value of a given `property` of `Just.value` wrapped into a `Maybe`;
 ** for a `Nothing`, ignores the `property` and returns the same `Nothing`.
 
+The `property` can be a function that returns the property key.
+This function is called only for a `Just`.
+
 [NOTE]
 ====
 Only properties that are defined on the value type are allowed.
@@ -582,6 +585,8 @@ if you only want to run the computation when the value is present.
 
 `Maybe.otherwise(fallback)` method allows passing a fallback value or throwing an error
 if the value is _absent_.
+The `fallback` can be a function that returns the fallback value.
+This function is called only for a `Nothing`.
 
 .Using `Maybe.otherwise()` to continue the chain after the fallback.
 [source,typescript]
@@ -621,6 +626,8 @@ use `constant()` from `@perfective/common/function` to return a function as the 
 The `Maybe.or(fallback)` method allows getting the present monad value
 and providing a fallback value or throwing an error
 when the value is missing.
+The `fallback` can be a function that returns the fallback value.
+This function is called only for a `Nothing`.
 
 .Using `Maybe.or()`
 [source,typescript]

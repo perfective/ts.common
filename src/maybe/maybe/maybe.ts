@@ -70,6 +70,8 @@ export abstract class Maybe<T> {
      * If an instance is a {@linkcode Nothing},
      * ignores the `property` argument and returns itself.
      *
+     * If the `property` is a function, it is called only for a {@linkcode Just}.
+     *
      * @since v0.1.0
      */
     // Using Present<T[K]> to exclude null | undefined from the type.
@@ -124,6 +126,8 @@ export abstract class Maybe<T> {
      * If an instance is a {@linkcode Just},
      * ignores the `fallback` and returns itself.
      *
+     * If the `fallback` is a function, it is called only for a {@linkcode Nothing}.
+     *
      * @since v0.7.0
      */
     public abstract otherwise(fallback: Value<T>): Just<T>;
@@ -134,6 +138,8 @@ export abstract class Maybe<T> {
      *
      * If an instance is a {@linkcode Just},
      * ignores the `fallback` and returns itself.
+     *
+     * If the `fallback` is a function, it is called only for a {@linkcode Nothing}.
      *
      * @since v0.1.0
      */
@@ -146,6 +152,8 @@ export abstract class Maybe<T> {
      * If an instance is a {@linkcode Just},
      * ignores the `fallback` and returns {@linkcode Just.value}.
      *
+     * If the `fallback` is a function, it is called only for a {@linkcode Nothing}.
+     *
      * @since v0.1.5
      */
     public abstract or(fallback: Value<T>): T;
@@ -156,6 +164,8 @@ export abstract class Maybe<T> {
      *
      * If an instance is a {@linkcode Just},
      * ignores the `fallback` and returns {@linkcode Just.value} as a nullable type.
+     *
+     * If the `fallback` is a function, it is called only for a {@linkcode Nothing}.
      *
      * @since v0.1.5
      */
@@ -168,6 +178,8 @@ export abstract class Maybe<T> {
      * If an instance is a {@linkcode Just},
      * ignores the `fallback` and returns {@linkcode Just.value} as an optional type.
      *
+     * If the `fallback` is a function, it is called only for a {@linkcode Nothing}.
+     *
      * @since v0.1.5
      */
     public abstract or(fallback: Value<T | undefined>): T | undefined;
@@ -178,6 +190,8 @@ export abstract class Maybe<T> {
      *
      * If an instance is a {@linkcode Just},
      * ignores the `fallback` and returns {@linkcode Just.value} as an optional and nullable type.
+     *
+     * If the `fallback` is a function, it is called only for a {@linkcode Nothing}.
      *
      * @since v0.1.5
      */

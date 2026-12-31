@@ -10,6 +10,8 @@ export type Enum<T extends number | string> = Record<string, T>;
 
 /**
  * Defines a type of the keys of an {@linkcode Enum}.
+ * It is `string` for any `T`, not a union of the member names:
+ * use `keyof typeof` with the `enum` object to get the names.
  *
  * @since v0.6.0
  */

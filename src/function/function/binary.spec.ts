@@ -39,4 +39,11 @@ describe(isBinary, () => {
                 .toBe(true);
         });
     });
+
+    describe('when the third argument has a default value', () => {
+        it('returns true', () => {
+            expect(isBinary((a: number, b: number, c: number = 0): number => a + b + c))
+                .toBe(true);
+        });
+    });
 });

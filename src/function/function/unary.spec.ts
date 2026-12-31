@@ -24,6 +24,13 @@ describe(isUnary, () => {
         });
     });
 
+    describe('when the second argument has a default value', () => {
+        it('returns true', () => {
+            expect(isUnary((a: number, b: number = 0): number => a + b))
+                .toBe(true);
+        });
+    });
+
     describe('when the given function accepts less than one argument', () => {
         it('returns false', () => {
             expect(isUnary(() => null))

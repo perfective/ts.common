@@ -15,7 +15,8 @@ export type Unary<X, V> = (x: X) => V;
 export type UnaryVoid<T> = (value: T) => void;
 
 /**
- * Returns `true` if a given function `f` has length `1` (excluding a variadic argument).
+ * Returns `true` if a given function `f` has length `1`.
+ * The length does not include a variadic argument, or an argument with a default value and all arguments after it.
  *
  * TODO(https://github.com/perfective/ts.common/issues/32).
  *

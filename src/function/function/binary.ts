@@ -8,7 +8,8 @@ import { hasLength } from './length';
 export type Binary<X, Y, V> = (x: X, y: Y) => V;
 
 /**
- * Returns `true` if a given function `f` has length 2 (excluding a variadic argument).
+ * Returns `true` if a given function `f` has length `2`.
+ * The length does not include a variadic argument, or an argument with a default value and all arguments after it.
  * Otherwise, returns `false`.
  *
  * TODO(https://github.com/perfective/ts.common/issues/32):

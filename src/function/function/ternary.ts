@@ -8,7 +8,8 @@ import { hasLength } from './length';
 export type Ternary<X, Y, Z, V> = (x: X, y: Y, z: Z) => V;
 
 /**
- * Returns `true` if a given function `f` has length `3` (excluding a variadic argument).
+ * Returns `true` if a given function `f` has length `3`.
+ * The length does not include a variadic argument, or an argument with a default value and all arguments after it.
  * Otherwise, returns `false`.
  *
  * TODO(https://github.com/perfective/ts.common/issues/32).

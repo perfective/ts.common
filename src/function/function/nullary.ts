@@ -23,7 +23,8 @@ export type Void = () => void;
 export type Value<T> = T | Nullary<T>;
 
 /**
- * Returns `true` if a given function `f` has length `0` (excluding a variadic argument).
+ * Returns `true` if a given function `f` has length `0`.
+ * The length does not include a variadic argument, or an argument with a default value and all arguments after it.
  * Otherwise, returns `false`.
  *
  * TODO(https://github.com/perfective/ts.common/issues/32).

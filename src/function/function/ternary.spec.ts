@@ -27,4 +27,11 @@ describe(isTernary, () => {
                 .toBe(false);
         });
     });
+
+    describe('when the third argument has a default value', () => {
+        it('returns false', () => {
+            expect(isTernary((a: number, b: number, c: number = 0): number => a + b + c))
+                .toBe(false);
+        });
+    });
 });

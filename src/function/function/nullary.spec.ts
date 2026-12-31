@@ -22,6 +22,12 @@ describe(isNullary, () => {
             expect(isNullary((...a: number[]): number[] => a)).toBe(true);
         });
     });
+
+    describe('when the first argument has a default value', () => {
+        it('returns true', () => {
+            expect(isNullary((a: number = 0): number => a)).toBe(true);
+        });
+    });
 });
 
 describe(constant, () => {

@@ -782,7 +782,7 @@ export function failure<T>(error: Error): Failure<T> {
 }
 
 /**
- * Creates a function to transform an `value` with a given `map` callback
+ * Creates a function to transform a `value` with a given `map` callback
  * and return it as a {@linkcode Failure}.
  *
  * @since v0.9.0

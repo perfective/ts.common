@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { nil } from '../../maybe/maybe/maybe';
+import { nil, nothing } from '../../maybe/maybe/maybe';
 import { isGreaterThan } from '../../number/number/order';
 
 import { concatenate, isMatch, isNotMatch, Match, match } from './match';
@@ -32,9 +32,32 @@ describe(Match, () => {
             expect(output).toBe(0);
         });
 
-        it('falls back to Nothing when match is not found', () => {
-            expect(match(Math.PI).cases().or(undefined))
-                .toBeUndefined();
+        describe('when there are no cases', () => {
+            it('returns Nothing', () => {
+                expect(match(Math.PI).cases()).toStrictEqual(nothing());
+                expect(match(Math.PI).cases([])).toStrictEqual(nothing());
+            });
+        });
+
+        describe('when no case matches', () => {
+            it('returns Nothing', () => {
+                expect(match(Math.PI).cases(roots)).toStrictEqual(nothing());
+            });
+        });
+
+        describe('when the value is lazy', () => {
+            it('evaluates the value once for each call', () => {
+                let calls = 0;
+                const input = match(() => {
+                    calls += 1;
+                    return calls;
+                });
+
+                expect(calls).toBe(0);
+                expect(input.cases(when(0).to('zero'), when(1).to('one')).or(undefined)).toBe('one');
+                expect(input.cases(when(1).to('one'), when(2).to('two')).or(undefined)).toBe('two');
+                expect(calls).toBe(2);
+            });
         });
 
         describe('when the statement of the matching case is a callback', () => {

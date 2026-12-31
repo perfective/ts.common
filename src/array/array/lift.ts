@@ -42,10 +42,12 @@ export function entries<T>(array: T[]): IterableIterator<[number, T]> {
 /**
  * Creates a callback that returns `true` if all elements of the input `array` satisfy a given `condition`.
  *
+ * The `condition` gets only the element, without the index and the array.
+ *
  * @since v0.2.0
  */
 export function every<T>(condition: Predicate<T>): Predicate<T[]> {
-    return (array: T[]): boolean => array.every(condition);
+    return (array: T[]): boolean => array.every(value => condition(value));
 }
 
 /**
@@ -62,20 +64,24 @@ export function fill<T>(value: T, start?: number, end?: number): Unary<T[], T[]>
 /**
  * Creates a callback that returns an array with the elements of the input `array` that satisfy a given `condition`.
  *
+ * The `condition` gets only the element, without the index and the array.
+ *
  * @since v0.2.0
  */
 export function filter<T>(condition: Predicate<T>): Unary<T[], T[]> {
-    return (array: T[]): T[] => array.filter(condition);
+    return (array: T[]): T[] => array.filter(value => condition(value));
 }
 
 /**
  * Creates a callback that returns the first element of the input `array` that satisfies a given `condition`;
  * or returns `undefined` if no elements satisfy the `condition`.
  *
+ * The `condition` gets only the element, without the index and the array.
+ *
  * @since v0.2.0
  */
 export function find<T>(condition: Predicate<T>): Unary<T[], T | undefined> {
-    return (array: T[]): T | undefined => array.find(condition);
+    return (array: T[]): T | undefined => array.find(value => condition(value));
 }
 
 /**
@@ -83,21 +89,27 @@ export function find<T>(condition: Predicate<T>): Unary<T[], T | undefined> {
  * that satisfies a given `condition`;
  * or returns `-1` if no elements satisfy the `condition`.
  *
+ * The `condition` gets only the element, without the index and the array.
+ *
  * TODO(https://github.com/perfective/ts.common/issues/29): Return undefined instead of -1.
  *
  * @since v0.2.0
  */
 export function findIndex<T>(condition: Predicate<T>): Unary<T[], NumberOrErrorCode> {
-    return (array: T[]): NumberOrErrorCode => array.findIndex(condition);
+    return (array: T[]): NumberOrErrorCode => array.findIndex(value => condition(value));
 }
 
 /**
  * Creates a callback that executes a given `procedure` on every element of the input `array`.
  *
+ * The `procedure` gets only the element, without the index and the array.
+ *
  * @since v0.2.0
  */
 export function forEach<T>(procedure: UnaryVoid<T>): UnaryVoid<T[]> {
-    return (array: T[]): void => array.forEach(procedure);
+    return (array: T[]): void => array.forEach(value => {
+        procedure(value);
+    });
 }
 
 /**
@@ -161,10 +173,12 @@ export function lastIndexOf<T>(value: T, from?: number): Unary<T[], NumberOrErro
 /**
  * Creates a callback that returns an array of results of a given `callback` applied to each element of the input array.
  *
+ * The `callback` gets only the element, without the index and the array.
+ *
  * @since v0.2.0
  */
 export function map<T, V>(callback: Unary<T, V>): Unary<T[], V[]> {
-    return (array: T[]): V[] => array.map(callback);
+    return (array: T[]): V[] => array.map(value => callback(value));
 }
 
 /**
@@ -285,10 +299,12 @@ export function slice<T>(start?: number, end?: number): Unary<T[], T[]> {
  * Creates a callback that returns `true` if the input array contains at least one element
  * that satisfies a given `condition`.
  *
+ * The `condition` gets only the element, without the index and the array.
+ *
  * @since v0.2.0
  */
 export function some<T>(condition: Predicate<T>): Predicate<T[]> {
-    return (array: T[]): boolean => array.some(condition);
+    return (array: T[]): boolean => array.some(value => condition(value));
 }
 
 /**

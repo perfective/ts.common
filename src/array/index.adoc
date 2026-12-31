@@ -84,10 +84,12 @@ Otherwise, returns `false`.
 +
 * `every<T>(condition: Predicate<T>): Predicate<T[]>`
 — creates a callback that returns `true` if all elements of the input `array` satisfy a given `condition`.
+The `condition` gets only the element, without the index and the array.
 +
 * `some<T>(condition: Predicate<T>): Predicate<T[]>`
 — creates a callback that returns `true` if the input array contains at least one element
 that satisfies a given `condition`.
+The `condition` gets only the element, without the index and the array.
 
 
 == Iterators
@@ -109,6 +111,7 @@ that satisfies a given `condition`.
 
 * `filter<T>(condition: Predicate<T>): Unary<T[], T[]>`
 — creates a callback that returns an array with the elements of the input `array` that satisfy a given `condition`.
+The `condition` gets only the element, without the index and the array.
 +
 * `by<T, K extends keyof T>(property: K, condition: Predicate<T[K]>): Filter<T, T>`
 — creates a filter callback that returns `true`
@@ -132,6 +135,7 @@ Both compare the values with SameValueZero, so `NaN` is equal to `NaN`.
 
 * `map<T, V>(callback: Unary<T, V>): Unary<T[], V[]>`
 — creates a callback that returns an array of results of a given `callback` applied to each element of the input array.
+The `callback` gets only the element, without the index and the array.
 
 == Reduce
 
@@ -200,6 +204,7 @@ If the `array` is empty, returns `undefined`.
 * `find<T>(condition: Predicate<T>): Unary<T[], T | undefined>`
 — creates a callback that returns the first element of the input `array` that satisfies a given `condition`;
 or returns `undefined` if no elements satisfy the `condition`.
+The `condition` gets only the element, without the index and the array.
 +
 * `pop<T>(array: T[]): T | undefined`
 — returns the last element of a given `array` and removes it from the `array`.
@@ -222,6 +227,7 @@ Returns `undefined` if the array is empty.
 — creates a callback that returns the index of the first element of the input `array`
 that satisfies a given `condition`;
 or returns `-1` if no elements satisfy the `condition`.
+The `condition` gets only the element, without the index and the array.
 +
 * `indexOf<T>(value: T, from?: number): Unary<T[], NumberOrErrorCode>`
 — creates a callback that returns the first index of a given `value` in the input array
@@ -300,3 +306,4 @@ with given `elements` and returns an array of the removed elements.
 +
 * `forEach<T>(procedure: UnaryVoid<T>): UnaryVoid<T[]>`
 — creates a callback that executes a given `procedure` on every element of the input `array`.
+The `procedure` gets only the element, without the index and the array.

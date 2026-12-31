@@ -41,6 +41,13 @@ import {
 
 const input: number[] = [1.20, 1.41, 1.61, 1.73, 2.23, 2.71, Math.PI];
 
+/**
+ * A unary function by its type (the second parameter is optional).
+ */
+function hasOneArgument(_value: number, second?: unknown): boolean {
+    return second === undefined;
+}
+
 function copyOf(input: number[]): number[] {
     return input.map(same);
 }
@@ -115,6 +122,11 @@ describe(entries, () => {
 
 describe(every, () => {
     describe('every(condition)', () => {
+        it('passes only the element to a given `condition`', () => {
+            expect(every(hasOneArgument)(input))
+                .toBe(true);
+        });
+
         describe('when every element satisfies a given `condition`', () => {
             it('returns true', () => {
                 expect(every<number>(isGreaterThan(0))(input))
@@ -170,6 +182,11 @@ describe(fill, () => {
 
 describe('filter', () => {
     describe('filter(condition)', () => {
+        it('passes only the element to a given `condition`', () => {
+            expect(filter(hasOneArgument)(input))
+                .toStrictEqual(input);
+        });
+
         it('returns an array with elements that match the condition', () => {
             expect(filter<number>(isGreaterThan(2))([]))
                 .toStrictEqual([]);
@@ -181,6 +198,11 @@ describe('filter', () => {
 
 describe(find, () => {
     describe('find(condition)', () => {
+        it('passes only the element to a given `condition`', () => {
+            expect(find(hasOneArgument)(input))
+                .toBe(1.20);
+        });
+
         describe('when the input array contains an element that matches a given `condition`', () => {
             it('returns the value of the first element that matches the `condition`', () => {
                 expect(find<number>(isGreaterThan(2))(input))
@@ -199,6 +221,11 @@ describe(find, () => {
 
 describe(findIndex, () => {
     describe('findIndex(condition)', () => {
+        it('passes only the element to a given `condition`', () => {
+            expect(findIndex(hasOneArgument)(input))
+                .toBe(0);
+        });
+
         describe('when the input array contains an element that matches a given `condition`', () => {
             it('returns the index of the first element that matches the "condition"', () => {
                 expect(findIndex<number>(isGreaterThan(2))(input))
@@ -217,6 +244,16 @@ describe(findIndex, () => {
 
 describe(forEach, () => {
     describe('forEach(procedure)', () => {
+        it('passes only the element to a given `procedure`', () => {
+            const calls: unknown[][] = [];
+            forEach<number>((...values: unknown[]): void => {
+                calls.push(values);
+            })([1, 2]);
+
+            expect(calls)
+                .toStrictEqual([[1], [2]]);
+        });
+
         it('calls a given `procedure` for each element of the array', () => {
             const copy: number[] = [];
 
@@ -369,6 +406,11 @@ describe(lastIndexOf, () => {
 
 describe(map, () => {
     describe('map(callback)', () => {
+        it('passes only the element to a given `callback`', () => {
+            expect(map<string, number>(Number.parseInt)(['1', '2', '3']))
+                .toStrictEqual([1, 2, 3]);
+        });
+
         it('returns an array with results of a given `callback` applies to elements of the input array', () => {
             expect(map<number, string>(decimal)(input))
                 .toStrictEqual(['1.2', '1.41', '1.61', '1.73', '2.23', '2.71', '3.141592653589793']);
@@ -611,6 +653,11 @@ describe(slice, () => {
 
 describe(some, () => {
     describe('some(condition)', () => {
+        it('passes only the element to a given `condition`', () => {
+            expect(some(hasOneArgument)(input))
+                .toBe(true);
+        });
+
         describe('when at least one element of the input array satisfies a given `condition`', () => {
             it('returns true', () => {
                 expect(some(isGreaterThan(3))(input))

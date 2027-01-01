@@ -10,8 +10,6 @@ export interface ExceptionTokens
  * Creates a {@linkcode RegExp} to replace a given `token`.
  * Escapes the regular expression syntax characters in the given `token`.
  *
- * @protected
- *
  * @since v0.2.0
  * @deprecated Since v0.12.0. Use `exceptionMessageOutput()` instead.
  */

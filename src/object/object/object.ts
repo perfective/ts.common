@@ -53,7 +53,9 @@ export function copy<T>(value: T): T {
  * (unless the class extends `Array`, `Date`, `Map`, or `Set`),
  * an object with a prototype that is not the prototype of a class (for example, from `Object.create()`),
  * a null-prototype object with a non-enumerable `Symbol.toStringTag` (as a module namespace has),
- * and a record with a non-enumerable, read-only, and configurable `Symbol.toStringTag` (as `Math` has).
+ * a record with a non-enumerable, read-only, and configurable `Symbol.toStringTag` (as `Math` has),
+ * and a record with a `Symbol.toStringTag` and the non-enumerable `callee`, `length`, and `Symbol.iterator`
+ * (as the `arguments` of a function have).
  * Some built-in prototypes (for example, `Date.prototype`) are copied as records.
  * Some other built-in objects (for example, a typed array) are copied as ordinary objects, without their data,
  * when their prototype is replaced with `null`, the `Object.prototype`, or the prototype of a class.
@@ -295,7 +297,7 @@ export function hasObjectTag(value: object): boolean {
  * Returns true when a given `value` with a `Symbol.toStringTag` is a `Date` or the `arguments` of a function.
  *
  * The `arguments` do not have internal data to check.
- * Thus, finds them by the non-enumerable `callee` property that each `arguments` object has.
+ * Thus, finds them by the non-enumerable properties that each `arguments` object has.
  *
  * @protected
  *
@@ -303,7 +305,8 @@ export function hasObjectTag(value: object): boolean {
  */
 // eslint-disable-next-line @typescript-eslint/no-restricted-types -- accepts an object of any class
 export function isTaggedBuiltIn(value: object): boolean {
-    return Object.getOwnPropertyDescriptor(value, 'callee')?.enumerable === false
+    return ['callee', 'length', Symbol.iterator]
+        .every((key: string | symbol) => Object.getOwnPropertyDescriptor(value, key)?.enumerable === false)
         || isDateData(value);
 }
 

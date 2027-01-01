@@ -830,6 +830,15 @@ describe(shallowCopy, () => {
             });
         });
 
+        describe('when the value is a tagged record with a non-enumerable `callee` property', () => {
+            it('creates a shallow copy', () => {
+                const input = Object.defineProperty({ a: 1, [Symbol.toStringTag]: 'Custom' }, 'callee', { value: 'a' });
+                shallowCopy(input).a = 2;
+
+                expect(input.a).toBe(1);
+            });
+        });
+
         describe('when the value is a Proxy of a plain object that throws for an absent property', () => {
             it('creates a shallow copy', () => {
                 const input: Record<string, number> = strict({ a: 1 });
@@ -1271,7 +1280,8 @@ describe(isTaggedBuiltIn, () => {
     it('finds a Date and the `arguments` of a function', () => {
         expect(isTaggedBuiltIn(new Date(0))).toBe(true);
         expect(isTaggedBuiltIn(argumentsOf(1))).toBe(true);
-        expect(isTaggedBuiltIn({ callee: 'a' })).toBe(false);
+        expect(isTaggedBuiltIn({ callee: 'a', length: 0, [Symbol.iterator]: undefined })).toBe(false);
+        expect(isTaggedBuiltIn(Object.defineProperty({}, 'callee', { value: 'a' }))).toBe(false);
     });
 });
 

@@ -70,3 +70,7 @@ https://www.npmjs.com/package/@perfective/common[npm page].
 * Every type or function _must_ have a JSDoc description.
 JSDocs are visible in IDEs from a caller location,
 so a developer can understand the behavior of a function without reading its code.
+* Use the `@protected` JSDoc tag only for internal functions and types
+that are exported from their file (for example, for tests), but _must not_ be exported in `index.ts`.
+* Do not add the `@protected` tag to deprecated functions and types, even when `index.ts` does not export them.
+The `@deprecated` tag is sufficient.

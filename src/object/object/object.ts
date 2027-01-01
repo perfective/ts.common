@@ -74,6 +74,9 @@ export function copy<T>(value: T): T {
  * when their prototype is replaced with `null`, the `Object.prototype`, another object without a prototype,
  * or the prototype of a class.
  *
+ * Throws for a revoked `Proxy` and for a `Proxy` that throws for its prototype, unless it is a `Proxy` of a function.
+ * Also throws when it cannot read a key or a property that it copies (for example, when a getter throws).
+ *
  * @see {@link fastShallowCopy} for a faster copy of the values that do not have rare properties.
  *
  * @since v0.12.0

@@ -94,7 +94,7 @@ then a `Promise` is rejected.
 * `BiVoidResult<T> = [UnaryVoid<T>, UnaryVoid<Error>]`
 — a pair of procedures for the `Result.through()` method argument.
 +
-* `ResultOf<T>`
+* `ResultFor<T>`
 — resolves to a `Result` of the non-error types,
 if a given type `T` is a union with an `Error` type (for example, `number | Error`),
 or is a broad type that can hold any `Error` (for example, `unknown` or `object`).
@@ -139,9 +139,9 @@ If the `reason` is not an `Error`, wraps it into an `Exception` with the `caught
 Pass `rejection` into `Promise.catch()` or `Promise.then()` as an `onRejected` callback
 to wrap a `reason` into a `Failure`.
 +
-* `result<T>(value: { name: string; message: string; stack?: never; } & T): ResultOf<T>`
+* `result<T>(value: { name: string; message: string; stack?: never; } & T): ResultFor<T>`
 * `result<T>(value: Error): Failure<T>`
-* `result<T>(value: T): ResultOf<T>`
+* `result<T>(value: T): ResultFor<T>`
 * `result<T>(value: T | Error): Result<T>` (without the `Error` types of `T`)
 — creates a `Failure` if a given value is an `Error`,
 otherwise creates a `Success`.
@@ -179,19 +179,26 @@ because the object is not an instance of an `Error`.
 Use the `success()` function for such values.
 ====
 +
-* `resultOf<T>(callback: Nullary<T>): Result<T>`
-— calls a given `callback` in a `try-catch` block.
-If the `callback` throws an error,
-catches the error and returns it as a `Failure`.
+* `resultOf<T>(callback: Nullary<T>): Result<T>` (without the `Error` types of `T`)
+— calls a given `callback` in a `try-catch` block and passes the returned value to the `result()` function.
+If the `callback` returns or throws an `Error`, returns it as a `Failure`.
 If the thrown value is not an `Error`, wraps it into an `Exception`, as `rejection()` does.
 Otherwise, returns the result of the `callback` as a `Success`.
 +
 Use the `resultOf` to wrap up unsafe functions into a `Result`.
 +
-* `resultFrom<T, U>(map: (value: T) => U): Unary<T, Result<U>>`
-— creates a function to try transforming a `value` with a given `map` callback and return it as a `Success`.
-If the `map` callback throws, returns a `Failure`.
+* `resultFrom<T, U>(map: (value: T) => U): Unary<T, Result<U>>` (without the `Error` types of `U`)
+— creates a function to transform a `value` with a given `map` callback in a `try-catch` block
+and pass the returned value to the `result()` function.
+If the `map` callback returns or throws an `Error`, returns it as a `Failure`.
 If the thrown value is not an `Error`, wraps it into an `Exception`, as `rejection()` does.
+Otherwise, returns the result of the `map` callback as a `Success`.
++
+[NOTE]
+====
+The `result()`, `resultOf()`, and `resultFrom()` functions never return an `Error` as a `Success`.
+Use the `success()` or `successFrom()` function to keep an `Error` as a `Success` value.
+====
 +
 * `promisedResult<T>(promise: Promise<T>): Promise<Result<T>>`
 — wraps a `Promise` _value_ into a `Result`.

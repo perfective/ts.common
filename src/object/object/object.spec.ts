@@ -462,6 +462,17 @@ describe(copy, () => {
             });
         });
 
+        describe('when the value is a null-prototype object with a non-enumerable `Symbol.toStringTag`', () => {
+            it('returns the original object, as for a module namespace', () => {
+                const input = Object.create(null, {
+                    [Symbol.toStringTag]: { value: 'Module' },
+                    name: { value: 'module', enumerable: true },
+                }) as Record<string, string>;
+
+                expect(copy(input)).toBe(input);
+            });
+        });
+
         describe('when the value is an object with a prototype that is not the prototype of a class', () => {
             it('returns the original object', () => {
                 const input = Object.create({ inherited: true }) as Record<string, unknown>;

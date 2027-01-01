@@ -8,7 +8,7 @@ import { ownEnumerableKeys } from './record';
  *
  * Copies an array, a `Date`, a `Map`, a `Set`, a record, a null-prototype object, and an instance of a class.
  * The copy has the same prototype as the `value`, but the constructor of its class is not called.
- * Copies the stored elements of an array, a `Map`, or a `Set`,
+ * Copies the time of a `Date` and the stored elements of an array, a `Map`, or a `Set`,
  * also when a subclass overrides the iterator or has a custom `Symbol.toStringTag`.
  *
  * Copies the own enumerable string and symbol keys, like the spread operator:
@@ -19,8 +19,9 @@ import { ownEnumerableKeys } from './record';
  *
  * Returns any other value as it is, not a copy:
  * a primitive, a function, a `Proxy` of a `Date`, a `Map`, or a `Set`, and any other built-in object
- * (for example, an `Error`, a `RegExp`, a typed array, `Math`, or the `arguments` of a function).
- * An instance of a class with a custom `Symbol.toStringTag`,
+ * (for example, an `Error`, a `RegExp`, a typed array, `Math`, a module namespace, or the `arguments` of a function).
+ * An instance of a class with a custom `Symbol.toStringTag`
+ * (unless the class extends `Array`, `Date`, `Map`, or `Set`),
  * and an object with a prototype that is not the prototype of a class (for example, from `Object.create()`),
  * are also returned as they are.
  * Some built-in prototypes (for example, `Date.prototype`) are copied as records.
@@ -147,7 +148,8 @@ export function isCompleted(callback: () => unknown): boolean {
  * a null-prototype object, a record, or an instance of a class that does not extend a built-in class.
  *
  * Returns false for a `value` with a `Symbol.toStringTag`,
- * unless it is an own enumerable property of a record (the built-in objects have a non-enumerable one).
+ * unless it is an own enumerable property of a record or of a null-prototype object
+ * (the built-in objects, for example, a module namespace, have a non-enumerable one).
  * Does not read the `Symbol.toStringTag`, as it can be a getter.
  *
  * @protected
@@ -157,15 +159,13 @@ export function isCompleted(callback: () => unknown): boolean {
 // eslint-disable-next-line @typescript-eslint/no-restricted-types, complexity -- exhaustive check of any object
 export function isOrdinaryObject(value: object): boolean {
     const prototype: unknown = Object.getPrototypeOf(value);
-    if (prototype === null) {
-        return true;
-    }
+    const isRecordPrototype: boolean = prototype === null || isObjectPrototype(prototype);
     if (Reflect.has(value, Symbol.toStringTag)) {
-        return isObjectPrototype(prototype)
-            && Object.prototype.propertyIsEnumerable.call(value, Symbol.toStringTag);
+        return isRecordPrototype && Object.prototype.propertyIsEnumerable.call(value, Symbol.toStringTag);
     }
-    return Object.prototype.toString.call(value) === '[object Object]'
-        && (isObjectPrototype(prototype) || isClassPrototype(prototype));
+    return prototype === null
+        || (Object.prototype.toString.call(value) === '[object Object]'
+            && (isRecordPrototype || isClassPrototype(prototype)));
 }
 
 /**

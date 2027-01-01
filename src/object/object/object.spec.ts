@@ -2850,6 +2850,15 @@ describe(clone, () => {
         });
     });
 
+    describe('when the value has an object that `shallowCopy()` cannot read', () => {
+        it('throws an error', () => {
+            expect(() => clone([revoked({ a: 1 })])).toThrow(TypeError);
+            expect(() => clone([new Proxy({ a: 1 }, { getPrototypeOf: throwProxyError })])).toThrow('Proxy');
+            expect(() => clone([new Proxy({ a: 1 }, { ownKeys: throwProxyError })])).toThrow('Proxy');
+            expect(() => clone([new Proxy({ a: 1 }, { get: throwProxyError })])).toThrow('Proxy');
+        });
+    });
+
     describe('when the value is an instance of a tagged class that extends `null`', () => {
         it('returns the original object', () => {
             const input = Object.create(Rootless.prototype) as Rootless;

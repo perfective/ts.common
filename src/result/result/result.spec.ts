@@ -17,8 +17,8 @@ import {
     isResult,
     Result,
     result,
+    ResultFor,
     resultFrom,
-    ResultOf,
     resultOf,
     Success,
     success,
@@ -52,15 +52,19 @@ interface ErrorLike {
     message: string;
 }
 
-describe('ResultOf', () => {
+function parsed(value: string): number | Error {
+    return value === '' ? error('Empty') : Number(value);
+}
+
+describe('ResultFor', () => {
     it('resolves to a Result of the non-error types for a union with an Error type', () => {
-        const output: ResultOf<number | Error> = failure<number>(error('Failure'));
+        const output: ResultFor<number | Error> = failure<number>(error('Failure'));
 
         expect(output).toStrictEqual(failure(error('Failure')));
     });
 
     it('cannot be a Success of a union with an Error type', () => {
-        const input: ResultOf<number | Error> = success(0);
+        const input: ResultFor<number | Error> = success(0);
         // @ts-expect-error -- TS2322:
         //  Type 'Result<number>' is not assignable to type 'Success<number | Error>'.
         const output: Success<number | Error> = input;
@@ -69,8 +73,8 @@ describe('ResultOf', () => {
     });
 
     it('resolves to a Result for a broad type that can hold an Error', () => {
-        const inputUnknown: ResultOf<unknown> = failure<unknown>(error('Failure'));
-        const inputNullable: ResultOf<AnyObject | null> = failure<AnyObject | null>(error('Failure'));
+        const inputUnknown: ResultFor<unknown> = failure<unknown>(error('Failure'));
+        const inputNullable: ResultFor<AnyObject | null> = failure<AnyObject | null>(error('Failure'));
         // @ts-expect-error -- TS2322: Type 'Result<unknown>' is not assignable to type 'Success<unknown>'.
         const outputUnknown: Success<unknown> = inputUnknown;
         // @ts-expect-error -- TS2322:
@@ -82,21 +86,21 @@ describe('ResultOf', () => {
     });
 
     it('resolves to a Success for an object type that is not an Error', () => {
-        const input: ResultOf<{ status?: string; }> = success<{ status?: string; }>({});
+        const input: ResultFor<{ status?: string; }> = success<{ status?: string; }>({});
         const output: Success<{ status?: string; }> = input;
 
         expect(output).toStrictEqual(success({}));
     });
 
     it('resolves to a Success for an error-like type', () => {
-        const input: ResultOf<ErrorLike> = success<ErrorLike>({ name: 'Error', message: 'Error' });
+        const input: ResultFor<ErrorLike> = success<ErrorLike>({ name: 'Error', message: 'Error' });
         const output: Success<ErrorLike> = input;
 
         expect(output).toStrictEqual(success({ name: 'Error', message: 'Error' }));
     });
 
     it('resolves to a Result of the error-like type for a union with an Error type', () => {
-        const input: ResultOf<ErrorLike | Error> = failure<ErrorLike>(error('Failure'));
+        const input: ResultFor<ErrorLike | Error> = failure<ErrorLike>(error('Failure'));
         // @ts-expect-error -- TS2322:
         //  Type 'Result<ErrorLike>' is not assignable to type 'Success<ErrorLike | Error>'.
         const output: Success<ErrorLike | Error> = input;
@@ -105,7 +109,7 @@ describe('ResultOf', () => {
     });
 
     it('resolves to a Result for an Error type', () => {
-        const input: ResultOf<Error> = failure<Error>(error('Failure'));
+        const input: ResultFor<Error> = failure<Error>(error('Failure'));
         // @ts-expect-error -- TS2322: Type 'Result<Error>' is not assignable to type 'Success<Error>'.
         const output: Success<Error> = input;
 
@@ -113,14 +117,14 @@ describe('ResultOf', () => {
     });
 
     it('resolves to a Success for a union without an Error type', () => {
-        const input: ResultOf<string | number> = success<string | number>(0);
+        const input: ResultFor<string | number> = success<string | number>(0);
         const output: Success<string | number> = input;
 
         expect(output).toStrictEqual(success(0));
     });
 
     it('resolves to a Success for a non-union type', () => {
-        const input: ResultOf<boolean> = success<boolean>(true);
+        const input: ResultFor<boolean> = success<boolean>(true);
         const output: Success<boolean> = input;
 
         expect(output).toStrictEqual(success(true));
@@ -303,10 +307,34 @@ describe(resultOf, () => {
         });
 
         describe('when the callback returns an `Error`', () => {
-            it('returns a `Success`', () => {
-                const output: Result<Error> = resultOf(() => error('Returned'));
+            it('returns the `Error` as a `Failure`', () => {
+                const output: Result<never> = resultOf(() => error('Returned'));
 
-                expect(output).toStrictEqual(success(error('Returned')));
+                expect(output).toStrictEqual(failure(error('Returned')));
+            });
+        });
+
+        describe('when the callback returns either a value or an `Error`', () => {
+            it('infers a `Result` of the non-error types', () => {
+                const output: Result<number>[] = [0, error('Returned')]
+                    .map(value => resultOf(() => unionOf<number | Error>(value)));
+
+                expect(output).toStrictEqual([success(0), failure(error('Returned'))]);
+            });
+
+            it('passes only the non-error types to the next callback', () => {
+                const output: Result<string> = resultOf(() => unionOf<number | Error>(0))
+                    .to(value => value.toFixed(1));
+
+                expect(output).toStrictEqual(success('0.0'));
+            });
+        });
+
+        describe('when the callback returns an `unknown` value', () => {
+            it('returns an `Error` as a `Failure`', () => {
+                const output: Result<unknown> = resultOf(() => unionOf<unknown>(error('Returned')));
+
+                expect(output).toStrictEqual(failure(error('Returned')));
             });
         });
     });
@@ -355,8 +383,24 @@ describe(resultFrom, () => {
         });
 
         describe('when the callback returns an Error', () => {
-            it('returns a Success', () => {
-                expect(resultFrom(typeError)('Returned')).toStrictEqual(success(typeError('Returned')));
+            it('returns a Failure', () => {
+                const failed: Result<never> = resultFrom(typeError)('Returned');
+
+                expect(failed).toStrictEqual(failure(typeError('Returned')));
+            });
+        });
+
+        describe('when the callback returns either a value or an Error', () => {
+            it('infers a Result of the non-error types', () => {
+                const results: Result<number>[] = ['1', ''].map(resultFrom(parsed));
+
+                expect(results).toStrictEqual([success(1), failure(error('Empty'))]);
+            });
+
+            it('can be passed to the `Result.onto()` method', () => {
+                const chain: Result<number> = result('').onto(resultFrom(parsed));
+
+                expect(chain).toStrictEqual(failure(error('Empty')));
             });
         });
     });

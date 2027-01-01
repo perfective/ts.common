@@ -7,7 +7,6 @@ import { caughtError, exception, valueOutput } from '../../error/exception/excep
 import { Nullary, Value, valueOf } from '../../function/function/nullary';
 import { Unary, UnaryVoid } from '../../function/function/unary';
 import { TypeGuard } from '../../value/type-guard/type-guard';
-import { IsUnion } from '../../value/union/union';
 import { defined, isDefined } from '../../value/value';
 
 import { BiFoldResult, BiMapResult, BiVoidResult } from './arguments';
@@ -660,10 +659,46 @@ export class Failure<T> extends Result<T> {
 }
 
 /**
+ * An object that has the required properties of an {@linkcode Error}, but is not an {@linkcode Error}.
+ *
+ * TypeScript compares types structurally, so this object can be assigned to an {@linkcode Error}.
+ * An {@linkcode Error} cannot be assigned to this type, because it declares the `stack` property as a `string`.
+ */
+interface ErrorLike {
+    readonly name: string;
+    readonly message: string;
+    readonly stack?: never;
+}
+
+/**
+ * Excludes the {@linkcode Error} types from a given type `T`.
+ *
+ * Unlike `Exclude<T, Error>`, keeps the types that can be assigned to an {@linkcode Error},
+ * but do not declare the `stack` property (for example, `{ name: string; message: string; }`).
+ */
+type ExcludeError<T> = T extends Error
+    ? 'stack' extends keyof T ? never : T
+    : T;
+
+/**
+ * Extracts the {@linkcode Error} types from a given type `T`.
+ *
+ * Unlike `Extract<T, Error>`, omits the types that can be assigned to an {@linkcode Error},
+ * but do not declare the `stack` property (for example, `{ name: string; message: string; }`).
+ */
+type ExtractError<T> = T extends Error
+    ? 'stack' extends keyof T ? T : never
+    : never;
+
+/**
  * Resolves to a {@linkcode Result} of the non-error types,
  * if a given type `T` is a union that has an {@linkcode Error} type,
  * or is a broad type that can hold any {@linkcode Error} (for example, `unknown` or `object`).
+ * Resolves to a {@linkcode Result} of `T`, if `T` has only {@linkcode Error} types.
  * Otherwise, resolves to a {@linkcode Success} of `T`.
+ *
+ * An object type that has the `name` and `message` properties, but does not declare the `stack` property,
+ * is a non-error type.
  *
  * It is the return type of the {@linkcode result} function for a non-error value.
  *
@@ -671,12 +706,22 @@ export class Failure<T> extends Result<T> {
  */
 // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches `unknown`, `object`, and `{}`
 export type ResultOf<T> = [Error | object] extends [T]
-    ? Result<Exclude<T, Error>>
-    : IsUnion<T> extends true
-        ? Extract<T, Error> extends never
-            ? Success<T>
-            : Result<Exclude<T, Error>>
-        : Success<T>;
+    ? Result<ExcludeError<T>>
+    : [ExtractError<T>] extends [never]
+        ? Success<T>
+        : Result<[ExcludeError<T>] extends [never] ? T : ExcludeError<T>>;
+
+/**
+ * Creates a {@linkcode Success} from a given object that has the `name` and `message` properties,
+ * but is not an {@linkcode Error} (for example, `{ name: 'Error', message: 'Error' }`).
+ *
+ * If the `value` is an {@linkcode Error} that was assigned to a type without the `stack` property,
+ * creates a {@linkcode Failure}, but the return type is still a {@linkcode Success}.
+ * Use a union with an {@linkcode Error} as the type of this `value` to get a {@linkcode Result}.
+ *
+ * @since v0.12.0
+ */
+export function result<T>(value: ErrorLike & T): ResultOf<T>;
 
 /**
  * Creates a {@linkcode Failure} from a given error value.
@@ -699,6 +744,7 @@ export function result<T>(value: Error): Failure<T>;
  *
  * @since v0.9.0
  */
+// eslint-disable-next-line @typescript-eslint/unified-signatures -- `ErrorLike` must be matched before an `Error`
 export function result<T>(value: T): ResultOf<T>;
 
 /**
@@ -707,7 +753,7 @@ export function result<T>(value: T): ResultOf<T>;
  *
  * @since v0.9.0
  */
-export function result<T>(value: T | Error): Result<Exclude<T, Error>>;
+export function result<T>(value: T | Error): Result<ExcludeError<T>>;
 
 /**
  * Creates a {@linkcode Failure} if the `value` is an {@linkcode Error}

@@ -19,6 +19,8 @@ The content type is `unknown` for a type that does not declare it
 (for example, `unknown`, `object`, another object type, or a type parameter).
 ** `isNotMatch<T, U>(value: Match<T> | U): value is U`
 — returns `true` if a given value is not a `Match`.
+For an `unknown` or `any` value, TSC incorrectly narrows the type to `never` when the guard returns `false`.
+Use `isMatch()` for such a value.
 +
 * `Case<T, U>`
 — a named pair of a `condition: Predicate<T>` and a corresponding `statement: Unary<T, U>`.
@@ -38,6 +40,8 @@ The content type is `never` for a type that does not declare it
 (for example, `unknown`, `object`, another object type, or a type parameter).
 ** `isNotWhen<T, U>(value: When<T> | U): value is U`
 — returns `true` if a given value is not a `When`.
+For an `unknown` or `any` value, TSC incorrectly narrows the type to `never` when the guard returns `false`.
+Use `isWhen()` for such a value.
 +
 * `type CaseEntry<T, U> = [Predicate<T> | Proposition, Unary<T, U> | Value<U>]`
 — a pair of a condition and a corresponding statement.

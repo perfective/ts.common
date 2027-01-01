@@ -897,6 +897,9 @@ type AsNotResult<V> = V extends unknown
 /**
  * Returns true if a given value is not a {@linkcode Result}.
  *
+ * For an `unknown` or `any` value, TSC narrows the type to `never` when the guard returns `false`.
+ * Use the {@linkcode isResult} guard for such a value.
+ *
  * @since v0.9.0
  */
 export function isNotResult<V>(value: V): value is AsNotResult<V> {
@@ -948,6 +951,9 @@ type AsNotSuccess<V> = V extends unknown
 /**
  * Returns true if a given value is not a {@linkcode Success}.
  *
+ * For an `unknown` or `any` value, TSC narrows the type to `never` when the guard returns `false`.
+ * Use the {@linkcode isSuccess} guard for such a value.
+ *
  * @since v0.9.0
  */
 export function isNotSuccess<V>(value: V | NoInfer<AsNotSuccess<V>>): value is AsNotSuccess<V> {
@@ -998,6 +1004,9 @@ type AsNotFailure<V> = V extends unknown
 
 /**
  * Returns true if a given value is not a {@linkcode Failure}.
+ *
+ * For an `unknown` or `any` value, TSC narrows the type to `never` when the guard returns `false`.
+ * Use the {@linkcode isFailure} guard for such a value.
  *
  * @since v0.9.0
  */

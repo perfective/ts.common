@@ -117,6 +117,8 @@ it narrows a `User | User[]` to a `User[]`.
 * `isNotArray<V>(value: unknown[] | V): value is V`
 — returns `true` if a given `value` is not an array.
 Otherwise, returns `false`.
+For an `unknown` or `any` value, TSC incorrectly narrows the type to `never` when the guard returns `false`.
+Use `isArray()` for such a value.
 
 
 == Predicates

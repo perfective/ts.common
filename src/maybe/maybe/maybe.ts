@@ -838,6 +838,9 @@ type AsNotMaybe<V> = V extends unknown
 /**
  * Returns true if a given value is not a {@linkcode Maybe}.
  *
+ * For an `unknown` or `any` value, TSC narrows the type to `never` when the guard returns `false`.
+ * Use the {@linkcode isMaybe} guard for such a value.
+ *
  * @since v0.9.0
  */
 export function isNotMaybe<V>(value: V): value is AsNotMaybe<V> {
@@ -889,6 +892,9 @@ type AsNotJust<V> = V extends unknown
 /**
  * Returns true if a given value is not a {@linkcode Just}.
  *
+ * For an `unknown` or `any` value, TSC narrows the type to `never` when the guard returns `false`.
+ * Use the {@linkcode isJust} guard for such a value.
+ *
  * @since v0.9.0
  */
 export function isNotJust<V>(value: V | NoInfer<AsNotJust<V>>): value is AsNotJust<V> {
@@ -939,6 +945,9 @@ type AsNotNothing<V> = V extends unknown
 
 /**
  * Returns true if a given value is not a {@linkcode Nothing}.
+ *
+ * For an `unknown` or `any` value, TSC narrows the type to `never` when the guard returns `false`.
+ * Use the {@linkcode isNothing} guard for such a value.
  *
  * @since v0.9.0
  */

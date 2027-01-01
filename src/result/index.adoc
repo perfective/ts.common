@@ -241,6 +241,18 @@ If a `User` is never a `Result`, use `value instanceof Result`:
 it narrows the type to a `Result<number>`.
 ====
 
+[WARNING]
+====
+For an `unknown` or `any` value, TSC narrows the type to `never` when an `isNot*()` guard returns `false`.
+The `never` type is incorrect: the code in this branch still runs,
+and TSC allows to assign a `never` value to any type.
+
+Use the opposite guard for such a value:
+`isResult(value)` instead of `!isNotResult(value)`.
+It narrows an `unknown` value to a `Result<unknown>`,
+and keeps the value `unknown` when it returns `false`.
+====
+
 * `isResult<T>(value: Result<T>): value is Result<T>`
 — returns `true` if a given `value` is a `Result`.
 ** `isNotResult<T, U>(value: Result<T> | U): value is U`

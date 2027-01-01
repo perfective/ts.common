@@ -120,6 +120,9 @@ type AsNotMatch<V> = V extends unknown
 /**
  * Returns true if a given value is not a {@linkcode Match}.
  *
+ * For an `unknown` or `any` value, TSC narrows the type to `never` when the guard returns `false`.
+ * Use the {@linkcode isMatch} guard for such a value.
+ *
  * @since v0.12.0
  */
 export function isNotMatch<V>(value: V): value is AsNotMatch<V> {

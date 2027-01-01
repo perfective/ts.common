@@ -316,6 +316,18 @@ If a `User` is never a `Maybe`, use `value instanceof Maybe`:
 it narrows the type to a `Maybe<number>`.
 ====
 
+[WARNING]
+====
+For an `unknown` or `any` value, TSC narrows the type to `never` when an `isNot*()` guard returns `false`.
+The `never` type is incorrect: the code in this branch still runs,
+and TSC allows to assign a `never` value to any type.
+
+Use the opposite guard for such a value:
+`isMaybe(value)` instead of `!isNotMaybe(value)`.
+It narrows an `unknown` value to a `Maybe<unknown>`,
+and keeps the value `unknown` when it returns `false`.
+====
+
 * `isMaybe<T>(value: Maybe<T>): value is Maybe<T>`
 — returns `true` if a given value is a `Maybe`.
 ** `isNotMaybe<T, U>(value: Maybe<T> | U): value is U`

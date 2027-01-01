@@ -222,6 +222,9 @@ type AsNotArray<V> = V extends unknown
  *
  * Otherwise, returns `false`.
  *
+ * For an `unknown` or `any` value, TSC narrows the type to `never` when the guard returns `false`.
+ * Use the {@linkcode isArray} guard for such a value.
+ *
  * @since v0.2.0
  */
 export function isNotArray<V>(value: V): value is AsNotArray<V> {

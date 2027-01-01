@@ -38,30 +38,18 @@ export function copy<T>(value: T): T {
 }
 
 /**
- * Creates an exact shallow copy of a given `value`, with the same prototype.
+ * Creates a shallow copy of an array, date, map, set, record, null-prototype object or ordinary class instance.
+ * Returns other values unchanged, including functions, most other built-ins and tagged ordinary class instances.
  *
- * Copies an array, a `Date`, a `Map`, a `Set`, a record, a null-prototype object,
- * and an instance of a class (without a call of its constructor).
+ * Copies preserve the prototype and share nested values. Class constructors do not run.
+ * Own enumerable string and symbol properties become data properties.
+ * Errors reading copied values propagate, including errors from getters and revoked object proxies.
+ * Private fields are omitted, so methods that use them can throw.
+ * Array holes and non-enumerable elements become explicit `undefined` entries, which can make sparse copies large.
  *
- * Returns any other value as it is, not a copy:
- * - a primitive or a function;
- * - any other built-in object (for example, an `Error`, a `RegExp`, a `Promise`, or a typed array);
- * - an instance of a class with a `Symbol.toStringTag`, unless it extends `Array`, `Date`, `Map`, or `Set`;
- * - an object from `Object.create()` with a prototype that is not the prototype of a class.
+ * See "Copying objects" in `docs.html` for tags, custom prototypes, proxies and benchmarks.
  *
- * Limitations:
- * - Copies only own enumerable properties, like the spread operator. The value of a getter becomes a property.
- * - Does not copy private (`#`) fields, so the methods that use them throw on the copy.
- * - Fills the holes of a sparse array with `undefined`, so the copy uses memory for each index.
- * - Throws when it cannot read the `value` (for example, when a getter throws, or for a revoked `Proxy`).
- *
- * Performance: correctness is more important than speed here.
- * The copy of a record with a few properties takes about 5 microseconds, 100 times longer than the spread operator.
- * Use {@link fastShallowCopy} in code that makes many copies,
- * and the spread operator when the value is always a plain record or an array.
- *
- * The "Copying objects" section of the package documentation (`docs.html`) has the measurements
- * and the rules for rare values: a `Proxy`, a replaced prototype, or a record with a `Symbol.toStringTag`.
+ * @see {@link fastShallowCopy} for the two checks you can skip.
  *
  * @since v0.12.0
  */
@@ -70,40 +58,34 @@ export function shallowCopy<T>(value: T): T {
 }
 
 /**
- * The checks of a shallow copy for rare properties of a value.
- *
- * Each check is on by default. It makes copies slower, also the copies of values without the rare properties.
- * Only an own option with the value `false` turns it off.
+ * Controls which properties and collection data a shallow copy preserves.
+ * Both checks default to `true`. Only an own option set to `false` disables a check.
  *
  * @since v0.12.0
  */
 export interface ShallowCopyOptions {
     /**
-     * Copies the properties of an array that are not its elements (for example, the `index` of a `RegExp` match).
+     * Preserves extra array properties such as the `index` of a regular expression match.
      *
-     * When `false`, the copy of an array is 2 to 7 times faster, but it has only the elements.
-     * It also has the values of the inherited and the non-enumerable elements, and not `undefined`.
-     * Does not change the copy of an array with another prototype (for example, of an `Array` subclass).
+     * With `false`, arrays with `Array.prototype` read only indexed values, even inherited and non-enumerable ones.
+     * Arrays with other prototypes, including subclasses, keep the default behavior.
      */
     readonly arrayProperties?: boolean;
 
     /**
-     * Copies the data of a `Map` or a `Set` when its prototype is replaced (see `Object.setPrototypeOf()`).
+     * Preserves map entries and set elements after a prototype change.
      *
-     * When `false`, the copy of a record or an instance with a few properties is about 20 times faster,
-     * but the copy of such a `Map` or a `Set` is usually an ordinary object, without the data.
+     * With `false`, maps and sets with replaced prototypes can lose their contents.
      */
     readonly replacedPrototypes?: boolean;
 }
 
 /**
- * The type of a shallow copy of a value of type `T` with given `Options`.
+ * The result type is `T` unless `arrayProperties` can be `false`.
+ * In that case, arrays can lose extra properties (for example, `RegExpExecArray` becomes `string[]`).
  *
- * It is `T`, unless the `arrayProperties` can be `false`:
- * then an array type loses its additional properties (for example, `RegExpExecArray` becomes `string[]`).
- *
- * Use the {@link ShallowCopyOptions} type for options that are known only at run time.
- * A type that does not declare the `arrayProperties` (for example, `object`) gives `T`, even when they are `false`.
+ * Use {@link ShallowCopyOptions} for runtime options.
+ * A type such as `object` hides `arrayProperties`, so the result type stays `T` even if the copy loses properties.
  *
  * @since v0.12.0
  */
@@ -125,7 +107,7 @@ export type ArrayCopy<T> = T extends readonly (infer Element)[]
     : T;
 
 /**
- * Creates a shallow copy of a given `value` as {@link shallowCopy} does, but with given `options`.
+ * Copies `value` like {@link shallowCopy} with the given `options`.
  *
  * @see {@link ShallowCopyOptions} for the effect of each option.
  *
@@ -144,7 +126,7 @@ export function shallowCopyOf<T, Options extends ShallowCopyOptions>(
 }
 
 /**
- * Creates a function that creates a shallow copy of its argument with given `options`.
+ * Returns a function that calls `shallowCopyOf(value, options)`.
  *
  * @see {@link shallowCopyOf}
  * @see {@link ShallowCopyOptions} for the effect of each option.
@@ -158,22 +140,14 @@ export function shallowCopyWith<Options extends ShallowCopyOptions>(
 }
 
 /**
- * Creates a shallow copy of a given `value` as {@link shallowCopy} does, but without the checks for rare properties.
+ * Calls {@link shallowCopyOf} with both checks disabled to speed up copies of ordinary arrays and small records.
  *
- * Performance: about 20 times faster than `shallowCopy()` for a record or an instance with a few properties,
- * and 2 to 7 times faster for an array.
- * The difference gets smaller for a record with more properties (3 times for 100 properties).
- * It is not faster for a `Date`, a `Map`, a `Set`, and the objects that it returns as they are.
+ * Arrays with `Array.prototype` lose extra properties and retain inherited and non-enumerable element values.
+ * Maps and sets with replaced prototypes can lose their contents.
  *
- * Differs from `shallowCopy()` only for these values:
- * - The copy of an array does not have its additional properties (for example, the `index` of a `RegExp` match),
- *   and has the values of its inherited and non-enumerable elements.
- * - The copy of a `Map` or a `Set` with a replaced prototype is usually an ordinary object, without the data.
+ * Use {@link shallowCopy} when a generic function must return `T`, since `T` may require extra array properties.
  *
- * In a generic function, the result is not assignable to the type parameter `T`, as `T` can be a type of an array
- * with additional properties. Use `shallowCopy()` there.
- *
- * @see {@link ShallowCopyOptions} for the checks that it turns off.
+ * @see {@link ShallowCopyOptions}
  *
  * @since v0.12.0
  */

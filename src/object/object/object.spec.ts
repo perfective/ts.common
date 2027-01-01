@@ -845,29 +845,33 @@ describe(shallowCopy, () => {
         });
 
         describe('when the value is a built-in object from another realm', () => {
-            it('creates a copy with the same prototype', () => {
-                const date = runInNewContext('new Date(1)') as Date;
-                const map = runInNewContext('new Map([["a", 1]])') as Map<string, number>;
-                const set = runInNewContext('new Set(["a"])') as Set<string>;
+            const date = runInNewContext('new Date(1)') as Date;
+            const map = runInNewContext('new Map([["a", 1]])') as Map<string, number>;
+            const set = runInNewContext('new Set(["a"])') as Set<string>;
 
-                const inputs: unknown[] = [date, map, set];
-
-                expect(inputs.filter(input => shallowCopy(input) === input)).toStrictEqual([]);
+            it('copies the stored data', () => {
                 expect(shallowCopy(date).getTime()).toBe(1);
                 expect(shallowCopy(map).get('a')).toBe(1);
                 expect(shallowCopy(set).has('a')).toBe(true);
-                expect(Object.getPrototypeOf(shallowCopy(map))).toBe(Object.getPrototypeOf(map));
             });
         });
 
-        describe('when the value is an array, a record, or an instance of a class from another realm', () => {
-            it('creates a copy with the same prototype', () => {
-                const inputs = runInNewContext('[["a"], { a: 1 }, new (class { a = 1; })()]') as string[][];
-                const outputs: string[][] = inputs.map(shallowCopy);
+        describe('when the value is from another realm', () => {
+            it.each([
+                { name: 'array', source: '["a"]' },
+                { name: 'record', source: '({ a: 1 })' },
+                { name: 'class instance', source: 'new (class { a = 1; })()' },
+                { name: 'Date', source: 'new Date(1)' },
+                { name: 'Map', source: 'new Map([["a", 1]])' },
+                { name: 'Set', source: 'new Set(["a"])' },
+            ])('preserves the prototype of the $name', ({ source }) => {
+                type Input = string[] | Date | Map<string, number> | Set<string> | { a: number; };
+                const input = runInNewContext(source) as Input;
+                const output: Input = shallowCopy(input);
 
-                expect(inputs.filter(input => shallowCopy(input) === input)).toStrictEqual([]);
-                expect(outputs.map(Object.entries)).toStrictEqual([[['0', 'a']], [['a', 1]], [['a', 1]]]);
-                expect(outputs.map(Object.getPrototypeOf)).toStrictEqual(inputs.map(Object.getPrototypeOf));
+                expect(output).not.toBe(input);
+                expect(Object.getPrototypeOf(output)).toBe(Object.getPrototypeOf(input));
+                expect(Object.entries(output)).toStrictEqual(Object.entries(input));
             });
         });
 

@@ -47,7 +47,7 @@ export function copy<T>(value: T): T {
  * Private fields are omitted, so methods that use them can throw.
  * Array holes and non-enumerable elements become explicit `undefined` entries, which can make sparse copies large.
  *
- * See "Copying objects" in `docs.html` for tags, custom prototypes, proxies and benchmarks.
+ * See "Copying objects" in `index.adoc` for tags, custom prototypes, proxies and benchmarks.
  *
  * @see {@link fastShallowCopy} for the two checks you can skip.
  *

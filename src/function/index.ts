@@ -32,6 +32,11 @@ export {
     Void,
 } from './function/nullary';
 export {
+    hasPrototype,
+    Prototype,
+    prototype,
+} from './function/prototype';
+export {
     isTernary,
     Ternary,
 } from './function/ternary';

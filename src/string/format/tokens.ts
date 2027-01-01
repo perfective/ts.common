@@ -31,8 +31,6 @@ export function tokens(tokens: unknown[] | Tokens): Tokens {
  * Creates a token RegExp from a key.
  * Escapes the regular expression syntax characters in the given key.
  *
- * @protected
- *
  * @since v0.3.0
  * @deprecated Since v0.12.0. Use {@link replacedTokens} instead.
  */

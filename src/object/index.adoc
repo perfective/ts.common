@@ -90,6 +90,7 @@ These objects are also returned as they are:
 an instance of a class with a custom `Symbol.toStringTag`
 (unless the class extends `Array`, `Date`, `Map`, or `Set`),
 an object with a prototype that is not the prototype of a class (for example, from `Object.create()`),
+unless this prototype does not have a prototype,
 a null-prototype object with a non-enumerable `Symbol.toStringTag` (as a module namespace has),
 a record with a non-enumerable, read-only, and configurable `Symbol.toStringTag` (as `Math` has),
 a sealed or frozen record with a non-enumerable and read-only `Symbol.toStringTag`

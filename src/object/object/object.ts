@@ -206,9 +206,13 @@ export function isNativeFunction(value: unknown): boolean {
  */
 export function copyOfArray<T>(array: NonNullable<T>): T {
     const source: readonly unknown[] = array as unknown as readonly unknown[];
-    return isDenseArray(source)
-        ? withPrototypeOf(array, Array.from(Array.prototype.values.call(source)))
-        : withPropertiesOf(array, ownElements(source));
+    if (!isDenseArray(source)) {
+        return withPropertiesOf(array, ownElements(source));
+    }
+    // An array without additional properties and with this prototype cannot override the iterator.
+    return Object.getPrototypeOf(source) === Array.prototype
+        ? Array.from(source) as T
+        : withPrototypeOf(array, Array.from(Array.prototype.values.call(source)));
 }
 
 /**

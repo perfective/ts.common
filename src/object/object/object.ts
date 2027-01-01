@@ -738,20 +738,17 @@ export function withPrototype(target: object, prototype: unknown): unknown {
 }
 
 /**
- * Creates a clone (deep copy) of a given `value`.
+ * Creates a deep copy of a given `value`, copying each nested object like {@link shallowCopy}.
  *
- * Copies each nested object as {@link shallowCopy} does, and with the same limitations.
- * Clones the values of properties, the elements of an array or a `Set`, and the keys and the values of a `Map`.
- * Clones each object only once, so circular and repeated references stay the same in the clone.
+ * Clones property values, array and set elements, and map keys and values.
+ * Preserves circular and repeated references.
+ * Shares the objects that `shallowCopy()` returns unchanged, including functions, errors and typed arrays.
+ * Map keys that are objects are cloned too, so the original keys do not find their entries in the clone.
  *
- * Limitations:
- * - The objects that `shallowCopy()` returns as they are (for example, a function, an `Error`, or a typed array)
- *   are shared between the `value` and the clone.
- * - An object key of a `Map` is also cloned, so the original key does not find the entry in the clone.
+ * Use `structuredClone()` for plain data: it is much faster, but it throws for functions
+ * and drops class prototypes and symbol keys.
  *
- * Performance: takes about 6 microseconds for each nested record or instance of a class.
- * For plain data, `structuredClone()` is about 20 times faster, and it also clones an `Error` and a typed array.
- * But it throws for a function, and it does not keep the class of an instance and the symbol keys.
+ * See "Cloning objects" in `docs.html` for details.
  *
  * @since v0.3.0
  */

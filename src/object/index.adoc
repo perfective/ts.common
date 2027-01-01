@@ -103,9 +103,8 @@ and a `Date`, a `Map`, or a `Set` from another realm as they are;
 *** copies an object whose prototype has no prototype (for example, an instance of a class that extends `null`)
 to a plain object.
 ** `clone<T>(value: T): T`
-— creates a clone (deep copy) of a given `value`.
-Copies each nested object as `shallowCopy()` does.
-See <<cloning-objects>> for its limitations and performance.
+— creates a deep copy of `value`, copying each nested object like `shallowCopy()`.
+See <<cloning-objects>>.
 +
 * Type guards:
 ** `hasDefinedProperty<T, const Keys extends readonly [keyof T, ...(keyof T)[]]>(...properties: Keys): (value: T) => value is T & ObjectWithPropertiesThat<T, Keys, 'defined'>`
@@ -409,17 +408,16 @@ Native code uses spread, `Array.prototype.slice()` or a constructor.
 [#cloning-objects]
 === Cloning objects
 
-`clone()` copies the value and each nested object as `shallowCopy()` does, and with the same limitations.
-It clones the values of properties, the elements of an array or a `Set`, and the keys and the values of a `Map`.
-It clones each object only once, so circular and repeated references stay the same in the clone.
+`clone()` copies each nested object like `shallowCopy()`, with the same special cases.
+It clones property values, array and set elements, and map keys and values.
+Circular and repeated references are preserved.
 
-* The objects that `shallowCopy()` returns as they are (for example, a function, an `Error`, or a typed array)
-are shared between the value and the clone.
-* An object key of a `Map` is also cloned.
-Thus, the original key does not find the entry in the clone, unless `shallowCopy()` returns the key as it is.
-* The clone takes about 6 microseconds for each nested record or instance of a class:
-about 0.6 seconds for an array of 100,000 records.
+Objects that `shallowCopy()` returns unchanged, including functions, errors and typed arrays,
+are shared with the original.
+Map keys that are objects are cloned too, unless they are shared,
+so the original keys do not find their entries in the clone.
 
-For plain data, use `structuredClone()`.
-It is about 20 times faster, and it also clones an `Error` and a typed array.
-But it throws for a function, and it does not keep the class of an instance and the symbol keys.
+Use `structuredClone()` for plain data.
+It is about 20 times faster (30 milliseconds instead of 600 for 100,000 small records)
+and also clones errors and typed arrays.
+However, it throws for functions and drops class prototypes and symbol keys.

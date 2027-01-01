@@ -100,9 +100,9 @@ when their prototype is replaced with `null`, the `Object.prototype`, or the pro
 ** `fastShallowCopy<T>(value: T): ShallowCopy<T, { arrayProperties: false; }>`
 — creates a shallow copy as `shallowCopy()` does, but without the checks for rare properties,
 so it is faster for regular code.
-Copies an array with the iterator of the array and without its additional properties,
-unless it is an instance of an `Array` subclass.
-Does not copy the data of a `Map` or a `Set` with a replaced prototype.
+Does not copy the additional properties of an array with the `Array.prototype`,
+and the data of most `Map` and `Set` objects with a replaced prototype.
+The `ShallowCopyOptions` describe the exact rules.
 ** `shallowCopyOf<T, Options extends ShallowCopyOptions>(value: T, options: Options): ShallowCopy<T, Options>`
 — creates a shallow copy as `shallowCopy()` does, but with given `options`.
 ** `shallowCopyWith<Options extends ShallowCopyOptions>(options: Options): <T>(value: T) => ShallowCopy<T, Options>`
@@ -115,19 +115,22 @@ When the `arrayProperties` option can be `false`, an array type with additional 
 — the checks for the rare properties of a value that make each shallow copy slower.
 A check is off only when its option is `false`:
 *** `arrayProperties?: boolean`
-— when `false`, copies an array with the `Array.prototype` (of any realm) as `Array.from()` does:
-without its additional properties, and with the iterator of the array.
+— when `false`, copies only the elements of an array with the `Array.prototype` (of any realm),
+as `Array.from()` does.
+Does not use a custom iterator of the array, but reads the inherited and the non-enumerable elements.
 An array with any other prototype (for example, an instance of an `Array` subclass) keeps its properties.
 *** `replacedPrototypes?: boolean`
 — when `false`, copies a `Map` or a `Set` with the prototype replaced with `null`, the `Object.prototype`,
 or the prototype of a class as an ordinary object, without the entries or the elements.
-With the prototype of a class and a `Symbol.toStringTag`, it always keeps the entries or the elements.
+Always copies the entries or the elements of a `Map` or a `Set` that has the prototype of a class
+and a `Symbol.toStringTag`, or an own `Symbol.toStringTag` as a built-in namespace has (see `shallowCopy()`).
 ** `copy<T>(value: T): T`
 — creates a shallow copy of an array, a `Date`, a `Map`, a `Set`, and a record.
 The copy of an instance of an `Array`, `Date`, `Map`, or `Set` subclass is an instance of the base class,
 without the additional properties.
 Returns any other value as it is, not a copy
-(for example, an instance of any other class, or a null-prototype object that is not an array).
+(for example, an instance of any other class, a `Date`, a `Map`, or a `Set` from another realm,
+or a null-prototype object that is not an array).
 Deprecated since v0.12.0: use `shallowCopy()` instead.
 ** `clone<T>(value: T): T`
 — creates a clone (deep copy) of a given `value`.

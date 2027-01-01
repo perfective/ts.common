@@ -1,7 +1,7 @@
 // eslint-disable-next-line max-classes-per-file -- provide example classes required for testing
 import { runInNewContext, Script } from 'node:vm';
 
-import { afterEach, beforeEach, describe, expect, it } from '@jest/globals';
+import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 import {
     Clone,
@@ -26,9 +26,11 @@ import {
     isCompleted,
     isDateData,
     isDenseArray,
+    isExtensible,
     isMapData,
     isNativeFunction,
     isOrdinaryObject,
+    isSealed,
     isSetData,
     isTaggedBuiltIn,
     shallowCopy,
@@ -166,6 +168,26 @@ function strict<T extends Record<string, unknown> | Date>(input: T): T {
             return Reflect.get(target, key);
         },
     });
+}
+
+function notCheckable<T extends Math | Record<string, unknown>>(input: T): T {
+    return new Proxy(input, {
+        isExtensible: (): never => {
+            throw new Error('isExtensible');
+        },
+    });
+}
+
+// Removes the setter before the assertions, as Jest also assigns the indices of its arrays.
+function withInheritedSetter<T>(setter: () => void, callback: () => T): T {
+    // eslint-disable-next-line no-extend-native -- removed after the callback
+    Object.defineProperty(Object.prototype, '1', { configurable: true, get: () => undefined, set: setter });
+    try {
+        return callback();
+    }
+    finally {
+        Reflect.deleteProperty(Object.prototype, '1');
+    }
 }
 
 function argumentsOf(..._values: number[]): IArguments {
@@ -876,6 +898,15 @@ describe(shallowCopy, () => {
             });
         });
 
+        describe('when the value is a Proxy of a tagged record and throws for `isExtensible`', () => {
+            it('creates a shallow copy', () => {
+                const input = Object.defineProperty({ a: 1 }, Symbol.toStringTag, { value: 'Custom' });
+                shallowCopy(notCheckable(input)).a = 2;
+
+                expect(input.a).toBe(1);
+            });
+        });
+
         describe('when the value is a sealed or frozen built-in namespace', () => {
             it('returns the same value', () => {
                 const inputs = runInNewContext(
@@ -883,6 +914,12 @@ describe(shallowCopy, () => {
                 ) as unknown[];
 
                 expect(inputs.filter(input => shallowCopy(input) !== input)).toStrictEqual([]);
+            });
+
+            it('returns the same Proxy when the Proxy throws for the check', () => {
+                const input: Math = notCheckable(runInNewContext('Object.freeze(Math)') as Math);
+
+                expect(shallowCopy(input)).toBe(input);
             });
         });
 
@@ -1280,8 +1317,14 @@ describe(fastShallowCopy, () => {
         expect(Object.getPrototypeOf(output)).toBe(Object.getPrototypeOf(input));
     });
 
-    it('copies an array with its iterator', () => {
-        expect(fastShallowCopy(withIterator([1, 2], [3]))).toStrictEqual([3]);
+    it('copies all elements of an array with a custom iterator', () => {
+        const input: [string, number] = Object.assign<[string, number], Partial<Iterable<string>>>(['a', 1], {
+            [Symbol.iterator]: () => ['b'].values(),
+        });
+        const output: [string, number] = fastShallowCopy(input);
+
+        expect(output).toStrictEqual(['a', 1]);
+        expect(fastShallowCopy(withIterator([1, 2], [3]))).toStrictEqual([1, 2]);
     });
 
     it('returns an array type without the additional properties', () => {
@@ -1418,6 +1461,28 @@ describe(hasNamespaceTag, () => {
     });
 });
 
+describe(isExtensible, () => {
+    it('rejects a Proxy that throws for the check', () => {
+        expect(isExtensible({})).toBe(true);
+        expect(isExtensible(Object.preventExtensions({}))).toBe(false);
+        expect(isExtensible(notCheckable({}))).toBe(false);
+    });
+});
+
+describe(isSealed, () => {
+    it('accepts a sealed or frozen object', () => {
+        expect(isSealed(Object.seal({ a: 1 }))).toBe(true);
+        expect(isSealed(Object.freeze({ a: 1 }))).toBe(true);
+        expect(isSealed({ a: 1 })).toBe(false);
+        expect(isSealed(Object.defineProperty({}, 'a', { value: 1 }))).toBe(false);
+        expect(isSealed(Object.preventExtensions({ a: 1 }))).toBe(false);
+    });
+
+    it('rejects a Proxy that throws for the check and has a key without a property', () => {
+        expect(isSealed(notCheckable(new Proxy({}, { ownKeys: (): string[] => ['a'] })))).toBe(false);
+    });
+});
+
 describe(hasInheritedKey, () => {
     it('compares the own keys with the keys of the `Object.prototype`', () => {
         expect(hasInheritedKey({ a: 1, [Symbol.toStringTag]: 'Custom' })).toBe(false);
@@ -1492,6 +1557,14 @@ describe(isArrayPrototype, () => {
 });
 
 describe(copyOfElements, () => {
+    it('does not call an inherited setter of an index', () => {
+        const setter = jest.fn<() => void>();
+        const output: unknown[] = withInheritedSetter(setter, () => copyOfElements(['a', 'b']));
+
+        expect(Object.entries(output)).toStrictEqual([['0', 'a'], ['1', 'b']]);
+        expect(setter).not.toHaveBeenCalled();
+    });
+
     it('reads each element once', () => {
         expect(copyOfElements(hidingElement([0, 2]))).toStrictEqual([1, undefined]);
     });
@@ -1763,6 +1836,29 @@ describe(clone, () => {
 
             expect(input.items).toStrictEqual(['a']);
             expect(Reflect.ownKeys(output)).toStrictEqual(['items']);
+        });
+    });
+
+    describe('when the `Object.prototype` has a setter of an index', () => {
+        it('clones the element and does not call the setter', () => {
+            const element: number[] = [2];
+            const setter = jest.fn<() => void>();
+            const output: number[][] = withInheritedSetter(setter, () => clone([[1], element]));
+
+            expect(Object.entries(output)).toStrictEqual([['0', [1]], ['1', [2]]]);
+            expect(output[1]).not.toBe(element);
+            expect(setter).not.toHaveBeenCalled();
+        });
+    });
+
+    describe('when the value is a Proxy that throws for `isExtensible`', () => {
+        it('clones a tagged record', () => {
+            const items: string[] = ['a'];
+            const input = notCheckable(Object.defineProperty({ items }, Symbol.toStringTag, { value: 'Custom' }));
+            const output: { items: string[]; } = clone(input);
+
+            expect(output.items).toStrictEqual(['a']);
+            expect(output.items).not.toBe(items);
         });
     });
 

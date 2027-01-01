@@ -10,9 +10,7 @@ import {
     copyKind,
     copyOfArray,
     copyOfElements,
-    copyOfObject,
     fastShallowCopy,
-    hasInheritedKey,
     hasInheritedTag,
     hasMethod,
     hasNamespaceTag,
@@ -20,6 +18,7 @@ import {
     hasObjectTag,
     hasSealedMethods,
     hasTag,
+    indexesOf,
     isArrayPrototype,
     isClassPrototype,
     isCompleted,
@@ -33,13 +32,14 @@ import {
     isSealedNamespace,
     isSetData,
     isTaggedBuiltIn,
+    lengthOf,
     shallowCopy,
     shallowCopyOf,
     ShallowCopyOptions,
     shallowCopyWith,
     storedElements,
     withPropertiesOf,
-    withPrototypeOf,
+    withPrototype,
 } from './object';
 
 const inheritedKey: unique symbol = Symbol('inherited');
@@ -179,6 +179,40 @@ function withInheritedSetter<T>(setter: () => void, callback: () => T): T {
     finally {
         Reflect.deleteProperty(Object.prototype, '1');
     }
+}
+
+function withInheritedElement<T>(prototype: unknown, element: PropertyDescriptor, callback: () => T): T {
+    Object.defineProperty(prototype, '1', { ...element, configurable: true });
+    try {
+        return callback();
+    }
+    finally {
+        Reflect.deleteProperty(prototype as Record<string, unknown>, '1');
+    }
+}
+
+/**
+ * Returns a `Proxy` of an `array` that reports the `first` length once, and then the `next` length.
+ */
+function withLengths(array: number[], first: unknown, next: unknown): number[] {
+    let length: unknown = first;
+    return new Proxy(array, {
+        get: (target, key): unknown => {
+            if (key !== 'length') {
+                return Reflect.get(target, key);
+            }
+            const current: unknown = length;
+            length = next;
+            return current;
+        },
+    });
+}
+
+function withReplacedPrototype<T>(input: T): T {
+    return Object.defineProperty(input, '0', {
+        enumerable: true,
+        get: (): number => Number(Object.setPrototypeOf(input, Date.prototype) === input),
+    });
 }
 
 function argumentsOf(..._values: number[]): IArguments {
@@ -837,6 +871,68 @@ describe(shallowCopy, () => {
             });
         });
 
+        describe('when the value is a Proxy of an array that changes its length', () => {
+            it('reads the length once', () => {
+                expect(shallowCopy(withLengths([1, 2, 3], 3, 6))).toStrictEqual([1, 2, 3]);
+                expect(shallowCopy(withLengths([1, 2, 3], 3, 1))).toStrictEqual([1, 2, 3]);
+            });
+        });
+
+        describe('when a prototype has an element with the index of a hole', () => {
+            it.each([Object.prototype, Array.prototype])('replaces the hole with an undefined element', prototype => {
+                // eslint-disable-next-line no-sparse-arrays -- the input
+                const input: unknown[] = [1, , 3];
+                const copies: unknown[][] = withInheritedElement(prototype, { value: 99, writable: true }, () => [
+                    shallowCopy(input),
+                    shallowCopy(Object.assign([1], { title: 'title' })),
+                ]);
+
+                expect(copies.map(Object.entries)).toStrictEqual([
+                    [['0', 1], ['1', undefined], ['2', 3]],
+                    [['0', 1], ['title', 'title']],
+                ]);
+            });
+        });
+
+        describe('when a prototype has a getter of an element', () => {
+            it.each([Object.prototype, Array.prototype])('does not call the getter', prototype => {
+                const getter = jest.fn<() => unknown>();
+                const copies: number[][] = withInheritedElement(prototype, { get: getter }, () => [
+                    shallowCopy([1, 2, 3]),
+                    fastShallowCopy([1, 2, 3]),
+                ]);
+
+                expect(copies).toStrictEqual([[1, 2, 3], [1, 2, 3]]);
+                expect(getter).not.toHaveBeenCalled();
+            });
+        });
+
+        describe('when a getter defines a setter or a read-only property on the `Object.prototype`', () => {
+            it.each([{ set: (): void => undefined }, { value: 0 }])('copies the property', inherited => {
+                const input = {
+                    get first(): number {
+                        // eslint-disable-next-line no-extend-native -- removed after the copy
+                        Object.defineProperty(Object.prototype, 'second', { ...inherited, configurable: true });
+                        return 1;
+                    },
+                    second: 2,
+                };
+                const output = shallowCopy(input);
+                Reflect.deleteProperty(Object.prototype, 'second');
+
+                expect(Object.entries(output)).toStrictEqual([['first', 1], ['second', 2]]);
+            });
+        });
+
+        describe('when a getter replaces the prototype of the value', () => {
+            it('keeps the first prototype', () => {
+                const outputs: unknown[] = [new Team([]), {}, [0]].map(withReplacedPrototype).map(shallowCopy);
+
+                expect(outputs.map(Object.getPrototypeOf))
+                    .toStrictEqual([Team.prototype, Object.prototype, Array.prototype]);
+            });
+        });
+
         describe('when the value is a Proxy of a Date that throws for an absent property', () => {
             it('returns the original Proxy', () => {
                 const input: Date = strict(new Date(0));
@@ -1443,6 +1539,34 @@ describe(fastShallowCopy, () => {
         expect(fastShallowCopy(withIterator([1, 2], [3]))).toStrictEqual([1, 2]);
     });
 
+    it('reads an inherited element of a hole once', () => {
+        const getter = jest.fn<() => number>().mockReturnValueOnce(2);
+        // eslint-disable-next-line no-sparse-arrays -- the input
+        const input: unknown[] = [1, , 3];
+        const output: unknown[] = withInheritedElement(Array.prototype, { get: getter }, () => fastShallowCopy(input));
+
+        expect(output).toStrictEqual([1, 2, 3]);
+        expect(getter).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([2, 10001])('reads the length of an array of %d elements before the elements', (length: number) => {
+        const input: number[] = Array.from({ length }, () => 0);
+        Object.defineProperty(input, 0, {
+            get: (): number => {
+                input.length = 1;
+                return 7;
+            },
+        });
+        const output: number[] = fastShallowCopy(input);
+
+        expect(output).toHaveLength(length);
+        expect([output[0], output[length - 1]]).toStrictEqual([7, undefined]);
+    });
+
+    it('copies a Proxy of an array with a length that is not a number', () => {
+        expect(fastShallowCopy(withLengths([1, 2, 3], '3', '1'))).toStrictEqual([1, 2, 3]);
+    });
+
     it('copies all elements of an array with a getter of the iterator', () => {
         const input: [string, number] = ['a', 1];
         const getter = jest.fn<() => unknown>();
@@ -1658,14 +1782,6 @@ describe(hasSealedMethods, () => {
     });
 });
 
-describe(hasInheritedKey, () => {
-    it('compares the own keys with the keys of the `Object.prototype`', () => {
-        expect(hasInheritedKey({ a: 1, [Symbol.toStringTag]: 'Custom' })).toBe(false);
-        expect(hasInheritedKey({ constructor: 'a' })).toBe(true);
-        expect(hasInheritedKey(Object.defineProperty({}, 'constructor', { value: 'a' }))).toBe(true);
-    });
-});
-
 describe(isClassPrototype, () => {
     describe('when the prototype and its prototypes are not built-in', () => {
         it('returns true', () => {
@@ -1730,44 +1846,40 @@ describe(classOf, () => {
     });
 });
 
-describe(storedElements, () => {
-    it('does not read the iterator of a Proxy', () => {
-        const get = jest.fn((target: number[], key: string | symbol): unknown => Reflect.get(target, key));
-
-        expect(storedElements(new Proxy([1, 2], { get }))).toStrictEqual([1, 2]);
-        expect(get.mock.calls.map(([, key]) => key)).toStrictEqual(expect.not.arrayContaining([Symbol.iterator]));
+describe(lengthOf, () => {
+    it('returns the length of an array', () => {
+        expect(lengthOf([])).toBe(0);
+        expect(lengthOf(['a', 'b'])).toBe(2);
     });
 
-    it('returns each element of a large array', () => {
-        const input: number[] = Array.from({ length: 1_000_000 }, (_: unknown, index: number): number => index);
+    describe('when the length of a Proxy is not a valid length', () => {
+        it('converts the length as `Array.from()` does', () => {
+            const lengths: unknown[] = ['3', 2.5, -1, undefined, null];
 
-        expect(storedElements(withIterator(input, [1]))).toHaveLength(1_000_000);
-    });
-
-    it.each([2, 10000, 10001])('reads the length of an array of %d elements before the elements', (length: number) => {
-        const input: number[] = Array.from({ length }, () => 0);
-        Object.defineProperty(input, 0, {
-            get: (): number => {
-                input.length = 1;
-                return 7;
-            },
+            expect(lengths.map(length => lengthOf(withLengths([1, 2, 3], length, 1)))).toStrictEqual([3, 2, 0, 0, 0]);
         });
-        const output: unknown[] = storedElements(input);
-
-        expect(output).toHaveLength(length);
-        expect([output[0], output[length - 1]]).toStrictEqual([7, undefined]);
     });
+});
 
-    it('reads the length of a Proxy once', () => {
+describe(indexesOf, () => {
+    it('returns the indexes up to the length', () => {
+        expect(indexesOf(0)).toStrictEqual([]);
+        expect(indexesOf(3)).toStrictEqual([0, 1, 2]);
+        expect(indexesOf(1_000_000)).toHaveLength(1_000_000);
+    });
+});
+
+describe(storedElements, () => {
+    it('reads only the elements', () => {
         const get = jest.fn((target: number[], key: string | symbol): unknown => Reflect.get(target, key));
-        storedElements(new Proxy([1, 2], { get }));
 
-        expect(get.mock.calls.filter(([, key]) => key === 'length')).toHaveLength(1);
+        expect(storedElements(new Proxy([1, 2], { get }), 2)).toStrictEqual([1, 2]);
+        expect(get.mock.calls.map(([, key]) => key)).toStrictEqual(['0', '1']);
     });
 
     it('returns `undefined` for a hole', () => {
         // eslint-disable-next-line no-sparse-arrays -- the input
-        expect(storedElements([1, , 3])).toStrictEqual([1, undefined, 3]);
+        expect(storedElements([1, , 3], 3)).toStrictEqual([1, undefined, 3]);
     });
 });
 
@@ -1784,22 +1896,22 @@ describe(isArrayPrototype, () => {
 describe(copyOfElements, () => {
     it('does not call an inherited setter of an index', () => {
         const setter = jest.fn<() => void>();
-        const output: unknown[] = withInheritedSetter(setter, () => copyOfElements(['a', 'b']));
+        const output: unknown[] = withInheritedSetter(setter, () => copyOfElements(['a', 'b'], 2));
 
         expect(Object.entries(output)).toStrictEqual([['0', 'a'], ['1', 'b']]);
         expect(setter).not.toHaveBeenCalled();
     });
 
     it('reads each element once', () => {
-        expect(copyOfElements(hidingElement([0, 2]))).toStrictEqual([1, undefined]);
+        expect(copyOfElements(hidingElement([0, 2]), 2)).toStrictEqual([1, undefined]);
     });
 });
 
 describe(isDenseArray, () => {
     describe('when the array has only enumerable elements', () => {
         it('returns true', () => {
-            expect(isDenseArray([])).toBe(true);
-            expect(isDenseArray(['a', undefined])).toBe(true);
+            expect(isDenseArray([], 0)).toBe(true);
+            expect(isDenseArray(['a', undefined], 2)).toBe(true);
         });
     });
 
@@ -1808,31 +1920,20 @@ describe(isDenseArray, () => {
             const sparse: string[] = [];
             sparse.length = 1;
 
-            expect(isDenseArray(sparse)).toBe(false);
-            expect(isDenseArray(Object.assign(sparse, { title: 'title' }))).toBe(false);
-            expect(isDenseArray(Object.assign(['a'], { title: 'title' }))).toBe(false);
-            expect(isDenseArray(Object.defineProperty(['a'], 'title', { value: 'title' }))).toBe(false);
-            expect(isDenseArray(Object.assign(['a'], { [Symbol.toStringTag]: 'Custom' }))).toBe(false);
+            expect(isDenseArray(sparse, 1)).toBe(false);
+            expect(isDenseArray(Object.assign(sparse, { title: 'title' }), 1)).toBe(false);
+            expect(isDenseArray(Object.assign(['a'], { title: 'title' }), 1)).toBe(false);
+            expect(isDenseArray(Object.defineProperty(['a'], 'title', { value: 'title' }), 1)).toBe(false);
+            expect(isDenseArray(Object.assign(['a'], { [Symbol.toStringTag]: 'Custom' }), 1)).toBe(false);
         });
     });
 });
 
-describe(copyOfObject, () => {
-    it('creates a copy of a record from another realm with the same prototype', () => {
-        const input = runInNewContext('({ a: 1 })') as Record<string, number>;
-        const output: Record<string, number> = copyOfObject(input);
-
-        expect(output).not.toBe(input);
-        expect(Object.entries(output)).toStrictEqual([['a', 1]]);
-        expect(Object.getPrototypeOf(output)).toBe(Object.getPrototypeOf(input));
-    });
-});
-
-describe(withPrototypeOf, () => {
-    it('sets the prototype of the source on the same target', () => {
+describe(withPrototype, () => {
+    it('sets the prototype on the same target', () => {
         const target: Record<string, unknown> = {};
 
-        expect(withPrototypeOf(new Team([]), target)).toBe(target);
+        expect(withPrototype(target, Team.prototype)).toBe(target);
         expect(target).toBeInstanceOf(Team);
     });
 });

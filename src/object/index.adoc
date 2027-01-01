@@ -118,6 +118,9 @@ as `T` can be an array type with additional properties: use `shallowCopy()` ther
 — the type of a shallow copy of a value of type `T` with given `Options`.
 When the `arrayProperties` option can be `false`, an array type with additional properties
 (for example, `RegExpExecArray` or a subclass of `Array`) becomes the type of an array of its elements.
+The type of the `Options` must declare each property that they can have:
+when it does not declare the `arrayProperties` (for example, `object`), the type is `T` also when they are `false`.
+Use the `ShallowCopyOptions` type for the options that are known only at run time.
 ** `ShallowCopyOptions`
 — the checks for the rare properties of a value that make each shallow copy slower.
 A check is off only when its option is `false`:

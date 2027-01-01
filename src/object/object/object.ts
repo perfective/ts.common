@@ -113,6 +113,10 @@ export interface ShallowCopyOptions {
  * When the `arrayProperties` option can be `false`, an array type with additional properties
  * (for example, `RegExpExecArray` or a subclass of `Array`) becomes the type of an array of its elements.
  *
+ * The type of the `Options` must declare each property that they can have:
+ * when it does not declare the `arrayProperties` (for example, `object`), the type is `T` also when they are `false`.
+ * Use the {@link ShallowCopyOptions} type for the options that are known only at run time.
+ *
  * @since v0.12.0
  */
 export type ShallowCopy<T, Options extends ShallowCopyOptions> = Options extends unknown
@@ -209,7 +213,7 @@ export function copyOfKind<T>(value: NonNullable<T>, kind: CopyKind, options: Sh
     if (kind === 'set') {
         return withPropertiesOf(value, new Set(Set.prototype.values.call(value)));
     }
-    return kind === 'object' ? copyOfObject(value) : value;
+    return kind === 'object' ? withPropertiesOf(value, Object.create(null) as Record<string, unknown>) : value;
 }
 
 /**
@@ -558,18 +562,47 @@ export function isNativeFunction(value: unknown): boolean {
 // eslint-disable-next-line complexity -- exhaustive check
 export function copyOfArray<T>(array: NonNullable<T>, options: ShallowCopyOptions): T {
     const source: readonly unknown[] = array as unknown as readonly unknown[];
-    if (options.arrayProperties === false && isArrayPrototype(Object.getPrototypeOf(source))) {
-        return withPrototypeOf(array, storedElements(source));
+    // Reads the prototype and the length before the elements, as a getter of an element can change them.
+    const prototype: unknown = Object.getPrototypeOf(source);
+    const length: number = lengthOf(source);
+    if (options.arrayProperties === false && isArrayPrototype(prototype)) {
+        return withPrototype(storedElements(source, length), prototype) as T;
     }
-    return isDenseArray(source)
-        ? withPrototypeOf(array, copyOfElements(source))
-        : withPropertiesOf(array, Array.from({ length: source.length }));
+    return isDenseArray(source, length)
+        ? withPrototype(copyOfElements(source, length), prototype) as T
+        : withPropertiesOf(array, indexesOf(length).map(() => undefined));
 }
 
 /**
- * Returns a new array with each element of a given `array`.
+ * Returns the `length` of a given `array` as a non-negative integer, as a `Proxy` can return any value.
  *
- * Reads the `length` of the `array` only once, before the elements, as a getter of an element can change it.
+ * @protected
+ *
+ * @since v0.12.0
+ */
+export function lengthOf(array: { readonly length: unknown; }): number {
+    const length: number = Math.trunc(Number(array.length));
+    return Number.isNaN(length) ? 0 : Math.max(0, length);
+}
+
+/**
+ * Returns a new array of the indexes from 0 up to a given `length`.
+ *
+ * Does not read or assign an index that an array or an object can inherit, as it can be a getter or a setter.
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
+export function indexesOf(length: number): number[] {
+    const holes: unknown[] = [];
+    holes.length = length;
+    return Array.from(holes.keys());
+}
+
+/**
+ * Returns a new array with each element of a given `array` of a given `length`.
+ *
  * Does not read the `Symbol.iterator` of the `array`:
  * a custom iterator can skip elements, and a getter or a `Proxy` can return a different iterator each time.
  *
@@ -577,12 +610,9 @@ export function copyOfArray<T>(array: NonNullable<T>, options: ShallowCopyOption
  *
  * @since v0.12.0
  */
-export function storedElements(array: readonly unknown[]): unknown[] {
-    // `Array.from()` replaces the holes, as `map()` skips them. A mapping function of `Array.from()` is much slower.
-    // eslint-disable-next-line unicorn/no-new-array -- creates an array of a given length
-    const output: unknown[] = Array.from(new Array<unknown>(array.length));
+export function storedElements(array: readonly unknown[], length: number): unknown[] {
     // eslint-disable-next-line security/detect-object-injection -- reads only the elements
-    return output.map((_: unknown, index: number): unknown => array[index]);
+    return indexesOf(length).map((index: number): unknown => array[index]);
 }
 
 /**
@@ -598,24 +628,24 @@ export function isArrayPrototype(prototype: unknown): boolean {
 }
 
 /**
- * Returns true when a given `array` has no holes and no additional properties
+ * Returns true when a given `array` of a given `length` has no holes and no additional properties
  * (also non-enumerable, as a getter of an element can make them enumerable).
  *
  * @protected
  *
  * @since v0.12.0
  */
-export function isDenseArray(array: readonly unknown[]): boolean {
+export function isDenseArray(array: readonly unknown[], length: number): boolean {
     const keys: string[] = Object.getOwnPropertyNames(array);
     // The last key is the `length`.
-    return keys.length === array.length + 1
+    return keys.length === length + 1
         && Object.getOwnPropertySymbols(array).length === 0
         // Checks each key, as a `Proxy` can return the keys in any order.
-        && keys.every((key: string, index: number): boolean => index === array.length || key === String(index));
+        && keys.every((key: string, index: number): boolean => index === length || key === String(index));
 }
 
 /**
- * Creates an array of the elements of a given dense `array`.
+ * Creates an array of the elements of a given dense `array` of a given `length`.
  * A non-enumerable element becomes `undefined`.
  *
  * Reads each element only once, and after the elements before it,
@@ -625,44 +655,11 @@ export function isDenseArray(array: readonly unknown[]): boolean {
  *
  * @since v0.12.0
  */
-export function copyOfElements(array: readonly unknown[]): unknown[] {
-    // Creates own elements, as an assignment to an index can call an inherited setter.
-    return Array.from({ length: array.length }, (_: unknown, index: number): unknown => {
+export function copyOfElements(array: readonly unknown[], length: number): unknown[] {
+    return indexesOf(length).map((index: number): unknown => {
         const isEnumerable: boolean = Object.prototype.propertyIsEnumerable.call(array, index);
         return isEnumerable ? Reflect.get(array, index) : undefined;
     });
-}
-
-/**
- * Creates a shallow copy of a given object that has all its data in its properties.
- *
- * @protected
- *
- * @since v0.12.0
- */
-export function copyOfObject<T>(value: NonNullable<T>): T {
-    if (Object.getPrototypeOf(value) === Object.prototype && !hasInheritedKey(value)) {
-        return { ...value };
-    }
-    return withPropertiesOf(value, {});
-}
-
-/**
- * Returns true when a given `value` has an own key that the `Object.prototype` also has.
- * Also checks the non-enumerable keys, as a getter can make them enumerable during the copy.
- *
- * The spread operator compiles to an assignment, which fails for an inherited read-only property,
- * and calls an inherited setter (for example, of `__proto__`).
- *
- * @protected
- *
- * @since v0.12.0
- */
-// eslint-disable-next-line @typescript-eslint/no-restricted-types -- accepts an object of any class
-export function hasInheritedKey(value: object): boolean {
-    // Two calls are faster than `Reflect.ownKeys()`.
-    return Object.getOwnPropertyNames(value).some((key: string): boolean => Reflect.has(Object.prototype, key))
-        || Object.getOwnPropertySymbols(value).some((key: symbol): boolean => Reflect.has(Object.prototype, key));
 }
 
 /**
@@ -675,16 +672,19 @@ export function hasInheritedKey(value: object): boolean {
  */
 // eslint-disable-next-line @typescript-eslint/no-restricted-types -- accepts an object of any class
 export function withPropertiesOf<T>(source: NonNullable<T>, target: object): T {
+    // Reads the prototype before the properties, as a getter of a property can change it.
+    const prototype: unknown = Object.getPrototypeOf(source);
     if (Reflect.ownKeys(source).length === 0) {
-        return withPrototypeOf(source, target);
+        return withPrototype(target, prototype) as T;
     }
-    // Without a prototype, an assignment cannot call an inherited setter or fail for an inherited read-only property.
+    // Without a prototype, an assignment cannot call an inherited setter or fail for an inherited read-only property,
+    // also when a getter of the `source` defines this property during the copy.
     Object.setPrototypeOf(target, null);
-    return withPrototypeOf(source, Object.assign(target, source));
+    return withPrototype(Object.assign(target, source), prototype) as T;
 }
 
 /**
- * Gives a `target` the prototype of a given `source`.
+ * Gives a `target` a given `prototype`.
  * Returns the same `target`, not a copy.
  *
  * @protected
@@ -692,10 +692,11 @@ export function withPropertiesOf<T>(source: NonNullable<T>, target: object): T {
  * @since v0.12.0
  */
 // eslint-disable-next-line @typescript-eslint/no-restricted-types -- accepts an object of any class
-export function withPrototypeOf<T>(source: NonNullable<T>, target: object): T {
-    const prototype = Object.getPrototypeOf(source) as Record<PropertyKey, unknown> | null;
+export function withPrototype(target: object, prototype: unknown): unknown {
     // A change of the prototype is slow, also to the same one.
-    return (Object.getPrototypeOf(target) === prototype ? target : Object.setPrototypeOf(target, prototype)) as T;
+    return Object.getPrototypeOf(target) === prototype
+        ? target
+        : Object.setPrototypeOf(target, prototype as Record<PropertyKey, unknown> | null);
 }
 
 /**

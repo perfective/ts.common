@@ -101,7 +101,8 @@ A `Proxy` of a record with a `Symbol.toStringTag` can also be returned as it is,
 when it throws for `Object.isExtensible()` or for a check of its properties.
 Some built-in prototypes (for example, `Date.prototype`) are copied as records.
 Some other built-in objects (for example, a typed array) are copied as ordinary objects, without their data,
-when their prototype is replaced with `null`, the `Object.prototype`, or the prototype of a class.
+when their prototype is replaced with `null`, the `Object.prototype`, another object without a prototype,
+or the prototype of a class.
 ** `fastShallowCopy<T>(value: T): ShallowCopy<T, { arrayProperties: false; }>`
 — creates a shallow copy as `shallowCopy()` does, but without the checks for rare properties,
 so it is faster for regular code.
@@ -132,13 +133,16 @@ Does not use a custom iterator of the array, but reads the inherited and the non
 An array with any other prototype (for example, an instance of an `Array` subclass) keeps its properties.
 *** `replacedPrototypes?: boolean`
 — when `false`, copies a `Map` or a `Set` with the prototype replaced with `null`, the `Object.prototype`,
-or the prototype of a class as an ordinary object, without the entries or the elements.
+another object without a prototype, or the prototype of a class as an ordinary object,
+without the entries or the elements.
 Always copies the entries or the elements of a `Map` or a `Set` that has the prototype of a class
 and a `Symbol.toStringTag`, or an own `Symbol.toStringTag` as a built-in namespace has (see `shallowCopy()`).
 ** `copy<T>(value: T): T`
 — creates a shallow copy of an array, a `Date`, a `Map`, a `Set`, and a record.
 The copy of an instance of an `Array`, `Date`, `Map`, or `Set` subclass is an instance of the base class,
 without the additional properties.
+The copy of any other object with a prototype that does not have a prototype
+(for example, an instance of a class that extends `null`) is a plain object, as the copy of a record.
 Returns any other value as it is, not a copy
 (for example, an instance of any other class, a `Date`, a `Map`, or a `Set` from another realm,
 or a null-prototype object that is not an array).

@@ -9,6 +9,8 @@ import { Entry, toRecordFromEntries } from './record';
  * Copies an array, a `Date`, a `Map`, a `Set`, and a record.
  * The copy of an instance of an `Array`, `Date`, `Map`, or `Set` subclass is an instance of the base class,
  * without the additional properties.
+ * The copy of any other object with a prototype that does not have a prototype
+ * (for example, an instance of a class that extends `null`) is a plain object, as the copy of a record.
  * Returns any other value as it is, not a copy
  * (for example, an instance of any other class, a `Date`, a `Map`, or a `Set` from another realm,
  * or a null-prototype object that is not an array).
@@ -69,7 +71,8 @@ export function copy<T>(value: T): T {
  * when it throws for `Object.isExtensible()` or for a check of its properties.
  * Some built-in prototypes (for example, `Date.prototype`) are copied as records.
  * Some other built-in objects (for example, a typed array) are copied as ordinary objects, without their data,
- * when their prototype is replaced with `null`, the `Object.prototype`, or the prototype of a class.
+ * when their prototype is replaced with `null`, the `Object.prototype`, another object without a prototype,
+ * or the prototype of a class.
  *
  * @see {@link fastShallowCopy} for a faster copy of the values that do not have rare properties.
  *
@@ -99,7 +102,7 @@ export interface ShallowCopyOptions {
 
     /**
      * Copies the entries of a `Map` and the elements of a `Set` when their prototype is replaced
-     * with `null`, the `Object.prototype`, or the prototype of a class.
+     * with `null`, the `Object.prototype`, another object without a prototype, or the prototype of a class.
      *
      * When `false`, copies such a `Map` or a `Set` as an ordinary object, without the entries or the elements.
      * Always copies the entries or the elements of a `Map` or a `Set` that has the prototype of a class

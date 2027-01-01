@@ -60,11 +60,11 @@ export function copy<T>(value: T): T {
  * a null-prototype object with a non-enumerable `Symbol.toStringTag` (as a module namespace has),
  * a record with a non-enumerable, read-only, and configurable `Symbol.toStringTag` (as `Math` has),
  * a sealed or frozen record with a non-enumerable and read-only `Symbol.toStringTag`
- * and another non-enumerable property (as a frozen `Math` has),
+ * and a non-enumerable property with a string key (as a frozen `Math` has),
  * and a record with a `Symbol.toStringTag` and the non-enumerable `callee`, `length`, and `Symbol.iterator`
  * (as the `arguments` of a function have).
- * A `Proxy` of a record with a non-enumerable and read-only `Symbol.toStringTag` can also be returned as it is,
- * when it throws for the check of its properties.
+ * A `Proxy` of a record with a `Symbol.toStringTag` can also be returned as it is,
+ * when it throws for `Object.isExtensible()` or for a check of its properties.
  * Some built-in prototypes (for example, `Date.prototype`) are copied as records.
  * Some other built-in objects (for example, a typed array) are copied as ordinary objects, without their data,
  * when their prototype is replaced with `null`, the `Object.prototype`, or the prototype of a class.
@@ -323,9 +323,29 @@ export function isOrdinaryObject(value: object): boolean {
     if (!isRecordPrototype && !isClassPrototype(prototype)) {
         return false;
     }
-    return Reflect.has(value, Symbol.toStringTag)
+    return hasTag(value)
         ? (isRecordPrototype && !hasNamespaceTag(value) && !isTaggedBuiltIn(value))
         : hasObjectTag(value);
+}
+
+/**
+ * Returns true when a given `value` has an own or inherited `Symbol.toStringTag`.
+ *
+ * Returns false for a `Proxy` that throws when it is checked,
+ * as `Object.prototype.toString()` also shows the tag.
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
+// eslint-disable-next-line @typescript-eslint/no-restricted-types -- accepts an object of any class
+export function hasTag(value: object): boolean {
+    try {
+        return Reflect.has(value, Symbol.toStringTag);
+    }
+    catch {
+        return false;
+    }
 }
 
 /**
@@ -372,13 +392,33 @@ export function isTaggedBuiltIn(value: object): boolean {
  * or a non-enumerable, read-only, and configurable one on any other object (for example, `Math`).
  * The tag of a sealed (or frozen) namespace is not configurable.
  *
+ * Also returns true for a `Proxy` that throws for the check of its properties, as it is not possible to copy them.
+ *
  * @protected
  *
  * @since v0.12.0
  */
-// eslint-disable-next-line @typescript-eslint/no-restricted-types, complexity -- exhaustive check of any object
+// eslint-disable-next-line @typescript-eslint/no-restricted-types -- accepts an object of any class
 export function hasNamespaceTag(value: object): boolean {
-    const tag: PropertyDescriptor | undefined = Object.getOwnPropertyDescriptor(value, Symbol.toStringTag);
+    try {
+        return isNamespaceTag(value, Object.getOwnPropertyDescriptor(value, Symbol.toStringTag));
+    }
+    catch {
+        return true;
+    }
+}
+
+/**
+ * Returns true when a given own `tag` of a given `value` has the attributes of the tag of a built-in namespace.
+ *
+ * @protected
+ *
+ * @see {@link hasNamespaceTag}
+ *
+ * @since v0.12.0
+ */
+// eslint-disable-next-line @typescript-eslint/no-restricted-types, complexity -- exhaustive check of any object
+export function isNamespaceTag(value: object, tag: PropertyDescriptor | undefined): boolean {
     if (tag?.enumerable !== false) {
         return false;
     }
@@ -390,8 +430,8 @@ export function hasNamespaceTag(value: object): boolean {
  * Returns true when a given `value` with the tag of a namespace is a sealed (or frozen) built-in namespace.
  *
  * A namespace has non-enumerable properties with string keys (its methods), and a sealed one has no configurable ones.
- * These properties also show a namespace when a `Proxy` throws for `Object.isExtensible()`.
- * Returns true when a `Proxy` throws for the properties, as it is not possible to copy them.
+ * These properties also show a namespace when a `Proxy` throws for `Object.isExtensible()`,
+ * but an extensible record with the same properties is not different then.
  *
  * @protected
  *
@@ -399,27 +439,23 @@ export function hasNamespaceTag(value: object): boolean {
  */
 // eslint-disable-next-line @typescript-eslint/no-restricted-types -- accepts an object of any class
 export function isSealedNamespace(value: object): boolean {
-    if (isExtensible(value)) {
-        return false;
-    }
-    try {
-        return hasSealedMethods(Object.values(Object.getOwnPropertyDescriptors(value)));
-    }
-    catch {
-        return true;
-    }
+    return !isExtensible(value) && hasSealedMethods(Object.getOwnPropertyDescriptors(value));
 }
 
 /**
- * Returns true when given `properties` are not configurable, and some of them are not enumerable.
+ * Returns true when given `properties` are not configurable,
+ * and some of the properties with string keys are not enumerable.
  *
  * @protected
  *
  * @since v0.12.0
  */
-export function hasSealedMethods(properties: readonly PropertyDescriptor[]): boolean {
-    return properties.every((property: PropertyDescriptor): boolean => property.configurable === false)
-        && properties.some((property: PropertyDescriptor): boolean => property.enumerable === false);
+export function hasSealedMethods(properties: PropertyDescriptorMap): boolean {
+    const symbols: PropertyDescriptor[] = Object.getOwnPropertySymbols(properties)
+        .map((key: symbol): PropertyDescriptor => Reflect.get(properties, key));
+    const named: PropertyDescriptor[] = Object.values(properties);
+    return [...named, ...symbols].every((property: PropertyDescriptor): boolean => property.configurable === false)
+        && named.some((property: PropertyDescriptor): boolean => property.enumerable === false);
 }
 
 /**
@@ -450,16 +486,32 @@ export function isExtensible(value: object): boolean {
  */
 // eslint-disable-next-line complexity -- exhaustive check
 export function isClassPrototype(prototype: unknown): boolean {
-    const constructor: unknown = Object.getOwnPropertyDescriptor(prototype, 'constructor')?.value;
-    if (
-        typeof constructor !== 'function'
-        || isNativeFunction(constructor)
-        || Object.getOwnPropertyDescriptor(constructor, 'prototype')?.value !== prototype
-    ) {
+    const constructor: unknown = classOf(prototype);
+    if (constructor === undefined || isNativeFunction(constructor)) {
         return false;
     }
     const parent: unknown = Object.getPrototypeOf(prototype);
     return parent === null || isObjectPrototype(parent) || isClassPrototype(parent);
+}
+
+/**
+ * Returns the class (the constructor function) with a given `prototype`,
+ * or `undefined` when the `prototype` is not the prototype of a class.
+ *
+ * Does not call a getter of the `constructor`.
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
+// eslint-disable-next-line complexity -- exhaustive check
+export function classOf(prototype: unknown): unknown {
+    const constructor: unknown = Object.getOwnPropertyDescriptor(prototype, 'constructor')?.value;
+    if (typeof constructor !== 'function') {
+        return undefined;
+    }
+    const isClass: boolean = Object.getOwnPropertyDescriptor(constructor, 'prototype')?.value === prototype;
+    return isClass ? constructor : undefined;
 }
 
 /**
@@ -470,7 +522,8 @@ export function isClassPrototype(prototype: unknown): boolean {
  * @since v0.12.0
  */
 export function isNativeFunction(value: unknown): boolean {
-    return (/^function [\w$]*\(\)\s*\{\s*\[native code\]\s*\}$/u).test(Function.prototype.toString.call(value));
+    return typeof value === 'function'
+        && (/^function [\w$]*\(\)\s*\{\s*\[native code\]\s*\}$/u).test(Function.prototype.toString.call(value));
 }
 
 /**
@@ -485,15 +538,26 @@ export function copyOfArray<T>(array: NonNullable<T>, options: ShallowCopyOption
     const source: readonly unknown[] = array as unknown as readonly unknown[];
     if (options.arrayProperties === false && isArrayPrototype(Object.getPrototypeOf(source))) {
         // Only the default iterator returns each element, as the type of the copy promises.
-        const isDefaultIterator: boolean = source[Symbol.iterator] === Array.prototype.values;
-        return withPrototypeOf(
-            array,
-            Array.from(isDefaultIterator ? source : Array.prototype.values.call(source)),
-        );
+        const elements: Iterable<unknown> = hasDefaultIterator(source) ? source : Array.prototype.values.call(source);
+        return withPrototypeOf(array, Array.from(elements));
     }
     return isDenseArray(source)
         ? withPrototypeOf(array, copyOfElements(source))
         : withPropertiesOf(array, Array.from({ length: source.length }));
+}
+
+/**
+ * Returns true when a given `array` has the iterator of the `Array.prototype` (of this realm).
+ *
+ * Does not read an own `Symbol.iterator`, as a getter can return a different iterator each time.
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
+export function hasDefaultIterator(array: readonly unknown[]): boolean {
+    return Object.getOwnPropertyDescriptor(array, Symbol.iterator) === undefined
+        && array[Symbol.iterator] === Array.prototype.values;
 }
 
 /**
@@ -505,7 +569,7 @@ export function copyOfArray<T>(array: NonNullable<T>, options: ShallowCopyOption
  */
 export function isArrayPrototype(prototype: unknown): boolean {
     return prototype === Array.prototype
-        || (Array.isArray(prototype) && isObjectPrototype(Object.getPrototypeOf(prototype)));
+        || (Array.isArray(prototype) && isNativeFunction(classOf(prototype)));
 }
 
 /**

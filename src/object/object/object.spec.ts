@@ -4,6 +4,7 @@ import { runInNewContext, Script } from 'node:vm';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 import {
+    classOf,
     clone,
     copy,
     copyKind,
@@ -11,6 +12,7 @@ import {
     copyOfElements,
     copyOfObject,
     fastShallowCopy,
+    hasDefaultIterator,
     hasInheritedKey,
     hasMethod,
     hasNamespaceTag,
@@ -182,6 +184,10 @@ function argumentsOf(..._values: number[]): IArguments {
 }
 
 /* eslint-disable @typescript-eslint/no-deprecated -- tests the deprecated function until its removal */
+
+function throwProxyError(): never {
+    throw new Error('Proxy');
+}
 
 describe(copy, () => {
     describe('copy(value)', () => {
@@ -903,6 +909,31 @@ describe(shallowCopy, () => {
             });
         });
 
+        describe('when the value is a tagged record that is not extensible and has a configurable symbol key', () => {
+            it('creates a shallow copy', () => {
+                const input = Object.preventExtensions(Object.defineProperties({ [inheritedKey]: 1 }, {
+                    hidden: { value: true },
+                    [Symbol.toStringTag]: { value: 'Custom' },
+                }));
+                const output = shallowCopy(input);
+
+                expect(output).not.toBe(input);
+                expect(Reflect.get(output, inheritedKey)).toBe(1);
+            });
+        });
+
+        describe('when the value is a Proxy that throws for `has`', () => {
+            it('creates a shallow copy of a record and of a class instance', () => {
+                const record = new Proxy({ a: 1 }, { has: throwProxyError });
+                const team = new Proxy(new Team([]), { has: throwProxyError });
+
+                expect(shallowCopy(record)).not.toBe(record);
+                expect(shallowCopy(record)).toStrictEqual({ a: 1 });
+                expect(shallowCopy(team)).not.toBe(team);
+                expect(shallowCopy(team)).toBeInstanceOf(Team);
+            });
+        });
+
         describe('when the value is a frozen record with a non-enumerable tag', () => {
             it('creates a shallow copy', () => {
                 const input = Object.freeze(Object.defineProperty({ a: 1 }, Symbol.toStringTag, { value: 'Custom' }));
@@ -922,13 +953,14 @@ describe(shallowCopy, () => {
             });
 
             it('returns the same Proxy when the Proxy throws for the properties', () => {
-                const input: Math = new Proxy(runInNewContext('Object.freeze(Math)') as Math, {
-                    ownKeys: (): never => {
-                        throw new Error('ownKeys');
-                    },
-                });
+                const math = runInNewContext('Object.freeze(Math)') as Math;
+                const inputs: Math[] = [
+                    new Proxy(math, { getOwnPropertyDescriptor: throwProxyError }),
+                    new Proxy(math, { has: throwProxyError }),
+                    new Proxy(math, { ownKeys: throwProxyError }),
+                ];
 
-                expect(shallowCopy(input)).toBe(input);
+                expect(inputs.filter(input => shallowCopy(input) !== input)).toStrictEqual([]);
             });
 
             it('returns the same Proxy when the Proxy throws for the check', () => {
@@ -1342,6 +1374,23 @@ describe(fastShallowCopy, () => {
         expect(fastShallowCopy(withIterator([1, 2], [3]))).toStrictEqual([1, 2]);
     });
 
+    it('copies all elements of an array with a getter of the iterator', () => {
+        const input: [string, number] = ['a', 1];
+        const getter = jest.fn<() => unknown>();
+        Object.defineProperty(input, Symbol.iterator, { get: getter });
+        const output: [string, number] = fastShallowCopy(input);
+
+        expect(output).toStrictEqual(['a', 1]);
+        expect(getter).not.toHaveBeenCalled();
+    });
+
+    it('copies the additional properties of an array with a custom prototype', () => {
+        const prototype: unknown = Object.setPrototypeOf([], Object.prototype);
+        const input = Object.setPrototypeOf(Object.assign([1], { title: 'title' }), prototype as []) as number[];
+
+        expect(fastShallowCopy(input)).toHaveProperty('title', 'title');
+    });
+
     it('returns an array type without the additional properties', () => {
         const input: RegExpExecArray | null = (/b/u).exec('abc');
         // @ts-expect-error -- TS2322: Type 'string[] | null' is not assignable to type 'RegExpExecArray | null'.
@@ -1498,16 +1547,14 @@ describe(isSealedNamespace, () => {
 
 describe(hasSealedMethods, () => {
     it('checks the attributes of all properties', () => {
-        expect(hasSealedMethods([])).toBe(false);
-        expect(hasSealedMethods([{ configurable: false, enumerable: true }])).toBe(false);
-        expect(hasSealedMethods([
-            { configurable: false, enumerable: true },
-            { configurable: false, enumerable: false },
-        ])).toBe(true);
-        expect(hasSealedMethods([
-            { configurable: true, enumerable: true },
-            { configurable: false, enumerable: false },
-        ])).toBe(false);
+        const method: PropertyDescriptor = { configurable: false, enumerable: false };
+        const constant: PropertyDescriptor = { configurable: false, enumerable: true };
+
+        expect(hasSealedMethods({})).toBe(false);
+        expect(hasSealedMethods({ constant, [inheritedKey]: method })).toBe(false);
+        expect(hasSealedMethods({ constant, method })).toBe(true);
+        expect(hasSealedMethods({ method, value: { configurable: true } })).toBe(false);
+        expect(hasSealedMethods({ method, [inheritedKey]: { configurable: true } })).toBe(false);
     });
 });
 
@@ -1574,12 +1621,32 @@ describe(copyOfArray, () => {
     });
 });
 
+describe(classOf, () => {
+    it('returns the constructor with the same prototype', () => {
+        expect(classOf(Team.prototype)).toBe(Team);
+        expect(classOf(Array.prototype)).toBe(Array);
+        expect(classOf({ constructor: Team })).toBeUndefined();
+        expect(classOf({})).toBeUndefined();
+    });
+});
+
+describe(hasDefaultIterator, () => {
+    it('does not read an own iterator', () => {
+        const getter = jest.fn<() => () => Iterator<number>>();
+
+        expect(hasDefaultIterator([1])).toBe(true);
+        expect(hasDefaultIterator(withIterator([1], [2]))).toBe(false);
+        expect(hasDefaultIterator(Object.defineProperty([1], Symbol.iterator, { get: getter }))).toBe(false);
+        expect(getter).not.toHaveBeenCalled();
+    });
+});
+
 describe(isArrayPrototype, () => {
     it('accepts the `Array.prototype` of any realm', () => {
         expect(isArrayPrototype(Array.prototype)).toBe(true);
         expect(isArrayPrototype(runInNewContext('Array.prototype'))).toBe(true);
         expect(isArrayPrototype(TitledArray.prototype)).toBe(false);
-        expect(isArrayPrototype([])).toBe(false);
+        expect(isArrayPrototype(Object.setPrototypeOf([], Object.prototype))).toBe(false);
         expect(isArrayPrototype(null)).toBe(false);
     });
 });

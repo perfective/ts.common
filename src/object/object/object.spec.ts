@@ -55,6 +55,11 @@ class TitledSet extends Set<string> {
     public title: string = '';
 }
 
+function argumentsOf(..._values: number[]): IArguments {
+    // eslint-disable-next-line prefer-rest-params -- testing the `arguments` object
+    return arguments;
+}
+
 describe(copy, () => {
     describe('copy(value)', () => {
         describe('when the value is an array', () => {
@@ -308,6 +313,33 @@ describe(copy, () => {
             });
         });
 
+        describe('when the value is a built-in object with the `Object` prototype', () => {
+            it('returns the original object', () => {
+                const input: IArguments = argumentsOf(1, 2);
+
+                expect(copy(Math)).toBe(Math);
+                expect(copy(JSON)).toBe(JSON);
+                expect(copy(input)).toBe(input);
+            });
+        });
+
+        describe('when the value is a plain object with a custom `Symbol.toStringTag`', () => {
+            it('returns the original object', () => {
+                const input: Record<symbol, string> = { [Symbol.toStringTag]: 'Custom' };
+
+                expect(copy(input)).toBe(input);
+            });
+        });
+
+        describe('when the value is a built-in prototype without a `Symbol.toStringTag`', () => {
+            it('creates a copy as of a record', () => {
+                const output: Date = copy(Date.prototype);
+
+                expect(output).not.toBe(Date.prototype);
+                expect(Object.getPrototypeOf(output)).toBe(Object.prototype);
+            });
+        });
+
         describe('when the value is a string', () => {
             it('returns the original string', () => {
                 let input: string = '3.14';
@@ -457,6 +489,7 @@ describe(isUntaggedObject, () => {
             expect(isUntaggedObject([])).toBe(false);
             expect(isUntaggedObject(/regexp/u)).toBe(false);
             expect(isUntaggedObject(new Map())).toBe(false);
+            expect(isUntaggedObject(Math)).toBe(false);
         });
     });
 

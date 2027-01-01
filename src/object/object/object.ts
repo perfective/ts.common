@@ -174,12 +174,23 @@ export function hasTag(value: unknown, tag: string): boolean {
  * @since v0.3.0
  */
 export function clone<T>(value: T): T {
-    return cloneOnce(value, new Map());
+    const clones: Map<unknown, unknown> = new Map();
+    const output: T = cloneOnce(value, clones);
+    // Visits also the clones that are added during the iteration, so a deep value does not overflow the stack.
+    clones.forEach((copy: unknown, original: unknown) => {
+        if (copy === original) {
+            return;
+        }
+
+        cloneContent(copy as Record<PropertyKey, unknown>, clones);
+    });
+    return output;
 }
 
 /**
  * Returns the clone of a given `value` from given `clones`.
- * If there is none, creates the clone and adds it to the `clones`.
+ * If there is none, adds a shallow copy of the `value` to the `clones`.
+ * Then `clone()` replaces the content of the copy.
  *
  * @protected
  *
@@ -190,27 +201,9 @@ export function cloneOnce<T>(value: T, clones: Map<unknown, unknown>): T {
         return value;
     }
     if (!clones.has(value)) {
-        addClone(value, clones);
+        clones.set(value, copy<T>(value));
     }
     return clones.get(value) as T;
-}
-
-/**
- * Creates the clone of a given `value` and adds it to given `clones`.
- *
- * @protected
- *
- * @since v0.12.0
- */
-export function addClone<T>(value: NonNullable<T>, clones: Map<unknown, unknown>): void {
-    const output: NonNullable<T> = copy(value);
-    // Adds the output before its content is cloned, as the content can have a reference to the value.
-    clones.set(value, output);
-    if (output === value) {
-        return;
-    }
-
-    cloneContent(output, clones);
 }
 
 /**

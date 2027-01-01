@@ -4,7 +4,6 @@ import { runInNewContext } from 'node:vm';
 import { describe, expect, it } from '@jest/globals';
 
 import {
-    addClone,
     clone,
     cloneContent,
     cloneElements,
@@ -962,6 +961,24 @@ describe(clone, () => {
         });
     });
 
+    describe('when the value has a long circular reference', () => {
+        it('clones each object', () => {
+            const nodes: Record<string, unknown>[] = Array.from({ length: 20000 }, () => ({}));
+            nodes.forEach((node, index) => {
+                node['next'] = nodes[(index + 1) % nodes.length];
+            });
+            const output: Record<string, unknown> = clone(nodes[0]);
+            const visited: Set<unknown> = new Set(nodes);
+            const last = nodes.reduce<Record<string, unknown>>(current => {
+                visited.add(current);
+                return current['next'] as Record<string, unknown>;
+            }, output);
+
+            expect(last).toBe(output);
+            expect(visited.size).toBe(40000);
+        });
+    });
+
     describe('when the value has several references to one object', () => {
         it('clones the object once', () => {
             const shared: string[] = ['a'];
@@ -1001,37 +1018,13 @@ describe(cloneOnce, () => {
     });
 
     describe('when the clones do not have a clone of the value', () => {
-        it('adds the clone to the clones', () => {
+        it('adds a shallow copy to the clones', () => {
             const value: string[] = ['value'];
             const clones: Map<unknown, unknown> = new Map();
             const output: string[] = cloneOnce(value, clones);
 
             expect(output).not.toBe(value);
             expect(clones.get(value)).toBe(output);
-        });
-    });
-});
-
-describe(addClone, () => {
-    describe('when the value can be copied', () => {
-        it('adds a deep copy of the value to the clones', () => {
-            const value: string[][] = [['a']];
-            const clones: Map<unknown, unknown> = new Map();
-            addClone(value, clones);
-
-            expect(clones.get(value)).toStrictEqual([['a']]);
-            expect(clones.get(value)).not.toBe(value);
-            expect(clones.get(value[0])).not.toBe(value[0]);
-        });
-    });
-
-    describe('when the value cannot be copied', () => {
-        it('adds the value to the clones', () => {
-            const value: Error = new Error('error');
-            const clones: Map<unknown, unknown> = new Map();
-            addClone(value, clones);
-
-            expect(clones.get(value)).toBe(value);
         });
     });
 });

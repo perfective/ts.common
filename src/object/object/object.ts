@@ -1,6 +1,6 @@
 import { isAbsent, isPresent } from '../../value/value';
 
-import { isObject } from './predicate';
+import { isObject, isObjectPrototype } from './predicate';
 import { ownEnumerableKeys } from './record';
 
 /**
@@ -8,20 +8,22 @@ import { ownEnumerableKeys } from './record';
  *
  * Copies an array, a `Date`, a `Map`, a `Set`, a record, a null-prototype object, and an instance of a class.
  * The copy has the same prototype as the `value`, but the constructor of its class is not called.
- * Copies the stored elements of an array, a `Map`, or a `Set`, also when a subclass overrides the iterator.
+ * Copies the stored elements of an array, a `Map`, or a `Set`,
+ * also when a subclass overrides the iterator or has a custom `Symbol.toStringTag`.
  *
  * Copies the own enumerable string and symbol keys, like the spread operator:
  * an accessor property becomes a data property, and the copy of a frozen object is not frozen.
- * Does not copy non-enumerable properties and private (`#`) fields,
- * so the methods that use private fields throw on the copy.
- * The holes of a sparse array become `undefined` elements.
+ * The holes and the non-enumerable elements of an array become `undefined` elements.
+ * Does not copy non-enumerable properties, private (`#`) fields, and other internal data of an instance of a class,
+ * so the methods that use them throw on the copy.
  *
  * Returns any other value as it is, not a copy:
  * a primitive, a function, a `Proxy` of a `Date`, a `Map`, or a `Set`, and any other built-in object
  * (for example, an `Error`, a `RegExp`, a typed array, `Math`, or the `arguments` of a function).
- * A record or an instance of a class with a custom `Symbol.toStringTag` is also returned as it is,
- * unless it is an instance of an `Array`, a `Date`, a `Map`, or a `Set` subclass.
- * A built-in prototype without a `Symbol.toStringTag` (for example, `Date.prototype`) is copied as a record.
+ * An instance of a class with a custom `Symbol.toStringTag`,
+ * and an object with a prototype that is not the prototype of a class (for example, from `Object.create()`),
+ * are also returned as they are.
+ * Some built-in prototypes (for example, `Date.prototype`) are copied as records.
  *
  * @since v0.3.0
  */
@@ -30,66 +32,234 @@ export function copy<T>(value: T): T {
     if (!isObject(value)) {
         return value;
     }
+    const kind: CopyKind = copyKind(value);
+    if (kind === 'array') {
+        return copyOfArray(value);
+    }
+    if (kind === 'date') {
+        return withPropertiesOf(value, new Date(Date.prototype.getTime.call(value)));
+    }
+    if (kind === 'map') {
+        return withPropertiesOf(value, new Map(Map.prototype.entries.call(value)));
+    }
+    if (kind === 'set') {
+        return withPropertiesOf(value, new Set(Set.prototype.values.call(value)));
+    }
+    return kind === 'object' ? copyOfObject(value) : value;
+}
+
+/**
+ * The kind of an object that defines how to copy it.
+ * An object of the `other` kind cannot be copied.
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
+export type CopyKind = 'array' | 'date' | 'map' | 'object' | 'other' | 'set';
+
+/**
+ * Returns the {@link CopyKind} of a given `value`.
+ *
+ * Checks the internal data of the built-in objects, as `instanceof` is false for an object from another realm
+ * and true for a `Proxy`, and any object can have a custom `Symbol.toStringTag`.
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
+// eslint-disable-next-line @typescript-eslint/no-restricted-types, complexity -- exhaustive check of any object
+export function copyKind(value: object): CopyKind {
     if (Array.isArray(value)) {
-        return withPropertiesOf(value, storedElements(value));
+        return 'array';
     }
-    if (value instanceof Date || hasTag(value, 'Date')) {
-        return copyWithData(value, () => new Date(Date.prototype.getTime.call(value)));
+    if (isOrdinaryObject(value)) {
+        return 'object';
     }
-    if (value instanceof Map || hasTag(value, 'Map')) {
-        return copyWithData(value, () => new Map(Map.prototype.entries.call(value)));
+    // Checks `instanceof` only to try the most probable kind first, as a failed try is slow.
+    if (value instanceof Map && isMapData(value)) {
+        return 'map';
     }
-    if (value instanceof Set || hasTag(value, 'Set')) {
-        return copyWithData(value, () => new Set(Set.prototype.values.call(value)));
+    if (value instanceof Set && isSetData(value)) {
+        return 'set';
     }
-    if (isOrdinaryObject(value) || Object.getPrototypeOf(value) === null) {
-        return withPropertiesOf(value, {});
+    if (isDateData(value)) {
+        return 'date';
     }
-    return value;
+    if (isMapData(value)) {
+        return 'map';
+    }
+    return isSetData(value) ? 'set' : 'other';
 }
 
 /**
- * Returns an array of the elements of a given `array` by their indexes.
- * Does not use the iterator of the `array`, as a subclass can override it.
+ * Returns true when a given `value` has the internal data of a `Date` (of any realm).
  *
  * @protected
  *
  * @since v0.12.0
  */
-export function storedElements(array: readonly unknown[]): unknown[] {
-    return Array.from({ length: array.length }, (_: unknown, index: number): unknown => Reflect.get(array, index));
+export function isDateData(value: unknown): boolean {
+    return isCompleted(() => Date.prototype.getTime.call(value));
 }
 
 /**
- * Creates a copy of a given built-in `value` from an object with its internal `data`.
- *
- * Returns the `value` as it is when `data` throws,
- * as a `Proxy` or an object that only imitates the built-in class does not have the internal data.
+ * Returns true when a given `value` has the internal data of a `Map` (of any realm).
  *
  * @protected
  *
  * @since v0.12.0
  */
-// eslint-disable-next-line @typescript-eslint/no-restricted-types -- accepts an object of any class
-export function copyWithData<T>(value: NonNullable<T>, data: () => object): T {
-    const target = dataOrNull(data);
-    return target === null ? value : withPropertiesOf(value, target);
+export function isMapData(value: unknown): boolean {
+    return isCompleted(() => Map.prototype.has.call(value, undefined));
 }
 
 /**
- * Returns the result of a given `data` function, or null when the function throws.
+ * Returns true when a given `value` has the internal data of a `Set` (of any realm).
  *
  * @protected
  *
  * @since v0.12.0
  */
-export function dataOrNull<T>(data: () => T): T | null {
+export function isSetData(value: unknown): boolean {
+    return isCompleted(() => Set.prototype.has.call(value, undefined));
+}
+
+/**
+ * Returns true when a given `callback` does not throw.
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
+export function isCompleted(callback: () => unknown): boolean {
     try {
-        return data();
+        callback();
+        return true;
     }
     catch {
-        return null;
+        return false;
     }
+}
+
+/**
+ * Returns true when a given `value` has all its data in its properties:
+ * a null-prototype object, a record, or an instance of a class that does not extend a built-in class.
+ *
+ * Returns false for a `value` with a `Symbol.toStringTag`,
+ * unless it is an own enumerable property of a record (the built-in objects have a non-enumerable one).
+ * Does not read the `Symbol.toStringTag`, as it can be a getter.
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
+// eslint-disable-next-line @typescript-eslint/no-restricted-types, complexity -- exhaustive check of any object
+export function isOrdinaryObject(value: object): boolean {
+    const prototype: unknown = Object.getPrototypeOf(value);
+    if (prototype === null) {
+        return true;
+    }
+    if (Reflect.has(value, Symbol.toStringTag)) {
+        return isObjectPrototype(prototype)
+            && Object.prototype.propertyIsEnumerable.call(value, Symbol.toStringTag);
+    }
+    return Object.prototype.toString.call(value) === '[object Object]'
+        && (isObjectPrototype(prototype) || isClassPrototype(prototype));
+}
+
+/**
+ * Returns true when a given `prototype` and all its prototypes (except the `Object.prototype`)
+ * are prototypes of classes that are not built-in.
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
+// eslint-disable-next-line complexity -- exhaustive check
+export function isClassPrototype(prototype: unknown): boolean {
+    const constructor: unknown = Object.getOwnPropertyDescriptor(prototype, 'constructor')?.value;
+    if (typeof constructor !== 'function' || isNativeFunction(constructor)) {
+        return false;
+    }
+    const parent: unknown = Object.getPrototypeOf(prototype);
+    return parent === null || isObjectPrototype(parent) || isClassPrototype(parent);
+}
+
+/**
+ * Returns true when a given `value` is a function without a source code in JavaScript.
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
+export function isNativeFunction(value: unknown): boolean {
+    return (/^function [\w$]*\(\)\s*\{\s*\[native code\]\s*\}$/u).test(Function.prototype.toString.call(value));
+}
+
+/**
+ * Creates a shallow copy of a given array.
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
+export function copyOfArray<T>(array: NonNullable<T>): T {
+    const source: readonly unknown[] = array as unknown as readonly unknown[];
+    return isDenseArray(source)
+        ? withPrototypeOf(array, Array.from(Array.prototype.values.call(source)))
+        : withPropertiesOf(array, ownElements(source));
+}
+
+/**
+ * Returns true when a given `array` has no holes, no non-enumerable elements, and no additional properties.
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
+// eslint-disable-next-line complexity -- exhaustive check
+export function isDenseArray(array: readonly unknown[]): boolean {
+    // The keys have the indexes first, in the ascending order.
+    const keys: string[] = Object.keys(array);
+    return keys.length === array.length
+        && (keys.length === 0 || keys[keys.length - 1] === String(array.length - 1))
+        && Object.getOwnPropertySymbols(array).length === 0;
+}
+
+/**
+ * Returns the own enumerable elements of a given `array` by their indexes.
+ * The other elements are `undefined`.
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
+export function ownElements(array: readonly unknown[]): unknown[] {
+    return Array.from({ length: array.length }, (_: unknown, index: number): unknown => {
+        const isOwn: boolean = Object.prototype.propertyIsEnumerable.call(array, index);
+        return isOwn ? Reflect.get(array, index) : undefined;
+    });
+}
+
+/**
+ * Creates a shallow copy of a given object that has all its data in its properties.
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
+// eslint-disable-next-line complexity -- exhaustive check
+export function copyOfObject<T>(value: NonNullable<T>): T {
+    const prototype: unknown = Object.getPrototypeOf(value);
+    if (prototype === null) {
+        return Object.assign(Object.create(null) as NonNullable<T>, value);
+    }
+    // An assignment is faster than a definition, but it changes the prototype for an own `__proto__` property.
+    if (prototype === Object.prototype && !Object.prototype.hasOwnProperty.call(value, '__proto__')) {
+        return { ...value };
+    }
+    return withPropertiesOf(value, {});
 }
 
 /**
@@ -103,11 +273,10 @@ export function dataOrNull<T>(data: () => T): T | null {
  */
 // eslint-disable-next-line @typescript-eslint/no-restricted-types -- accepts an object of any class
 export function withPropertiesOf<T>(source: NonNullable<T>, target: object): T {
-    Object.setPrototypeOf(target, Object.getPrototypeOf(source) as Record<PropertyKey, unknown> | null);
-    ownEnumerableKeys(source)
+    Reflect.ownKeys(source)
         .filter((key: string | symbol) => !Object.prototype.hasOwnProperty.call(target, key))
         .forEach((key: string | symbol) => {
-            // Checks the key again, as a getter of an earlier key can delete it.
+            // Checks the key just before it is read, as a getter of an earlier key can hide, show, or delete it.
             if (!Object.prototype.propertyIsEnumerable.call(source, key)) {
                 return;
             }
@@ -120,39 +289,20 @@ export function withPropertiesOf<T>(source: NonNullable<T>, target: object): T {
                 configurable: true,
             });
         });
-    return target as T;
+    return withPrototypeOf(source, target);
 }
 
 /**
- * Returns true when the value is a record, an instance of a class, or a built-in prototype,
- * and does not have a `Symbol.toStringTag`.
- *
- * Returns false for an `Error` and a `RegExp`, also for their `Proxy`, which has the default `Object` tag.
+ * Gives a `target` the prototype of a given `source`.
+ * Returns the same `target`, not a copy.
  *
  * @protected
  *
  * @since v0.12.0
  */
 // eslint-disable-next-line @typescript-eslint/no-restricted-types -- accepts an object of any class
-export function isOrdinaryObject(value: object): boolean {
-    return hasTag(value, 'Object')
-        && !Reflect.has(value, Symbol.toStringTag)
-        && [Error, RegExp].every(type => !(value instanceof type));
-}
-
-/**
- * Returns true when `Object.prototype.toString()` gives a given `tag` for a given `value`.
- *
- * The `Object` tag is the default tag:
- * a record, an instance of a class, and a built-in prototype (for example, `Date.prototype`) have it,
- * unless they have a `Symbol.toStringTag`.
- *
- * @protected
- *
- * @since v0.12.0
- */
-export function hasTag(value: unknown, tag: string): boolean {
-    return Object.prototype.toString.call(value) === `[object ${tag}]`;
+export function withPrototypeOf<T>(source: NonNullable<T>, target: object): T {
+    return Object.setPrototypeOf(target, Object.getPrototypeOf(source) as Record<PropertyKey, unknown> | null) as T;
 }
 
 /**
@@ -215,18 +365,19 @@ export function cloneOnce<T>(value: T, clones: Map<unknown, unknown>): T {
  *
  * @since v0.12.0
  */
-// eslint-disable-next-line complexity -- exhaustive check
 export function cloneContent<T>(copy: NonNullable<T>, clones: Map<unknown, unknown>): void {
     ownEnumerableKeys(copy).forEach((key: string | symbol) => {
         Reflect.set(copy, key, cloneOnce(Reflect.get(copy, key), clones));
     });
-    // Checks the tags too, as an object from another realm is not an instance of the class.
-    if (copy instanceof Map || hasTag(copy, 'Map')) {
+    const kind: CopyKind = copyKind(copy);
+    if (kind === 'map') {
         cloneEntries(copy as unknown as Map<unknown, unknown>, clones);
     }
-    else if (copy instanceof Set || hasTag(copy, 'Set')) {
-        cloneElements(copy as unknown as Set<unknown>, clones);
+    if (kind !== 'set') {
+        return;
     }
+
+    cloneElements(copy as unknown as Set<unknown>, clones);
 }
 
 /**

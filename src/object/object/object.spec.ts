@@ -1,7 +1,7 @@
 // eslint-disable-next-line max-classes-per-file -- provide example classes required for testing
 import { runInNewContext, Script } from 'node:vm';
 
-import { afterEach, beforeEach, describe, expect, it } from '@jest/globals';
+import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 import {
     clone,
@@ -161,6 +161,18 @@ function notCheckable<T extends Math | Record<string, unknown>>(input: T): T {
             throw new Error('isExtensible');
         },
     });
+}
+
+// Removes the setter before the assertions, as Jest also assigns the indices of its arrays.
+function withInheritedSetter<T>(setter: () => void, callback: () => T): T {
+    // eslint-disable-next-line no-extend-native -- removed after the callback
+    Object.defineProperty(Object.prototype, '1', { configurable: true, get: () => undefined, set: setter });
+    try {
+        return callback();
+    }
+    finally {
+        Reflect.deleteProperty(Object.prototype, '1');
+    }
 }
 
 function argumentsOf(..._values: number[]): IArguments {
@@ -1290,8 +1302,14 @@ describe(fastShallowCopy, () => {
         expect(Object.getPrototypeOf(output)).toBe(Object.getPrototypeOf(input));
     });
 
-    it('copies an array with its iterator', () => {
-        expect(fastShallowCopy(withIterator([1, 2], [3]))).toStrictEqual([3]);
+    it('copies all elements of an array with a custom iterator', () => {
+        const input: [string, number] = Object.assign<[string, number], Partial<Iterable<string>>>(['a', 1], {
+            [Symbol.iterator]: () => ['b'].values(),
+        });
+        const output: [string, number] = fastShallowCopy(input);
+
+        expect(output).toStrictEqual(['a', 1]);
+        expect(fastShallowCopy(withIterator([1, 2], [3]))).toStrictEqual([1, 2]);
     });
 
     it('returns an array type without the additional properties', () => {
@@ -1524,6 +1542,14 @@ describe(isArrayPrototype, () => {
 });
 
 describe(copyOfElements, () => {
+    it('does not call an inherited setter of an index', () => {
+        const setter = jest.fn<() => void>();
+        const output: unknown[] = withInheritedSetter(setter, () => copyOfElements(['a', 'b']));
+
+        expect(Object.entries(output)).toStrictEqual([['0', 'a'], ['1', 'b']]);
+        expect(setter).not.toHaveBeenCalled();
+    });
+
     it('reads each element once', () => {
         expect(copyOfElements(hidingElement([0, 2]))).toStrictEqual([1, undefined]);
     });

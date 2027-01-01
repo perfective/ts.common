@@ -11,6 +11,7 @@ import {
     hasMethod,
     hasNoMethod,
     hasTag,
+    isOrdinaryObject,
     storedElements,
     withPropertiesOf,
 } from './object';
@@ -391,6 +392,55 @@ describe(copy, () => {
             });
         });
 
+        describe('when the value only inherits the prototype of a built-in class', () => {
+            it('returns the original object', () => {
+                const date = Object.create(Date.prototype) as Date;
+                const map = Object.create(Map.prototype) as Map<string, number>;
+                const set = Object.create(Set.prototype) as Set<string>;
+
+                expect(copy(date)).toBe(date);
+                expect(copy(map)).toBe(map);
+                expect(copy(set)).toBe(set);
+            });
+        });
+
+        describe('when the value is a RegExp or an Error with the `Object` tag', () => {
+            it('returns the original object', () => {
+                const regExp = Object.assign(/regexp/u, { [Symbol.toStringTag]: 'Object' });
+                const error = Object.assign(new Error('error'), { [Symbol.toStringTag]: 'Object' });
+
+                expect(copy(regExp)).toBe(regExp);
+                expect(copy(error)).toBe(error);
+            });
+        });
+
+        describe('when the value is an instance of a Date subclass with a custom `Symbol.toStringTag`', () => {
+            it('creates a copy of the subclass', () => {
+                const input = Object.assign(new TitledDate(1), { [Symbol.toStringTag]: 'Custom' });
+                const output = copy(input);
+
+                expect(output).not.toBe(input);
+                expect(output).toBeInstanceOf(TitledDate);
+                expect(output.getTime()).toBe(1);
+                expect(output[Symbol.toStringTag]).toBe('Custom');
+            });
+        });
+
+        describe('when the value is an object with a getter that hides another property', () => {
+            it('does not copy the hidden property', () => {
+                const input: Record<string, unknown> = Object.defineProperty({}, 'first', {
+                    get: () => {
+                        Object.defineProperty(input, 'second', { enumerable: false });
+                        return 1;
+                    },
+                    enumerable: true,
+                });
+                input['second'] = 2;
+
+                expect(copy(input)).toStrictEqual({ first: 1 });
+            });
+        });
+
         describe('when the value is a function with the `Object` tag', () => {
             it('returns the original function', () => {
                 const input = Object.assign(() => 'called', { [Symbol.toStringTag]: 'Object' });
@@ -620,6 +670,32 @@ describe(hasTag, () => {
             expect(hasTag([], 'Object')).toBe(false);
             expect(hasTag(Math, 'Object')).toBe(false);
             expect(hasTag({ [Symbol.toStringTag]: 'Custom' }, 'Object')).toBe(false);
+        });
+    });
+});
+
+describe(isOrdinaryObject, () => {
+    describe('when the value is a record, an instance of a class, or a built-in prototype', () => {
+        it('returns true', () => {
+            expect(isOrdinaryObject({})).toBe(true);
+            expect(isOrdinaryObject(new Team([]))).toBe(true);
+            expect(isOrdinaryObject(Error.prototype)).toBe(true);
+        });
+    });
+
+    describe('when the value has a custom `Symbol.toStringTag`', () => {
+        it('returns false', () => {
+            expect(isOrdinaryObject(new Tagged())).toBe(false);
+            expect(isOrdinaryObject({ [Symbol.toStringTag]: 'Object' })).toBe(false);
+        });
+    });
+
+    describe('when the value is an Error, a RegExp, or their Proxy', () => {
+        it('returns false', () => {
+            expect(isOrdinaryObject(new Error('error'))).toBe(false);
+            expect(isOrdinaryObject(/regexp/u)).toBe(false);
+            expect(isOrdinaryObject(new Proxy(new Error('error'), {}))).toBe(false);
+            expect(isOrdinaryObject(new Proxy(/regexp/u, {}))).toBe(false);
         });
     });
 });

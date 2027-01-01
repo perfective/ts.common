@@ -220,6 +220,15 @@ export abstract class Result<T> {
  */
 export class Success<T> extends Result<T> {
     /**
+     * Distinguishes a {@linkcode Success} from a {@linkcode Failure} for TSC.
+     *
+     * TSC compares types structurally, so without this property
+     * it can assign a `Failure<Error>` to a `Success<Error>`.
+     * The property is only a type declaration: it does not exist at runtime.
+     */
+    protected declare readonly type: 'Success';
+
+    /**
      * Constructs a {@linkcode Success} instance with a given `value`.
      *
      * @since v0.9.0

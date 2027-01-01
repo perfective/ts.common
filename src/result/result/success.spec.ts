@@ -94,6 +94,13 @@ function stringSuccess<T>(input: Result<string> | T): Success<string> | null {
     return isSuccess(input) ? input : null;
 }
 
+/**
+ * Returns a given `input`, unless it passes the {@linkcode isSuccess} check.
+ */
+function unlessIsSuccess(input: Success<Error> | Failure<Error>): Failure<Error> | null {
+    return isSuccess(input) ? null : input;
+}
+
 describe(isSuccess, () => {
     describe('when a given `value` is a `Success`', () => {
         it('returns true', () => {
@@ -179,6 +186,20 @@ describe(isSuccess, () => {
             expect(output).toStrictEqual([success(0)]);
         });
     });
+
+    describe('when given a union of a `Success` and a `Failure` of an `Error`', () => {
+        it('narrows to one type in each branch', () => {
+            const input: (Success<Error> | Failure<Error>)[] = [
+                success<Error>(error('Success')),
+                failure<Error>(error('Failure')),
+            ];
+            const output: Success<Error>[] = input.filter(value => isSuccess(value));
+            const rest: (Failure<Error> | null)[] = input.map(unlessIsSuccess);
+
+            expect(output).toStrictEqual([input[0]]);
+            expect(rest).toStrictEqual([null, input[1]]);
+        });
+    });
 });
 
 /**
@@ -189,6 +210,13 @@ function incrementedSuccess(input: Result<number>): Result<number> | null {
         return null;
     }
     return input.to(number => number + 1);
+}
+
+/**
+ * Returns a given `input`, unless it passes the {@linkcode isNotSuccess} check.
+ */
+function unlessIsNotSuccess(input: Success<Error> | Failure<Error>): Success<Error> | null {
+    return isNotSuccess(input) ? null : input;
 }
 
 describe(isNotSuccess, () => {
@@ -225,6 +253,20 @@ describe(isNotSuccess, () => {
             const output: string[] = input.filter(value => isNotSuccess(value));
 
             expect(output).toStrictEqual(['0']);
+        });
+    });
+
+    describe('when given a union of a `Success` and a `Failure` of an `Error`', () => {
+        it('narrows to one type in each branch', () => {
+            const input: (Success<Error> | Failure<Error>)[] = [
+                success<Error>(error('Success')),
+                failure<Error>(error('Failure')),
+            ];
+            const output: Failure<Error>[] = input.filter(value => isNotSuccess(value));
+            const rest: (Success<Error> | null)[] = input.map(unlessIsNotSuccess);
+
+            expect(output).toStrictEqual([input[1]]);
+            expect(rest).toStrictEqual([input[0], null]);
         });
     });
 });
@@ -614,6 +656,18 @@ describe(Success, () => {
                 expect(errors).toStrictEqual([]);
             });
         });
+    });
+
+    it('cannot be assigned from a Failure of an Error', () => {
+        const input: Failure<Error> = failure<Error>(error('Failure'));
+        // @ts-expect-error -- TS2741: Property 'type' is missing in type 'Failure<Error>'.
+        const output: Success<Error> = input;
+
+        expect(output).toBe(input);
+    });
+
+    it('does not have the `type` property at runtime', () => {
+        expect(Object.keys(success(0))).toStrictEqual(['value']);
     });
 });
 /* eslint-enable @typescript-eslint/no-unsafe-class-instance-assignment */

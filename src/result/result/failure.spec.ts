@@ -60,6 +60,13 @@ function stringFailure<T>(input: Result<string> | T): Failure<string> | null {
     return isFailure(input) ? input : null;
 }
 
+/**
+ * Returns a given `input`, unless it passes the {@linkcode isFailure} check.
+ */
+function unlessIsFailure(input: Success<Error> | Failure<Error>): Success<Error> | null {
+    return isFailure(input) ? null : input;
+}
+
 describe(isFailure, () => {
     describe('when a given `value` is a `Failure`', () => {
         it('returns true', () => {
@@ -134,6 +141,20 @@ describe(isFailure, () => {
             expect(output).toStrictEqual([failure<number>(error('Failure')), failure<string>(error('Failure'))]);
         });
     });
+
+    describe('when given a union of a `Success` and a `Failure` of an `Error`', () => {
+        it('narrows to one type in each branch', () => {
+            const input: (Success<Error> | Failure<Error>)[] = [
+                success<Error>(error('Success')),
+                failure<Error>(error('Failure')),
+            ];
+            const output: Failure<Error>[] = input.filter(value => isFailure(value));
+            const rest: (Success<Error> | null)[] = input.map(unlessIsFailure);
+
+            expect(output).toStrictEqual([input[1]]);
+            expect(rest).toStrictEqual([input[0], null]);
+        });
+    });
 });
 
 /**
@@ -144,6 +165,13 @@ function incrementedFailure(input: Result<number>): Result<number> | null {
         return null;
     }
     return input.to(number => number + 1);
+}
+
+/**
+ * Returns a given `input`, unless it passes the {@linkcode isNotFailure} check.
+ */
+function unlessIsNotFailure(input: Success<Error> | Failure<Error>): Failure<Error> | null {
+    return isNotFailure(input) ? null : input;
 }
 
 describe(isNotFailure, () => {
@@ -179,6 +207,20 @@ describe(isNotFailure, () => {
             const output: string[] = input.filter(value => isNotFailure(value));
 
             expect(output).toStrictEqual(['0']);
+        });
+    });
+
+    describe('when given a union of a `Success` and a `Failure` of an `Error`', () => {
+        it('narrows to one type in each branch', () => {
+            const input: (Success<Error> | Failure<Error>)[] = [
+                success<Error>(error('Success')),
+                failure<Error>(error('Failure')),
+            ];
+            const output: Success<Error>[] = input.filter(value => isNotFailure(value));
+            const rest: (Failure<Error> | null)[] = input.map(unlessIsNotFailure);
+
+            expect(output).toStrictEqual([input[0]]);
+            expect(rest).toStrictEqual([null, input[1]]);
         });
     });
 });

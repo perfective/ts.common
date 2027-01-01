@@ -114,6 +114,7 @@ It is a _unit_ function for the `Result` monad.
 [NOTE]
 ====
 An `Error` type can also be used as a `Success` value.
+A `Failure<Error>` cannot be assigned to a `Success<Error>`.
 
 For example, when an API returns an error code
 and this error code is parsed and matched to a specific `Error` subtype.

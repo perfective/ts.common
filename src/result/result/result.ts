@@ -705,7 +705,7 @@ type ExtractError<T> = T extends Error
  * @since v0.12.0
  */
 // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches `unknown`, `object`, and `{}`
-export type ResultOf<T> = [Error | object] extends [T]
+export type ResultFor<T> = [Error | object] extends [T]
     ? Result<ExcludeError<T>>
     : [ExtractError<T>] extends [never]
         ? Success<T>
@@ -721,7 +721,7 @@ export type ResultOf<T> = [Error | object] extends [T]
  *
  * @since v0.12.0
  */
-export function result<T>(value: ErrorLike & T): ResultOf<T>;
+export function result<T>(value: ErrorLike & T): ResultFor<T>;
 
 /**
  * Creates a {@linkcode Failure} from a given error value.
@@ -745,7 +745,7 @@ export function result<T>(value: Error): Failure<T>;
  * @since v0.9.0
  */
 // eslint-disable-next-line @typescript-eslint/unified-signatures -- `ErrorLike` must be matched before an `Error`
-export function result<T>(value: T): ResultOf<T>;
+export function result<T>(value: T): ResultFor<T>;
 
 /**
  * Creates a {@linkcode Failure} if the `value` is an {@linkcode Error}
@@ -769,21 +769,21 @@ export function result<T>(value: T | Error): Result<T> {
 }
 
 /**
- * Calls a given `callback` in a try-catch block.
+ * Calls a given `callback` in a try-catch block
+ * and passes the returned value to the {@linkcode result} function.
  *
- * If the `callback` call throws an error,
- * catches that error and returns it as a {@linkcode Failure}.
+ * If the `callback` returns or throws an {@linkcode Error}, returns it as a {@linkcode Failure}.
  * If the thrown value is not an {@linkcode Error},
  * wraps it into an {@linkcode Exception} with the {@linkcode caughtError} function.
- * Otherwise, returns a result of the `callback` wrapped into a {@linkcode Success}.
+ * Otherwise, returns the result of the `callback` wrapped into a {@linkcode Success}.
  *
  * Use this function to wrap up legacy functions that throw errors into a {@linkcode Result}.
  *
  * @since v0.9.0
  */
-export function resultOf<T>(callback: Nullary<T>): Result<T> {
+export function resultOf<T>(callback: Nullary<T>): Result<ExcludeError<T>> {
     try {
-        return success(callback());
+        return result(callback()) as Result<ExcludeError<T>>;
     }
     catch (error: unknown) {
         return failure(caughtError(error));
@@ -791,23 +791,18 @@ export function resultOf<T>(callback: Nullary<T>): Result<T> {
 }
 
 /**
- * Creates a function to try transforming a `value` with a given `map` callback
- * and return it as a {@linkcode Success}.
- * If the `map` callback throws, returns a {@linkcode Failure}.
+ * Creates a function to transform a `value` with a given `map` callback in a try-catch block
+ * and pass the returned value to the {@linkcode result} function.
+ *
+ * If the `map` callback returns or throws an {@linkcode Error}, returns it as a {@linkcode Failure}.
  * If the thrown value is not an {@linkcode Error},
  * wraps it into an {@linkcode Exception} with the {@linkcode caughtError} function.
+ * Otherwise, returns the result of the `map` callback wrapped into a {@linkcode Success}.
  *
  * @since v0.9.0
  */
-export function resultFrom<T, U>(map: (value: T) => U): Unary<T, Result<U>> {
-    return (value: T): Result<U> => {
-        try {
-            return success(map(value));
-        }
-        catch (error: unknown) {
-            return failure(caughtError(error));
-        }
-    };
+export function resultFrom<T, U>(map: (value: T) => U): Unary<T, Result<ExcludeError<U>>> {
+    return (value: T): Result<ExcludeError<U>> => resultOf(() => map(value));
 }
 
 /**

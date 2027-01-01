@@ -13,6 +13,7 @@ import {
     copy,
     copyKind,
     copyOfArray,
+    copyOfElements,
     copyOfObject,
     fastShallowCopy,
     hasInheritedKey,
@@ -20,6 +21,7 @@ import {
     hasNamespaceTag,
     hasNoMethod,
     hasObjectTag,
+    isArrayPrototype,
     isClassPrototype,
     isCompleted,
     isDateData,
@@ -121,13 +123,27 @@ class MistaggedSet extends Set<string> {
     }
 }
 
+type Titled = string[] & { title: string; };
+
 function hidingElement(input: number[]): number[] {
+    let reads = 0;
     return Object.defineProperty(input, '0', {
         get: () => {
             Object.defineProperty(input, '1', { enumerable: false });
-            return 1;
+            reads += 1;
+            return reads;
         },
     });
+}
+
+function revealingPrototype(value: unknown): Record<string, unknown> {
+    const input: Record<string, unknown> = {
+        get first(): number {
+            Object.defineProperty(input, '__proto__', { enumerable: true });
+            return 0;
+        },
+    };
+    return Object.defineProperty(input, '__proto__', { configurable: true, value });
 }
 
 function withIterator<T>(input: T[], iterated: T[]): T[] {
@@ -830,6 +846,46 @@ describe(shallowCopy, () => {
             });
         });
 
+        describe('when a getter hides an element and makes a named property enumerable', () => {
+            it('copies the property with its name', () => {
+                const input: number[] = [0, 2];
+                Object.defineProperties(input, {
+                    0: {
+                        get: () => {
+                            Object.defineProperties(input, {
+                                1: { enumerable: false },
+                                title: { enumerable: true },
+                            });
+                            return 1;
+                        },
+                    },
+                    title: { configurable: true, value: 'title' },
+                });
+
+                expect(Object.entries(shallowCopy(input)))
+                    .toStrictEqual([['0', 1], ['1', undefined], ['title', 'title']]);
+            });
+        });
+
+        describe('when a getter makes the own `__proto__` property enumerable', () => {
+            it('copies the property and keeps the prototype', () => {
+                const output: Record<string, unknown> = shallowCopy(revealingPrototype({ a: 1 }));
+
+                expect(Object.getPrototypeOf(output)).toBe(Object.prototype);
+                expect(Object.entries(output)).toStrictEqual([['first', 0], ['__proto__', { a: 1 }]]);
+            });
+        });
+
+        describe('when the value is a sealed or frozen built-in namespace', () => {
+            it('returns the same value', () => {
+                const inputs = runInNewContext(
+                    '[Object.freeze(Math), Object.seal(JSON), Object.freeze(Reflect), Object.freeze(Intl)]',
+                ) as unknown[];
+
+                expect(inputs.filter(input => shallowCopy(input) !== input)).toStrictEqual([]);
+            });
+        });
+
         describe('when the value is a tagged record with a non-enumerable `callee` property', () => {
             it('creates a shallow copy', () => {
                 const input = Object.defineProperty({ a: 1, [Symbol.toStringTag]: 'Custom' }, 'callee', { value: 'a' });
@@ -1130,10 +1186,10 @@ describe(shallowCopyOf, () => {
         it('copies the properties of an instance of an Array subclass', () => {
             const input: TitledArray = new TitledArray('a', 'b');
             input.title = 'title';
-            const output: TitledArray = shallowCopyOf(input, options);
+            const output: string[] = shallowCopyOf(input, options);
 
             expect(output).toBeInstanceOf(TitledArray);
-            expect(output.title).toBe('title');
+            expect(output).toHaveProperty('title', 'title');
         });
     });
 
@@ -1146,6 +1202,29 @@ describe(shallowCopyOf, () => {
             expect(isMapData(output)).toBe(false);
         });
     });
+
+    describe('when the value of the `arrayProperties` is not known', () => {
+        it('returns an array type without the additional properties', () => {
+            const input: Titled = Object.assign(['a'], { title: 'title' });
+            const options: ShallowCopyOptions = {};
+            // @ts-expect-error -- TS2322: Type 'string[]' is not assignable to type 'Titled'.
+            const inexact: Titled = shallowCopyOf(input, options);
+            const exact: Titled = shallowCopyOf(input, {});
+
+            expect([inexact, exact]).toStrictEqual([input, input]);
+        });
+    });
+
+    describe('when the value is a tagged Map with the prototype of a class', () => {
+        it('copies the entries with any options', () => {
+            const input = Object.setPrototypeOf(new Map([['a', 1]]), Team.prototype) as Map<string, number>;
+            Object.assign(input, { [Symbol.toStringTag]: 'Custom' });
+            const output: Map<string, number> = shallowCopyOf(input, { replacedPrototypes: false });
+
+            expect(output).not.toBe(input);
+            expect(Map.prototype.get.call(output, 'a')).toBe(1);
+        });
+    });
 });
 
 describe(shallowCopyWith, () => {
@@ -1154,6 +1233,16 @@ describe(shallowCopyWith, () => {
 
         expect(input.map(shallowCopyWith({ arrayProperties: false }))[0]).not.toHaveProperty('title');
         expect(input.map(shallowCopyWith({}))[0].title).toBe('title');
+    });
+
+    it('creates a function that returns an array type without the additional properties', () => {
+        const input: Titled = Object.assign(['a'], { title: 'title' });
+        // @ts-expect-error -- TS2322: Type 'string[]' is not assignable to type 'Titled'.
+        const inexact: Titled = shallowCopyWith({ arrayProperties: false })(input);
+        const exact: Titled = shallowCopyWith({ arrayProperties: true, replacedPrototypes: false })(input);
+
+        expect(inexact).not.toHaveProperty('title');
+        expect(exact).toHaveProperty('title', 'title');
     });
 });
 
@@ -1181,6 +1270,30 @@ describe(fastShallowCopy, () => {
 
         expect(fastShallowCopy(Object.assign(['a'], { title: 'title' }))).not.toHaveProperty('title');
         expect(isMapData(fastShallowCopy(map))).toBe(false);
+    });
+
+    it('does not copy the additional properties of an array from another realm', () => {
+        const input = runInNewContext("Object.assign([1], { title: 'title' })") as number[];
+        const output: number[] = fastShallowCopy(input);
+
+        expect(Object.entries(output)).toStrictEqual([['0', 1]]);
+        expect(Object.getPrototypeOf(output)).toBe(Object.getPrototypeOf(input));
+    });
+
+    it('copies an array with its iterator', () => {
+        expect(fastShallowCopy(withIterator([1, 2], [3]))).toStrictEqual([3]);
+    });
+
+    it('returns an array type without the additional properties', () => {
+        const input: RegExpExecArray | null = (/b/u).exec('abc');
+        // @ts-expect-error -- TS2322: Type 'string[] | null' is not assignable to type 'RegExpExecArray | null'.
+        const output: RegExpExecArray | null = fastShallowCopy(input);
+        const elements: string[] | null = fastShallowCopy(input);
+        const pair: [string, number] = fastShallowCopy<[string, number]>(['a', 1]);
+
+        expect(output).not.toHaveProperty('index');
+        expect(elements).toStrictEqual(['b']);
+        expect(pair).toStrictEqual(['a', 1]);
     });
 });
 
@@ -1299,15 +1412,17 @@ describe(hasNamespaceTag, () => {
         it('returns false', () => {
             expect(hasNamespaceTag({})).toBe(false);
             expect(hasNamespaceTag({ [Symbol.toStringTag]: 'Custom' })).toBe(false);
+            expect(hasNamespaceTag(Object.freeze({ [Symbol.toStringTag]: 'Custom' }))).toBe(false);
             expect(hasNamespaceTag(Object.defineProperty({}, Symbol.toStringTag, { value: 'Custom' }))).toBe(false);
         });
     });
 });
 
 describe(hasInheritedKey, () => {
-    it('compares the own enumerable keys with the keys of the `Object.prototype`', () => {
+    it('compares the own keys with the keys of the `Object.prototype`', () => {
         expect(hasInheritedKey({ a: 1, [Symbol.toStringTag]: 'Custom' })).toBe(false);
         expect(hasInheritedKey({ constructor: 'a' })).toBe(true);
+        expect(hasInheritedKey(Object.defineProperty({}, 'constructor', { value: 'a' }))).toBe(true);
     });
 });
 
@@ -1366,6 +1481,22 @@ describe(copyOfArray, () => {
     });
 });
 
+describe(isArrayPrototype, () => {
+    it('accepts the `Array.prototype` of any realm', () => {
+        expect(isArrayPrototype(Array.prototype)).toBe(true);
+        expect(isArrayPrototype(runInNewContext('Array.prototype'))).toBe(true);
+        expect(isArrayPrototype(TitledArray.prototype)).toBe(false);
+        expect(isArrayPrototype([])).toBe(false);
+        expect(isArrayPrototype(null)).toBe(false);
+    });
+});
+
+describe(copyOfElements, () => {
+    it('reads each element once', () => {
+        expect(copyOfElements(hidingElement([0, 2]))).toStrictEqual([1, undefined]);
+    });
+});
+
 describe(isDenseArray, () => {
     describe('when the array has only enumerable elements', () => {
         it('returns true', () => {
@@ -1382,6 +1513,7 @@ describe(isDenseArray, () => {
             expect(isDenseArray(sparse)).toBe(false);
             expect(isDenseArray(Object.assign(sparse, { title: 'title' }))).toBe(false);
             expect(isDenseArray(Object.assign(['a'], { title: 'title' }))).toBe(false);
+            expect(isDenseArray(Object.defineProperty(['a'], 'title', { value: 'title' }))).toBe(false);
             expect(isDenseArray(Object.assign(['a'], { [Symbol.toStringTag]: 'Custom' }))).toBe(false);
         });
     });
@@ -1631,6 +1763,24 @@ describe(clone, () => {
 
             expect(input.items).toStrictEqual(['a']);
             expect(Reflect.ownKeys(output)).toStrictEqual(['items']);
+        });
+    });
+
+    describe('when a getter of an element hides another element', () => {
+        it('reads each element once', () => {
+            expect(clone(hidingElement([0, 2]))).toStrictEqual([1, undefined]);
+        });
+    });
+
+    describe('when a getter makes the own `__proto__` property enumerable', () => {
+        it('clones the property and keeps the prototype', () => {
+            const value: Record<string, number> = { a: 1 };
+            const output: Record<string, unknown> = clone(revealingPrototype(value));
+            const [, [, property]] = Object.entries(output);
+
+            expect(Object.getPrototypeOf(output)).toBe(Object.prototype);
+            expect(property).toStrictEqual(value);
+            expect(property).not.toBe(value);
         });
     });
 

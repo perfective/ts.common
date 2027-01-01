@@ -1,4 +1,6 @@
 // eslint-disable-next-line max-classes-per-file -- provide example classes required for testing
+import { runInNewContext } from 'node:vm';
+
 import { describe, expect, it } from '@jest/globals';
 
 import {
@@ -9,9 +11,12 @@ import {
     cloneEntries,
     cloneOnce,
     copy,
+    copyWithData,
+    dataOrNull,
     hasMethod,
     hasNoMethod,
-    isUntaggedObject,
+    hasTag,
+    storedElements,
     withPropertiesOf,
 } from './object';
 
@@ -53,6 +58,36 @@ class LockedMap extends Map<string, number> {
 
 class TitledSet extends Set<string> {
     public title: string = '';
+}
+
+class OverriddenArray extends Array<string> {
+    public override *[Symbol.iterator](): ArrayIterator<string> {
+        yield 'overridden';
+    }
+}
+
+class OverriddenMap extends Map<string, number> {
+    public override *[Symbol.iterator](): MapIterator<[string, number]> {
+        yield ['overridden', 0];
+    }
+}
+
+class OverriddenSet extends Set<string> {
+    public override *[Symbol.iterator](): SetIterator<string> {
+        yield 'overridden';
+    }
+}
+
+class Secret {
+    readonly #value: string = 'secret';
+
+    public value(): string {
+        return this.#value;
+    }
+}
+
+class Tagged {
+    public readonly [Symbol.toStringTag]: string = 'Tagged';
 }
 
 function argumentsOf(..._values: number[]): IArguments {
@@ -295,7 +330,7 @@ describe(copy, () => {
 
         describe('when the value is a function', () => {
             it('returns the original function', () => {
-                expect(copy(isUntaggedObject)).toBe(isUntaggedObject);
+                expect(copy(hasTag)).toBe(hasTag);
             });
         });
 
@@ -320,6 +355,108 @@ describe(copy, () => {
                 expect(copy(Math)).toBe(Math);
                 expect(copy(JSON)).toBe(JSON);
                 expect(copy(input)).toBe(input);
+            });
+        });
+
+        describe('when the value is an instance of a subclass with an overridden iterator', () => {
+            it('copies the stored elements', () => {
+                const array: string[] = copy(new OverriddenArray('a', 'b'));
+                const map: Map<string, number> = copy(new OverriddenMap([['a', 1]]));
+                const set: Set<string> = copy(new OverriddenSet(['a']));
+
+                expect(storedElements(array)).toStrictEqual(['a', 'b']);
+                expect([map.size, map.get('a')]).toStrictEqual([1, 1]);
+                expect([set.size, set.has('a')]).toStrictEqual([1, true]);
+            });
+        });
+
+        describe('when the value is a built-in object from another realm', () => {
+            it('creates a copy with the same prototype', () => {
+                const date = runInNewContext('new Date(1)') as Date;
+                const map = runInNewContext('new Map([["a", 1]])') as Map<string, number>;
+                const set = runInNewContext('new Set(["a"])') as Set<string>;
+
+                const inputs: unknown[] = [date, map, set];
+
+                expect(inputs.filter(input => copy(input) === input)).toStrictEqual([]);
+                expect(copy(date).getTime()).toBe(1);
+                expect(copy(map).get('a')).toBe(1);
+                expect(copy(set).has('a')).toBe(true);
+                expect(Object.getPrototypeOf(copy(map))).toBe(Object.getPrototypeOf(map));
+            });
+        });
+
+        describe('when the value is a Proxy of a Date, a Map, or a Set', () => {
+            it('returns the original Proxy', () => {
+                const date: Date = new Proxy(new Date(0), {});
+                const map: Map<string, number> = new Proxy(new Map<string, number>(), {});
+                const set: Set<string> = new Proxy(new Set<string>(), {});
+
+                expect(copy(date)).toBe(date);
+                expect(copy(map)).toBe(map);
+                expect(copy(set)).toBe(set);
+            });
+        });
+
+        describe('when the value is an object with the tag of a built-in class', () => {
+            it('returns the original object', () => {
+                const input: Record<symbol, string> = { [Symbol.toStringTag]: 'Map' };
+
+                expect(copy(input)).toBe(input);
+            });
+        });
+
+        describe('when the value is a function with the `Object` tag', () => {
+            it('returns the original function', () => {
+                const input = Object.assign(() => 'called', { [Symbol.toStringTag]: 'Object' });
+
+                expect(copy(input)).toBe(input);
+            });
+        });
+
+        describe('when the value is an object with a getter that deletes another property', () => {
+            it('does not copy the deleted property', () => {
+                const input: { first?: number; second?: number; } = Object.defineProperty({}, 'first', {
+                    get: () => {
+                        delete input.second;
+                        return 1;
+                    },
+                    enumerable: true,
+                });
+                input.second = 2;
+
+                expect(copy(input)).toStrictEqual({ first: 1 });
+            });
+        });
+
+        describe('when the value is an instance of a class with a private field', () => {
+            it('creates a copy without the private field', () => {
+                const input: Secret = new Secret();
+                const output: Secret = copy(input);
+
+                expect(input.value()).toBe('secret');
+                expect(output).toBeInstanceOf(Secret);
+                expect(() => output.value()).toThrow(TypeError);
+            });
+        });
+
+        describe('when the value is an instance of a class with a custom `Symbol.toStringTag`', () => {
+            it('returns the original object', () => {
+                const input: Tagged = new Tagged();
+
+                expect(copy(input)).toBe(input);
+            });
+        });
+
+        describe('when the value is a null-prototype object with a custom `Symbol.toStringTag`', () => {
+            it('creates a shallow copy with a null prototype', () => {
+                const input = Object.create(null) as Record<symbol, string>;
+                input[Symbol.toStringTag] = 'Custom';
+                const output: Record<symbol, string> = copy(input);
+
+                expect(output).not.toBe(input);
+                expect(Object.getPrototypeOf(output)).toBeNull();
+                expect(output[Symbol.toStringTag]).toBe('Custom');
             });
         });
 
@@ -466,36 +603,65 @@ describe(withPropertiesOf, () => {
     });
 });
 
-describe(isUntaggedObject, () => {
-    describe('when the value is a record, a null-prototype object, or an instance of a class', () => {
+describe(dataOrNull, () => {
+    describe('when the function returns a value', () => {
+        it('returns the value', () => {
+            expect(dataOrNull(() => 'data')).toBe('data');
+        });
+    });
+
+    describe('when the function throws', () => {
+        it('returns null', () => {
+            expect(dataOrNull(() => {
+                throw new TypeError('No data');
+            })).toBeNull();
+        });
+    });
+});
+
+describe(hasTag, () => {
+    describe('when the value has the given tag', () => {
         it('returns true', () => {
-            expect(isUntaggedObject({})).toBe(true);
-            expect(isUntaggedObject(Object.create(null))).toBe(true);
-            expect(isUntaggedObject(new Team([]))).toBe(true);
+            expect(hasTag({}, 'Object')).toBe(true);
+            expect(hasTag(new Team([]), 'Object')).toBe(true);
+            expect(hasTag(new Date(0), 'Date')).toBe(true);
+            expect(hasTag({ [Symbol.toStringTag]: 'Custom' }, 'Custom')).toBe(true);
         });
     });
 
-    describe('when the value is a primitive or a function', () => {
+    describe('when the value has another tag', () => {
         it('returns false', () => {
-            expect(isUntaggedObject(undefined)).toBe(false);
-            expect(isUntaggedObject(null)).toBe(false);
-            expect(isUntaggedObject('string')).toBe(false);
-            expect(isUntaggedObject(isUntaggedObject)).toBe(false);
+            expect(hasTag(null, 'Object')).toBe(false);
+            expect(hasTag([], 'Object')).toBe(false);
+            expect(hasTag(Math, 'Object')).toBe(false);
+            expect(hasTag({ [Symbol.toStringTag]: 'Custom' }, 'Object')).toBe(false);
+        });
+    });
+});
+
+describe(storedElements, () => {
+    it('returns the elements by their indexes', () => {
+        expect(storedElements(new OverriddenArray('a', 'b'))).toStrictEqual(['a', 'b']);
+    });
+});
+
+describe(copyWithData, () => {
+    describe('when the data function returns an object', () => {
+        it('returns the object with the properties of the value', () => {
+            const target: Record<string, unknown> = {};
+
+            expect(copyWithData({ a: 1 }, () => target)).toBe(target);
+            expect(target).toStrictEqual({ a: 1 });
         });
     });
 
-    describe('when the value is another built-in object', () => {
-        it('returns false', () => {
-            expect(isUntaggedObject([])).toBe(false);
-            expect(isUntaggedObject(/regexp/u)).toBe(false);
-            expect(isUntaggedObject(new Map())).toBe(false);
-            expect(isUntaggedObject(Math)).toBe(false);
-        });
-    });
+    describe('when the data function throws', () => {
+        it('returns the original value', () => {
+            const value: Record<string, unknown> = {};
 
-    describe('when the value has a custom `Symbol.toStringTag`', () => {
-        it('returns false', () => {
-            expect(isUntaggedObject({ [Symbol.toStringTag]: 'Custom' })).toBe(false);
+            expect(copyWithData(value, () => {
+                throw new TypeError('No data');
+            })).toBe(value);
         });
     });
 });
@@ -595,6 +761,45 @@ describe(clone, () => {
             const output: Map<Error, string[]> = clone(new Map([[key, ['value']]]));
 
             expect(output.get(key)).toStrictEqual(['value']);
+        });
+    });
+
+    describe('when the value is a Map or a Set from another realm', () => {
+        it('clones the content', () => {
+            const map = runInNewContext('new Map([["a", ["value"]]])') as Map<string, string[]>;
+            const set = runInNewContext('new Set([["element"]])') as Set<string[]>;
+
+            expect(clone(map).get('a')).toHaveLength(1);
+            expect(clone(map).get('a')).not.toBe(map.get('a'));
+            expect(clone(set).size).toBe(1);
+            expect(Array.from(clone(set))[0]).not.toBe(Array.from(set)[0]);
+        });
+    });
+
+    describe('when the value is an instance of an Array subclass', () => {
+        it('clones the elements and the properties', () => {
+            const input: TitledArray = new TitledArray('a', 'b');
+            input.title = 'title';
+            const output: TitledArray = clone(input);
+
+            expect(output).not.toBe(input);
+            expect(output).toStrictEqual(input);
+            expect(output).toBeInstanceOf(TitledArray);
+            expect(output.title).toBe('title');
+        });
+    });
+
+    describe('when the value has nested class instances and null-prototype objects', () => {
+        it('clones the nested objects and keeps their prototypes', () => {
+            const team: Team = new Team(['a']);
+            const empty = Object.create(null) as Record<string, unknown>;
+            const output = clone({ list: [team], empty });
+
+            expect(output).toStrictEqual({ list: [team], empty });
+            expect(output.list[0]).toBeInstanceOf(Team);
+            expect(output.list[0].members).not.toBe(team.members);
+            expect(output.empty).not.toBe(empty);
+            expect(Object.getPrototypeOf(output.empty)).toBeNull();
         });
     });
 

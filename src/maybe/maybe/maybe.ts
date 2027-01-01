@@ -3,6 +3,7 @@ import { Predicate } from '../../boolean/predicate/predicate';
 import { isTrue, Proposition } from '../../boolean/proposition/proposition';
 import { Value, valueOf } from '../../function/function/nullary';
 import { Unary } from '../../function/function/unary';
+import { IsDeclaredKey } from '../../object/property/declared-key';
 import { TypeGuard } from '../../value/type-guard/type-guard';
 import { isAbsent, isDefined, isNull, isPresent, Present } from '../../value/value';
 
@@ -330,13 +331,14 @@ export class Just<T> extends Maybe<T> {
 
     /**
      * Returns a value of a given {@linkcode Just.value} `property` wrapped into a {@linkcode Maybe}.
-     * When the `property` is required (cannot be absent), returns a {@linkcode Just}.
+     * When the `property` is declared in the type `T` and is required (cannot be absent), returns a {@linkcode Just}.
+     *
+     * An array index or a dictionary key that is allowed only by an index signature can be missing,
+     * so the return type is {@linkcode Maybe}, even when the type of the elements excludes `null` and `undefined`.
      *
      * @since v0.1.0
      */
-    public pick<K extends keyof T>(
-        property: Value<K>,
-    ): T[K] extends Present<T[K]> ? Just<T[K]> : Maybe<Present<T[K]>>;
+    public pick<K extends keyof T>(property: Value<K>): JustPicked<T, K>;
 
     /**
      * Returns a value of a given {@linkcode Just.value} `property` wrapped into a {@linkcode Maybe}.
@@ -428,6 +430,20 @@ export class Just<T> extends Maybe<T> {
         return this;
     }
 }
+
+/**
+ * The result of {@linkcode Just.pick} for a property `K` of type `T`.
+ *
+ * Resolves to {@linkcode Just} when `T` declares the property and the property cannot be absent.
+ * Otherwise, resolves to {@linkcode Maybe}.
+ *
+ * Use it as the return type of a generic function that calls {@linkcode Just.pick}.
+ *
+ * @since v0.12.0
+ */
+export type JustPicked<T, K extends keyof T> = T[K] extends Present<T[K]>
+    ? IsDeclaredKey<T, K> extends true ? Just<T[K]> : Maybe<Present<T[K]>>
+    : Maybe<Present<T[K]>>;
 
 /**
  * Type {@linkcode Nothing} represents an undefined or a null value of type `T`.

@@ -21,6 +21,7 @@ export {
     Just,
     just,
     justFrom,
+    JustPicked,
     Maybe,
     maybe,
     maybeFrom,

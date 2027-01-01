@@ -338,7 +338,7 @@ into ordinary objects without their contents.
 
 Prototypes::
 Objects created with `Object.create(proto)` keep their identity unless `proto` is `null`,
-has no prototype or is a supported class prototype.
+has no prototype or is an ordinary class prototype.
 Some built-in prototypes, such as `Date.prototype`, are copied as records.
 
 Tagged objects::

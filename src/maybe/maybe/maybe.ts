@@ -338,11 +338,7 @@ export class Just<T> extends Maybe<T> {
      *
      * @since v0.1.0
      */
-    public pick<K extends keyof T>(
-        property: Value<K>,
-    ): T[K] extends Present<T[K]>
-        ? IsDeclaredKey<T, K> extends true ? Just<T[K]> : Maybe<Present<T[K]>>
-        : Maybe<Present<T[K]>>;
+    public pick<K extends keyof T>(property: Value<K>): JustPicked<T, K>;
 
     /**
      * Returns a value of a given {@linkcode Just.value} `property` wrapped into a {@linkcode Maybe}.
@@ -434,6 +430,16 @@ export class Just<T> extends Maybe<T> {
         return this;
     }
 }
+
+/**
+ * The result of {@linkcode Just.pick} for a property `K` of type `T`.
+ *
+ * Resolves to {@linkcode Just} when `T` declares the property and the property cannot be absent.
+ * Otherwise, resolves to {@linkcode Maybe}.
+ */
+type JustPicked<T, K extends keyof T> = T[K] extends Present<T[K]>
+    ? IsDeclaredKey<T, K> extends true ? Just<T[K]> : Maybe<Present<T[K]>>
+    : Maybe<Present<T[K]>>;
 
 /**
  * Type {@linkcode Nothing} represents an undefined or a null value of type `T`.

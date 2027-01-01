@@ -96,25 +96,8 @@ export interface ShallowCopyOptions {
  *
  * @since v0.12.0
  */
-// eslint-disable-next-line complexity -- exhaustive check
 export function shallowCopyOf<T>(value: T, options: ShallowCopyOptions): T {
-    if (!isObject(value)) {
-        return value;
-    }
-    const kind: CopyKind = copyKind(value, options);
-    if (kind === 'array') {
-        return copyOfArray(value, options);
-    }
-    if (kind === 'date') {
-        return withPropertiesOf(value, new Date(Date.prototype.getTime.call(value)));
-    }
-    if (kind === 'map') {
-        return withPropertiesOf(value, new Map(Map.prototype.entries.call(value)));
-    }
-    if (kind === 'set') {
-        return withPropertiesOf(value, new Set(Set.prototype.values.call(value)));
-    }
-    return kind === 'object' ? copyOfObject(value) : value;
+    return isObject(value) ? copyOfKind(value, copyKind(value, options), options) : value;
 }
 
 /**
@@ -151,6 +134,31 @@ export function fastShallowCopy<T>(value: T): T {
  * @since v0.12.0
  */
 export type CopyKind = 'array' | 'date' | 'map' | 'object' | 'other' | 'set';
+
+/**
+ * Creates a shallow copy of a given `value` of a given `kind` with given `options`.
+ * Returns a `value` of the `other` kind as it is.
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
+// eslint-disable-next-line complexity -- exhaustive check
+export function copyOfKind<T>(value: NonNullable<T>, kind: CopyKind, options: ShallowCopyOptions): T {
+    if (kind === 'array') {
+        return copyOfArray(value, options);
+    }
+    if (kind === 'date') {
+        return withPropertiesOf(value, new Date(Date.prototype.getTime.call(value)));
+    }
+    if (kind === 'map') {
+        return withPropertiesOf(value, new Map(Map.prototype.entries.call(value)));
+    }
+    if (kind === 'set') {
+        return withPropertiesOf(value, new Set(Set.prototype.values.call(value)));
+    }
+    return kind === 'object' ? copyOfObject(value) : value;
+}
 
 /**
  * Returns the {@link CopyKind} of a given `value`.
@@ -473,17 +481,26 @@ export function withPrototypeOf<T>(source: NonNullable<T>, target: object): T {
  * @since v0.3.0
  */
 export function clone<T>(value: T): T {
-    const clones: Map<unknown, unknown> = new Map();
+    const clones: Map<unknown, Clone> = new Map();
     const output: T = cloneOnce(value, clones);
     // Visits also the clones that are added during the iteration, so a deep value does not overflow the stack.
-    clones.forEach((copy: unknown, original: unknown) => {
-        if (copy === original) {
-            return;
-        }
-
-        cloneContent(copy as Record<PropertyKey, unknown>, clones);
+    clones.forEach((clone: Clone) => {
+        cloneContent(clone, clones);
     });
     return output;
+}
+
+/**
+ * A shallow copy of an object, with the {@link CopyKind} of the object,
+ * as it is slow to find the kind of the copy again.
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
+export interface Clone {
+    readonly copy: unknown;
+    readonly kind: CopyKind;
 }
 
 /**
@@ -495,38 +512,48 @@ export function clone<T>(value: T): T {
  *
  * @since v0.12.0
  */
-export function cloneOnce<T>(value: T, clones: Map<unknown, unknown>): T {
+export function cloneOnce<T>(value: T, clones: Map<unknown, Clone>): T {
     if (!isObject(value)) {
         return value;
     }
-    if (!clones.has(value)) {
-        clones.set(value, shallowCopy<T>(value));
+    const known: Clone | undefined = clones.get(value);
+    if (known !== undefined) {
+        return known.copy as T;
     }
-    return clones.get(value) as T;
+    const kind: CopyKind = copyKind(value, {});
+    const copy: T = copyOfKind<T>(value, kind, {});
+    clones.set(value, { copy, kind });
+    return copy;
 }
 
 /**
- * Replaces the content of a given shallow `copy` with its clones:
+ * Replaces the content of a shallow copy from a given `clone` with its clones:
  * the own enumerable properties (and the elements of an array),
  * the entries of a `Map`, and the elements of a `Set`.
+ *
+ * Does not change an object of the `other` kind, as it is not a copy.
  *
  * @protected
  *
  * @since v0.12.0
  */
-export function cloneContent<T>(copy: NonNullable<T>, clones: Map<unknown, unknown>): void {
-    ownEnumerableKeys(copy).forEach((key: string | symbol) => {
-        Reflect.set(copy, key, cloneOnce(Reflect.get(copy, key), clones));
+// eslint-disable-next-line complexity -- exhaustive check
+export function cloneContent({ copy, kind }: Clone, clones: Map<unknown, Clone>): void {
+    if (kind === 'other') {
+        return;
+    }
+    const target = copy as Record<PropertyKey, unknown>;
+    ownEnumerableKeys(target).forEach((key: string | symbol) => {
+        Reflect.set(target, key, cloneOnce(Reflect.get(target, key), clones));
     });
-    const kind: CopyKind = copyKind(copy, {});
     if (kind === 'map') {
-        cloneEntries(copy as unknown as Map<unknown, unknown>, clones);
+        cloneEntries(copy as Map<unknown, unknown>, clones);
     }
     if (kind !== 'set') {
         return;
     }
 
-    cloneElements(copy as unknown as Set<unknown>, clones);
+    cloneElements(copy as Set<unknown>, clones);
 }
 
 /**
@@ -538,7 +565,7 @@ export function cloneContent<T>(copy: NonNullable<T>, clones: Map<unknown, unkno
  *
  * @since v0.12.0
  */
-export function cloneEntries(map: Map<unknown, unknown>, clones: Map<unknown, unknown>): void {
+export function cloneEntries(map: Map<unknown, unknown>, clones: Map<unknown, Clone>): void {
     const entries: [unknown, unknown][] = Array.from(Map.prototype.entries.call(map));
     Map.prototype.clear.call(map);
     entries.forEach(([key, value]: [unknown, unknown]) => {
@@ -555,7 +582,7 @@ export function cloneEntries(map: Map<unknown, unknown>, clones: Map<unknown, un
  *
  * @since v0.12.0
  */
-export function cloneElements(set: Set<unknown>, clones: Map<unknown, unknown>): void {
+export function cloneElements(set: Set<unknown>, clones: Map<unknown, Clone>): void {
     const elements: unknown[] = Array.from(Set.prototype.values.call(set));
     Set.prototype.clear.call(set);
     elements.forEach((element: unknown) => {

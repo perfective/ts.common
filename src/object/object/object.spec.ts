@@ -4,6 +4,7 @@ import { runInNewContext, Script } from 'node:vm';
 import { afterEach, beforeEach, describe, expect, it } from '@jest/globals';
 
 import {
+    Clone,
     clone,
     cloneContent,
     cloneElements,
@@ -1807,18 +1808,19 @@ describe(cloneOnce, () => {
             const value: string[] = ['value'];
             const known: string[] = ['clone'];
 
-            expect(cloneOnce(value, new Map([[value, known]]))).toBe(known);
+            expect(cloneOnce(value, new Map([[value, { copy: known, kind: 'array' }]]))).toBe(known);
         });
     });
 
     describe('when the clones do not have a clone of the value', () => {
         it('adds a shallow copy to the clones', () => {
             const value: string[] = ['value'];
-            const clones: Map<unknown, unknown> = new Map();
+            const clones: Map<unknown, Clone> = new Map();
             const output: string[] = cloneOnce(value, clones);
 
             expect(output).not.toBe(value);
-            expect(clones.get(value)).toBe(output);
+            expect(Array.from(clones.values(), clone => clone.copy)[0]).toBe(output);
+            expect(Array.from(clones)).toStrictEqual([[value, { copy: output, kind: 'array' }]]);
         });
     });
 });
@@ -1849,10 +1851,20 @@ describe(cloneContent, () => {
     it('replaces the content of the same object with its clones', () => {
         const list: string[] = ['a'];
         const output: Record<string, string[]> = { list };
-        cloneContent(output, new Map());
+        cloneContent({ copy: output, kind: 'object' }, new Map());
 
         expect(output).toStrictEqual({ list: ['a'] });
         expect(output['list']).not.toBe(list);
+    });
+
+    describe('when the object is not a copy', () => {
+        it('does not change the object', () => {
+            const list: string[] = ['a'];
+            const output: Error & { list: string[]; } = Object.assign(new Error('error'), { list });
+            cloneContent({ copy: output, kind: 'other' }, new Map());
+
+            expect(output.list).toBe(list);
+        });
     });
 });
 

@@ -71,15 +71,39 @@ so it includes the value types of the properties that only some members of the u
 ** `recordWithAssigned<T, V = Partial<T>>(...overrides: (V | Partial<T>)[]): (value: T) => T & V`
 — creates a function to assign given `overrides` to its argument.
 +
+** `shallowCopy<T>(value: T): T`
+— copies supported values with their original prototype and returns other values unchanged.
+See <<copying-objects>>.
+** `fastShallowCopy<T>(value: T): ShallowCopy<T, { arrayProperties: false; }>`
+— calls `shallowCopyOf()` with both options set to `false`.
+See <<copying-objects>> for the differences.
+** `shallowCopyOf<T, Options extends ShallowCopyOptions>(value: T, options: Options): ShallowCopy<T, Options>`
+— copies `value` with the given `options`.
+** `shallowCopyWith<Options extends ShallowCopyOptions>(options: Options): <T>(value: T) => ShallowCopy<T, Options>`
+— returns a function that calls `shallowCopyOf(value, options)`.
+** `ShallowCopyOptions`
+— the `arrayProperties` and `replacedPrototypes` checks (see <<copying-objects-options>>).
+Both default to `true`, and only an own property set to `false` disables a check.
+** `ShallowCopy<T, Options extends ShallowCopyOptions>`
+— the result type is `T` unless `arrayProperties` can be `false`.
+In that case, arrays can lose extra properties (for example, `RegExpExecArray` becomes `string[]`).
+Use `ShallowCopyOptions` for runtime options: a type such as `object` hides `arrayProperties`, so the type stays `T`.
 ** `copy<T>(value: T): T`
-— creates a shallow copy of a given value.
+— creates a shallow copy of an array, a `Date`, a `Map`, a `Set`, or a record, and returns any other value as it is.
+Deprecated since v0.12.0: use `shallowCopy()` instead.
+Differs from `shallowCopy()`:
+*** returns an instance of a class, a null-prototype object,
+and a `Date`, a `Map`, or a `Set` from another realm as they are;
+*** copies an instance of an `Array`, `Date`, `Map`, or `Set` subclass to the base class, without its properties;
+*** copies an object whose prototype has no prototype (for example, an instance of a class that extends `null`)
+to a plain object.
 ** `clone<T>(value: T): T`
 — creates a clone (deep copy) of a given value.
 +
 [WARNING]
 ====
-The `copy()` and `clone()` functions may not work as intended.
-Do not use them until they are reimplemented.
+The `clone()` function may not work as intended.
+Do not use it until it is reimplemented.
 ====
 +
 * Type guards:
@@ -263,3 +287,100 @@ use `keyof typeof` with the `enum` object to get the names.
 — returns a list of an `enum` keys.
 It skips only the reverse-mapping keys of the numeric members,
 so it keeps keys that start with a number (for example, `'2FA'`), and the `Infinity` and `NaN` keys.
+
+
+[#copying-objects]
+== Copying objects
+
+`shallowCopy()` preserves extra array properties and supports a generic return type `T`.
+`fastShallowCopy()` skips both <<copying-objects-options,checks>>.
+Use spread for plain records or when you only need the values an array yields.
+
+[source,typescript]
+----
+const match = /b/u.exec('abc')!;
+shallowCopy(match).index; // 1
+fastShallowCopy(match);   // ['b'] (string[])
+----
+
+
+=== What gets copied
+
+* `shallowCopy()` copies records, null-prototype objects and ordinary class instances
+without calling their constructors.
+* For `Array`, `Date`, `Map`, `Set` and their subclasses, it also copies the stored data and ignores custom iterators.
+* Other values pass through unchanged, including functions, errors, promises, regular expressions,
+typed arrays and `arguments`.
+
+Copies preserve prototypes and share nested values, even across realms (iframes or Node.js `vm` contexts).
+Only own enumerable string and symbol properties are copied.
+Getter results become writable properties.
+Copies of frozen objects are mutable.
+
+Holes and non-enumerable array elements become explicit `undefined` entries, which can make sparse copies large.
+Methods that need private fields or other missing data can throw.
+Errors reading prototypes, keys or copied values propagate.
+
+
+[#copying-objects-options]
+=== Options
+
+Use `shallowCopyOf()` or `shallowCopyWith()` to disable either check.
+
+* `arrayProperties: false` drops extra properties and reads inherited and non-enumerable elements
+only on arrays with `Array.prototype`.
+Subclasses and arrays with other prototypes keep the default behavior.
+* `replacedPrototypes: false` can turn maps and sets with changed prototypes
+into ordinary objects without their contents.
+
+
+=== Special cases
+
+Prototypes::
+Objects created with `Object.create(proto)` keep their identity unless `proto` is `null`,
+has no prototype or is an ordinary class prototype.
+Some built-in prototypes, such as `Date.prototype`, are copied as records.
+
+Tagged objects::
+Class instances with `Symbol.toStringTag` keep their identity unless they extend `Array`, `Date`, `Map` or `Set`.
+These objects also keep their identity.
+* A null-prototype object with a non-enumerable tag (module namespaces).
+* A record with a non-enumerable, read-only, configurable tag (`Math`).
+* A sealed or frozen record with a non-enumerable, read-only tag
+and a non-enumerable string key (frozen `Math`).
+* A tagged record with non-enumerable `callee`, `length` and `Symbol.iterator` properties (`arguments`).
+
+Replaced prototypes::
+If the new prototype is `null`, `Object.prototype`, another object without a prototype or an ordinary class prototype,
+typed arrays and some other built-ins can become ordinary objects on copy.
+Arrays and dates retain their data.
+With `replacedPrototypes: false`, maps and sets keep their contents for the built-in patterns above
+or if they have both a class prototype and an own or inherited tag.
+
+Proxies::
+Copies of supported arrays, records and class instances drop proxy traps.
+Proxies of dates, maps and sets keep their identity, as can tagged records when inspection fails.
+Revoked proxies throw unless the target is a function.
++
+Array length is read once.
+`shallowCopy()` includes enumerable indexes beyond a proxy’s reported length.
+With `arrayProperties: false`, arrays with `Array.prototype` stop at that length.
+
+
+=== Performance
+
+Checking for built-in data adds about 5 microseconds per record or ordinary class instance in this benchmark.
+
+.Time per copy in microseconds on Node.js 26 and Apple silicon
+[cols="3,1,1,1"]
+|===
+|Value |Native code |`fastShallowCopy()` |`shallowCopy()`
+
+|A record with 3 properties |0.04 |0.2 |5
+|An instance of a class with 3 properties |0.04 |0.3 |6
+|An array of 1,000 elements |0.3 |16 |97
+|A `Map` of 10 entries |0.4 |0.6 |0.5
+|An `Error` (returned as it is) |— |8 |8
+|===
+
+Native code uses spread, `Array.prototype.slice()` or a constructor.

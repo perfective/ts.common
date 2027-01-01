@@ -78,10 +78,19 @@ export function isWhen<V>(value: V | NoInfer<AsWhen<V>>): value is AsWhen<V> {
 }
 
 /**
+ * Excludes a {@linkcode When} from each type of a union `V`.
+ */
+type AsNotWhen<V> = V extends unknown
+    ? unknown extends V ? V
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
+        : V extends When<any> ? never : V
+    : never;
+
+/**
  * Returns true if a given value is not a {@linkcode When}.
  *
  * @since v0.12.0
  */
-export function isNotWhen<T, U>(value: When<T> | U): value is U {
+export function isNotWhen<V>(value: V): value is AsNotWhen<V> {
     return !(value instanceof When);
 }

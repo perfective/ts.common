@@ -4,6 +4,7 @@ import { isTrue, Proposition } from '../../boolean/proposition/proposition';
 import { Value, valueOf } from '../../function/function/nullary';
 import { Unary } from '../../function/function/unary';
 import { IsDeclaredKey } from '../../object/property/declared-key';
+import { IsAssignable } from '../../value/type-guard/is-assignable';
 import { TypeGuard } from '../../value/type-guard/type-guard';
 import { isAbsent, isDefined, isNull, isPresent, Present } from '../../value/value';
 
@@ -807,8 +808,8 @@ export function nil<T>(): Nothing<Present<T>> {
  */
 type AsMaybe<V> = V extends unknown
     ? unknown extends V ? Maybe<unknown>
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars -- `any` makes the content type `any`
-        : V extends Maybe<infer _T> ? V
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
+        : IsAssignable<V, Just<any> | Nothing<any> | Maybe<any>> extends true ? V
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- checks only if the type can hold the container
         : Maybe<any> extends V ? V & Maybe<unknown> : never
     : never;
@@ -826,11 +827,20 @@ export function isMaybe<V>(value: V | NoInfer<AsMaybe<V>>): value is AsMaybe<V> 
 }
 
 /**
+ * Excludes a {@linkcode Maybe} from each type of a union `V`.
+ */
+type AsNotMaybe<V> = V extends unknown
+    ? unknown extends V ? V
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
+        : V extends Just<any> | Nothing<any> | Maybe<any> ? never : V
+    : never;
+
+/**
  * Returns true if a given value is not a {@linkcode Maybe}.
  *
  * @since v0.9.0
  */
-export function isNotMaybe<T, U>(value: Maybe<T> | U): value is U {
+export function isNotMaybe<V>(value: V): value is AsNotMaybe<V> {
     return !(value instanceof Maybe);
 }
 
@@ -845,8 +855,8 @@ type AsJust<V> = V extends unknown
     ? unknown extends V ? Just<unknown>
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
         : V extends Nothing<any> ? never
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars -- `any` makes the content type `any`
-        : V extends Just<infer _T> ? V
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
+        : IsAssignable<V, Just<any>> extends true ? V
         : V extends Maybe<infer T> ? V & Just<T>
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- checks only if the type can hold the container
         : Just<any> extends V ? V & Just<unknown> : never
@@ -869,8 +879,8 @@ export function isJust<V>(value: V | NoInfer<AsJust<V>>): value is AsJust<V> {
  */
 type AsNotJust<V> = V extends unknown
     ? unknown extends V ? V
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars -- `any` makes the content type `any`
-        : V extends Nothing<infer _T> ? V
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
+        : IsAssignable<V, Nothing<any>> extends true ? V
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
         : V extends Just<any> ? never
         : V extends Maybe<infer T> ? V & Nothing<T>
@@ -892,16 +902,22 @@ export function isNotJust<V>(value: V | NoInfer<AsNotJust<V>>): value is AsNotJu
  * Keeps the content type only for the types that declare it.
  * For the other types that can hold a {@linkcode Nothing} (for example, `object` or a type parameter),
  * the content type is `unknown`.
+ *
+ * Does not check `Nothing<any> extends V`:
+ * for a mapped type (for example, `Partial<Just<T>>`), it exceeds the maximum call stack size of TSC.
+ * Checks a {@linkcode Maybe} and the keys of the type instead.
  */
 type AsNothing<V> = V extends unknown
     ? unknown extends V ? Nothing<unknown>
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars -- `any` makes the content type `any`
-        : V extends Nothing<infer _T> ? V
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
+        : IsAssignable<V, Nothing<any>> extends true ? V
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
         : V extends Just<any> ? never
         : V extends Maybe<infer T> ? V & Nothing<T>
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- checks only if the type can hold the container
-        : Nothing<any> extends V ? V & Nothing<unknown> : never
+        : Maybe<any> extends V ? V & Nothing<unknown>
+        : [keyof V] extends [never] ? never
+        : [keyof V] extends [keyof Nothing<unknown>] ? V & Nothing<unknown> : never
     : never;
 
 /**
@@ -923,8 +939,8 @@ type AsNotNothing<V> = V extends unknown
     ? unknown extends V ? V
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
         : V extends Nothing<any> ? never
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars -- `any` makes the content type `any`
-        : V extends Just<infer _T> ? V
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
+        : IsAssignable<V, Just<any>> extends true ? V
         : V extends Maybe<infer T> ? V & Just<T>
         : V
     : never;

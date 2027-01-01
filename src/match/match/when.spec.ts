@@ -152,6 +152,16 @@ describe(isWhen, () => {
     });
 });
 
+/**
+ * Returns a given `input`, unless it passes the {@linkcode isNotWhen} check.
+ * TSC must not assume that the content type of the type `T` is a `string`.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
+function stringUnlessNotWhen<T>(input: When<string> | T): When<string> | null {
+    // @ts-expect-error -- TS2322: The content type of the type `T` is unknown.
+    return isNotWhen(input) ? null : input;
+}
+
 describe(isNotWhen, () => {
     describe('when given a `When`', () => {
         it('returns false', () => {
@@ -167,6 +177,24 @@ describe(isNotWhen, () => {
             expect(isNotWhen(when(42).to(0))).toBe(true);
             expect(isNotWhen(null)).toBe(true);
             expect(isNotWhen(undefined)).toBe(true);
+        });
+    });
+
+    describe('when given a union with a type that does not declare the content type', () => {
+        it('does not claim the content type when returns false', () => {
+            const input = when(0);
+
+            expect(stringUnlessNotWhen(input)).toBe(input);
+            expect(stringUnlessNotWhen(0)).toBeNull();
+        });
+    });
+
+    describe('when given a union of different types and a primitive type', () => {
+        it('excludes each `When` type', () => {
+            const input: (When<number> | When<string> | boolean)[] = [when(0), true];
+            const output: boolean[] = input.filter(isNotWhen);
+
+            expect(output).toStrictEqual([true]);
         });
     });
 });

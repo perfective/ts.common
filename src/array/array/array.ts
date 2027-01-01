@@ -208,12 +208,18 @@ export function isArray<V>(value: V | NoInfer<AsArray<V>>): value is AsArray<V> 
 }
 
 /**
+ * Excludes an array from each type of a union `V`.
+ */
+type AsNotArray<V> = unknown extends V ? V
+    : V extends readonly unknown[] ? never : V;
+
+/**
  * Returns `true` if a given `value` is not an array.
  *
  * Otherwise, returns `false`.
  *
  * @since v0.2.0
  */
-export function isNotArray<V = unknown>(value: unknown[] | V): value is V {
+export function isNotArray<V>(value: V): value is AsNotArray<V> {
     return !Array.isArray(value);
 }

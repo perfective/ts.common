@@ -59,6 +59,13 @@ function stringNothing<T>(input: Maybe<string> | T): Nothing<string> | null {
     return isNothing(input) ? input : null;
 }
 
+/**
+ * TSC must not exceed the maximum call stack size for a mapped type with a type parameter.
+ */
+function isPartialNothing<T>(input: Partial<Just<T>>): boolean {
+    return isNothing(input);
+}
+
 describe(isNothing, () => {
     describe('when given a `Just`', () => {
         it('returns false', () => {
@@ -136,6 +143,12 @@ describe(isNothing, () => {
             const output: (Nothing<number> | Nothing<string>)[] = input.filter(value => isNothing(value));
 
             expect(output).toStrictEqual([nothing<number>(), nothing<string>()]);
+        });
+    });
+
+    describe('when given a mapped type of a `Just`', () => {
+        it('compiles for a generic content type', () => {
+            expect(isPartialNothing(just(0))).toBe(false);
         });
     });
 });

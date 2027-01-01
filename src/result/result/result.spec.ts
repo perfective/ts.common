@@ -523,7 +523,26 @@ describe(isResult, () => {
             expect(output).toStrictEqual([success(0), success('0')]);
         });
     });
+
+    describe('when given a union of a `Success` and a primitive type', () => {
+        it('keeps the `Success` type', () => {
+            const input: (Success<number> | string)[] = [success(0), '0'];
+            const output: Success<number>[] = input.filter(value => isResult(value));
+
+            expect(output).toStrictEqual([success(0)]);
+        });
+    });
 });
+
+/**
+ * Returns a given `input`, unless it passes the {@linkcode isNotResult} check.
+ * TSC must not assume that the content type of the type `T` is a `string`.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
+function stringUnlessNotResult<T>(input: Result<string> | T): Result<string> | null {
+    // @ts-expect-error -- TS2322: The content type of the type `T` is unknown.
+    return isNotResult(input) ? null : input;
+}
 
 describe(isNotResult, () => {
     describe('when a given `value` is not a `Result`', () => {
@@ -537,6 +556,24 @@ describe(isNotResult, () => {
         it('returns false', () => {
             expect(isNotResult(result(0))).toBe(false);
             expect(isNotResult(result(error('Failure')))).toBe(false);
+        });
+    });
+
+    describe('when given a union with a type that does not declare the content type', () => {
+        it('does not claim the content type when returns false', () => {
+            const input = success(0);
+
+            expect(stringUnlessNotResult(input)).toBe(input);
+            expect(stringUnlessNotResult(0)).toBeNull();
+        });
+    });
+
+    describe('when given a union of different types and a primitive type', () => {
+        it('excludes each `Result` type', () => {
+            const input: (Result<number> | Result<string> | boolean)[] = [success(0), true];
+            const output: boolean[] = input.filter(isNotResult);
+
+            expect(output).toStrictEqual([true]);
         });
     });
 });

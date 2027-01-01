@@ -480,6 +480,16 @@ describe(isArray, () => {
     });
 });
 
+/**
+ * Returns a given `input`, unless it passes the {@linkcode isNotArray} check.
+ * TSC must not assume that the type of the elements of the type `T` is a `string`.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
+function stringUnlessNotArray<T>(input: string[] | T): string[] | null {
+    // @ts-expect-error -- TS2322: The type of the elements of the type `T` is unknown.
+    return isNotArray(input) ? null : input;
+}
+
 describe(isNotArray, () => {
     describe('when given value is not an array', () => {
         it('returns true', () => {
@@ -492,6 +502,24 @@ describe(isNotArray, () => {
         it('returns false', () => {
             expect(isNotArray(['0', 0]))
                 .toBe(false);
+        });
+    });
+
+    describe('when given a union with a type that does not declare the type of the elements', () => {
+        it('does not claim the type of the elements when returns false', () => {
+            const input = [0];
+
+            expect(stringUnlessNotArray(input)).toBe(input);
+            expect(stringUnlessNotArray(0)).toBeNull();
+        });
+    });
+
+    describe('when given a union of different types and a primitive type', () => {
+        it('excludes each `Array` type', () => {
+            const input: (number[] | string[] | boolean)[] = [[0], true];
+            const output: boolean[] = input.filter(isNotArray);
+
+            expect(output).toStrictEqual([true]);
         });
     });
 });

@@ -287,7 +287,26 @@ describe(isMaybe, () => {
             expect(output).toStrictEqual([just(0), just('0')]);
         });
     });
+
+    describe('when given a union of a `Just` and a primitive type', () => {
+        it('keeps the `Just` type', () => {
+            const input: (Just<number> | string)[] = [just(0), '0'];
+            const output: Just<number>[] = input.filter(value => isMaybe(value));
+
+            expect(output).toStrictEqual([just(0)]);
+        });
+    });
 });
+
+/**
+ * Returns a given `input`, unless it passes the {@linkcode isNotMaybe} check.
+ * TSC must not assume that the content type of the type `T` is a `string`.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
+function stringUnlessNotMaybe<T>(input: Maybe<string> | T): Maybe<string> | null {
+    // @ts-expect-error -- TS2322: The content type of the type `T` is unknown.
+    return isNotMaybe(input) ? null : input;
+}
 
 describe(isNotMaybe, () => {
     describe('when given a `Just`', () => {
@@ -308,6 +327,24 @@ describe(isNotMaybe, () => {
             expect(isNotMaybe(0)).toBe(true);
             expect(isNotMaybe(null)).toBe(true);
             expect(isNotMaybe(undefined)).toBe(true);
+        });
+    });
+
+    describe('when given a union with a type that does not declare the content type', () => {
+        it('does not claim the content type when returns false', () => {
+            const input = just(0);
+
+            expect(stringUnlessNotMaybe(input)).toBe(input);
+            expect(stringUnlessNotMaybe(0)).toBeNull();
+        });
+    });
+
+    describe('when given a union of different types and a primitive type', () => {
+        it('excludes each `Maybe` type', () => {
+            const input: (Maybe<number> | Maybe<string> | boolean)[] = [just(0), true];
+            const output: boolean[] = input.filter(isNotMaybe);
+
+            expect(output).toStrictEqual([true]);
         });
     });
 });

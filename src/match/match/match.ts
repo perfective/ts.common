@@ -1,6 +1,7 @@
 import { isArray } from '../../array/array/array';
 import { Nullary, Value, valueOf } from '../../function/function/nullary';
 import { Maybe, maybe, nothing } from '../../maybe/maybe/maybe';
+import { IsAssignable } from '../../value/type-guard/is-assignable';
 import { isPresent } from '../../value/value';
 
 import { Case } from './case';
@@ -90,8 +91,8 @@ export function match<T>(value: T | Nullary<T>): Match<T> {
  */
 type AsMatch<V> = V extends unknown
     ? unknown extends V ? Match<unknown>
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars -- `any` makes the content type `any`
-        : V extends Match<infer _T> ? V
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
+        : IsAssignable<V, Match<any>> extends true ? V
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- checks only if the type can hold the container
         : Match<any> extends V ? V & Match<unknown> : never
     : never;
@@ -109,10 +110,19 @@ export function isMatch<V>(value: V | NoInfer<AsMatch<V>>): value is AsMatch<V> 
 }
 
 /**
+ * Excludes a {@linkcode Match} from each type of a union `V`.
+ */
+type AsNotMatch<V> = V extends unknown
+    ? unknown extends V ? V
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
+        : V extends Match<any> ? never : V
+    : never;
+
+/**
  * Returns true if a given value is not a {@linkcode Match}.
  *
  * @since v0.12.0
  */
-export function isNotMatch<T, U>(value: Match<T> | U): value is U {
+export function isNotMatch<V>(value: V): value is AsNotMatch<V> {
     return !(value instanceof Match);
 }

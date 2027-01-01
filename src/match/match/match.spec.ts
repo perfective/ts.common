@@ -188,6 +188,16 @@ describe(isMatch, () => {
     });
 });
 
+/**
+ * Returns a given `input`, unless it passes the {@linkcode isNotMatch} check.
+ * TSC must not assume that the content type of the type `T` is a `string`.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
+function stringUnlessNotMatch<T>(input: Match<string> | T): Match<string> | null {
+    // @ts-expect-error -- TS2322: The content type of the type `T` is unknown.
+    return isNotMatch(input) ? null : input;
+}
+
 describe(isNotMatch, () => {
     describe('when given a `Match`', () => {
         it('returns false', () => {
@@ -202,6 +212,24 @@ describe(isNotMatch, () => {
             expect(isNotMatch(when(42))).toBe(true);
             expect(isNotMatch(null)).toBe(true);
             expect(isNotMatch(undefined)).toBe(true);
+        });
+    });
+
+    describe('when given a union with a type that does not declare the content type', () => {
+        it('does not claim the content type when returns false', () => {
+            const input = match(0);
+
+            expect(stringUnlessNotMatch(input)).toBe(input);
+            expect(stringUnlessNotMatch(0)).toBeNull();
+        });
+    });
+
+    describe('when given a union of different types and a primitive type', () => {
+        it('excludes each `Match` type', () => {
+            const input: (Match<number> | Match<string> | boolean)[] = [match(0), true];
+            const output: boolean[] = input.filter(isNotMatch);
+
+            expect(output).toStrictEqual([true]);
         });
     });
 });

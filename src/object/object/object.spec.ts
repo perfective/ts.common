@@ -24,6 +24,7 @@ import {
     isMapData,
     isNativeFunction,
     isOrdinaryObject,
+    isSealed,
     isSetData,
     isTaggedBuiltIn,
     shallowCopy,
@@ -869,6 +870,16 @@ describe(shallowCopy, () => {
 
                 expect(inputs.filter(input => shallowCopy(input) !== input)).toStrictEqual([]);
             });
+
+            it('returns the same Proxy when the Proxy throws for the check', () => {
+                const input: Math = new Proxy(runInNewContext('Object.freeze(Math)') as Math, {
+                    isExtensible: (): never => {
+                        throw new Error('isExtensible');
+                    },
+                });
+
+                expect(shallowCopy(input)).toBe(input);
+            });
         });
 
         describe('when the value is a tagged record with a non-enumerable `callee` property', () => {
@@ -1400,6 +1411,14 @@ describe(hasNamespaceTag, () => {
             expect(hasNamespaceTag(Object.freeze({ [Symbol.toStringTag]: 'Custom' }))).toBe(false);
             expect(hasNamespaceTag(Object.defineProperty({}, Symbol.toStringTag, { value: 'Custom' }))).toBe(false);
         });
+    });
+});
+
+describe(isSealed, () => {
+    it('accepts a sealed or frozen object', () => {
+        expect(isSealed(Object.seal({ a: 1 }))).toBe(true);
+        expect(isSealed(Object.freeze({ a: 1 }))).toBe(true);
+        expect(isSealed({ a: 1 })).toBe(false);
     });
 });
 

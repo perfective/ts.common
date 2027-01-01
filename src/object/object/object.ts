@@ -376,7 +376,27 @@ export function hasNamespaceTag(value: object): boolean {
         return false;
     }
     return Object.getPrototypeOf(value) === null
-        || (tag.writable === false && (tag.configurable === true || Object.isSealed(value)));
+        || (tag.writable === false && (tag.configurable === true || isSealed(value)));
+}
+
+/**
+ * Returns true when a given `value` is sealed (or frozen).
+ *
+ * Also returns true for a `Proxy` that throws when it is checked:
+ * it can be a `Proxy` of a sealed namespace, and a copy of a namespace does not have its methods.
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
+// eslint-disable-next-line @typescript-eslint/no-restricted-types -- accepts an object of any class
+export function isSealed(value: object): boolean {
+    try {
+        return Object.isSealed(value);
+    }
+    catch {
+        return true;
+    }
 }
 
 /**

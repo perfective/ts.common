@@ -27,7 +27,8 @@ import { ownEnumerableKeys } from './record';
  * a null-prototype object with a non-enumerable `Symbol.toStringTag` (as a module namespace has),
  * and a record with a non-enumerable, read-only, and configurable `Symbol.toStringTag` (as `Math` has).
  * Some built-in prototypes (for example, `Date.prototype`),
- * and a `Map` or a `Set` with the prototype replaced by `null` or `Object.prototype`, are copied as records.
+ * a `Map` or a `Set` with the prototype replaced by `null` or `Object.prototype`,
+ * and the `arguments` of a function with an own `Symbol.toStringTag`, are copied as records.
  *
  * @since v0.3.0
  */

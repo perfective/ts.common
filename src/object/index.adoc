@@ -84,13 +84,14 @@ Returns any other value as it is, not a copy:
 a primitive, a function, and any other built-in object (for example, an `Error`, a `RegExp`, or a typed array).
 An instance of a class with a custom `Symbol.toStringTag` is also returned as it is.
 ** `clone<T>(value: T): T`
-— creates a clone (deep copy) of a given value.
-+
-[WARNING]
-====
-The `clone()` function may not work as intended.
-Do not use it until it is reimplemented.
-====
+— creates a clone (deep copy) of a given `value`.
+Copies the `value` as `copy()` does, and recursively clones the values of its properties,
+the elements of an array or a `Set`, and the keys and the values of a `Map`.
+Thus, an object key of the original `Map` does not find an entry in the clone.
+Clones each object only once,
+so circular references and several references to one object stay the same in the clone.
+The values that `copy()` returns as they are (for example, a function, an `Error`, or a typed array)
+are shared between the `value` and the clone.
 +
 * Type guards:
 ** `hasDefinedProperty<T, const Keys extends readonly [keyof T, ...(keyof T)[]]>(...properties: Keys): (value: T) => value is T & ObjectWithPropertiesThat<T, Keys, 'defined'>`

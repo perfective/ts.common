@@ -1,7 +1,7 @@
 import { isAbsent, isPresent } from '../../value/value';
 
-import { isRecord } from './predicate';
-import { copyOf, Entry, ownEnumerableKeys, toRecordFromEntries } from './record';
+import { isObject, isRecord } from './predicate';
+import { copyOf, ownEnumerableKeys } from './record';
 
 /**
  * Creates a shallow copy of a given `value`.
@@ -74,23 +74,117 @@ export function isUntaggedObject(value: unknown): boolean {
 }
 
 /**
- * Creates a clone (deep copy) of the given value.
+ * Creates a clone (deep copy) of a given `value`.
  *
- * Do not use: this function may not work as intended and needs to be re-written thoroughly.
- * TODO(https://github.com/perfective/ts.common/issues/39): Reimplement the function.
+ * Copies the `value` as {@link copy} does, and recursively clones the values of its properties,
+ * the elements of an array or a `Set`, and the keys and the values of a `Map`.
+ * Thus, an object key of the original `Map` does not find an entry in the clone.
+ *
+ * Clones each object only once,
+ * so circular references and several references to one object stay the same in the clone.
+ *
+ * The values that `copy()` returns as they are (for example, a function, an `Error`, or a typed array)
+ * are shared between the `value` and the clone.
+ *
+ * @see copy()
  *
  * @since v0.3.0
  */
 export function clone<T>(value: T): T {
-    if (Array.isArray(value)) {
-        return value.map(clone) as unknown as T;
+    return cloneOnce(value, new Map());
+}
+
+/**
+ * Returns the clone of a given `value` from given `clones`.
+ * If there is none, creates the clone and adds it to the `clones`.
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
+export function cloneOnce<T>(value: T, clones: Map<unknown, unknown>): T {
+    if (!isObject(value)) {
+        return value;
     }
-    if (isRecord(value)) {
-        return Object.entries(value)
-            .map(([key, value]: Entry): Entry => [key, clone(value)])
-            .reduce(toRecordFromEntries, {}) as unknown as T;
+    if (!clones.has(value)) {
+        addClone(value, clones);
     }
-    return copy(value);
+    return clones.get(value) as T;
+}
+
+/**
+ * Creates the clone of a given `value` and adds it to given `clones`.
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
+export function addClone<T>(value: NonNullable<T>, clones: Map<unknown, unknown>): void {
+    const output: NonNullable<T> = copy(value);
+    // Adds the output before its content is cloned, as the content can have a reference to the value.
+    clones.set(value, output);
+    if (output === value) {
+        return;
+    }
+
+    cloneContent(output, clones);
+}
+
+/**
+ * Replaces the content of a given shallow `copy` with its clones:
+ * the own enumerable properties (and the elements of an array),
+ * the entries of a `Map`, and the elements of a `Set`.
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
+export function cloneContent<T>(copy: NonNullable<T>, clones: Map<unknown, unknown>): void {
+    ownEnumerableKeys(copy).forEach((key: string | symbol) => {
+        Reflect.set(copy, key, cloneOnce(Reflect.get(copy, key), clones));
+    });
+    if (copy instanceof Map) {
+        cloneEntries(copy, clones);
+    }
+    if (!(copy instanceof Set)) {
+        return;
+    }
+
+    cloneElements(copy, clones);
+}
+
+/**
+ * Replaces the keys and the values of a given `map` with their clones.
+ *
+ * Calls the methods of `Map.prototype`, as a subclass can override them.
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
+export function cloneEntries(map: Map<unknown, unknown>, clones: Map<unknown, unknown>): void {
+    const entries: [unknown, unknown][] = Array.from(Map.prototype.entries.call(map));
+    Map.prototype.clear.call(map);
+    entries.forEach(([key, value]: [unknown, unknown]) => {
+        Map.prototype.set.call(map, cloneOnce(key, clones), cloneOnce(value, clones));
+    });
+}
+
+/**
+ * Replaces the elements of a given `set` with their clones.
+ *
+ * Calls the methods of `Set.prototype`, as a subclass can override them.
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
+export function cloneElements(set: Set<unknown>, clones: Map<unknown, unknown>): void {
+    const elements: unknown[] = Array.from(Set.prototype.values.call(set));
+    Set.prototype.clear.call(set);
+    elements.forEach((element: unknown) => {
+        Set.prototype.add.call(set, cloneOnce(element, clones));
+    });
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- check if method is defined */

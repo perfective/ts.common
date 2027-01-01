@@ -1,7 +1,19 @@
 // eslint-disable-next-line max-classes-per-file -- provide example classes required for testing
 import { describe, expect, it } from '@jest/globals';
 
-import { clone, copy, hasMethod, hasNoMethod, isUntaggedObject, withPropertiesOf } from './object';
+import {
+    addClone,
+    clone,
+    cloneContent,
+    cloneElements,
+    cloneEntries,
+    cloneOnce,
+    copy,
+    hasMethod,
+    hasNoMethod,
+    isUntaggedObject,
+    withPropertiesOf,
+} from './object';
 
 class Team {
     public static created: number = 0;
@@ -27,6 +39,16 @@ class TitledDate extends Date {
 
 class TitledMap extends Map<string, number> {
     public title: string = '';
+}
+
+class LockedMap extends Map<string, number> {
+    public override set(): this {
+        throw new Error('Locked');
+    }
+
+    public override clear(): void {
+        throw new Error('Locked');
+    }
 }
 
 class TitledSet extends Set<string> {
@@ -499,6 +521,228 @@ describe(clone, () => {
         expect(Object.keys(output)).toStrictEqual(['constructor']);
         expect(output.constructor).toStrictEqual({ name: 'x' });
         expect(output.constructor).not.toBe(input.constructor);
+    });
+
+    describe('when the value is a primitive or a function', () => {
+        it('returns the original value', () => {
+            expect(clone(null)).toBeNull();
+            expect(clone('string')).toBe('string');
+            expect(clone(Number.NaN)).toBeNaN();
+            expect(clone(clone)).toBe(clone);
+        });
+    });
+
+    describe('when the value has a nested Date', () => {
+        it('copies the Date', () => {
+            const input: { date: Date; } = { date: new Date(0) };
+            const output: { date: Date; } = clone(input);
+
+            expect(output).toStrictEqual(input);
+            expect(output.date).not.toBe(input.date);
+        });
+    });
+
+    describe('when the value is a Map', () => {
+        it('clones the keys and the values', () => {
+            const key: string[] = ['key'];
+            const value: string[] = ['value'];
+            const input: Map<string[], string[]> = new Map([[key, value]]);
+            const output: Map<string[], string[]> = clone(input);
+
+            expect(output).toStrictEqual(input);
+            expect(output.has(key)).toBe(false);
+            expect(Array.from(output.values())[0]).not.toBe(value);
+            expect(input.get(key)).toBe(value);
+        });
+    });
+
+    describe('when the value is a Set', () => {
+        it('clones the elements', () => {
+            const element: string[] = ['element'];
+            const input: Set<string[]> = new Set([element]);
+            const output: Set<string[]> = clone(input);
+
+            expect(output).toStrictEqual(input);
+            expect(output.has(element)).toBe(false);
+            expect(input.has(element)).toBe(true);
+        });
+    });
+
+    describe('when the value is an instance of a Map subclass that overrides the methods', () => {
+        it('clones the entries without the overridden methods', () => {
+            const input: LockedMap = new LockedMap();
+            Map.prototype.set.call(input, 'a', 1);
+            const output: LockedMap = clone(input);
+
+            expect(output).not.toBe(input);
+            expect(output).toBeInstanceOf(LockedMap);
+            expect(output.get('a')).toBe(1);
+        });
+    });
+
+    describe('when the value is an instance of a class', () => {
+        it('clones the properties and keeps the prototype', () => {
+            const input: Team = new Team(['a']);
+            const output: Team = clone(input);
+
+            expect(output).toStrictEqual(input);
+            expect(output).toBeInstanceOf(Team);
+            expect(output.members).not.toBe(input.members);
+            expect(output.size()).toBe(1);
+        });
+    });
+
+    describe('when the value is a null-prototype object', () => {
+        it('clones the properties and keeps the null prototype', () => {
+            const input = Object.create(null) as Record<string, string[]>;
+            input['list'] = ['a'];
+            const output: Record<string, string[]> = clone(input);
+
+            expect(Object.getPrototypeOf(output)).toBeNull();
+            expect(output['list']).toStrictEqual(['a']);
+            expect(output['list']).not.toBe(input['list']);
+        });
+    });
+
+    describe('when the value has a symbol key', () => {
+        it('clones the property', () => {
+            const key: symbol = Symbol('key');
+            const list: string[] = ['a'];
+            const output: Record<symbol, string[]> = clone({ [key]: list });
+
+            expect(output).toStrictEqual({ [key]: ['a'] });
+            expect(Reflect.get(output, key)).not.toBe(list);
+        });
+    });
+
+    describe('when the value has an own `__proto__` property', () => {
+        it('clones the property and keeps the prototype', () => {
+            const input = JSON.parse('{"__proto__":{"admin":true}}') as Record<string, unknown>;
+            const output: Record<string, unknown> = clone(input);
+
+            expect(Object.entries(output)).toStrictEqual([['__proto__', { admin: true }]]);
+            expect(Object.getPrototypeOf(output)).toBe(Object.prototype);
+            expect(output['admin']).toBeUndefined();
+        });
+    });
+
+    describe('when the value has circular references', () => {
+        it('keeps the references inside the clone', () => {
+            const input: Record<string, unknown> = {};
+            input['self'] = input;
+            input['map'] = new Map([['parent', input]]);
+            const output: Record<string, unknown> = clone(input);
+
+            expect(output).not.toBe(input);
+            expect(output['self']).toBe(output);
+            expect((output['map'] as Map<string, unknown>).get('parent')).toBe(output);
+        });
+    });
+
+    describe('when the value has several references to one object', () => {
+        it('clones the object once', () => {
+            const shared: string[] = ['a'];
+            const output: string[][] = clone([shared, shared]);
+
+            expect(output[0]).not.toBe(shared);
+            expect(output[1]).toBe(output[0]);
+        });
+    });
+
+    describe('when the value has a frozen object', () => {
+        it('returns a clone that is not frozen', () => {
+            const output: { list: string[]; } = clone(Object.freeze({ list: Object.freeze(['a']) as string[] }));
+            output.list.push('b');
+
+            expect(output.list).toStrictEqual(['a', 'b']);
+        });
+    });
+
+    describe('when the value has an object that cannot be copied', () => {
+        it('shares the object with the clone', () => {
+            const error: Error = new Error('error');
+
+            expect(clone({ error }).error).toBe(error);
+        });
+    });
+});
+
+describe(cloneOnce, () => {
+    describe('when the clones have a clone of the value', () => {
+        it('returns the same clone', () => {
+            const value: string[] = ['value'];
+            const known: string[] = ['clone'];
+
+            expect(cloneOnce(value, new Map([[value, known]]))).toBe(known);
+        });
+    });
+
+    describe('when the clones do not have a clone of the value', () => {
+        it('adds the clone to the clones', () => {
+            const value: string[] = ['value'];
+            const clones: Map<unknown, unknown> = new Map();
+            const output: string[] = cloneOnce(value, clones);
+
+            expect(output).not.toBe(value);
+            expect(clones.get(value)).toBe(output);
+        });
+    });
+});
+
+describe(addClone, () => {
+    describe('when the value can be copied', () => {
+        it('adds a deep copy of the value to the clones', () => {
+            const value: string[][] = [['a']];
+            const clones: Map<unknown, unknown> = new Map();
+            addClone(value, clones);
+
+            expect(clones.get(value)).toStrictEqual([['a']]);
+            expect(clones.get(value)).not.toBe(value);
+            expect(clones.get(value[0])).not.toBe(value[0]);
+        });
+    });
+
+    describe('when the value cannot be copied', () => {
+        it('adds the value to the clones', () => {
+            const value: Error = new Error('error');
+            const clones: Map<unknown, unknown> = new Map();
+            addClone(value, clones);
+
+            expect(clones.get(value)).toBe(value);
+        });
+    });
+});
+
+describe(cloneEntries, () => {
+    it('replaces the entries of the same Map with their clones in the same order', () => {
+        const value: string[] = ['value'];
+        const map: Map<string, string[]> = new Map([['b', value], ['a', []]]);
+        cloneEntries(map, new Map());
+
+        expect(Array.from(map)).toStrictEqual([['b', ['value']], ['a', []]]);
+        expect(map.get('b')).not.toBe(value);
+    });
+});
+
+describe(cloneElements, () => {
+    it('replaces the elements of the same Set with their clones in the same order', () => {
+        const element: string[] = ['b'];
+        const set: Set<string[]> = new Set([element, ['a']]);
+        cloneElements(set, new Map());
+
+        expect(Array.from(set)).toStrictEqual([['b'], ['a']]);
+        expect(set.has(element)).toBe(false);
+    });
+});
+
+describe(cloneContent, () => {
+    it('replaces the content of the same object with its clones', () => {
+        const list: string[] = ['a'];
+        const output: Record<string, string[]> = { list };
+        cloneContent(output, new Map());
+
+        expect(output).toStrictEqual({ list: ['a'] });
+        expect(output['list']).not.toBe(list);
     });
 });
 

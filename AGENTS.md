@@ -96,6 +96,8 @@ In short:
   Do not add other test runners or test directories.
 - All functions and classes must have 100% test coverage.
 - Each type and each function must have a JSDoc description.
+- Use the `@protected` JSDoc tag only for internal functions and types that `index.ts` must not export.
+  Do not add it to deprecated code: the `@deprecated` tag is sufficient.
 - Each sub-package documents its API in its `index.adoc`.
   Update it in the same commit as the code.
 

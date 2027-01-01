@@ -18,24 +18,26 @@ import {
     copyOfObject,
     fastShallowCopy,
     hasInheritedKey,
+    hasInheritedTag,
     hasMethod,
     hasNamespaceTag,
     hasNoMethod,
     hasObjectTag,
     hasSealedMethods,
+    hasTag,
     isArrayPrototype,
     isClassPrototype,
     isCompleted,
     isDateData,
     isDenseArray,
     isExtensible,
+    isHiddenKey,
     isMapData,
     isNativeFunction,
     isOrdinaryObject,
     isSealedNamespace,
     isSetData,
     isTaggedBuiltIn,
-    listOf,
     shallowCopy,
     shallowCopyOf,
     ShallowCopyOptions,
@@ -200,6 +202,15 @@ function argumentsOf(..._values: number[]): IArguments {
 }
 
 /* eslint-disable @typescript-eslint/no-deprecated -- tests the deprecated function until its removal */
+
+function withOwnDescriptors<T extends Record<string, unknown>>(input: T): T {
+    return new Proxy(input, {
+        getOwnPropertyDescriptor: (target, key): PropertyDescriptor => {
+            const descriptor: PropertyDescriptor | undefined = Reflect.getOwnPropertyDescriptor(target, key);
+            return descriptor ?? throwProxyError();
+        },
+    });
+}
 
 function throwProxyError(): never {
     throw new Error('Proxy');
@@ -819,15 +830,17 @@ describe(shallowCopy, () => {
             });
         });
 
-        describe('when the value is a Proxy of an array', () => {
-            it('copies the stored elements when the Proxy overrides the iterator', () => {
+        describe('when the value is a Proxy of an array that overrides the iterator', () => {
+            it('copies the stored elements', () => {
                 const input: number[] = withIterator([1, 2], [9]);
 
                 expect(Array.from(input)).toStrictEqual([9]);
                 expect(shallowCopy(input)).toStrictEqual([1, 2]);
             });
+        });
 
-            it('copies the additional properties when the Proxy reorders the keys', () => {
+        describe('when the value is a Proxy of an array that reorders the keys', () => {
+            it('copies the additional properties', () => {
                 const sparse: number[] = [];
                 sparse[1] = 2;
                 const input = new Proxy(Object.assign(sparse, { title: 'title' }), {
@@ -913,8 +926,10 @@ describe(shallowCopy, () => {
 
                 expect(input.a).toBe(1);
             });
+        });
 
-            it('creates a shallow copy when the properties are not configurable', () => {
+        describe('when a Proxy throws for `isExtensible` and its record has only non-configurable properties', () => {
+            it('creates a shallow copy', () => {
                 const input: { a?: number; } = Object.defineProperties({}, {
                     a: { enumerable: true, value: 1, writable: true },
                     [Symbol.toStringTag]: { value: 'Custom' },
@@ -950,6 +965,41 @@ describe(shallowCopy, () => {
             });
         });
 
+        describe('when the value is a Proxy of a tagged value and throws for `has`', () => {
+            it('reads the enumerable getter of a record once', () => {
+                const getter = jest.fn<() => string>().mockReturnValueOnce('Object').mockReturnValue('Custom');
+                const tag: PropertyDescriptor = { configurable: true, enumerable: true, get: getter };
+                const input = new Proxy(Object.defineProperty({ a: 1 }, Symbol.toStringTag, tag), {
+                    has: throwProxyError,
+                });
+                const output = shallowCopy(input);
+
+                expect(output).not.toBe(input);
+                expect(Reflect.get(output, Symbol.toStringTag)).toBe('Object');
+                expect(getter).toHaveBeenCalledTimes(1);
+            });
+
+            it('does not read the getter of a class', () => {
+                const getter = jest.fn<() => string>();
+                const prototype: unknown = Object.create(Team.prototype, { [Symbol.toStringTag]: { get: getter } });
+                const input = new Proxy(Object.setPrototypeOf({ a: 1 }, prototype as Team) as Team, {
+                    has: throwProxyError,
+                });
+
+                expect(shallowCopy(input)).toBe(input);
+                expect(getter).not.toHaveBeenCalled();
+            });
+        });
+
+        describe('when the value is a Proxy of a tagged record and throws for an absent property', () => {
+            it('creates a shallow copy', () => {
+                const input = withOwnDescriptors({ a: 1, [Symbol.toStringTag]: 'Custom' });
+
+                expect(shallowCopy(input)).not.toBe(input);
+                expect(shallowCopy(input)).toStrictEqual({ a: 1, [Symbol.toStringTag]: 'Custom' });
+            });
+        });
+
         describe('when the value is a frozen record with a non-enumerable tag', () => {
             it('creates a shallow copy', () => {
                 const input = Object.freeze(Object.defineProperty({ a: 1 }, Symbol.toStringTag, { value: 'Custom' }));
@@ -967,8 +1017,10 @@ describe(shallowCopy, () => {
 
                 expect(inputs.filter(input => shallowCopy(input) !== input)).toStrictEqual([]);
             });
+        });
 
-            it('returns the same Proxy when the Proxy throws for the properties', () => {
+        describe('when the value is a Proxy of a frozen built-in namespace and throws for the properties', () => {
+            it('returns the same Proxy', () => {
                 const math = runInNewContext('Object.freeze(Math)') as Math;
                 const inputs: Math[] = [
                     new Proxy(math, { getOwnPropertyDescriptor: throwProxyError }),
@@ -978,8 +1030,10 @@ describe(shallowCopy, () => {
 
                 expect(inputs.filter(input => shallowCopy(input) !== input)).toStrictEqual([]);
             });
+        });
 
-            it('returns the same Proxy when the Proxy throws for the check', () => {
+        describe('when the value is a Proxy of a frozen built-in namespace and throws for `isExtensible`', () => {
+            it('returns the same Proxy', () => {
                 const input: Math = notCheckable(runInNewContext('Object.freeze(Math)') as Math);
 
                 expect(shallowCopy(input)).toBe(input);
@@ -1315,6 +1369,20 @@ describe(shallowCopyOf, () => {
         });
     });
 
+    describe('when the options are a dictionary', () => {
+        it('returns an array type without the additional properties', () => {
+            const input: Titled = Object.assign(['a'], { title: 'title' });
+            const options: Record<string, boolean> = { arrayProperties: false };
+            // @ts-expect-error -- TS2322: Type 'string[]' is not assignable to type 'Titled'.
+            const direct: Titled = shallowCopyOf(input, options);
+            // @ts-expect-error -- TS2322: Type 'string[]' is not assignable to type 'Titled'.
+            const curried: Titled = shallowCopyWith(options)(input);
+
+            expect(direct).not.toHaveProperty('title');
+            expect(curried).not.toHaveProperty('title');
+        });
+    });
+
     describe('when the value is a tagged Map with the prototype of a class', () => {
         it('copies the entries with any options', () => {
             const input = Object.setPrototypeOf(new Map([['a', 1]]), Team.prototype) as Map<string, number>;
@@ -1512,6 +1580,37 @@ describe(hasObjectTag, () => {
     });
 });
 
+describe(hasTag, () => {
+    describe('when a Proxy throws for `has`', () => {
+        it('finds an own or inherited tag', () => {
+            const inputs: Record<symbol, unknown>[] = [
+                {},
+                { [Symbol.toStringTag]: 'Custom' },
+                Object.create({ [Symbol.toStringTag]: 'Custom' }) as Record<symbol, unknown>,
+                Object.create(null) as Record<symbol, unknown>,
+            ];
+
+            expect(inputs.map(input => hasTag(new Proxy(input, { has: throwProxyError }))))
+                .toStrictEqual([false, true, true, false]);
+        });
+    });
+});
+
+describe(hasInheritedTag, () => {
+    it('ignores an own tag', () => {
+        expect(hasInheritedTag({ [Symbol.toStringTag]: 'Custom' })).toBe(false);
+        expect(hasInheritedTag(new Map())).toBe(true);
+    });
+});
+
+describe(isHiddenKey, () => {
+    it('finds a non-enumerable own property', () => {
+        expect(isHiddenKey(['a'], 'length')).toBe(true);
+        expect(isHiddenKey(['a'], '0')).toBe(false);
+        expect(isHiddenKey([], 'map')).toBe(false);
+    });
+});
+
 describe(isTaggedBuiltIn, () => {
     it('finds a Date and the `arguments` of a function', () => {
         expect(isTaggedBuiltIn(new Date(0))).toBe(true);
@@ -1654,22 +1753,36 @@ describe(storedElements, () => {
         expect(get.mock.calls.map(([, key]) => key)).toStrictEqual(expect.not.arrayContaining([Symbol.iterator]));
     });
 
-    it('returns each element of an array with too many elements for a function call', () => {
+    it('returns each element of a large array', () => {
         const input: number[] = Array.from({ length: 1_000_000 }, (_: unknown, index: number): number => index);
 
         expect(storedElements(withIterator(input, [1]))).toHaveLength(1_000_000);
     });
 
+    it.each([2, 10000, 10001])('reads the length of an array of %d elements before the elements', (length: number) => {
+        const input: number[] = Array.from({ length }, () => 0);
+        Object.defineProperty(input, 0, {
+            get: (): number => {
+                input.length = 1;
+                return 7;
+            },
+        });
+        const output: unknown[] = storedElements(input);
+
+        expect(output).toHaveLength(length);
+        expect([output[0], output[length - 1]]).toStrictEqual([7, undefined]);
+    });
+
+    it('reads the length of a Proxy once', () => {
+        const get = jest.fn((target: number[], key: string | symbol): unknown => Reflect.get(target, key));
+        storedElements(new Proxy([1, 2], { get }));
+
+        expect(get.mock.calls.filter(([, key]) => key === 'length')).toHaveLength(1);
+    });
+
     it('returns `undefined` for a hole', () => {
         // eslint-disable-next-line no-sparse-arrays -- the input
         expect(storedElements([1, , 3])).toStrictEqual([1, undefined, 3]);
-    });
-});
-
-describe(listOf, () => {
-    it('returns an array of arguments', () => {
-        expect(listOf(1, 'a')).toStrictEqual([1, 'a']);
-        expect(listOf()).toStrictEqual([]);
     });
 });
 

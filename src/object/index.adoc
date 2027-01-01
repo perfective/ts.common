@@ -79,7 +79,8 @@ Copies the time of a `Date` and the stored elements of an array, a `Map`, or a `
 also when a subclass overrides the iterator or has a custom `Symbol.toStringTag`.
 Copies the own enumerable string and symbol keys, like the spread operator:
 an accessor property becomes a data property, and the copy of a frozen object is not frozen.
-The holes and the non-enumerable elements of an array become `undefined` elements.
+The holes and the non-enumerable elements of an array become `undefined` elements,
+so the copy of a sparse array has an element for each index and can use much more memory than the array.
 Does not copy non-enumerable properties, private (`#`) fields, and other internal data of an instance of a class,
 so the methods that use them throw on the copy.
 Returns any other value as it is, not a copy:
@@ -107,6 +108,8 @@ Does not copy the additional properties of an array with the `Array.prototype`,
 and the data of most `Map` and `Set` objects with a replaced prototype.
 Does not replace the inherited and the non-enumerable elements of such an array with `undefined` elements.
 The `ShallowCopyOptions` describe the exact rules.
+In a generic function, the result is not assignable to a type parameter `T`,
+as `T` can be an array type with additional properties: use `shallowCopy()` there.
 ** `shallowCopyOf<T, Options extends ShallowCopyOptions>(value: T, options: Options): ShallowCopy<T, Options>`
 — creates a shallow copy as `shallowCopy()` does, but with given `options`.
 ** `shallowCopyWith<Options extends ShallowCopyOptions>(options: Options): <T>(value: T) => ShallowCopy<T, Options>`
@@ -120,7 +123,7 @@ When the `arrayProperties` option can be `false`, an array type with additional 
 A check is off only when its option is `false`:
 *** `arrayProperties?: boolean`
 — when `false`, copies only the elements of an array with the `Array.prototype` (of any realm),
-as `Array.from()` does.
+up to the `length` that the array has at the start of the copy.
 Does not use a custom iterator of the array, but reads the inherited and the non-enumerable elements.
 An array with any other prototype (for example, an instance of an `Array` subclass) keeps its properties.
 *** `replacedPrototypes?: boolean`

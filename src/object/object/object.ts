@@ -46,7 +46,8 @@ export function copy<T>(value: T): T {
  *
  * Copies the own enumerable string and symbol keys, like the spread operator:
  * an accessor property becomes a data property, and the copy of a frozen object is not frozen.
- * The holes and the non-enumerable elements of an array become `undefined` elements.
+ * The holes and the non-enumerable elements of an array become `undefined` elements,
+ * so the copy of a sparse array has an element for each index and can use much more memory than the array.
  * Does not copy non-enumerable properties, private (`#`) fields, and other internal data of an instance of a class,
  * so the methods that use them throw on the copy.
  *
@@ -89,7 +90,7 @@ export interface ShallowCopyOptions {
      * Copies the own properties of an array that are not its elements.
      *
      * When `false`, copies only the elements of an array with the `Array.prototype` (of any realm),
-     * as `Array.from()` does.
+     * up to the `length` that the array has at the start of the copy.
      * Does not use a custom iterator of the array, but reads the inherited and the non-enumerable elements.
      * An array with any other prototype (for example, an instance of an `Array` subclass) keeps its properties.
      */
@@ -114,18 +115,9 @@ export interface ShallowCopyOptions {
  *
  * @since v0.12.0
  */
-export type ShallowCopy<T, Options extends ShallowCopyOptions> = Options extends ExactArrayOptions ? T : ArrayCopy<T>;
-
-/**
- * The {@link ShallowCopyOptions} that always copy the additional properties of an array.
- *
- * @protected
- *
- * @since v0.12.0
- */
-export interface ExactArrayOptions extends ShallowCopyOptions {
-    readonly arrayProperties?: true;
-}
+export type ShallowCopy<T, Options extends ShallowCopyOptions> = Options extends unknown
+    ? false extends Options[keyof Options & 'arrayProperties'] ? ArrayCopy<T> : T
+    : never;
 
 /**
  * The type of an array without its additional properties, or `T` when it is not an array.
@@ -173,6 +165,9 @@ export function shallowCopyWith<Options extends ShallowCopyOptions>(
  * and the data of most `Map` and `Set` objects with a replaced prototype.
  * Does not replace the inherited and the non-enumerable elements of such an array with `undefined` elements.
  * The `ShallowCopyOptions` describe the exact rules.
+ *
+ * In a generic function, the result is not assignable to a type parameter `T`,
+ * as `T` can be an array type with additional properties: use {@link shallowCopy} there.
  *
  * @see {@link ShallowCopyOptions}
  *
@@ -331,8 +326,8 @@ export function isOrdinaryObject(value: object): boolean {
 /**
  * Returns true when a given `value` has an own or inherited `Symbol.toStringTag`.
  *
- * Returns false for a `Proxy` that throws when it is checked,
- * as `Object.prototype.toString()` also shows the tag.
+ * When a `Proxy` throws for the check, looks for the tag in the prototype and the own keys.
+ * Does not read the tag, as it can be a getter.
  *
  * @protected
  *
@@ -344,8 +339,21 @@ export function hasTag(value: object): boolean {
         return Reflect.has(value, Symbol.toStringTag);
     }
     catch {
-        return false;
+        return hasInheritedTag(value) || Reflect.ownKeys(value).includes(Symbol.toStringTag);
     }
+}
+
+/**
+ * Returns true when the prototype of a given `value` has an own or inherited `Symbol.toStringTag`.
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
+// eslint-disable-next-line @typescript-eslint/no-restricted-types -- accepts an object of any class
+export function hasInheritedTag(value: object): boolean {
+    const prototype: unknown = Object.getPrototypeOf(value);
+    return isObject(prototype) && hasTag(prototype);
 }
 
 /**
@@ -373,6 +381,7 @@ export function hasObjectTag(value: object): boolean {
  *
  * The `arguments` do not have internal data to check.
  * Thus, finds them by the non-enumerable properties that each `arguments` object has.
+ * Checks only the own keys, as a `Proxy` can throw for an absent property.
  *
  * @protected
  *
@@ -380,9 +389,22 @@ export function hasObjectTag(value: object): boolean {
  */
 // eslint-disable-next-line @typescript-eslint/no-restricted-types -- accepts an object of any class
 export function isTaggedBuiltIn(value: object): boolean {
-    return ['callee', 'length', Symbol.iterator]
-        .every((key: string | symbol) => Object.getOwnPropertyDescriptor(value, key)?.enumerable === false)
+    const keys: (string | symbol)[] = Reflect.ownKeys(value);
+    const required: (string | symbol)[] = ['callee', 'length', Symbol.iterator];
+    return required.every((key: string | symbol): boolean => keys.includes(key) && isHiddenKey(value, key))
         || isDateData(value);
+}
+
+/**
+ * Returns true when a given `value` has a non-enumerable own property with a given `key`.
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
+// eslint-disable-next-line @typescript-eslint/no-restricted-types -- accepts an object of any class
+export function isHiddenKey(value: object, key: string | symbol): boolean {
+    return Object.getOwnPropertyDescriptor(value, key)?.enumerable === false;
 }
 
 /**
@@ -547,6 +569,7 @@ export function copyOfArray<T>(array: NonNullable<T>, options: ShallowCopyOption
 /**
  * Returns a new array with each element of a given `array`.
  *
+ * Reads the `length` of the `array` only once, before the elements, as a getter of an element can change it.
  * Does not read the `Symbol.iterator` of the `array`:
  * a custom iterator can skip elements, and a getter or a `Proxy` can return a different iterator each time.
  *
@@ -555,21 +578,11 @@ export function copyOfArray<T>(array: NonNullable<T>, options: ShallowCopyOption
  * @since v0.12.0
  */
 export function storedElements(array: readonly unknown[]): unknown[] {
-    // The elements become arguments of a function, and the stack limits the number of the arguments.
-    return array.length > 10000
-        ? Array.from(Array.prototype.values.call(array))
-        : Reflect.apply(listOf, undefined, array);
-}
-
-/**
- * Returns an array of given `elements`.
- *
- * @protected
- *
- * @since v0.12.0
- */
-export function listOf(...elements: unknown[]): unknown[] {
-    return elements;
+    // `Array.from()` replaces the holes, as `map()` skips them. A mapping function of `Array.from()` is much slower.
+    // eslint-disable-next-line unicorn/no-new-array -- creates an array of a given length
+    const output: unknown[] = Array.from(new Array<unknown>(array.length));
+    // eslint-disable-next-line security/detect-object-injection -- reads only the elements
+    return output.map((_: unknown, index: number): unknown => array[index]);
 }
 
 /**

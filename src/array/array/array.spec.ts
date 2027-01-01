@@ -331,6 +331,23 @@ describe(unique, () => {
         expect(unique([{}, {}]))
             .toStrictEqual([{}, {}]);
     });
+
+    it('keeps the sign of the first zero', () => {
+        expect(unique([-0, 0]))
+            .toStrictEqual([-0]);
+        expect(unique([0, -0]))
+            .toStrictEqual([0]);
+    });
+
+    it('skips the holes of a sparse array', () => {
+        expect(unique(withHole))
+            .toStrictEqual([2, 1]);
+    });
+
+    it('keeps the first `undefined`', () => {
+        expect(unique([undefined, 1, undefined]))
+            .toStrictEqual([undefined, 1]);
+    });
 });
 
 describe(wrapped, () => {

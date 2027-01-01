@@ -346,6 +346,12 @@ function withBlockedMethod(input: Math, method: string): Math {
     });
 }
 
+function revoked<T extends Date | Record<string, unknown> | (() => void) | unknown[]>(input: T): T {
+    const { proxy, revoke } = Proxy.revocable(input, {});
+    revoke();
+    return proxy;
+}
+
 function throwProxyError(): never {
     throw new Error('Proxy');
 }
@@ -1404,6 +1410,51 @@ describe(shallowCopy, () => {
             });
         });
 
+        describe('when the value is a revoked Proxy', () => {
+            it.each([{ a: 1 }, ['a'], new Date(0)])('throws an error', input => {
+                expect(() => shallowCopy(revoked(input))).toThrow(TypeError);
+                expect(() => fastShallowCopy(revoked(input))).toThrow(TypeError);
+            });
+
+            it('returns a Proxy of a function', () => {
+                const input: () => void = revoked(() => undefined);
+
+                expect(shallowCopy(input)).toBe(input);
+            });
+        });
+
+        describe('when the value is a Proxy that throws for its prototype', () => {
+            it.each([{ a: 1 }, ['a'], new Date(0)])('throws the error of the Proxy', value => {
+                const input: unknown = new Proxy(value, { getPrototypeOf: throwProxyError });
+
+                expect(() => shallowCopy(input)).toThrow('Proxy');
+                expect(() => fastShallowCopy(input)).toThrow('Proxy');
+            });
+        });
+
+        describe('when the value is a Proxy that throws for its keys', () => {
+            it.each([{ a: 1 }, ['a'], new Team(['a'])])('throws the error of the Proxy', value => {
+                const input: unknown = new Proxy(value, { ownKeys: throwProxyError });
+
+                expect(() => shallowCopy(input)).toThrow('Proxy');
+            });
+
+            it('returns a Proxy of a Date', () => {
+                const input: Date = new Proxy(new Date(0), { ownKeys: throwProxyError });
+
+                expect(shallowCopy(input)).toBe(input);
+            });
+        });
+
+        describe('when a getter of the value throws', () => {
+            it.each([{}, [], new Date(0), new Team(['a'])])('throws the error of the getter', value => {
+                const title: PropertyDescriptor = { enumerable: true, get: throwProxyError };
+                const input: unknown = Object.defineProperty(value, 'title', title);
+
+                expect(() => shallowCopy(input)).toThrow('Proxy');
+            });
+        });
+
         describe('when the value is a frozen record with a non-enumerable tag', () => {
             it('creates a shallow copy', () => {
                 const input = Object.freeze(Object.defineProperty({ a: 1 }, Symbol.toStringTag, { value: 'Custom' }));
@@ -1924,6 +1975,10 @@ describe(fastShallowCopy, () => {
 
         expect(Map.prototype.get.call(fastShallowCopy(map), 'a')).toBe(1);
         expect(Set.prototype.has.call(fastShallowCopy(set), 'a')).toBe(true);
+    });
+
+    it('copies the elements of a Proxy of an array that throws for its keys', () => {
+        expect(fastShallowCopy(new Proxy(['a'], { ownKeys: throwProxyError }))).toStrictEqual(['a']);
     });
 
     it('copies a non-enumerable element', () => {

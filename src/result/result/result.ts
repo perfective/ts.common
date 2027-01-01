@@ -705,7 +705,7 @@ type ExtractError<T> = T extends Error
  * @since v0.12.0
  */
 // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches `unknown`, `object`, and `{}`
-export type ResultOf<T> = [Error | object] extends [T]
+export type ResultFor<T> = [Error | object] extends [T]
     ? Result<ExcludeError<T>>
     : [ExtractError<T>] extends [never]
         ? Success<T>
@@ -721,7 +721,7 @@ export type ResultOf<T> = [Error | object] extends [T]
  *
  * @since v0.12.0
  */
-export function result<T>(value: ErrorLike & T): ResultOf<T>;
+export function result<T>(value: ErrorLike & T): ResultFor<T>;
 
 /**
  * Creates a {@linkcode Failure} from a given error value.
@@ -745,7 +745,7 @@ export function result<T>(value: Error): Failure<T>;
  * @since v0.9.0
  */
 // eslint-disable-next-line @typescript-eslint/unified-signatures -- `ErrorLike` must be matched before an `Error`
-export function result<T>(value: T): ResultOf<T>;
+export function result<T>(value: T): ResultFor<T>;
 
 /**
  * Creates a {@linkcode Failure} if the `value` is an {@linkcode Error}

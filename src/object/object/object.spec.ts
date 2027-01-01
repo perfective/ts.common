@@ -29,15 +29,16 @@ import {
     isDateData,
     isDenseArray,
     isExtensible,
-    isHiddenKey,
     isMapData,
     isNativeFunction,
     isOrdinaryObject,
     isPrototypeFrom,
+    isRecordPrototype,
     isSealedNamespace,
     isSetData,
     isTaggedBuiltIn,
     lengthOf,
+    ownDescriptor,
     shallowCopy,
     shallowCopyOf,
     ShallowCopyOptions,
@@ -102,6 +103,12 @@ class Secret {
 
     public value(): string {
         return this.#value;
+    }
+}
+
+class Rootless extends null {
+    public get [Symbol.toStringTag](): string {
+        return 'Rootless';
     }
 }
 
@@ -246,6 +253,14 @@ function kindOf(value: unknown): CopyKind {
 
 function isOrdinary(value: unknown): boolean {
     return isOrdinaryObject(value as Record<string, unknown>, Object.getPrototypeOf(value));
+}
+
+function isDense(array: readonly unknown[]): boolean {
+    return isDenseArray(Reflect.ownKeys(array), array.length);
+}
+
+function propertiesOf(source: Record<string, unknown>): Record<string, unknown> {
+    return withPropertiesOf(source, Reflect.ownKeys(source), {});
 }
 
 function isTagged(value: Record<symbol, unknown>): boolean {
@@ -1013,6 +1028,24 @@ describe(shallowCopy, () => {
             });
         });
 
+        describe('when the value is a Proxy that changes its keys', () => {
+            it.each([
+                { a: 1 },
+                { a: 1, [Symbol.toStringTag]: 'Custom' },
+                new Team(['a']),
+                ['a'],
+                Object.assign(['a'], { title: 'title' }),
+                arrayOfHole(),
+            ])('reads the keys once', input => {
+                const ownKeys = jest.fn<() => (string | symbol)[]>(() => []);
+                ownKeys.mockReturnValueOnce(Reflect.ownKeys(input));
+                const output: unknown = shallowCopy(new Proxy(input as Record<string, unknown>, { ownKeys }));
+
+                expect(output).toStrictEqual(shallowCopy(input));
+                expect(ownKeys).toHaveBeenCalledTimes(1);
+            });
+        });
+
         describe('when the prototype of an array changes with the read of the length', () => {
             it('keeps the first prototype', () => {
                 const inputs: unknown[][] = [['a'], Object.assign(['a'], { title: 'title' }), arrayOfHole()];
@@ -1366,6 +1399,26 @@ describe(shallowCopy, () => {
             });
         });
 
+        describe('when the value is an instance of a tagged class that extends `null`', () => {
+            it('returns the original object', () => {
+                const input = Object.create(Rootless.prototype) as Rootless;
+
+                expect(shallowCopy(input)).toBe(input);
+            });
+        });
+
+        describe('when the value is an object with a prototype that does not have a prototype', () => {
+            it('creates a shallow copy', () => {
+                const prototype = Object.create(null) as Record<string, unknown>;
+                const input = Object.assign(Object.create(prototype) as Record<string, unknown>, { a: 1 });
+                const output = shallowCopy(input);
+
+                expect(output).not.toBe(input);
+                expect(Object.entries(output)).toStrictEqual([['a', 1]]);
+                expect(Object.getPrototypeOf(output)).toBe(prototype);
+            });
+        });
+
         describe('when the value is a null-prototype object with a custom `Symbol.toStringTag`', () => {
             it('creates a shallow copy with a null prototype', () => {
                 const input = Object.create(null) as Record<symbol, string>;
@@ -1563,6 +1616,16 @@ describe(shallowCopyOf, () => {
 
             expect(direct).not.toHaveProperty('title');
             expect(curried).not.toHaveProperty('title');
+        });
+    });
+
+    describe('when the value is a Map with the prototype of a tagged class that extends `null`', () => {
+        it('copies the entries with any options', () => {
+            const input = Object.setPrototypeOf(new Map([['a', 1]]), Rootless.prototype) as Map<string, number>;
+            const output: Map<string, number> = shallowCopyOf(input, { replacedPrototypes: false });
+
+            expect(output).not.toBe(input);
+            expect(Map.prototype.get.call(output, 'a')).toBe(1);
         });
     });
 
@@ -1836,6 +1899,19 @@ describe(hasObjectTag, () => {
     });
 });
 
+describe(isRecordPrototype, () => {
+    it('accepts the prototype of a record', () => {
+        expect(isRecordPrototype(null)).toBe(true);
+        expect(isRecordPrototype(runInNewContext('Object.prototype'))).toBe(true);
+        expect(isRecordPrototype(Object.create(null))).toBe(true);
+    });
+
+    it('rejects the prototype of a class', () => {
+        expect(isRecordPrototype(Team.prototype)).toBe(false);
+        expect(isRecordPrototype(Rootless.prototype)).toBe(false);
+    });
+});
+
 describe(hasTag, () => {
     describe('when a Proxy throws for `has`', () => {
         it('finds an own or inherited tag', () => {
@@ -1861,11 +1937,17 @@ describe(hasInheritedTag, () => {
     });
 });
 
-describe(isHiddenKey, () => {
-    it('finds a non-enumerable own property', () => {
-        expect(isHiddenKey(['a'], 'length')).toBe(true);
-        expect(isHiddenKey(['a'], '0')).toBe(false);
-        expect(isHiddenKey([], 'map')).toBe(false);
+describe(ownDescriptor, () => {
+    it('returns the descriptor of an own property', () => {
+        expect(ownDescriptor(['a'], 'length')).toHaveProperty('enumerable', false);
+        expect(ownDescriptor(['a'], '0')).toHaveProperty('value', 'a');
+        expect(ownDescriptor([], 'map')).toBeUndefined();
+    });
+
+    describe('when a Proxy throws for the property', () => {
+        it('returns undefined', () => {
+            expect(ownDescriptor(withOwnDescriptors({}), 'callee')).toBeUndefined();
+        });
     });
 });
 
@@ -2059,8 +2141,8 @@ describe(copyOfElements, () => {
 describe(isDenseArray, () => {
     describe('when the array has only enumerable elements', () => {
         it('returns true', () => {
-            expect(isDenseArray([], 0)).toBe(true);
-            expect(isDenseArray(['a', undefined], 2)).toBe(true);
+            expect(isDense([])).toBe(true);
+            expect(isDense(['a', undefined])).toBe(true);
         });
     });
 
@@ -2069,11 +2151,11 @@ describe(isDenseArray, () => {
             const sparse: string[] = [];
             sparse.length = 1;
 
-            expect(isDenseArray(sparse, 1)).toBe(false);
-            expect(isDenseArray(Object.assign(sparse, { title: 'title' }), 1)).toBe(false);
-            expect(isDenseArray(Object.assign(['a'], { title: 'title' }), 1)).toBe(false);
-            expect(isDenseArray(Object.defineProperty(['a'], 'title', { value: 'title' }), 1)).toBe(false);
-            expect(isDenseArray(Object.assign(['a'], { [Symbol.toStringTag]: 'Custom' }), 1)).toBe(false);
+            expect(isDense(sparse)).toBe(false);
+            expect(isDense(Object.assign(sparse, { title: 'title' }))).toBe(false);
+            expect(isDense(Object.assign(['a'], { title: 'title' }))).toBe(false);
+            expect(isDense(Object.defineProperty(['a'], 'title', { value: 'title' }))).toBe(false);
+            expect(isDense(Object.assign(['a'], { [Symbol.toStringTag]: 'Custom' }))).toBe(false);
         });
     });
 });
@@ -2091,7 +2173,7 @@ describe(withPropertiesOf, () => {
     it('sets the own enumerable properties of the source on the same target without a prototype', () => {
         const source: Team = new Team(['a']);
         const target: Record<string, unknown> = {};
-        const output: Record<string, unknown> = withPropertiesOf(source, target);
+        const output: Record<string, unknown> = withPropertiesOf(source, Reflect.ownKeys(source), target);
 
         expect(output).toBe(target);
         expect(Object.getPrototypeOf(output)).toBeNull();
@@ -2109,13 +2191,14 @@ describe(withPropertiesOf, () => {
             });
             source['second'] = 2;
 
-            expect(Object.entries(withPropertiesOf(source, {}))).toStrictEqual([['first', 1]]);
+            expect(Object.entries(propertiesOf(source))).toStrictEqual([['first', 1]]);
         });
     });
 
     describe('when the target already has an own property of the source', () => {
         it('replaces the property of the target', () => {
-            expect(Object.entries(withPropertiesOf({ a: 1, b: 2 }, { a: 0 }))).toStrictEqual([['a', 1], ['b', 2]]);
+            expect(Object.entries(withPropertiesOf({ a: 1, b: 2 }, ['a', 'b'], { a: 0 })))
+                .toStrictEqual([['a', 1], ['b', 2]]);
         });
     });
 
@@ -2126,7 +2209,7 @@ describe(withPropertiesOf, () => {
                 name: { value: 'own', enumerable: true },
             }) as Record<string, unknown>;
 
-            expect(Object.entries(withPropertiesOf(source, {}))).toStrictEqual([['name', 'own']]);
+            expect(Object.entries(propertiesOf(source))).toStrictEqual([['name', 'own']]);
         });
     });
 });

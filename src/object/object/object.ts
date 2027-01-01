@@ -58,6 +58,7 @@ export function copy<T>(value: T): T {
  * an instance of a class with a custom `Symbol.toStringTag`
  * (unless the class extends `Array`, `Date`, `Map`, or `Set`),
  * an object with a prototype that is not the prototype of a class (for example, from `Object.create()`),
+ * unless this prototype does not have a prototype,
  * a null-prototype object with a non-enumerable `Symbol.toStringTag` (as a module namespace has),
  * a record with a non-enumerable, read-only, and configurable `Symbol.toStringTag` (as `Math` has),
  * a sealed or frozen record with a non-enumerable and read-only `Symbol.toStringTag`
@@ -225,15 +226,17 @@ export function contentOfKind(value: object, kind: Exclude<CopyKind, 'other'>): 
         return storedElements(value as readonly unknown[], lengthOf(value as readonly unknown[]));
     }
     if (kind === 'date') {
-        return withPropertiesOf(value, new Date(Date.prototype.getTime.call(value)));
+        return withPropertiesOf(value, Reflect.ownKeys(value), new Date(Date.prototype.getTime.call(value)));
     }
     if (kind === 'map') {
-        return withPropertiesOf(value, new Map(Map.prototype.entries.call(value)));
+        return withPropertiesOf(value, Reflect.ownKeys(value), new Map(Map.prototype.entries.call(value)));
     }
     if (kind === 'set') {
-        return withPropertiesOf(value, new Set(Set.prototype.values.call(value)));
+        return withPropertiesOf(value, Reflect.ownKeys(value), new Set(Set.prototype.values.call(value)));
     }
-    return withPropertiesOf(value, Object.create(null) as Record<string, unknown>);
+    // Without a prototype, an assignment cannot call an inherited setter or fail for an inherited read-only property,
+    // also when a getter of the `value` defines this property during the copy.
+    return Object.assign(Object.create(null) as Record<string, unknown>, value);
 }
 
 /**
@@ -362,19 +365,35 @@ export function isCompleted(callback: () => unknown): boolean {
  */
 // eslint-disable-next-line @typescript-eslint/no-restricted-types, complexity -- exhaustive check of any object
 export function isOrdinaryObject(value: object, prototype: unknown): boolean {
-    const isRecordPrototype: boolean = prototype === null || isObjectPrototype(prototype);
-    if (!isRecordPrototype && !isClassPrototype(prototype)) {
+    const isRecord: boolean = isRecordPrototype(prototype);
+    if (!isRecord && !isClassPrototype(prototype)) {
         return false;
     }
     return hasTag(value, prototype)
-        ? (isRecordPrototype && !hasNamespaceTag(value, prototype) && !isTaggedBuiltIn(value))
+        ? (isRecord && !hasNamespaceTag(value, prototype) && !isTaggedBuiltIn(value))
         : hasObjectTag(value);
+}
+
+/**
+ * Returns true when a given `prototype` is the prototype of a record or `null`.
+ *
+ * Returns false for the prototype of a class that extends `null`.
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
+// eslint-disable-next-line complexity -- exhaustive check
+export function isRecordPrototype(prototype: unknown): boolean {
+    return prototype === null
+        || prototype === Object.prototype
+        || (isObjectPrototype(prototype) && !isClassPrototype(prototype));
 }
 
 /**
  * Returns true when a given `value` with a given `prototype` has an own or inherited `Symbol.toStringTag`.
  *
- * When a `Proxy` throws for the check, looks for the tag in the prototype and the own keys.
+ * When a `Proxy` throws for the check, looks for the tag in the prototype and the own properties.
  * Does not read the tag, as it can be a getter.
  *
  * @protected
@@ -387,7 +406,7 @@ export function hasTag(value: object, prototype: unknown): boolean {
         return Reflect.has(value, Symbol.toStringTag);
     }
     catch {
-        return hasInheritedTag(prototype) || Reflect.ownKeys(value).includes(Symbol.toStringTag);
+        return hasInheritedTag(prototype) || ownDescriptor(value, Symbol.toStringTag) !== undefined;
     }
 }
 
@@ -427,7 +446,6 @@ export function hasObjectTag(value: object): boolean {
  *
  * The `arguments` do not have internal data to check.
  * Thus, finds them by the non-enumerable properties that each `arguments` object has.
- * Checks only the own keys, as a `Proxy` can throw for an absent property.
  *
  * @protected
  *
@@ -435,22 +453,27 @@ export function hasObjectTag(value: object): boolean {
  */
 // eslint-disable-next-line @typescript-eslint/no-restricted-types -- accepts an object of any class
 export function isTaggedBuiltIn(value: object): boolean {
-    const keys: (string | symbol)[] = Reflect.ownKeys(value);
-    const required: (string | symbol)[] = ['callee', 'length', Symbol.iterator];
-    return required.every((key: string | symbol): boolean => keys.includes(key) && isHiddenKey(value, key))
+    return ['callee', 'length', Symbol.iterator]
+        .every((key: string | symbol): boolean => ownDescriptor(value, key)?.enumerable === false)
         || isDateData(value);
 }
 
 /**
- * Returns true when a given `value` has a non-enumerable own property with a given `key`.
+ * Returns the descriptor of an own property of a given `value` with a given `key`.
+ * Returns `undefined` when a `Proxy` throws for the property, as it can throw for an absent property.
  *
  * @protected
  *
  * @since v0.12.0
  */
 // eslint-disable-next-line @typescript-eslint/no-restricted-types -- accepts an object of any class
-export function isHiddenKey(value: object, key: string | symbol): boolean {
-    return Object.getOwnPropertyDescriptor(value, key)?.enumerable === false;
+export function ownDescriptor(value: object, key: string | symbol): PropertyDescriptor | undefined {
+    try {
+        return Object.getOwnPropertyDescriptor(value, key);
+    }
+    catch {
+        return undefined;
+    }
 }
 
 /**
@@ -605,11 +628,12 @@ export function isNativeFunction(value: unknown): boolean {
  */
 // eslint-disable-next-line @typescript-eslint/no-restricted-types -- the array can have any or no prototype
 export function copyOfArray(array: readonly unknown[]): object {
-    // Reads the length before the elements, as a getter of an element can change it.
+    // Reads the length and the keys only once and before the elements, as a getter of an element can change them.
     const length: number = lengthOf(array);
-    return isDenseArray(array, length)
+    const keys: readonly (string | symbol)[] = Reflect.ownKeys(array);
+    return isDenseArray(keys, length)
         ? copyOfElements(array, length)
-        : withPropertiesOf(array, indexesOf(length).map(() => undefined));
+        : withPropertiesOf(array, keys, indexesOf(length).map(() => undefined));
 }
 
 /**
@@ -667,20 +691,18 @@ export function isArrayPrototype(prototype: unknown): boolean {
 }
 
 /**
- * Returns true when a given `array` of a given `length` has no holes and no additional properties
+ * Returns true when given own `keys` of an array of a given `length` show no holes and no additional properties
  * (also non-enumerable, as a getter of an element can make them enumerable).
  *
  * @protected
  *
  * @since v0.12.0
  */
-export function isDenseArray(array: readonly unknown[], length: number): boolean {
-    const keys: string[] = Object.getOwnPropertyNames(array);
+export function isDenseArray(keys: readonly (string | symbol)[], length: number): boolean {
     // The last key is the `length`.
     return keys.length === length + 1
-        && Object.getOwnPropertySymbols(array).length === 0
         // Checks each key, as a `Proxy` can return the keys in any order.
-        && keys.every((key: string, index: number): boolean => index === length || key === String(index));
+        && keys.every((key: string | symbol, index: number): boolean => index === length || key === String(index));
 }
 
 /**
@@ -702,23 +724,32 @@ export function copyOfElements(array: readonly unknown[], length: number): unkno
 }
 
 /**
- * Gives a `target` the own enumerable properties of a given `source`, and removes the prototype of the `target`.
- * Keeps the prototype when the `source` does not have own properties, as a change of the prototype is slow.
+ * Gives a `target` the enumerable properties of a given `source` with given own `keys`,
+ * and removes the prototype of the `target`.
+ * Keeps the prototype when there are no `keys`, as a change of the prototype is slow.
  * Returns the same `target`, not a copy.
+ *
+ * Does not use `Object.assign()`, as it reads the keys of the `source` again.
  *
  * @protected
  *
  * @since v0.12.0
  */
 // eslint-disable-next-line @typescript-eslint/no-restricted-types -- accepts an object of any class
-export function withPropertiesOf<T extends object>(source: object, target: T): T {
-    if (Reflect.ownKeys(source).length === 0) {
+export function withPropertiesOf<T extends object>(source: object, keys: readonly (string | symbol)[], target: T): T {
+    if (keys.length === 0) {
         return target;
     }
-    // Without a prototype, an assignment cannot call an inherited setter or fail for an inherited read-only property,
-    // also when a getter of the `source` defines this property during the copy.
+    // Without a prototype, an assignment cannot call an inherited setter or fail for an inherited read-only property.
     Object.setPrototypeOf(target, null);
-    return Object.assign(target, source);
+    keys.forEach((key: string | symbol) => {
+        if (!Object.prototype.propertyIsEnumerable.call(source, key)) {
+            return;
+        }
+
+        Reflect.set(target, key, Reflect.get(source, key));
+    });
+    return target;
 }
 
 /**

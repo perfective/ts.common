@@ -72,14 +72,24 @@ so it includes the value types of the properties that only some members of the u
 — creates a function to assign given `overrides` to its argument.
 +
 ** `copy<T>(value: T): T`
-— creates a shallow copy of a given value.
+— creates a shallow copy of a given `value`.
+Copies an array, a `Date`, a `Map`, a `Set`, a record, a null-prototype object, and an instance of a class.
+The copy has the same prototype as the `value`, but the constructor of its class is not called.
+Copies the own enumerable string and symbol keys, like the spread operator:
+an accessor property becomes a data property, and the copy of a frozen object is not frozen.
+Does not copy non-enumerable properties and private (`#`) fields,
+so the methods that use private fields throw on the copy.
+The holes of a sparse array become `undefined` elements.
+Returns any other value as it is, not a copy:
+a primitive, a function, and any other built-in object (for example, an `Error`, a `RegExp`, or a typed array).
+An instance of a class with a custom `Symbol.toStringTag` is also returned as it is.
 ** `clone<T>(value: T): T`
 — creates a clone (deep copy) of a given value.
 +
 [WARNING]
 ====
-The `copy()` and `clone()` functions may not work as intended.
-Do not use them until they are reimplemented.
+The `clone()` function may not work as intended.
+Do not use it until it is reimplemented.
 ====
 +
 * Type guards:

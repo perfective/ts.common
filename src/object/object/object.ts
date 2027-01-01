@@ -1,34 +1,76 @@
 import { isAbsent, isPresent } from '../../value/value';
 
 import { isRecord } from './predicate';
-import { Entry, toRecordFromEntries } from './record';
+import { copyOf, Entry, ownEnumerableKeys, toRecordFromEntries } from './record';
 
 /**
- * Creates a shallow copy of the given value.
+ * Creates a shallow copy of a given `value`.
  *
- * Do not use: this function may not work as intended and needs to be re-written thoroughly.
- * TODO(https://github.com/perfective/ts.common/issues/38): Reimplement the function.
+ * Copies an array, a `Date`, a `Map`, a `Set`, a record, a null-prototype object, and an instance of a class.
+ * The copy has the same prototype as the `value`, but the constructor of its class is not called.
+ *
+ * Copies the own enumerable string and symbol keys, like the spread operator:
+ * an accessor property becomes a data property, and the copy of a frozen object is not frozen.
+ * Does not copy non-enumerable properties and private (`#`) fields,
+ * so the methods that use private fields throw on the copy.
+ * The holes of a sparse array become `undefined` elements.
+ *
+ * Returns any other value as it is, not a copy:
+ * a primitive, a function, and any other built-in object (for example, an `Error`, a `RegExp`, or a typed array).
+ * An instance of a class with a custom `Symbol.toStringTag` is also returned as it is.
  *
  * @since v0.3.0
  */
 // eslint-disable-next-line complexity -- exhaustive check
 export function copy<T>(value: T): T {
     if (Array.isArray(value)) {
-        return Array.from(value) as unknown as T;
+        return withPropertiesOf(value, Array.from(value));
     }
     if (value instanceof Date) {
-        return new Date(value) as unknown as T;
+        return withPropertiesOf(value, new Date(value));
     }
     if (value instanceof Map) {
-        return new Map(value) as unknown as T;
+        return withPropertiesOf(value, new Map(value));
     }
     if (value instanceof Set) {
-        return new Set(value) as unknown as T;
+        return withPropertiesOf(value, new Set(value));
     }
-    if (isRecord(value)) {
-        return { ...value };
+    if (isRecord(value) || isUntaggedObject(value)) {
+        return withPropertiesOf(value as NonNullable<T>, {});
     }
     return value;
+}
+
+/**
+ * Gives a `target` the prototype and the own enumerable properties of a given `source`.
+ * Keeps the own properties that the `target` already has (for example, the elements of a copied array).
+ * Returns the same `target`, not a copy.
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
+// eslint-disable-next-line @typescript-eslint/no-restricted-types -- accepts an object of any class
+export function withPropertiesOf<T>(source: NonNullable<T>, target: object): T {
+    // Defines own properties, as an assignment calls the inherited setters and changes the prototype for `__proto__`.
+    const keys: (string | symbol)[] = ownEnumerableKeys(source)
+        .filter((key: string | symbol) => !Object.prototype.hasOwnProperty.call(target, key));
+    const properties: Record<PropertyKey, unknown> = copyOf(source, keys);
+    Object.setPrototypeOf(target, Object.getPrototypeOf(source) as Record<PropertyKey, unknown> | null);
+    return Object.defineProperties(target, Object.getOwnPropertyDescriptors(properties)) as T;
+}
+
+/**
+ * Returns true when the value is an object without a built-in or a custom `Symbol.toStringTag`:
+ * a record, a null-prototype object, or an instance of a class.
+ * Returns false for an array, a function, and the built-in objects with internal data (for example, a `RegExp`).
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
+export function isUntaggedObject(value: unknown): boolean {
+    return Object.prototype.toString.call(value) === '[object Object]';
 }
 
 /**

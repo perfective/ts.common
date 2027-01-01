@@ -7,6 +7,38 @@ import { TypeGuard } from '../../value/type-guard/type-guard';
 import { isAbsent, isDefined, isNull, isPresent, Present } from '../../value/value';
 
 /**
+ * Excludes the keys of index signatures (`string`, `number`, `symbol`, and template literal patterns) from `K`.
+ *
+ * `Partial` makes a literal key optional, but it does not change an index signature.
+ */
+type LiteralKey<K> = K extends PropertyKey
+    ? Partial<Record<K, unknown>> extends Record<K, unknown> ? never : K
+    : never;
+
+/**
+ * Keys that the type `T` declares by name, without the keys allowed only by an index signature.
+ *
+ * The mapped type keeps the named keys that `keyof T` merges into the key of an index signature.
+ * The outer {@linkcode LiteralKey} is necessary for a `string`, as mapped types return primitive types unchanged.
+ */
+type NamedKey<T> = LiteralKey<keyof { [K in keyof T as LiteralKey<K>]: T[K] }>;
+
+/**
+ * Same as {@linkcode NamedKey}, and allows the positions of a tuple as numbers (`0` for `'0'`).
+ */
+type DeclaredKey<T> = NamedKey<T> | (NamedKey<T> extends infer K
+    ? K extends `${infer N extends number}` ? N : never
+    : never);
+
+/**
+ * Is `true` when the type `T` declares each key of `K`.
+ *
+ * {@linkcode Just.pick} checks this type instead of `K`,
+ * as a check of `K` narrows it in the return type, and then a generic `T` is not assignable to {@linkcode Maybe}.
+ */
+type IsDeclaredKey<T, K> = [K] extends [DeclaredKey<T>] ? true : false;
+
+/**
  * Type {@linkcode Maybe} contains a defined and non-null value `T`
  * (as an instance of {@linkcode Just})
  * or a `null` or an `undefined` value
@@ -330,13 +362,18 @@ export class Just<T> extends Maybe<T> {
 
     /**
      * Returns a value of a given {@linkcode Just.value} `property` wrapped into a {@linkcode Maybe}.
-     * When the `property` is required (cannot be absent), returns a {@linkcode Just}.
+     * When the `property` is declared in the type `T` and is required (cannot be absent), returns a {@linkcode Just}.
+     *
+     * An array index or a dictionary key that is allowed only by an index signature can be missing,
+     * so the return type is {@linkcode Maybe}, even when the type of the elements excludes `null` and `undefined`.
      *
      * @since v0.1.0
      */
     public pick<K extends keyof T>(
         property: Value<K>,
-    ): T[K] extends Present<T[K]> ? Just<T[K]> : Maybe<Present<T[K]>>;
+    ): T[K] extends Present<T[K]>
+        ? IsDeclaredKey<T, K> extends true ? Just<T[K]> : Maybe<Present<T[K]>>
+        : Maybe<Present<T[K]>>;
 
     /**
      * Returns a value of a given {@linkcode Just.value} `property` wrapped into a {@linkcode Maybe}.

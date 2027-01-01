@@ -91,6 +91,7 @@ In the results of `copy()`, `reversed()`, and `sorted()`, the holes of a sparse 
 +
 * `unique<T>(array: readonly T[]): T[]`
 — returns an array with only the first occurrence of each value in a given `array`.
+Skips the holes of sparse arrays.
 +
 `intersection()` and `unique()` compare the values with SameValueZero, so they keep one `NaN`.
 +

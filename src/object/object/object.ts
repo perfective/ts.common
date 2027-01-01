@@ -6,7 +6,11 @@ import { Entry, toRecordFromEntries } from './record';
 /**
  * Creates a shallow copy of the given value.
  *
- * Returns an instance of a class and a null-prototype object as they are, not a copy.
+ * Copies an array, a `Date`, a `Map`, a `Set`, and a record.
+ * The copy of an instance of an `Array`, `Date`, `Map`, or `Set` subclass is an instance of the base class,
+ * without the additional properties.
+ * Returns any other value as it is, not a copy
+ * (for example, an instance of any other class, or a null-prototype object that is not an array).
  *
  * @since v0.3.0
  * @deprecated Since v0.12.0. Use {@link shallowCopy} instead.
@@ -54,6 +58,7 @@ export function copy<T>(value: T): T {
  * an object with a prototype that is not the prototype of a class (for example, from `Object.create()`),
  * a null-prototype object with a non-enumerable `Symbol.toStringTag` (as a module namespace has),
  * a record with a non-enumerable, read-only, and configurable `Symbol.toStringTag` (as `Math` has),
+ * a sealed or frozen record with a non-enumerable and read-only `Symbol.toStringTag` (as a frozen `Math` has),
  * and a record with a `Symbol.toStringTag` and the non-enumerable `callee`, `length`, and `Symbol.iterator`
  * (as the `arguments` of a function have).
  * Some built-in prototypes (for example, `Date.prototype`) are copied as records.
@@ -79,8 +84,9 @@ export interface ShallowCopyOptions {
     /**
      * Copies the own properties of an array that are not its elements.
      *
-     * When `false`, copies an array as `Array.from()` does.
-     * The instances of `Array` subclasses always keep their properties.
+     * When `false`, copies an array with the `Array.prototype` (of any realm) as `Array.from()` does:
+     * without these properties, and with the iterator of the array.
+     * An array with any other prototype (for example, an instance of an `Array` subclass) keeps its properties.
      */
     readonly arrayProperties?: boolean;
 
@@ -89,21 +95,106 @@ export interface ShallowCopyOptions {
      * with `null`, the `Object.prototype`, or the prototype of a class.
      *
      * When `false`, copies such a `Map` or a `Set` as an ordinary object, without the entries or the elements.
+     * With the prototype of a class and a `Symbol.toStringTag`, it always keeps the entries or the elements.
      */
     readonly replacedPrototypes?: boolean;
 }
+
+/**
+ * The type of a shallow copy of a value of type `T` with given `Options`.
+ *
+ * When the `arrayProperties` option can be `false`, an array type with additional properties
+ * (for example, `RegExpExecArray` or a subclass of `Array`) becomes the type of an array of its elements.
+ *
+ * @since v0.12.0
+ */
+export type ShallowCopy<T, Options extends ShallowCopyOptions> = Options extends ExactArrayOptions ? T : ArrayCopy<T>;
+
+/**
+ * The {@link ShallowCopyOptions} that always copy the additional properties of an array.
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
+export interface ExactArrayOptions extends ShallowCopyOptions {
+    readonly arrayProperties?: true;
+}
+
+/**
+ * The type of an array without its additional properties, or `T` when it is not an array.
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
+export type ArrayCopy<T> = T extends readonly (infer Element)[]
+    ? T extends readonly [...infer Elements]
+        ? Elements extends T ? T : Element[]
+        : Element[]
+    : T;
 
 /**
  * Creates a shallow copy of a given `value` as {@link shallowCopy} does, but with given `options`.
  *
  * @since v0.12.0
  */
+export function shallowCopyOf<T, Options extends ShallowCopyOptions>(
+    value: T,
+    options: Options,
+): ShallowCopy<T, Options> {
+    const output: T = isObject(value) ? copyOfKind(value, copyKind(value, options), options) : value;
+    return output as ShallowCopy<T, Options>;
+}
+
+/**
+ * Creates a function that creates a shallow copy of its argument with given `options`.
+ *
+ * @see {@link shallowCopyOf}
+ *
+ * @since v0.12.0
+ */
+export function shallowCopyWith<Options extends ShallowCopyOptions>(
+    options: Options,
+): <T>(value: T) => ShallowCopy<T, Options> {
+    return <T>(value: T): ShallowCopy<T, Options> => shallowCopyOf(value, options);
+}
+
+/**
+ * Creates a shallow copy of a given `value` as {@link shallowCopy} does, but without the checks for rare properties.
+ *
+ * Copies an array with the iterator of the array and without its additional properties,
+ * unless it is an instance of an `Array` subclass.
+ * Does not copy the data of a `Map` or a `Set` with a replaced prototype.
+ *
+ * @see {@link ShallowCopyOptions}
+ *
+ * @since v0.12.0
+ */
+export function fastShallowCopy<T>(value: T): ShallowCopy<T, { arrayProperties: false; }> {
+    return shallowCopyOf(value, { arrayProperties: false, replacedPrototypes: false });
+}
+
+/**
+ * The kind of an object that defines how to copy it.
+ * An object of the `other` kind cannot be copied.
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
+export type CopyKind = 'array' | 'date' | 'map' | 'object' | 'other' | 'set';
+
+/**
+ * Creates a shallow copy of a given `value` of a given `kind` with given `options`.
+ * Returns a `value` of the `other` kind as it is.
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
 // eslint-disable-next-line complexity -- exhaustive check
-export function shallowCopyOf<T>(value: T, options: ShallowCopyOptions): T {
-    if (!isObject(value)) {
-        return value;
-    }
-    const kind: CopyKind = copyKind(value, options);
+export function copyOfKind<T>(value: NonNullable<T>, kind: CopyKind, options: ShallowCopyOptions): T {
     if (kind === 'array') {
         return copyOfArray(value, options);
     }
@@ -118,41 +209,6 @@ export function shallowCopyOf<T>(value: T, options: ShallowCopyOptions): T {
     }
     return kind === 'object' ? copyOfObject(value) : value;
 }
-
-/**
- * Creates a function that creates a shallow copy of its argument with given `options`.
- *
- * @see {@link shallowCopyOf}
- *
- * @since v0.12.0
- */
-export function shallowCopyWith(options: ShallowCopyOptions): <T>(value: T) => T {
-    return <T>(value: T): T => shallowCopyOf(value, options);
-}
-
-/**
- * Creates a shallow copy of a given `value` as {@link shallowCopy} does, but without the checks for rare properties.
- *
- * Does not copy the additional properties of an array,
- * and the data of a `Map` or a `Set` with a replaced prototype.
- *
- * @see {@link ShallowCopyOptions}
- *
- * @since v0.12.0
- */
-export function fastShallowCopy<T>(value: T): T {
-    return shallowCopyOf(value, { arrayProperties: false, replacedPrototypes: false });
-}
-
-/**
- * The kind of an object that defines how to copy it.
- * An object of the `other` kind cannot be copied.
- *
- * @protected
- *
- * @since v0.12.0
- */
-export type CopyKind = 'array' | 'date' | 'map' | 'object' | 'other' | 'set';
 
 /**
  * Returns the {@link CopyKind} of a given `value`.
@@ -307,6 +363,7 @@ export function isTaggedBuiltIn(value: object): boolean {
  * that only the built-in namespaces have by default:
  * a non-enumerable one on a null-prototype object (a module namespace),
  * or a non-enumerable, read-only, and configurable one on any other object (for example, `Math`).
+ * The tag of a sealed (or frozen) namespace is not configurable.
  *
  * @protected
  *
@@ -319,7 +376,7 @@ export function hasNamespaceTag(value: object): boolean {
         return false;
     }
     return Object.getPrototypeOf(value) === null
-        || (tag.writable === false && tag.configurable === true);
+        || (tag.writable === false && (tag.configurable === true || Object.isSealed(value)));
 }
 
 /**
@@ -365,33 +422,63 @@ export function isNativeFunction(value: unknown): boolean {
 // eslint-disable-next-line complexity -- exhaustive check
 export function copyOfArray<T>(array: NonNullable<T>, options: ShallowCopyOptions): T {
     const source: readonly unknown[] = array as unknown as readonly unknown[];
-    if (options.arrayProperties === false && Object.getPrototypeOf(source) === Array.prototype) {
-        return Array.from(source) as T;
+    if (options.arrayProperties === false && isArrayPrototype(Object.getPrototypeOf(source))) {
+        return withPrototypeOf(array, Array.from(source));
     }
-    if (isDenseArray(source)) {
-        const elements: unknown[] = Object.values(source);
-        // A getter of an element can hide another element.
-        if (elements.length === source.length) {
-            return withPrototypeOf(array, elements);
-        }
-    }
-    return withPropertiesOf(array, Array.from({ length: source.length }));
+    return isDenseArray(source)
+        ? withPrototypeOf(array, copyOfElements(source))
+        : withPropertiesOf(array, Array.from({ length: source.length }));
 }
 
 /**
- * Returns true when a given `array` has no holes, no non-enumerable elements, and no additional properties.
+ * Returns true when a given `prototype` is the `Array.prototype` (of any realm).
  *
  * @protected
  *
  * @since v0.12.0
  */
+export function isArrayPrototype(prototype: unknown): boolean {
+    return prototype === Array.prototype
+        || (Array.isArray(prototype) && isObjectPrototype(Object.getPrototypeOf(prototype)));
+}
 
+/**
+ * Returns true when a given `array` has no holes and no additional properties
+ * (also non-enumerable, as a getter of an element can make them enumerable).
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
 export function isDenseArray(array: readonly unknown[]): boolean {
-    const keys: string[] = Object.keys(array);
-    return keys.length === array.length
+    const keys: string[] = Object.getOwnPropertyNames(array);
+    // The last key is the `length`.
+    return keys.length === array.length + 1
+        && Object.getOwnPropertySymbols(array).length === 0
         // Checks each key, as a `Proxy` can return the keys in any order.
-        && keys.every((key: string, index: number): boolean => key === String(index))
-        && Object.getOwnPropertySymbols(array).length === 0;
+        && keys.every((key: string, index: number): boolean => index === array.length || key === String(index));
+}
+
+/**
+ * Creates an array of the elements of a given dense `array`.
+ * A non-enumerable element becomes `undefined`.
+ *
+ * Reads each element only once, and after the elements before it,
+ * as a getter of an element can hide another element.
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
+export function copyOfElements(array: readonly unknown[]): unknown[] {
+    const { length }: readonly unknown[] = array;
+    const elements: unknown[] = [];
+    // The loop is faster than `Array.from()` with a callback.
+    for (let index = 0; index < length; index++) {
+        // eslint-disable-next-line security/detect-object-injection -- the index is a number
+        elements.push(Object.prototype.propertyIsEnumerable.call(array, index) ? array[index] : undefined);
+    }
+    return elements;
 }
 
 /**
@@ -409,7 +496,8 @@ export function copyOfObject<T>(value: NonNullable<T>): T {
 }
 
 /**
- * Returns true when a given `value` has an own enumerable key that the `Object.prototype` also has.
+ * Returns true when a given `value` has an own key that the `Object.prototype` also has.
+ * Also checks the non-enumerable keys, as a getter can make them enumerable during the copy.
  *
  * The spread operator compiles to an assignment, which fails for an inherited read-only property,
  * and calls an inherited setter (for example, of `__proto__`).
@@ -420,7 +508,8 @@ export function copyOfObject<T>(value: NonNullable<T>): T {
  */
 // eslint-disable-next-line @typescript-eslint/no-restricted-types -- accepts an object of any class
 export function hasInheritedKey(value: object): boolean {
-    return Object.keys(value).some((key: string): boolean => Reflect.has(Object.prototype, key))
+    // Two calls are faster than `Reflect.ownKeys()`.
+    return Object.getOwnPropertyNames(value).some((key: string): boolean => Reflect.has(Object.prototype, key))
         || Object.getOwnPropertySymbols(value).some((key: symbol): boolean => Reflect.has(Object.prototype, key));
 }
 

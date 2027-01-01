@@ -28,6 +28,7 @@ export {
     fastShallowCopy,
     hasMethod,
     hasNoMethod,
+    ShallowCopy,
     shallowCopy,
     shallowCopyOf,
     ShallowCopyOptions,

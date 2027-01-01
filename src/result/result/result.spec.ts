@@ -52,6 +52,10 @@ interface ErrorLike {
     message: string;
 }
 
+function parsed(value: string): number | Error {
+    return value === '' ? error('Empty') : Number(value);
+}
+
 describe('ResultOf', () => {
     it('resolves to a Result of the non-error types for a union with an Error type', () => {
         const output: ResultOf<number | Error> = failure<number>(error('Failure'));
@@ -303,10 +307,34 @@ describe(resultOf, () => {
         });
 
         describe('when the callback returns an `Error`', () => {
-            it('returns a `Success`', () => {
-                const output: Result<Error> = resultOf(() => error('Returned'));
+            it('returns the `Error` as a `Failure`', () => {
+                const output: Result<never> = resultOf(() => error('Returned'));
 
-                expect(output).toStrictEqual(success(error('Returned')));
+                expect(output).toStrictEqual(failure(error('Returned')));
+            });
+        });
+
+        describe('when the callback returns either a value or an `Error`', () => {
+            it('infers a `Result` of the non-error types', () => {
+                const output: Result<number>[] = [0, error('Returned')]
+                    .map(value => resultOf(() => unionOf<number | Error>(value)));
+
+                expect(output).toStrictEqual([success(0), failure(error('Returned'))]);
+            });
+
+            it('passes only the non-error types to the next callback', () => {
+                const output: Result<string> = resultOf(() => unionOf<number | Error>(0))
+                    .to(value => value.toFixed(1));
+
+                expect(output).toStrictEqual(success('0.0'));
+            });
+        });
+
+        describe('when the callback returns an `unknown` value', () => {
+            it('returns an `Error` as a `Failure`', () => {
+                const output: Result<unknown> = resultOf(() => unionOf<unknown>(error('Returned')));
+
+                expect(output).toStrictEqual(failure(error('Returned')));
             });
         });
     });
@@ -355,8 +383,24 @@ describe(resultFrom, () => {
         });
 
         describe('when the callback returns an Error', () => {
-            it('returns a Success', () => {
-                expect(resultFrom(typeError)('Returned')).toStrictEqual(success(typeError('Returned')));
+            it('returns a Failure', () => {
+                const failed: Result<never> = resultFrom(typeError)('Returned');
+
+                expect(failed).toStrictEqual(failure(typeError('Returned')));
+            });
+        });
+
+        describe('when the callback returns either a value or an Error', () => {
+            it('infers a Result of the non-error types', () => {
+                const results: Result<number>[] = ['1', ''].map(resultFrom(parsed));
+
+                expect(results).toStrictEqual([success(1), failure(error('Empty'))]);
+            });
+
+            it('can be passed to the `Result.onto()` method', () => {
+                const chain: Result<number> = result('').onto(resultFrom(parsed));
+
+                expect(chain).toStrictEqual(failure(error('Empty')));
             });
         });
     });

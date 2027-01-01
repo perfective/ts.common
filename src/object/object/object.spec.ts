@@ -21,6 +21,7 @@ import {
     isCompleted,
     isDateData,
     isDenseArray,
+    isExtensible,
     isMapData,
     isNativeFunction,
     isOrdinaryObject,
@@ -150,6 +151,14 @@ function strict<T extends Record<string, unknown> | Date>(input: T): T {
                 throw new Error(String(key));
             }
             return Reflect.get(target, key);
+        },
+    });
+}
+
+function notCheckable<T extends Math | Record<string, unknown>>(input: T): T {
+    return new Proxy(input, {
+        isExtensible: (): never => {
+            throw new Error('isExtensible');
         },
     });
 }
@@ -862,6 +871,15 @@ describe(shallowCopy, () => {
             });
         });
 
+        describe('when the value is a Proxy of a tagged record and throws for `isExtensible`', () => {
+            it('creates a shallow copy', () => {
+                const input = Object.defineProperty({ a: 1 }, Symbol.toStringTag, { value: 'Custom' });
+                shallowCopy(notCheckable(input)).a = 2;
+
+                expect(input.a).toBe(1);
+            });
+        });
+
         describe('when the value is a sealed or frozen built-in namespace', () => {
             it('returns the same value', () => {
                 const inputs = runInNewContext(
@@ -872,11 +890,7 @@ describe(shallowCopy, () => {
             });
 
             it('returns the same Proxy when the Proxy throws for the check', () => {
-                const input: Math = new Proxy(runInNewContext('Object.freeze(Math)') as Math, {
-                    isExtensible: (): never => {
-                        throw new Error('isExtensible');
-                    },
-                });
+                const input: Math = notCheckable(runInNewContext('Object.freeze(Math)') as Math);
 
                 expect(shallowCopy(input)).toBe(input);
             });
@@ -1414,11 +1428,25 @@ describe(hasNamespaceTag, () => {
     });
 });
 
+describe(isExtensible, () => {
+    it('rejects a Proxy that throws for the check', () => {
+        expect(isExtensible({})).toBe(true);
+        expect(isExtensible(Object.preventExtensions({}))).toBe(false);
+        expect(isExtensible(notCheckable({}))).toBe(false);
+    });
+});
+
 describe(isSealed, () => {
     it('accepts a sealed or frozen object', () => {
         expect(isSealed(Object.seal({ a: 1 }))).toBe(true);
         expect(isSealed(Object.freeze({ a: 1 }))).toBe(true);
         expect(isSealed({ a: 1 })).toBe(false);
+        expect(isSealed(Object.defineProperty({}, 'a', { value: 1 }))).toBe(false);
+        expect(isSealed(Object.preventExtensions({ a: 1 }))).toBe(false);
+    });
+
+    it('rejects a Proxy that throws for the check and has a key without a property', () => {
+        expect(isSealed(notCheckable(new Proxy({}, { ownKeys: (): string[] => ['a'] })))).toBe(false);
     });
 });
 

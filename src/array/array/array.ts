@@ -1,4 +1,5 @@
 import { Unary } from '../../function/function/unary';
+import { Primitive, Without } from '../../value/type-guard/without';
 import { isPresent } from '../../value/value';
 
 import { Compare } from './lift';
@@ -186,13 +187,14 @@ export function wrapped<T>(value: T | T[]): T[] {
  * Narrows each type of a union `V` to an array.
  *
  * Keeps the type of the elements only for the types that declare it.
- * For the other types that can hold an array (for example, `object` or a type parameter),
- * the type of the elements is `unknown`.
+ * An object type or a type parameter can also hold an array,
+ * and then the type of the elements is `unknown`.
  */
-type AsArray<V> = unknown extends V ? unknown[]
-    : V extends readonly unknown[] ? V
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- checks only if the type can hold the container
-    : any[] extends V ? V & unknown[] : never;
+type AsArray<V> = V extends unknown
+    ? unknown extends V ? unknown[]
+        : V extends readonly unknown[] ? V
+        : V extends Primitive ? never : V & unknown[]
+    : never;
 
 /**
  * Returns `true` if a given `value` is an array.
@@ -210,8 +212,10 @@ export function isArray<V>(value: V | NoInfer<AsArray<V>>): value is AsArray<V> 
 /**
  * Excludes an array from each type of a union `V`.
  */
-type AsNotArray<V> = unknown extends V ? V
-    : V extends readonly unknown[] ? never : V;
+type AsNotArray<V> = V extends unknown
+    ? unknown extends V ? V
+        : V extends readonly unknown[] ? never : Without<V, unknown[]>
+    : never;
 
 /**
  * Returns `true` if a given `value` is not an array.

@@ -1,7 +1,7 @@
-import { isArray } from '../../array/array/array';
 import { Nullary, Value, valueOf } from '../../function/function/nullary';
 import { Maybe, maybe, nothing } from '../../maybe/maybe/maybe';
 import { IsAssignable } from '../../value/type-guard/is-assignable';
+import { Primitive, Without } from '../../value/type-guard/without';
 import { isPresent } from '../../value/value';
 
 import { Case } from './case';
@@ -67,7 +67,7 @@ export class Match<T> {
  * @since v0.12.0
  */
 export function concatenate<T, U>(first?: Case<T, U>[] | Case<T, U>, ...rest: Case<T, U>[]): Case<T, U>[] {
-    return isArray(first) ? first : [first, ...rest].filter(isPresent);
+    return Array.isArray(first) ? first : [first, ...rest].filter(isPresent);
 }
 
 /**
@@ -86,15 +86,14 @@ export function match<T>(value: T | Nullary<T>): Match<T> {
  * Narrows each type of a union `V` to a {@linkcode Match}.
  *
  * Keeps the content type only for the types that declare it.
- * For the other types that can hold a {@linkcode Match} (for example, `object` or a type parameter),
- * the content type is `unknown`.
+ * An object type or a type parameter can also hold a {@linkcode Match},
+ * and then the content type is `unknown`.
  */
 type AsMatch<V> = V extends unknown
     ? unknown extends V ? Match<unknown>
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
         : IsAssignable<V, Match<any>> extends true ? V
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- checks only if the type can hold the container
-        : Match<any> extends V ? V & Match<unknown> : never
+        : V extends Primitive ? never : V & Match<unknown>
     : never;
 
 /**
@@ -115,7 +114,7 @@ export function isMatch<V>(value: V | NoInfer<AsMatch<V>>): value is AsMatch<V> 
 type AsNotMatch<V> = V extends unknown
     ? unknown extends V ? V
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
-        : V extends Match<any> ? never : V
+        : V extends Match<any> ? never : Without<V, Match<unknown>>
     : never;
 
 /**

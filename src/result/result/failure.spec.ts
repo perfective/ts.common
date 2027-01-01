@@ -67,6 +67,22 @@ function unlessIsFailure(input: Success<Error> | Failure<Error>): Success<Error>
     return isFailure(input) ? null : input;
 }
 
+/**
+ * An object type that does not declare the content type.
+ */
+interface Tagged {
+    readonly tag: string;
+}
+
+/**
+ * Returns a given `input`, if it passes the {@linkcode isFailure} check.
+ * TSC must not assume that the content type of a {@linkcode Tagged} value is a `string`.
+ */
+function taggedFailure(input: Result<string> | Tagged): Failure<string> | null {
+    // @ts-expect-error -- TS2322: The content type of a `Tagged` value is unknown.
+    return isFailure(input) ? input : null;
+}
+
 describe(isFailure, () => {
     describe('when a given `value` is a `Failure`', () => {
         it('returns true', () => {
@@ -155,6 +171,15 @@ describe(isFailure, () => {
             expect(rest).toStrictEqual([input[0], null]);
         });
     });
+
+    describe('when given a union with another object type', () => {
+        it('does not claim the content type of the object', () => {
+            const input = Object.assign(failure<number>(error('Failure')), { tag: 'id' });
+
+            expect(taggedFailure(input)).toBe(input);
+            expect(taggedFailure({ tag: 'id' })).toBeNull();
+        });
+    });
 });
 
 /**
@@ -171,6 +196,15 @@ function incrementedFailure(input: Result<number>): Result<number> | null {
  * Returns a given `input`, unless it passes the {@linkcode isNotFailure} check.
  */
 function unlessIsNotFailure(input: Success<Error> | Failure<Error>): Failure<Error> | null {
+    return isNotFailure(input) ? null : input;
+}
+
+/**
+ * Returns a given `input`, unless it passes the {@linkcode isNotFailure} check.
+ * TSC must not assume that the content type of a {@linkcode Tagged} value is a `string`.
+ */
+function taggedUnlessNotFailure(input: Result<string> | Tagged): Result<string> | null {
+    // @ts-expect-error -- TS2322: The content type of a `Tagged` value is unknown.
     return isNotFailure(input) ? null : input;
 }
 
@@ -221,6 +255,15 @@ describe(isNotFailure, () => {
 
             expect(output).toStrictEqual([input[0]]);
             expect(rest).toStrictEqual([null, input[1]]);
+        });
+    });
+
+    describe('when given a union with another object type', () => {
+        it('does not claim the content type when returns false', () => {
+            const input = Object.assign(failure<number>(error('Failure')), { tag: 'id' });
+
+            expect(taggedUnlessNotFailure(input)).toBe(input);
+            expect(taggedUnlessNotFailure({ tag: 'id' })).toBeNull();
         });
     });
 });

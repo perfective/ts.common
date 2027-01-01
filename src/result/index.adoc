@@ -228,7 +228,18 @@ The type guards accept a value of any type and do not check the content type.
 For a union, they narrow each type separately:
 they keep the content type of each `Result` type,
 and the content type is `unknown` for a type that does not declare it
-(for example, `unknown`, `object`, or a type parameter).
+(for example, `unknown`, `object`, another object type, or a type parameter).
+
+[NOTE]
+====
+TSC allows a value to have more properties than its type declares,
+so a value of any object type can also be a `Result`.
+For example, `isResult()` narrows a `Result<number> | User` to a `Result<number> | (User & Result<unknown>)`,
+and `isNotResult()` keeps the `User` in the type when it returns `false`.
+
+If a `User` is never a `Result`, use `value instanceof Result`:
+it narrows the type to a `Result<number>`.
+====
 
 * `isResult<T>(value: Result<T>): value is Result<T>`
 — returns `true` if a given `value` is a `Result`.

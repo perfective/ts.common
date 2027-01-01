@@ -117,6 +117,22 @@ function stringJust<T>(input: Maybe<string> | T): Just<string> | null {
     return isJust(input) ? input : null;
 }
 
+/**
+ * An object type that does not declare the content type.
+ */
+interface Tagged {
+    readonly tag: string;
+}
+
+/**
+ * Returns a given `input`, if it passes the {@linkcode isJust} check.
+ * TSC must not assume that the content type of a {@linkcode Tagged} value is a `string`.
+ */
+function taggedJust(input: Maybe<string> | Tagged): Just<string> | null {
+    // @ts-expect-error -- TS2322: The content type of a `Tagged` value is unknown.
+    return isJust(input) ? input : null;
+}
+
 describe(isJust, () => {
     describe('when given a `Just`', () => {
         it('returns true', () => {
@@ -195,6 +211,15 @@ describe(isJust, () => {
             expect(output).toStrictEqual([just(0), just('0')]);
         });
     });
+
+    describe('when given a union with another object type', () => {
+        it('does not claim the content type of the object', () => {
+            const input = Object.assign(just(0), { tag: 'id' });
+
+            expect(taggedJust(input)).toBe(input);
+            expect(taggedJust({ tag: 'id' })).toBeNull();
+        });
+    });
 });
 
 /**
@@ -205,6 +230,15 @@ function incrementedJust(input: Maybe<number>): Maybe<number> | null {
         return null;
     }
     return input.to(number => number + 1);
+}
+
+/**
+ * Returns a given `input`, unless it passes the {@linkcode isNotJust} check.
+ * TSC must not assume that the content type of a {@linkcode Tagged} value is a `string`.
+ */
+function taggedUnlessNotJust(input: Maybe<string> | Tagged): Maybe<string> | null {
+    // @ts-expect-error -- TS2322: The content type of a `Tagged` value is unknown.
+    return isNotJust(input) ? null : input;
 }
 
 describe(isNotJust, () => {
@@ -247,6 +281,15 @@ describe(isNotJust, () => {
             const output: string[] = input.filter(value => isNotJust(value));
 
             expect(output).toStrictEqual(['0']);
+        });
+    });
+
+    describe('when given a union with another object type', () => {
+        it('does not claim the content type when returns false', () => {
+            const input = Object.assign(just(0), { tag: 'id' });
+
+            expect(taggedUnlessNotJust(input)).toBe(input);
+            expect(taggedUnlessNotJust({ tag: 'id' })).toBeNull();
         });
     });
 });

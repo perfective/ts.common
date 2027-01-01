@@ -2,6 +2,7 @@ import { is, Predicate } from '../../boolean/predicate/predicate';
 import { isFunction } from '../../function/function/function';
 import { constant } from '../../function/function/nullary';
 import { Unary } from '../../function/function/unary';
+import { Primitive, Without } from '../../value/type-guard/without';
 
 import { Case } from './case';
 
@@ -54,15 +55,14 @@ export function when<T>(condition: T | Predicate<T>): When<T> {
  * Narrows each type of a union `V` to a {@linkcode When}.
  *
  * Keeps the content type only for the types that declare it.
- * For the other types that can hold a {@linkcode When} (for example, `object` or a type parameter),
- * the content type is `never`, because the condition is a predicate of an unknown type,
+ * An object type or a type parameter can also hold a {@linkcode When},
+ * and then the content type is `never`, because the condition is a predicate of an unknown type,
  * and TSC can assign a `When<unknown>` to a {@linkcode When} of any type.
  */
 type AsWhen<V> = V extends unknown
     ? unknown extends V ? When<never>
         : V extends When<never> ? V
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- checks only if the type can hold the container
-        : When<any> extends V ? V & When<never> : never
+        : V extends Primitive ? never : V & When<never>
     : never;
 
 /**
@@ -83,7 +83,7 @@ export function isWhen<V>(value: V | NoInfer<AsWhen<V>>): value is AsWhen<V> {
 type AsNotWhen<V> = V extends unknown
     ? unknown extends V ? V
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
-        : V extends When<any> ? never : V
+        : V extends When<any> ? never : Without<V, When<never>>
     : never;
 
 /**

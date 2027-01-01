@@ -75,6 +75,22 @@ function stringWhen<T>(input: When<string> | T): When<string> | null {
     return isWhen(input) ? input : null;
 }
 
+/**
+ * An object type that does not declare the content type.
+ */
+interface Tagged {
+    readonly tag: string;
+}
+
+/**
+ * Returns a given `input`, if it passes the {@linkcode isWhen} check.
+ * TSC must not assume that the content type of a {@linkcode Tagged} value is a `string`.
+ */
+function taggedWhen(input: When<string> | Tagged): When<string> | null {
+    // @ts-expect-error -- TS2322: The content type of a `Tagged` value is unknown.
+    return isWhen(input) ? input : null;
+}
+
 describe(isWhen, () => {
     describe('when given a `When`', () => {
         it('returns true', () => {
@@ -150,6 +166,15 @@ describe(isWhen, () => {
             expect(output).toStrictEqual([whenNumber, whenString]);
         });
     });
+
+    describe('when given a union with another object type', () => {
+        it('does not claim the content type of the object', () => {
+            const input = Object.assign(when(0), { tag: 'id' });
+
+            expect(taggedWhen(input)).toBe(input);
+            expect(taggedWhen({ tag: 'id' })).toBeNull();
+        });
+    });
 });
 
 /**
@@ -159,6 +184,15 @@ describe(isWhen, () => {
 // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
 function stringUnlessNotWhen<T>(input: When<string> | T): When<string> | null {
     // @ts-expect-error -- TS2322: The content type of the type `T` is unknown.
+    return isNotWhen(input) ? null : input;
+}
+
+/**
+ * Returns a given `input`, unless it passes the {@linkcode isNotWhen} check.
+ * TSC must not assume that the content type of a {@linkcode Tagged} value is a `string`.
+ */
+function taggedUnlessNotWhen(input: When<string> | Tagged): When<string> | null {
+    // @ts-expect-error -- TS2322: The content type of a `Tagged` value is unknown.
     return isNotWhen(input) ? null : input;
 }
 
@@ -195,6 +229,22 @@ describe(isNotWhen, () => {
             const output: boolean[] = input.filter(isNotWhen);
 
             expect(output).toStrictEqual([true]);
+        });
+    });
+
+    describe('when given a union with another object type', () => {
+        it('does not claim the content type when returns false', () => {
+            const input = Object.assign(when(0), { tag: 'id' });
+
+            expect(taggedUnlessNotWhen(input)).toBe(input);
+            expect(taggedUnlessNotWhen({ tag: 'id' })).toBeNull();
+        });
+
+        it('excludes only the other types when returns true', () => {
+            const input: (When<number> | Tagged)[] = [when(0), { tag: 'id' }];
+            const output: Tagged[] = input.filter(value => isNotWhen(value));
+
+            expect(output).toStrictEqual([{ tag: 'id' }]);
         });
     });
 });

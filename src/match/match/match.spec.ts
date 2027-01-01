@@ -110,6 +110,22 @@ function stringMatch<T>(input: Match<string> | T): Match<string> | null {
     return isMatch(input) ? input : null;
 }
 
+/**
+ * An object type that does not declare the content type.
+ */
+interface Tagged {
+    readonly tag: string;
+}
+
+/**
+ * Returns a given `input`, if it passes the {@linkcode isMatch} check.
+ * TSC must not assume that the content type of a {@linkcode Tagged} value is a `string`.
+ */
+function taggedMatch(input: Match<string> | Tagged): Match<string> | null {
+    // @ts-expect-error -- TS2322: The content type of a `Tagged` value is unknown.
+    return isMatch(input) ? input : null;
+}
+
 describe(isMatch, () => {
     describe('when given a `Match`', () => {
         it('returns true', () => {
@@ -186,6 +202,15 @@ describe(isMatch, () => {
             expect(output).toStrictEqual([match(0), match('0')]);
         });
     });
+
+    describe('when given a union with another object type', () => {
+        it('does not claim the content type of the object', () => {
+            const input = Object.assign(match(0), { tag: 'id' });
+
+            expect(taggedMatch(input)).toBe(input);
+            expect(taggedMatch({ tag: 'id' })).toBeNull();
+        });
+    });
 });
 
 /**
@@ -195,6 +220,15 @@ describe(isMatch, () => {
 // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
 function stringUnlessNotMatch<T>(input: Match<string> | T): Match<string> | null {
     // @ts-expect-error -- TS2322: The content type of the type `T` is unknown.
+    return isNotMatch(input) ? null : input;
+}
+
+/**
+ * Returns a given `input`, unless it passes the {@linkcode isNotMatch} check.
+ * TSC must not assume that the content type of a {@linkcode Tagged} value is a `string`.
+ */
+function taggedUnlessNotMatch(input: Match<string> | Tagged): Match<string> | null {
+    // @ts-expect-error -- TS2322: The content type of a `Tagged` value is unknown.
     return isNotMatch(input) ? null : input;
 }
 
@@ -230,6 +264,22 @@ describe(isNotMatch, () => {
             const output: boolean[] = input.filter(isNotMatch);
 
             expect(output).toStrictEqual([true]);
+        });
+    });
+
+    describe('when given a union with another object type', () => {
+        it('does not claim the content type when returns false', () => {
+            const input = Object.assign(match(0), { tag: 'id' });
+
+            expect(taggedUnlessNotMatch(input)).toBe(input);
+            expect(taggedUnlessNotMatch({ tag: 'id' })).toBeNull();
+        });
+
+        it('excludes only the other types when returns true', () => {
+            const input: (Match<number> | Tagged)[] = [match(0), { tag: 'id' }];
+            const output: Tagged[] = input.filter(value => isNotMatch(value));
+
+            expect(output).toStrictEqual([{ tag: 'id' }]);
         });
     });
 });

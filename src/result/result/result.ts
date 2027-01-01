@@ -8,6 +8,7 @@ import { Nullary, Value, valueOf } from '../../function/function/nullary';
 import { Unary, UnaryVoid } from '../../function/function/unary';
 import { IsAssignable } from '../../value/type-guard/is-assignable';
 import { TypeGuard } from '../../value/type-guard/type-guard';
+import { Primitive, Without } from '../../value/type-guard/without';
 import { defined, isDefined } from '../../value/value';
 
 import { BiFoldResult, BiMapResult, BiVoidResult } from './arguments';
@@ -862,15 +863,14 @@ export function failureFrom<T, U = T>(map: (value: T) => Error): Unary<T, Failur
  * Narrows each type of a union `V` to a {@linkcode Result}.
  *
  * Keeps the content type only for the types that declare it.
- * For the other types that can hold a {@linkcode Result} (for example, `object` or a type parameter),
- * the content type is `unknown`.
+ * An object type or a type parameter can also hold a {@linkcode Result},
+ * and then the content type is `unknown`.
  */
 type AsResult<V> = V extends unknown
     ? unknown extends V ? Result<unknown>
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
         : IsAssignable<V, Success<any> | Failure<any> | Result<any>> extends true ? V
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- checks only if the type can hold the container
-        : Result<any> extends V ? V & Result<unknown> : never
+        : V extends Primitive ? never : V & Result<unknown>
     : never;
 
 /**
@@ -891,7 +891,7 @@ export function isResult<V>(value: V | NoInfer<AsResult<V>>): value is AsResult<
 type AsNotResult<V> = V extends unknown
     ? unknown extends V ? V
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
-        : V extends Success<any> | Failure<any> | Result<any> ? never : V
+        : V extends Success<any> | Failure<any> | Result<any> ? never : Without<V, Result<unknown>>
     : never;
 
 /**
@@ -907,8 +907,8 @@ export function isNotResult<V>(value: V): value is AsNotResult<V> {
  * Narrows each type of a union `V` to a {@linkcode Success}.
  *
  * Keeps the content type only for the types that declare it.
- * For the other types that can hold a {@linkcode Success} (for example, `object` or a type parameter),
- * the content type is `unknown`.
+ * An object type or a type parameter can also hold a {@linkcode Success},
+ * and then the content type is `unknown`.
  */
 type AsSuccess<V> = V extends unknown
     ? unknown extends V ? Success<unknown>
@@ -917,8 +917,7 @@ type AsSuccess<V> = V extends unknown
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
         : IsAssignable<V, Success<any>> extends true ? V
         : V extends Result<infer T> ? V & Success<T>
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- checks only if the type can hold the container
-        : Success<any> extends V ? V & Success<unknown> : never
+        : V extends Primitive ? never : V & Success<unknown>
     : never;
 
 /**
@@ -943,7 +942,7 @@ type AsNotSuccess<V> = V extends unknown
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
         : V extends Success<any> ? never
         : V extends Result<infer T> ? V & Failure<T>
-        : V
+        : Without<V, Success<unknown>>
     : never;
 
 /**
@@ -959,8 +958,8 @@ export function isNotSuccess<V>(value: V | NoInfer<AsNotSuccess<V>>): value is A
  * Narrows each type of a union `V` to a {@linkcode Failure}.
  *
  * Keeps the content type only for the types that declare it.
- * For the other types that can hold a {@linkcode Failure} (for example, `object` or a type parameter),
- * the content type is `unknown`.
+ * An object type or a type parameter can also hold a {@linkcode Failure},
+ * and then the content type is `unknown`.
  */
 type AsFailure<V> = V extends unknown
     ? unknown extends V ? Failure<unknown>
@@ -969,8 +968,7 @@ type AsFailure<V> = V extends unknown
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
         : V extends Success<any> ? never
         : V extends Result<infer T> ? V & Failure<T>
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- checks only if the type can hold the container
-        : Failure<any> extends V ? V & Failure<unknown> : never
+        : V extends Primitive ? never : V & Failure<unknown>
     : never;
 
 /**
@@ -995,7 +993,7 @@ type AsNotFailure<V> = V extends unknown
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
         : IsAssignable<V, Success<any>> extends true ? V
         : V extends Result<infer T> ? V & Success<T>
-        : V
+        : Without<V, Failure<unknown>>
     : never;
 
 /**

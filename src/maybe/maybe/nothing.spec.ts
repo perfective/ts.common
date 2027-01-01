@@ -66,6 +66,22 @@ function isPartialNothing<T>(input: Partial<Just<T>>): boolean {
     return isNothing(input);
 }
 
+/**
+ * An object type that does not declare the content type.
+ */
+interface Tagged {
+    readonly tag: string;
+}
+
+/**
+ * Returns a given `input`, if it passes the {@linkcode isNothing} check.
+ * TSC must not assume that the content type of a {@linkcode Tagged} value is a `string`.
+ */
+function taggedNothing(input: Maybe<string> | Tagged): Nothing<string> | null {
+    // @ts-expect-error -- TS2322: The content type of a `Tagged` value is unknown.
+    return isNothing(input) ? input : null;
+}
+
 describe(isNothing, () => {
     describe('when given a `Just`', () => {
         it('returns false', () => {
@@ -151,6 +167,15 @@ describe(isNothing, () => {
             expect(isPartialNothing(just(0))).toBe(false);
         });
     });
+
+    describe('when given a union with another object type', () => {
+        it('does not claim the content type of the object', () => {
+            const input = Object.assign(new Nothing<number>(null), { tag: 'id' });
+
+            expect(taggedNothing(input)).toBe(input);
+            expect(taggedNothing({ tag: 'id' })).toBeNull();
+        });
+    });
 });
 
 /**
@@ -161,6 +186,15 @@ function incrementedNothing(input: Maybe<number>): Maybe<number> | null {
         return null;
     }
     return input.to(number => number + 1);
+}
+
+/**
+ * Returns a given `input`, unless it passes the {@linkcode isNotNothing} check.
+ * TSC must not assume that the content type of a {@linkcode Tagged} value is a `string`.
+ */
+function taggedUnlessNotNothing(input: Maybe<string> | Tagged): Maybe<string> | null {
+    // @ts-expect-error -- TS2322: The content type of a `Tagged` value is unknown.
+    return isNotNothing(input) ? null : input;
 }
 
 describe(isNotNothing, () => {
@@ -203,6 +237,15 @@ describe(isNotNothing, () => {
             const output: string[] = input.filter(value => isNotNothing(value));
 
             expect(output).toStrictEqual(['0']);
+        });
+    });
+
+    describe('when given a union with another object type', () => {
+        it('does not claim the content type when returns false', () => {
+            const input = Object.assign(new Nothing<number>(null), { tag: 'id' });
+
+            expect(taggedUnlessNotNothing(input)).toBe(input);
+            expect(taggedUnlessNotNothing({ tag: 'id' })).toBeNull();
         });
     });
 });

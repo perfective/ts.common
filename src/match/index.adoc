@@ -16,7 +16,7 @@ returns `Nothing`.
 Accepts a value of any type (the signature is simplified) and does not check the content type.
 For a union, keeps the content type of each `Match` type.
 The content type is `unknown` for a type that does not declare it
-(for example, `unknown`, `object`, or a type parameter).
+(for example, `unknown`, `object`, another object type, or a type parameter).
 ** `isNotMatch<T, U>(value: Match<T> | U): value is U`
 — returns `true` if a given value is not a `Match`.
 +
@@ -35,7 +35,7 @@ A function `value` is always a callback: to return a function `f` as a value, us
 Accepts a value of any type (the signature is simplified) and does not check the content type.
 For a union, keeps the content type of each `When` type.
 The content type is `never` for a type that does not declare it
-(for example, `unknown`, `object`, or a type parameter).
+(for example, `unknown`, `object`, another object type, or a type parameter).
 ** `isNotWhen<T, U>(value: When<T> | U): value is U`
 — returns `true` if a given value is not a `When`.
 +

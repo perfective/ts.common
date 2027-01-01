@@ -380,14 +380,14 @@ describe(wrapped, () => {
 /**
  * Wraps a given `input` into an array, unless it is an array.
  */
-function elementsOf<T>(input: T | T[]): T[] {
+function elementsOf(input: number | number[]): number[] {
     return isArray(input) ? input : [input];
 }
 
 /**
  * Wraps a given `input` into an array, unless it is an array, and keeps a `readonly` array.
  */
-function readonlyElementsOf(input: Date | readonly Date[]): readonly Date[] {
+function readonlyElementsOf(input: string | readonly string[]): readonly string[] {
     return isArray(input) ? input : [input];
 }
 
@@ -398,6 +398,22 @@ function readonlyElementsOf(input: Date | readonly Date[]): readonly Date[] {
 // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
 function stringArray<T>(input: string[] | T): string[] | null {
     // @ts-expect-error -- TS2322: The type of the elements of the type `T` is unknown.
+    return isArray(input) ? input : null;
+}
+
+/**
+ * An object type that does not declare the type of the elements.
+ */
+interface Tagged {
+    readonly tag: string;
+}
+
+/**
+ * Returns a given `input`, if it passes the {@linkcode isArray} check.
+ * TSC must not assume that the type of the elements of a {@linkcode Tagged} value is a `string`.
+ */
+function taggedArray(input: string[] | Tagged): string[] | null {
+    // @ts-expect-error -- TS2322: The type of the elements of a `Tagged` value is unknown.
     return isArray(input) ? input : null;
 }
 
@@ -470,12 +486,19 @@ describe(isArray, () => {
 
     describe('when given a union of a value and an array of the same type', () => {
         it('narrows to the array', () => {
-            const date = new Date(0);
-
             expect(elementsOf(0)).toStrictEqual([0]);
             expect(elementsOf([0])).toStrictEqual([0]);
-            expect(readonlyElementsOf(date)).toStrictEqual([date]);
-            expect(readonlyElementsOf([date])).toStrictEqual([date]);
+            expect(readonlyElementsOf('0')).toStrictEqual(['0']);
+            expect(readonlyElementsOf(['0'])).toStrictEqual(['0']);
+        });
+    });
+
+    describe('when given a union with another object type', () => {
+        it('does not claim the type of the elements of the object', () => {
+            const input = Object.assign([0], { tag: 'id' });
+
+            expect(taggedArray(input)).toBe(input);
+            expect(taggedArray({ tag: 'id' })).toBeNull();
         });
     });
 });
@@ -487,6 +510,15 @@ describe(isArray, () => {
 // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
 function stringUnlessNotArray<T>(input: string[] | T): string[] | null {
     // @ts-expect-error -- TS2322: The type of the elements of the type `T` is unknown.
+    return isNotArray(input) ? null : input;
+}
+
+/**
+ * Returns a given `input`, unless it passes the {@linkcode isNotArray} check.
+ * TSC must not assume that the type of the elements of a {@linkcode Tagged} value is a `string`.
+ */
+function taggedUnlessNotArray(input: string[] | Tagged): string[] | null {
+    // @ts-expect-error -- TS2322: The type of the elements of a `Tagged` value is unknown.
     return isNotArray(input) ? null : input;
 }
 
@@ -520,6 +552,22 @@ describe(isNotArray, () => {
             const output: boolean[] = input.filter(isNotArray);
 
             expect(output).toStrictEqual([true]);
+        });
+    });
+
+    describe('when given a union with another object type', () => {
+        it('does not claim the type of the elements when returns false', () => {
+            const input = Object.assign([0], { tag: 'id' });
+
+            expect(taggedUnlessNotArray(input)).toBe(input);
+            expect(taggedUnlessNotArray({ tag: 'id' })).toBeNull();
+        });
+
+        it('excludes only the other types when returns true', () => {
+            const input: (number[] | Tagged)[] = [[0], { tag: 'id' }];
+            const output: Tagged[] = input.filter(value => isNotArray(value));
+
+            expect(output).toStrictEqual([{ tag: 'id' }]);
         });
     });
 });

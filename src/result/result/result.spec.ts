@@ -449,6 +449,22 @@ function stringResult<T>(input: Result<string> | T): Result<string> | null {
     return isResult(input) ? input : null;
 }
 
+/**
+ * An object type that does not declare the content type.
+ */
+interface Tagged {
+    readonly tag: string;
+}
+
+/**
+ * Returns a given `input`, if it passes the {@linkcode isResult} check.
+ * TSC must not assume that the content type of a {@linkcode Tagged} value is a `string`.
+ */
+function taggedResult(input: Result<string> | Tagged): Result<string> | null {
+    // @ts-expect-error -- TS2322: The content type of a `Tagged` value is unknown.
+    return isResult(input) ? input : null;
+}
+
 describe(isResult, () => {
     describe('when a given `value` is a `Result`', () => {
         it('returns true', () => {
@@ -532,6 +548,15 @@ describe(isResult, () => {
             expect(output).toStrictEqual([success(0)]);
         });
     });
+
+    describe('when given a union with another object type', () => {
+        it('does not claim the content type of the object', () => {
+            const input = Object.assign(success(0), { tag: 'id' });
+
+            expect(taggedResult(input)).toBe(input);
+            expect(taggedResult({ tag: 'id' })).toBeNull();
+        });
+    });
 });
 
 /**
@@ -541,6 +566,15 @@ describe(isResult, () => {
 // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
 function stringUnlessNotResult<T>(input: Result<string> | T): Result<string> | null {
     // @ts-expect-error -- TS2322: The content type of the type `T` is unknown.
+    return isNotResult(input) ? null : input;
+}
+
+/**
+ * Returns a given `input`, unless it passes the {@linkcode isNotResult} check.
+ * TSC must not assume that the content type of a {@linkcode Tagged} value is a `string`.
+ */
+function taggedUnlessNotResult(input: Result<string> | Tagged): Result<string> | null {
+    // @ts-expect-error -- TS2322: The content type of a `Tagged` value is unknown.
     return isNotResult(input) ? null : input;
 }
 
@@ -574,6 +608,22 @@ describe(isNotResult, () => {
             const output: boolean[] = input.filter(isNotResult);
 
             expect(output).toStrictEqual([true]);
+        });
+    });
+
+    describe('when given a union with another object type', () => {
+        it('does not claim the content type when returns false', () => {
+            const input = Object.assign(success(0), { tag: 'id' });
+
+            expect(taggedUnlessNotResult(input)).toBe(input);
+            expect(taggedUnlessNotResult({ tag: 'id' })).toBeNull();
+        });
+
+        it('excludes only the other types when returns true', () => {
+            const input: (Result<number> | Tagged)[] = [success(0), { tag: 'id' }];
+            const output: Tagged[] = input.filter(value => isNotResult(value));
+
+            expect(output).toStrictEqual([{ tag: 'id' }]);
         });
     });
 });

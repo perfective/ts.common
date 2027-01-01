@@ -59,9 +59,12 @@ export function copy<T>(value: T): T {
  * an object with a prototype that is not the prototype of a class (for example, from `Object.create()`),
  * a null-prototype object with a non-enumerable `Symbol.toStringTag` (as a module namespace has),
  * a record with a non-enumerable, read-only, and configurable `Symbol.toStringTag` (as `Math` has),
- * a sealed or frozen record with a non-enumerable and read-only `Symbol.toStringTag` (as a frozen `Math` has),
+ * a sealed or frozen record with a non-enumerable and read-only `Symbol.toStringTag`
+ * and another non-enumerable property (as a frozen `Math` has),
  * and a record with a `Symbol.toStringTag` and the non-enumerable `callee`, `length`, and `Symbol.iterator`
  * (as the `arguments` of a function have).
+ * A `Proxy` of a record with a non-enumerable and read-only `Symbol.toStringTag` can also be returned as it is,
+ * when it throws for the check of its properties.
  * Some built-in prototypes (for example, `Date.prototype`) are copied as records.
  * Some other built-in objects (for example, a typed array) are copied as ordinary objects, without their data,
  * when their prototype is replaced with `null`, the `Object.prototype`, or the prototype of a class.
@@ -379,24 +382,43 @@ export function hasNamespaceTag(value: object): boolean {
         return false;
     }
     return Object.getPrototypeOf(value) === null
-        || (tag.writable === false && (tag.configurable === true || isSealed(value)));
+        || (tag.writable === false && (tag.configurable === true || isSealedNamespace(value)));
 }
 
 /**
- * Returns true when a given `value` is sealed (or frozen).
+ * Returns true when a given `value` with the tag of a namespace is a sealed (or frozen) built-in namespace.
  *
- * For a `Proxy` that throws for `Object.isExtensible()`,
- * checks only that it has no configurable properties, as a sealed object.
+ * A namespace has non-enumerable properties with string keys (its methods), and a sealed one has no configurable ones.
+ * These properties also show a namespace when a `Proxy` throws for `Object.isExtensible()`.
+ * Returns true when a `Proxy` throws for the properties, as it is not possible to copy them.
  *
  * @protected
  *
  * @since v0.12.0
  */
 // eslint-disable-next-line @typescript-eslint/no-restricted-types -- accepts an object of any class
-export function isSealed(value: object): boolean {
-    return !isExtensible(value)
-        && Reflect.ownKeys(value)
-            .every((key: string | symbol) => Object.getOwnPropertyDescriptor(value, key)?.configurable === false);
+export function isSealedNamespace(value: object): boolean {
+    if (isExtensible(value)) {
+        return false;
+    }
+    try {
+        return hasSealedMethods(Object.values(Object.getOwnPropertyDescriptors(value)));
+    }
+    catch {
+        return true;
+    }
+}
+
+/**
+ * Returns true when given `properties` are not configurable, and some of them are not enumerable.
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
+export function hasSealedMethods(properties: readonly PropertyDescriptor[]): boolean {
+    return properties.every((property: PropertyDescriptor): boolean => property.configurable === false)
+        && properties.some((property: PropertyDescriptor): boolean => property.enumerable === false);
 }
 
 /**

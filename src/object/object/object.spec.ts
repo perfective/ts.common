@@ -21,6 +21,7 @@ import {
     hasNamespaceTag,
     hasNoMethod,
     hasObjectTag,
+    hasSealedMethods,
     isArrayPrototype,
     isClassPrototype,
     isCompleted,
@@ -30,7 +31,7 @@ import {
     isMapData,
     isNativeFunction,
     isOrdinaryObject,
-    isSealed,
+    isSealedNamespace,
     isSetData,
     isTaggedBuiltIn,
     shallowCopy,
@@ -905,6 +906,25 @@ describe(shallowCopy, () => {
 
                 expect(input.a).toBe(1);
             });
+
+            it('creates a shallow copy when the properties are not configurable', () => {
+                const input: { a?: number; } = Object.defineProperties({}, {
+                    a: { enumerable: true, value: 1, writable: true },
+                    [Symbol.toStringTag]: { value: 'Custom' },
+                });
+                shallowCopy(notCheckable(input)).a = 2;
+
+                expect(input.a).toBe(1);
+            });
+        });
+
+        describe('when the value is a frozen record with a non-enumerable tag', () => {
+            it('creates a shallow copy', () => {
+                const input = Object.freeze(Object.defineProperty({ a: 1 }, Symbol.toStringTag, { value: 'Custom' }));
+
+                expect(shallowCopy(input)).not.toBe(input);
+                expect(Object.entries(shallowCopy(input))).toStrictEqual([['a', 1]]);
+            });
         });
 
         describe('when the value is a sealed or frozen built-in namespace', () => {
@@ -914,6 +934,16 @@ describe(shallowCopy, () => {
                 ) as unknown[];
 
                 expect(inputs.filter(input => shallowCopy(input) !== input)).toStrictEqual([]);
+            });
+
+            it('returns the same Proxy when the Proxy throws for the properties', () => {
+                const input: Math = new Proxy(runInNewContext('Object.freeze(Math)') as Math, {
+                    ownKeys: (): never => {
+                        throw new Error('ownKeys');
+                    },
+                });
+
+                expect(shallowCopy(input)).toBe(input);
             });
 
             it('returns the same Proxy when the Proxy throws for the check', () => {
@@ -1469,17 +1499,30 @@ describe(isExtensible, () => {
     });
 });
 
-describe(isSealed, () => {
-    it('accepts a sealed or frozen object', () => {
-        expect(isSealed(Object.seal({ a: 1 }))).toBe(true);
-        expect(isSealed(Object.freeze({ a: 1 }))).toBe(true);
-        expect(isSealed({ a: 1 })).toBe(false);
-        expect(isSealed(Object.defineProperty({}, 'a', { value: 1 }))).toBe(false);
-        expect(isSealed(Object.preventExtensions({ a: 1 }))).toBe(false);
-    });
+describe(isSealedNamespace, () => {
+    it('accepts a sealed or frozen object with a non-enumerable property', () => {
+        const input = Object.defineProperty({ a: 1 }, 'b', { value: 1 });
 
-    it('rejects a Proxy that throws for the check and has a key without a property', () => {
-        expect(isSealed(notCheckable(new Proxy({}, { ownKeys: (): string[] => ['a'] })))).toBe(false);
+        expect(isSealedNamespace(input)).toBe(false);
+        expect(isSealedNamespace(Object.preventExtensions(input))).toBe(false);
+        expect(isSealedNamespace(Object.seal(input))).toBe(true);
+        expect(isSealedNamespace(Object.freeze(input))).toBe(true);
+        expect(isSealedNamespace(Object.freeze({ a: 1 }))).toBe(false);
+    });
+});
+
+describe(hasSealedMethods, () => {
+    it('checks the attributes of all properties', () => {
+        expect(hasSealedMethods([])).toBe(false);
+        expect(hasSealedMethods([{ configurable: false, enumerable: true }])).toBe(false);
+        expect(hasSealedMethods([
+            { configurable: false, enumerable: true },
+            { configurable: false, enumerable: false },
+        ])).toBe(true);
+        expect(hasSealedMethods([
+            { configurable: true, enumerable: true },
+            { configurable: false, enumerable: false },
+        ])).toBe(false);
     });
 });
 

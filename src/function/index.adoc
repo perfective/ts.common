@@ -148,6 +148,38 @@ Do not rely on these names in the code that is minified.
 ====
 
 
+== Prototype
+
+`Prototype` type defines a kind of objects that have a "prototype" (classes and constructor functions).
+
+[source,typescript]
+----
+interface Prototype<T = unknown> {
+    readonly prototype: T;
+}
+----
+
+* Functions
++
+** `prototype<T>(value: Prototype<T>): T`
+— returns the `prototype` property of a given `value`.
++
+* Predicates
++
+** `hasPrototype(prototype: unknown): (value: Prototype) => boolean`
+— returns a predicate that checks if the `prototype` property of the input value is a given `prototype`.
+The predicate compares the prototypes by reference and does not check the prototype chain.
+
+[NOTE]
+====
+Arrow functions, methods, async functions, and bound functions do not have the `prototype` property.
+TypeScript accepts them, as it declares `Function.prototype` as `any`,
+and the `prototype()` function returns `undefined`.
+
+To get the prototype of an object, use `Object.getPrototypeOf()`.
+====
+
+
 == Arguments
 
 * `type BiMap<T1, U1, T2, U2> = [Unary<T1, U1>, Unary<T2, U2>]`

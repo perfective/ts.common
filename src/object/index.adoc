@@ -123,7 +123,7 @@ when it does not declare the `arrayProperties` (for example, `object`), the type
 Use the `ShallowCopyOptions` type for the options that are known only at run time.
 ** `ShallowCopyOptions`
 — the checks for the rare properties of a value that make each shallow copy slower.
-A check is off only when its option is `false`:
+A check is off only when its own (not inherited) option is `false`:
 *** `arrayProperties?: boolean`
 — when `false`, copies only the elements of an array with the `Array.prototype` (of any realm),
 up to the `length` that the array has at the start of the copy.

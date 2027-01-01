@@ -81,7 +81,7 @@ export function shallowCopy<T>(value: T): T {
 /**
  * The checks for the rare properties of a value that make each shallow copy slower.
  *
- * A check is off only when its option is `false`.
+ * A check is off only when its own (not inherited) option is `false`.
  *
  * @since v0.12.0
  */
@@ -145,8 +145,12 @@ export function shallowCopyOf<T, Options extends ShallowCopyOptions>(
     value: T,
     options: Options,
 ): ShallowCopy<T, Options> {
-    const output: T = isObject(value) ? copyOfKind(value, copyKind(value, options), options) : value;
-    return output as ShallowCopy<T, Options>;
+    if (!isObject(value)) {
+        return value as ShallowCopy<T, Options>;
+    }
+    // Reads the prototype only once and first, as a getter or a `Proxy` can change it during the copy.
+    const prototype: unknown = Object.getPrototypeOf(value);
+    return copyOfKind(value, copyKind(value, prototype, options), prototype) as ShallowCopy<T, Options>;
 }
 
 /**
@@ -183,26 +187,42 @@ export function fastShallowCopy<T>(value: T): ShallowCopy<T, { arrayProperties: 
 
 /**
  * The kind of an object that defines how to copy it.
+ * Only the elements of an array of the `elements` kind are copied, without the additional properties.
  * An object of the `other` kind cannot be copied.
  *
  * @protected
  *
  * @since v0.12.0
  */
-export type CopyKind = 'array' | 'date' | 'map' | 'object' | 'other' | 'set';
+export type CopyKind = 'array' | 'date' | 'elements' | 'map' | 'object' | 'other' | 'set';
 
 /**
- * Creates a shallow copy of a given `value` of a given `kind` with given `options`.
+ * Creates a shallow copy of a given `value` of a given `kind` with a given `prototype`.
  * Returns a `value` of the `other` kind as it is.
  *
  * @protected
  *
  * @since v0.12.0
  */
-// eslint-disable-next-line complexity -- exhaustive check
-export function copyOfKind<T>(value: NonNullable<T>, kind: CopyKind, options: ShallowCopyOptions): T {
+export function copyOfKind<T>(value: NonNullable<T>, kind: CopyKind, prototype: unknown): T {
+    return kind === 'other' ? value : withPrototype(contentOfKind(value, kind), prototype) as T;
+}
+
+/**
+ * Creates a new object with the data of a given `value` of a given `kind`.
+ * The prototype of the object can be different from the prototype of the `value`.
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
+// eslint-disable-next-line @typescript-eslint/no-restricted-types, complexity -- exhaustive check of any object
+export function contentOfKind(value: object, kind: Exclude<CopyKind, 'other'>): object {
     if (kind === 'array') {
-        return copyOfArray(value, options);
+        return copyOfArray(value as readonly unknown[]);
+    }
+    if (kind === 'elements') {
+        return storedElements(value as readonly unknown[], lengthOf(value as readonly unknown[]));
     }
     if (kind === 'date') {
         return withPropertiesOf(value, new Date(Date.prototype.getTime.call(value)));
@@ -213,11 +233,11 @@ export function copyOfKind<T>(value: NonNullable<T>, kind: CopyKind, options: Sh
     if (kind === 'set') {
         return withPropertiesOf(value, new Set(Set.prototype.values.call(value)));
     }
-    return kind === 'object' ? withPropertiesOf(value, Object.create(null) as Record<string, unknown>) : value;
+    return withPropertiesOf(value, Object.create(null) as Record<string, unknown>);
 }
 
 /**
- * Returns the {@link CopyKind} of a given `value`.
+ * Returns the {@link CopyKind} of a given `value` with a given `prototype`.
  *
  * Checks the internal data of the built-in objects, as `instanceof` is false for an object from another realm
  * and true for a `Proxy`, and any object can have a custom `Symbol.toStringTag`.
@@ -227,18 +247,18 @@ export function copyOfKind<T>(value: NonNullable<T>, kind: CopyKind, options: Sh
  * @since v0.12.0
  */
 // eslint-disable-next-line @typescript-eslint/no-restricted-types, complexity -- exhaustive check of any object
-export function copyKind(value: object, options: ShallowCopyOptions): CopyKind {
+export function copyKind(value: object, prototype: unknown, options: ShallowCopyOptions): CopyKind {
     if (Array.isArray(value)) {
-        return 'array';
+        return (hasOwnFalse(options, 'arrayProperties') && isArrayPrototype(prototype)) ? 'elements' : 'array';
     }
-    if (options.replacedPrototypes === false && isOrdinaryObject(value)) {
+    if (hasOwnFalse(options, 'replacedPrototypes') && isOrdinaryObject(value, prototype)) {
         return 'object';
     }
-    // Checks `instanceof` only to try the most probable kind first, as a failed try is slow.
-    if (value instanceof Date && isDateData(value)) {
+    // Checks the prototype only to try the most probable kind first, as a failed try is slow.
+    if (isPrototypeFrom(prototype, Date.prototype) && isDateData(value)) {
         return 'date';
     }
-    if (value instanceof Set && isSetData(value)) {
+    if (isPrototypeFrom(prototype, Set.prototype) && isSetData(value)) {
         return 'set';
     }
     if (isMapData(value)) {
@@ -247,10 +267,35 @@ export function copyKind(value: object, options: ShallowCopyOptions): CopyKind {
     if (isSetData(value)) {
         return 'set';
     }
-    if (isOrdinaryObject(value)) {
+    if (isOrdinaryObject(value, prototype)) {
         return 'object';
     }
     return isDateData(value) ? 'date' : 'other';
+}
+
+/**
+ * Returns true when a given `value` has an own property with a given `key` that is `false`.
+ * Ignores an inherited property, as the `Object.prototype` can be changed.
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
+// eslint-disable-next-line @typescript-eslint/no-restricted-types -- accepts an object of any class
+export function hasOwnFalse(value: object, key: string): boolean {
+    return Object.prototype.hasOwnProperty.call(value, key) && Reflect.get(value, key) === false;
+}
+
+/**
+ * Returns true when a given `prototype` is a given `base` prototype, or inherits from it.
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
+// eslint-disable-next-line @typescript-eslint/no-restricted-types -- accepts an object of any class
+export function isPrototypeFrom(prototype: unknown, base: object): boolean {
+    return prototype === base || Object.prototype.isPrototypeOf.call(base, prototype as Record<string, unknown>);
 }
 
 /**
@@ -304,7 +349,7 @@ export function isCompleted(callback: () => unknown): boolean {
 }
 
 /**
- * Returns true when a given `value` has all its data in its properties:
+ * Returns true when a given `value` with a given `prototype` has all its data in its properties:
  * a null-prototype object, a record, or an instance of a class that does not extend a built-in class.
  *
  * Returns false for an instance of a class with a `Symbol.toStringTag`,
@@ -316,19 +361,18 @@ export function isCompleted(callback: () => unknown): boolean {
  * @since v0.12.0
  */
 // eslint-disable-next-line @typescript-eslint/no-restricted-types, complexity -- exhaustive check of any object
-export function isOrdinaryObject(value: object): boolean {
-    const prototype: unknown = Object.getPrototypeOf(value);
+export function isOrdinaryObject(value: object, prototype: unknown): boolean {
     const isRecordPrototype: boolean = prototype === null || isObjectPrototype(prototype);
     if (!isRecordPrototype && !isClassPrototype(prototype)) {
         return false;
     }
-    return hasTag(value)
-        ? (isRecordPrototype && !hasNamespaceTag(value) && !isTaggedBuiltIn(value))
+    return hasTag(value, prototype)
+        ? (isRecordPrototype && !hasNamespaceTag(value, prototype) && !isTaggedBuiltIn(value))
         : hasObjectTag(value);
 }
 
 /**
- * Returns true when a given `value` has an own or inherited `Symbol.toStringTag`.
+ * Returns true when a given `value` with a given `prototype` has an own or inherited `Symbol.toStringTag`.
  *
  * When a `Proxy` throws for the check, looks for the tag in the prototype and the own keys.
  * Does not read the tag, as it can be a getter.
@@ -338,26 +382,24 @@ export function isOrdinaryObject(value: object): boolean {
  * @since v0.12.0
  */
 // eslint-disable-next-line @typescript-eslint/no-restricted-types -- accepts an object of any class
-export function hasTag(value: object): boolean {
+export function hasTag(value: object, prototype: unknown): boolean {
     try {
         return Reflect.has(value, Symbol.toStringTag);
     }
     catch {
-        return hasInheritedTag(value) || Reflect.ownKeys(value).includes(Symbol.toStringTag);
+        return hasInheritedTag(prototype) || Reflect.ownKeys(value).includes(Symbol.toStringTag);
     }
 }
 
 /**
- * Returns true when the prototype of a given `value` has an own or inherited `Symbol.toStringTag`.
+ * Returns true when a given `prototype` of a value has an own or inherited `Symbol.toStringTag`.
  *
  * @protected
  *
  * @since v0.12.0
  */
-// eslint-disable-next-line @typescript-eslint/no-restricted-types -- accepts an object of any class
-export function hasInheritedTag(value: object): boolean {
-    const prototype: unknown = Object.getPrototypeOf(value);
-    return isObject(prototype) && hasTag(prototype);
+export function hasInheritedTag(prototype: unknown): boolean {
+    return isObject(prototype) && hasTag(prototype, Object.getPrototypeOf(prototype));
 }
 
 /**
@@ -412,7 +454,7 @@ export function isHiddenKey(value: object, key: string | symbol): boolean {
 }
 
 /**
- * Returns true when a given `value` has an own `Symbol.toStringTag` with the attributes
+ * Returns true when a given `value` with a given `prototype` has an own `Symbol.toStringTag` with the attributes
  * that only the built-in namespaces have by default:
  * a non-enumerable one on a null-prototype object (a module namespace),
  * or a non-enumerable, read-only, and configurable one on any other object (for example, `Math`).
@@ -425,9 +467,9 @@ export function isHiddenKey(value: object, key: string | symbol): boolean {
  * @since v0.12.0
  */
 // eslint-disable-next-line @typescript-eslint/no-restricted-types -- accepts an object of any class
-export function hasNamespaceTag(value: object): boolean {
+export function hasNamespaceTag(value: object, prototype: unknown): boolean {
     try {
-        return isNamespaceTag(value, Object.getOwnPropertyDescriptor(value, Symbol.toStringTag));
+        return isNamespaceTag(value, prototype, Object.getOwnPropertyDescriptor(value, Symbol.toStringTag));
     }
     catch {
         return true;
@@ -435,7 +477,8 @@ export function hasNamespaceTag(value: object): boolean {
 }
 
 /**
- * Returns true when a given own `tag` of a given `value` has the attributes of the tag of a built-in namespace.
+ * Returns true when a given own `tag` of a given `value` with a given `prototype`
+ * has the attributes of the tag of a built-in namespace.
  *
  * @protected
  *
@@ -444,12 +487,13 @@ export function hasNamespaceTag(value: object): boolean {
  * @since v0.12.0
  */
 // eslint-disable-next-line @typescript-eslint/no-restricted-types, complexity -- exhaustive check of any object
-export function isNamespaceTag(value: object, tag: PropertyDescriptor | undefined): boolean {
+export function isNamespaceTag(value: object, prototype: unknown, tag: PropertyDescriptor | undefined): boolean {
     if (tag?.enumerable !== false) {
         return false;
     }
-    return Object.getPrototypeOf(value) === null
-        || (tag.writable === false && (tag.configurable === true || isSealedNamespace(value)));
+    return prototype === null
+        // The descriptor of a getter does not have an own `writable`.
+        || (hasOwnFalse(tag, 'writable') && (tag.configurable === true || isSealedNamespace(value)));
 }
 
 /**
@@ -553,23 +597,18 @@ export function isNativeFunction(value: unknown): boolean {
 }
 
 /**
- * Creates a shallow copy of a given array with given `options`.
+ * Creates an array with the elements and the additional properties of a given `array`.
  *
  * @protected
  *
  * @since v0.12.0
  */
-// eslint-disable-next-line complexity -- exhaustive check
-export function copyOfArray<T>(array: NonNullable<T>, options: ShallowCopyOptions): T {
-    const source: readonly unknown[] = array as unknown as readonly unknown[];
-    // Reads the prototype and the length before the elements, as a getter of an element can change them.
-    const prototype: unknown = Object.getPrototypeOf(source);
-    const length: number = lengthOf(source);
-    if (options.arrayProperties === false && isArrayPrototype(prototype)) {
-        return withPrototype(storedElements(source, length), prototype) as T;
-    }
-    return isDenseArray(source, length)
-        ? withPrototype(copyOfElements(source, length), prototype) as T
+// eslint-disable-next-line @typescript-eslint/no-restricted-types -- the array can have any or no prototype
+export function copyOfArray(array: readonly unknown[]): object {
+    // Reads the length before the elements, as a getter of an element can change it.
+    const length: number = lengthOf(array);
+    return isDenseArray(array, length)
+        ? copyOfElements(array, length)
         : withPropertiesOf(array, indexesOf(length).map(() => undefined));
 }
 
@@ -663,7 +702,8 @@ export function copyOfElements(array: readonly unknown[], length: number): unkno
 }
 
 /**
- * Gives a `target` the prototype and the own enumerable properties of a given `source`.
+ * Gives a `target` the own enumerable properties of a given `source`, and removes the prototype of the `target`.
+ * Keeps the prototype when the `source` does not have own properties, as a change of the prototype is slow.
  * Returns the same `target`, not a copy.
  *
  * @protected
@@ -671,16 +711,14 @@ export function copyOfElements(array: readonly unknown[], length: number): unkno
  * @since v0.12.0
  */
 // eslint-disable-next-line @typescript-eslint/no-restricted-types -- accepts an object of any class
-export function withPropertiesOf<T>(source: NonNullable<T>, target: object): T {
-    // Reads the prototype before the properties, as a getter of a property can change it.
-    const prototype: unknown = Object.getPrototypeOf(source);
+export function withPropertiesOf<T extends object>(source: object, target: T): T {
     if (Reflect.ownKeys(source).length === 0) {
-        return withPrototype(target, prototype) as T;
+        return target;
     }
     // Without a prototype, an assignment cannot call an inherited setter or fail for an inherited read-only property,
     // also when a getter of the `source` defines this property during the copy.
     Object.setPrototypeOf(target, null);
-    return withPrototype(Object.assign(target, source), prototype) as T;
+    return Object.assign(target, source);
 }
 
 /**

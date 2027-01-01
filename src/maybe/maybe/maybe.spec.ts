@@ -222,6 +222,23 @@ function taggedMaybe(input: Maybe<string> | Tagged): Maybe<string> | null {
     return isMaybe(input) ? input : null;
 }
 
+/**
+ * Reads the content of a given `input`, if it passes the {@linkcode isMaybe} check.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
+function contentOfMaybe<T>(input: Maybe<string> | T): unknown {
+    return isMaybe(input) ? input.value : null;
+}
+
+/**
+ * TSC must not assume that the content type is a `string`.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
+function textOfMaybe<T>(input: Maybe<string> | T): string | null {
+    // @ts-expect-error -- TS2322: The content type of the type `T` is unknown.
+    return isMaybe(input) ? input.value : null;
+}
+
 describe(isMaybe, () => {
     describe('when given a `Just`', () => {
         it('returns true', () => {
@@ -319,6 +336,14 @@ describe(isMaybe, () => {
 
             expect(taggedMaybe(input)).toBe(input);
             expect(taggedMaybe({ tag: 'id' })).toBeNull();
+        });
+    });
+
+    describe('when the input type is a union with a type parameter', () => {
+        it('gives access to the content as an unknown value', () => {
+            expect(contentOfMaybe(just(0))).toBe(0);
+            expect(contentOfMaybe('other')).toBeNull();
+            expect(textOfMaybe(just(0))).toBe(0);
         });
     });
 });

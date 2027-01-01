@@ -1,7 +1,6 @@
 import { Nullary, Value, valueOf } from '../../function/function/nullary';
 import { Maybe, maybe, nothing } from '../../maybe/maybe/maybe';
-import { IsAssignable } from '../../value/type-guard/is-assignable';
-import { Primitive, Without } from '../../value/type-guard/without';
+import { WithoutMarker } from '../../value/type-guard/without';
 import { isPresent } from '../../value/value';
 
 import { Case } from './case';
@@ -88,12 +87,18 @@ export function match<T>(value: T | Nullary<T>): Match<T> {
  * Keeps the content type only for the types that declare it.
  * An object type or a type parameter can also hold a {@linkcode Match},
  * and then the content type is `unknown`.
+ *
+ * The last condition does not change the type of a known input.
+ * It gives access to the members of the container when `V` is a type parameter.
  */
-type AsMatch<V> = V extends unknown
+type AsMatch<V> = (V extends unknown
     ? unknown extends V ? Match<unknown>
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
-        : IsAssignable<V, Match<any>> extends true ? V
-        : V extends Primitive ? never : V & Match<unknown>
+        : { type: V; } extends { type: Match<any>; } ? V
+        // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches any object type
+        : V extends object ? V & Match<unknown> : never
+    : never) extends infer U
+    ? U extends Match<unknown> ? U : U & Match<unknown>
     : never;
 
 /**
@@ -104,7 +109,9 @@ type AsMatch<V> = V extends unknown
  *
  * @since v0.12.0
  */
-export function isMatch<V>(value: V | NoInfer<AsMatch<V>>): value is AsMatch<V> {
+export function isMatch<V>(
+    value: V | NoInfer<AsMatch<V>>,
+): value is AsMatch<V> {
     return value instanceof Match;
 }
 
@@ -114,7 +121,9 @@ export function isMatch<V>(value: V | NoInfer<AsMatch<V>>): value is AsMatch<V> 
 type AsNotMatch<V> = V extends unknown
     ? unknown extends V ? V
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
-        : V extends Match<any> ? never : Without<V, Match<unknown>>
+        : V extends Match<any> ? never
+        // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches any object type
+        : V extends object ? V & WithoutMarker<Match<unknown>> : V
     : never;
 
 /**

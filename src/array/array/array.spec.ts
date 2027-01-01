@@ -417,6 +417,23 @@ function taggedArray(input: string[] | Tagged): string[] | null {
     return isArray(input) ? input : null;
 }
 
+/**
+ * Reads the content of a given `input`, if it passes the {@linkcode isArray} check.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
+function contentOfArray<T>(input: string[] | T): unknown {
+    return isArray(input) ? input[0] : null;
+}
+
+/**
+ * TSC must not assume that the content type is a `string`.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
+function textOfArray<T>(input: string[] | T): string | null {
+    // @ts-expect-error -- TS2322: The content type of the type `T` is unknown.
+    return isArray(input) ? input[0] : null;
+}
+
 describe(isArray, () => {
     describe('when given value is an array', () => {
         it('returns true', () => {
@@ -499,6 +516,14 @@ describe(isArray, () => {
 
             expect(taggedArray(input)).toBe(input);
             expect(taggedArray({ tag: 'id' })).toBeNull();
+        });
+    });
+
+    describe('when the input type is a union with a type parameter', () => {
+        it('gives access to the content as an unknown value', () => {
+            expect(contentOfArray([1])).toBe(1);
+            expect(contentOfArray('other')).toBeNull();
+            expect(textOfArray([1])).toBe(1);
         });
     });
 });

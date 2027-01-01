@@ -4,6 +4,7 @@ export {
     isNotInstanceOf,
 } from './value/instance/instance';
 export { TypeGuard } from './value/type-guard/type-guard';
+export { WithoutMarker } from './value/type-guard/without';
 export {
     EcmaType,
     ecmaType,

@@ -126,6 +126,23 @@ function taggedMatch(input: Match<string> | Tagged): Match<string> | null {
     return isMatch(input) ? input : null;
 }
 
+/**
+ * Reads the content of a given `input`, if it passes the {@linkcode isMatch} check.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
+function contentOfMatch<T>(input: Match<string> | T): unknown {
+    return isMatch(input) ? input.value : null;
+}
+
+/**
+ * TSC must not assume that the content type is a `string`.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
+function textOfMatch<T>(input: Match<string> | T): string | null {
+    // @ts-expect-error -- TS2322: The content type of the type `T` is unknown.
+    return isMatch(input) ? input.value : null;
+}
+
 describe(isMatch, () => {
     describe('when given a `Match`', () => {
         it('returns true', () => {
@@ -209,6 +226,14 @@ describe(isMatch, () => {
 
             expect(taggedMatch(input)).toBe(input);
             expect(taggedMatch({ tag: 'id' })).toBeNull();
+        });
+    });
+
+    describe('when the input type is a union with a type parameter', () => {
+        it('gives access to the content as an unknown value', () => {
+            expect(contentOfMatch(match(1))).toBe(1);
+            expect(contentOfMatch('other')).toBeNull();
+            expect(textOfMatch(match(1))).toBe(1);
         });
     });
 });

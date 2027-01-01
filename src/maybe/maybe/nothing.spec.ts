@@ -82,6 +82,14 @@ function taggedNothing(input: Maybe<string> | Tagged): Nothing<string> | null {
     return isNothing(input) ? input : null;
 }
 
+/**
+ * Reads the content of a given `input`, if it passes the {@linkcode isNothing} check.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
+function contentOfNothing<T>(input: Maybe<string> | T): unknown {
+    return isNothing(input) ? input.value : null;
+}
+
 describe(isNothing, () => {
     describe('when given a `Just`', () => {
         it('returns false', () => {
@@ -174,6 +182,13 @@ describe(isNothing, () => {
 
             expect(taggedNothing(input)).toBe(input);
             expect(taggedNothing({ tag: 'id' })).toBeNull();
+        });
+    });
+
+    describe('when the input type is a union with a type parameter', () => {
+        it('gives access to the content as an unknown value', () => {
+            expect(contentOfNothing(nothing<number>())).toBeUndefined();
+            expect(contentOfNothing('other')).toBeNull();
         });
     });
 });

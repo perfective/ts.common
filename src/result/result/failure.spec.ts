@@ -83,6 +83,14 @@ function taggedFailure(input: Result<string> | Tagged): Failure<string> | null {
     return isFailure(input) ? input : null;
 }
 
+/**
+ * Reads the content of a given `input`, if it passes the {@linkcode isFailure} check.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
+function contentOfFailure<T>(input: Result<string> | T): unknown {
+    return isFailure(input) ? input.value.message : null;
+}
+
 describe(isFailure, () => {
     describe('when a given `value` is a `Failure`', () => {
         it('returns true', () => {
@@ -178,6 +186,13 @@ describe(isFailure, () => {
 
             expect(taggedFailure(input)).toBe(input);
             expect(taggedFailure({ tag: 'id' })).toBeNull();
+        });
+    });
+
+    describe('when the input type is a union with a type parameter', () => {
+        it('gives access to the content as an unknown value', () => {
+            expect(contentOfFailure(failure<number>(error('Failure')))).toBe('Failure');
+            expect(contentOfFailure('other')).toBeNull();
         });
     });
 });

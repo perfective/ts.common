@@ -1,5 +1,5 @@
 import { Unary } from '../../function/function/unary';
-import { Primitive, Without } from '../../value/type-guard/without';
+import { WithoutMarker } from '../../value/type-guard/without';
 import { isPresent } from '../../value/value';
 
 import { Compare } from './lift';
@@ -189,11 +189,17 @@ export function wrapped<T>(value: T | T[]): T[] {
  * Keeps the type of the elements only for the types that declare it.
  * An object type or a type parameter can also hold an array,
  * and then the type of the elements is `unknown`.
+ *
+ * The last condition does not change the type of a known input.
+ * It gives access to the elements when `V` is a type parameter.
  */
-type AsArray<V> = V extends unknown
+type AsArray<V> = (V extends unknown
     ? unknown extends V ? unknown[]
         : V extends readonly unknown[] ? V
-        : V extends Primitive ? never : V & unknown[]
+        // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches any object type
+        : V extends object ? V & unknown[] : never
+    : never) extends infer U
+    ? U extends readonly unknown[] ? U : U & readonly unknown[]
     : never;
 
 /**
@@ -205,7 +211,9 @@ type AsArray<V> = V extends unknown
  *
  * @since v0.2.0
  */
-export function isArray<V>(value: V | NoInfer<AsArray<V>>): value is AsArray<V> {
+export function isArray<V>(
+    value: V | NoInfer<AsArray<V>>,
+): value is AsArray<V> {
     return Array.isArray(value);
 }
 
@@ -214,7 +222,9 @@ export function isArray<V>(value: V | NoInfer<AsArray<V>>): value is AsArray<V> 
  */
 type AsNotArray<V> = V extends unknown
     ? unknown extends V ? V
-        : V extends readonly unknown[] ? never : Without<V, unknown[]>
+        : V extends readonly unknown[] ? never
+        // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches any object type
+        : V extends object ? V & WithoutMarker<unknown[]> : V
     : never;
 
 /**

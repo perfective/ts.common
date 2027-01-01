@@ -2,7 +2,7 @@ import { is, Predicate } from '../../boolean/predicate/predicate';
 import { isFunction } from '../../function/function/function';
 import { constant } from '../../function/function/nullary';
 import { Unary } from '../../function/function/unary';
-import { Primitive, Without } from '../../value/type-guard/without';
+import { WithoutMarker } from '../../value/type-guard/without';
 
 import { Case } from './case';
 
@@ -58,11 +58,17 @@ export function when<T>(condition: T | Predicate<T>): When<T> {
  * An object type or a type parameter can also hold a {@linkcode When},
  * and then the content type is `never`, because the condition is a predicate of an unknown type,
  * and TSC can assign a `When<unknown>` to a {@linkcode When} of any type.
+ *
+ * The last condition does not change the type of a known input.
+ * It gives access to the members of the container when `V` is a type parameter.
  */
-type AsWhen<V> = V extends unknown
+type AsWhen<V> = (V extends unknown
     ? unknown extends V ? When<never>
         : V extends When<never> ? V
-        : V extends Primitive ? never : V & When<never>
+        // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches any object type
+        : V extends object ? V & When<never> : never
+    : never) extends infer U
+    ? U extends When<never> ? U : U & When<never>
     : never;
 
 /**
@@ -73,7 +79,9 @@ type AsWhen<V> = V extends unknown
  *
  * @since v0.12.0
  */
-export function isWhen<V>(value: V | NoInfer<AsWhen<V>>): value is AsWhen<V> {
+export function isWhen<V>(
+    value: V | NoInfer<AsWhen<V>>,
+): value is AsWhen<V> {
     return value instanceof When;
 }
 
@@ -83,7 +91,9 @@ export function isWhen<V>(value: V | NoInfer<AsWhen<V>>): value is AsWhen<V> {
 type AsNotWhen<V> = V extends unknown
     ? unknown extends V ? V
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
-        : V extends When<any> ? never : Without<V, When<never>>
+        : V extends When<any> ? never
+        // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches any object type
+        : V extends object ? V & WithoutMarker<When<never>> : V
     : never;
 
 /**

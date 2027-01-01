@@ -1,4 +1,5 @@
 // ./maybe
+export { WithoutMarker } from '../value/type-guard/without';
 export {
     into,
     onto,

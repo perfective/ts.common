@@ -117,6 +117,23 @@ function taggedSuccess(input: Result<string> | Tagged): Success<string> | null {
     return isSuccess(input) ? input : null;
 }
 
+/**
+ * Reads the content of a given `input`, if it passes the {@linkcode isSuccess} check.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
+function contentOfSuccess<T>(input: Result<string> | T): unknown {
+    return isSuccess(input) ? input.value : null;
+}
+
+/**
+ * TSC must not assume that the content type is a `string`.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
+function textOfSuccess<T>(input: Result<string> | T): string | null {
+    // @ts-expect-error -- TS2322: The content type of the type `T` is unknown.
+    return isSuccess(input) ? input.value : null;
+}
+
 describe(isSuccess, () => {
     describe('when a given `value` is a `Success`', () => {
         it('returns true', () => {
@@ -223,6 +240,14 @@ describe(isSuccess, () => {
 
             expect(taggedSuccess(input)).toBe(input);
             expect(taggedSuccess({ tag: 'id' })).toBeNull();
+        });
+    });
+
+    describe('when the input type is a union with a type parameter', () => {
+        it('gives access to the content as an unknown value', () => {
+            expect(contentOfSuccess(success(0))).toBe(0);
+            expect(contentOfSuccess('other')).toBeNull();
+            expect(textOfSuccess(success(0))).toBe(0);
         });
     });
 });

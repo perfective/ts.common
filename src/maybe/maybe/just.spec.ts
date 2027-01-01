@@ -133,6 +133,23 @@ function taggedJust(input: Maybe<string> | Tagged): Just<string> | null {
     return isJust(input) ? input : null;
 }
 
+/**
+ * Reads the content of a given `input`, if it passes the {@linkcode isJust} check.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
+function contentOfJust<T>(input: Maybe<string> | T): unknown {
+    return isJust(input) ? input.value : null;
+}
+
+/**
+ * TSC must not assume that the content type is a `string`.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
+function textOfJust<T>(input: Maybe<string> | T): string | null {
+    // @ts-expect-error -- TS2322: The content type of the type `T` is unknown.
+    return isJust(input) ? input.value : null;
+}
+
 describe(isJust, () => {
     describe('when given a `Just`', () => {
         it('returns true', () => {
@@ -218,6 +235,14 @@ describe(isJust, () => {
 
             expect(taggedJust(input)).toBe(input);
             expect(taggedJust({ tag: 'id' })).toBeNull();
+        });
+    });
+
+    describe('when the input type is a union with a type parameter', () => {
+        it('gives access to the content as an unknown value', () => {
+            expect(contentOfJust(just(0))).toBe(0);
+            expect(contentOfJust('other')).toBeNull();
+            expect(textOfJust(just(0))).toBe(0);
         });
     });
 });

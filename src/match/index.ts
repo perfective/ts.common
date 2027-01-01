@@ -1,3 +1,4 @@
+export { WithoutMarker } from '../value/type-guard/without';
 export {
     Case,
     CaseEntry,

@@ -16,8 +16,10 @@ import { copyOf, Entry, ownEnumerableKeys, toRecordFromEntries } from './record'
  * The holes of a sparse array become `undefined` elements.
  *
  * Returns any other value as it is, not a copy:
- * a primitive, a function, and any other built-in object (for example, an `Error`, a `RegExp`, or a typed array).
- * An instance of a class with a custom `Symbol.toStringTag` is also returned as it is.
+ * a primitive, a function, and any other built-in object
+ * (for example, an `Error`, a `RegExp`, a typed array, `Math`, or the `arguments` of a function).
+ * A record or an instance of a class with a custom `Symbol.toStringTag` is also returned as it is.
+ * A built-in prototype without a `Symbol.toStringTag` (for example, `Date.prototype`) is copied as a record.
  *
  * @since v0.3.0
  */
@@ -35,7 +37,7 @@ export function copy<T>(value: T): T {
     if (value instanceof Set) {
         return withPropertiesOf(value, new Set(value));
     }
-    if (isRecord(value) || isUntaggedObject(value)) {
+    if (isUntaggedObject(value)) {
         return withPropertiesOf(value as NonNullable<T>, {});
     }
     return value;
@@ -63,7 +65,8 @@ export function withPropertiesOf<T>(source: NonNullable<T>, target: object): T {
 /**
  * Returns true when the value is an object without a built-in or a custom `Symbol.toStringTag`:
  * a record, a null-prototype object, or an instance of a class.
- * Returns false for an array, a function, and the built-in objects with internal data (for example, a `RegExp`).
+ * Returns true for the built-in prototypes without a `Symbol.toStringTag` (for example, `Date.prototype`).
+ * Returns false for an array, a function, and the other built-in objects (for example, a `RegExp` or `Math`).
  *
  * @protected
  *

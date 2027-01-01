@@ -81,8 +81,10 @@ Does not copy non-enumerable properties and private (`#`) fields,
 so the methods that use private fields throw on the copy.
 The holes of a sparse array become `undefined` elements.
 Returns any other value as it is, not a copy:
-a primitive, a function, and any other built-in object (for example, an `Error`, a `RegExp`, or a typed array).
-An instance of a class with a custom `Symbol.toStringTag` is also returned as it is.
+a primitive, a function, and any other built-in object
+(for example, an `Error`, a `RegExp`, a typed array, `Math`, or the `arguments` of a function).
+A record or an instance of a class with a custom `Symbol.toStringTag` is also returned as it is.
+A built-in prototype without a `Symbol.toStringTag` (for example, `Date.prototype`) is copied as a record.
 ** `clone<T>(value: T): T`
 — creates a clone (deep copy) of a given value.
 +

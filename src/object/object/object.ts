@@ -19,7 +19,8 @@ import { ownEnumerableKeys } from './record';
  * Returns any other value as it is, not a copy:
  * a primitive, a function, a `Proxy` of a `Date`, a `Map`, or a `Set`, and any other built-in object
  * (for example, an `Error`, a `RegExp`, a typed array, `Math`, or the `arguments` of a function).
- * A record or an instance of a class with a custom `Symbol.toStringTag` is also returned as it is.
+ * A record or an instance of a class with a custom `Symbol.toStringTag` is also returned as it is,
+ * unless it is an instance of an `Array`, a `Date`, a `Map`, or a `Set` subclass.
  * A built-in prototype without a `Symbol.toStringTag` (for example, `Date.prototype`) is copied as a record.
  *
  * @since v0.3.0
@@ -41,7 +42,7 @@ export function copy<T>(value: T): T {
     if (value instanceof Set || hasTag(value, 'Set')) {
         return copyWithData(value, () => new Set(Set.prototype.values.call(value)));
     }
-    if (hasTag(value, 'Object') || Object.getPrototypeOf(value) === null) {
+    if (isOrdinaryObject(value) || Object.getPrototypeOf(value) === null) {
         return withPropertiesOf(value, {});
     }
     return value;
@@ -120,6 +121,23 @@ export function withPropertiesOf<T>(source: NonNullable<T>, target: object): T {
             });
         });
     return target as T;
+}
+
+/**
+ * Returns true when the value is a record, an instance of a class, or a built-in prototype,
+ * and does not have a `Symbol.toStringTag`.
+ *
+ * Returns false for an `Error` and a `RegExp`, also for their `Proxy`, which has the default `Object` tag.
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
+// eslint-disable-next-line @typescript-eslint/no-restricted-types -- accepts an object of any class
+export function isOrdinaryObject(value: object): boolean {
+    return hasTag(value, 'Object')
+        && !Reflect.has(value, Symbol.toStringTag)
+        && [Error, RegExp].every(type => !(value instanceof type));
 }
 
 /**

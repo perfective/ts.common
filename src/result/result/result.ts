@@ -715,6 +715,10 @@ export type ResultOf<T> = [Error | object] extends [T]
  * Creates a {@linkcode Success} from a given object that has the `name` and `message` properties,
  * but is not an {@linkcode Error} (for example, `{ name: 'Error', message: 'Error' }`).
  *
+ * If the `value` is an {@linkcode Error} that was assigned to a type without the `stack` property,
+ * creates a {@linkcode Failure}, but the return type is still a {@linkcode Success}.
+ * Use a union with an {@linkcode Error} as the type of this `value` to get a {@linkcode Result}.
+ *
  * @since v0.12.0
  */
 export function result<T>(value: ErrorLike & T): ResultOf<T>;

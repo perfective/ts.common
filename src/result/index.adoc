@@ -162,6 +162,15 @@ An object that has only the `name` and `message` properties of an `Error`
 has the `Success` return type,
 because its type does not declare the `stack` property.
 
+An `Error` can also be assigned to a variable of such a type
+(for example, `const value: { name: string; message: string; } = new Error('Error')`).
+Then `result(value)` has the `Success` return type,
+but returns a `Failure`,
+because the type of the variable does not show that the object is an instance of an `Error`.
+Keep the `Error` in the type of a value that can be an `Error`
+(for example, `{ name: string; message: string; } | Error`),
+so the return type is a `Result`.
+
 An object literal that also has the `stack` property (for example, a serialized error)
 cannot be distinguished from an `Error` by its type.
 It has the `Failure` return type,

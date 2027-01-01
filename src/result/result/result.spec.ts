@@ -253,6 +253,13 @@ describe(result, () => {
             expect(output).toStrictEqual(failure(error('Failure')));
         });
 
+        it('returns a Failure typed as a Success for an Error assigned to an error-like type', () => {
+            const value: ErrorLike = error('Failure');
+            const output: Success<ErrorLike> = result(value);
+
+            expect(output).toStrictEqual(failure(error('Failure')));
+        });
+
         it('returns a Success typed as a Failure for an object literal with the `stack` property', () => {
             const output: Failure<unknown> = result({ name: 'Error', message: 'Error', stack: '' });
 

@@ -748,7 +748,7 @@ export function withPrototype(target: object, prototype: unknown): unknown {
  * Use `structuredClone()` for plain data: it is much faster, but it throws for functions
  * and drops class prototypes and symbol keys.
  *
- * See "Cloning objects" in `docs.html` for details.
+ * See "Cloning objects" in `index.adoc` for details.
  *
  * @since v0.3.0
  */

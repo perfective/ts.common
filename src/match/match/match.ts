@@ -82,15 +82,19 @@ export function match<T>(value: T | Nullary<T>): Match<T> {
 }
 
 /**
- * Selects the {@linkcode Match} types from a union `U`, except for a {@linkcode Match} of `T`.
+ * Narrows each type of a union `V` to a {@linkcode Match}.
  *
- * For a union of {@linkcode Match} types, TSC infers `T` from only one of them and infers the other types as `U`.
- * The type guards use this type, so they do not exclude the other types.
+ * Keeps the content type only for the types that declare it.
+ * For the other types that can hold a {@linkcode Match} (for example, `object` or a type parameter),
+ * the content type is `unknown`.
  */
-type OtherMatch<T, U> = unknown extends U ? never
-    : U extends Match<T> ? never
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
-    : U extends Match<any> ? U : never;
+type AsMatch<V> = V extends unknown
+    ? unknown extends V ? Match<unknown>
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars -- `any` makes the content type `any`
+        : V extends Match<infer _T> ? V
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- checks only if the type can hold the container
+        : Match<any> extends V ? V & Match<unknown> : never
+    : never;
 
 /**
  * Returns true if a given value is a {@linkcode Match}.
@@ -100,7 +104,7 @@ type OtherMatch<T, U> = unknown extends U ? never
  *
  * @since v0.12.0
  */
-export function isMatch<T, U = never>(value: Match<T> | U): value is Match<T> | OtherMatch<T, U> {
+export function isMatch<V>(value: V | NoInfer<AsMatch<V>>): value is AsMatch<V> {
     return value instanceof Match;
 }
 

@@ -104,10 +104,13 @@ Thus, when the element type `T` is itself an array, pass an array of elements:
 
 == Type guards
 
-* `isArray(value: unknown): value is unknown[]`
+* `isArray<T>(value: T[]): value is T[]`
 — returns `true` if a given `value` is an array.
 Otherwise, returns `false`.
-The types of the elements are not checked.
+Accepts a value of any type (the signature is simplified) and does not check the types of the elements.
+For a union, keeps the type of the elements of each array type.
+The type of the elements is `unknown` for a type that does not declare it
+(for example, `unknown`, `object`, or a type parameter).
 +
 * `isNotArray<V = unknown>(value: unknown[] | V): value is V`
 — returns `true` if a given `value` is not an array.

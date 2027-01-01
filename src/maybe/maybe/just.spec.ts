@@ -107,6 +107,16 @@ describe(justFrom, () => {
     });
 });
 
+/**
+ * Returns a given `input`, if it passes the {@linkcode isJust} check.
+ * TSC must not assume that the content type of the type `T` is a `string`.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
+function stringJust<T>(input: Maybe<string> | T): Just<string> | null {
+    // @ts-expect-error -- TS2322: The content type of the type `T` is unknown.
+    return isJust(input) ? input : null;
+}
+
 describe(isJust, () => {
     describe('when given a `Just`', () => {
         it('returns true', () => {
@@ -152,6 +162,37 @@ describe(isJust, () => {
 
             // @ts-expect-error -- TS2345: Argument of type 'unknown' is not assignable.
             expect(isJust<string>(input)).toBe(true);
+        });
+    });
+
+    describe('when given a union with a type that does not declare the content type', () => {
+        it('does not claim the content type for a type parameter', () => {
+            const input = just(0);
+
+            expect(stringJust(input)).toBe(input);
+            expect(stringJust(0)).toBeNull();
+        });
+
+        it('does not claim the content type for an `object`', () => {
+            // eslint-disable-next-line @typescript-eslint/no-restricted-types -- tests the `object` type
+            const input: (Maybe<string> | object)[] = [just(0)];
+            // @ts-expect-error -- TS2322: The content type of the `object` is unknown.
+            const output: Just<string>[] = input.filter(value => isJust(value));
+
+            expect(output).toStrictEqual(input);
+        });
+    });
+
+    describe('when given a union of different types and a primitive type', () => {
+        it('keeps each content type', () => {
+            const input: (Just<number> | Just<string> | boolean)[] = [
+                just(0),
+                just('0'),
+                true,
+            ];
+            const output: (Just<number> | Just<string>)[] = input.filter(value => isJust(value));
+
+            expect(output).toStrictEqual([just(0), just('0')]);
         });
     });
 });

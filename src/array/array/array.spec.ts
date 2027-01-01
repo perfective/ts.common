@@ -377,6 +377,30 @@ describe(wrapped, () => {
     });
 });
 
+/**
+ * Wraps a given `input` into an array, unless it is an array.
+ */
+function elementsOf<T>(input: T | T[]): T[] {
+    return isArray(input) ? input : [input];
+}
+
+/**
+ * Wraps a given `input` into an array, unless it is an array, and keeps a `readonly` array.
+ */
+function readonlyElementsOf(input: Date | readonly Date[]): readonly Date[] {
+    return isArray(input) ? input : [input];
+}
+
+/**
+ * Returns a given `input`, if it passes the {@linkcode isArray} check.
+ * TSC must not assume that the type of the elements of the type `T` is a `string`.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
+function stringArray<T>(input: string[] | T): string[] | null {
+    // @ts-expect-error -- TS2322: The type of the elements of the type `T` is unknown.
+    return isArray(input) ? input : null;
+}
+
 describe(isArray, () => {
     describe('when given value is an array', () => {
         it('returns true', () => {
@@ -408,8 +432,50 @@ describe(isArray, () => {
         it('does not claim the type of the elements', () => {
             const input: unknown = [0];
 
-            // @ts-expect-error -- TS2558: Expected 0 type arguments, but got 1.
+            // @ts-expect-error -- TS2345: Argument of type 'unknown' is not assignable.
             expect(isArray<string>(input)).toBe(true);
+        });
+    });
+
+    describe('when given a union with a type that does not declare the type of the elements', () => {
+        it('does not claim the type of the elements for a type parameter', () => {
+            const input = [0];
+
+            expect(stringArray(input)).toBe(input);
+            expect(stringArray(0)).toBeNull();
+        });
+
+        it('does not claim the type of the elements for an `object`', () => {
+            // eslint-disable-next-line @typescript-eslint/no-restricted-types -- tests the `object` type
+            const input: (string[] | object)[] = [[0]];
+            // @ts-expect-error -- TS2322: The type of the elements of the `object` is unknown.
+            const output: string[][] = input.filter(value => isArray(value));
+
+            expect(output).toStrictEqual(input);
+        });
+    });
+
+    describe('when given a union of different types and a primitive type', () => {
+        it('keeps each type of the elements', () => {
+            const input: (number[] | string[] | boolean)[] = [
+                [0],
+                ['0'],
+                true,
+            ];
+            const output: (number[] | string[])[] = input.filter(value => isArray(value));
+
+            expect(output).toStrictEqual([[0], ['0']]);
+        });
+    });
+
+    describe('when given a union of a value and an array of the same type', () => {
+        it('narrows to the array', () => {
+            const date = new Date(0);
+
+            expect(elementsOf(0)).toStrictEqual([0]);
+            expect(elementsOf([0])).toStrictEqual([0]);
+            expect(readonlyElementsOf(date)).toStrictEqual([date]);
+            expect(readonlyElementsOf([date])).toStrictEqual([date]);
         });
     });
 });

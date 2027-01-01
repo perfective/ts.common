@@ -100,6 +100,16 @@ describe(match, () => {
     });
 });
 
+/**
+ * Returns a given `input`, if it passes the {@linkcode isMatch} check.
+ * TSC must not assume that the content type of the type `T` is a `string`.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
+function stringMatch<T>(input: Match<string> | T): Match<string> | null {
+    // @ts-expect-error -- TS2322: The content type of the type `T` is unknown.
+    return isMatch(input) ? input : null;
+}
+
 describe(isMatch, () => {
     describe('when given a `Match`', () => {
         it('returns true', () => {
@@ -143,6 +153,37 @@ describe(isMatch, () => {
 
             // @ts-expect-error -- TS2345: Argument of type 'unknown' is not assignable.
             expect(isMatch<string>(input)).toBe(true);
+        });
+    });
+
+    describe('when given a union with a type that does not declare the content type', () => {
+        it('does not claim the content type for a type parameter', () => {
+            const input = match(0);
+
+            expect(stringMatch(input)).toBe(input);
+            expect(stringMatch(0)).toBeNull();
+        });
+
+        it('does not claim the content type for an `object`', () => {
+            // eslint-disable-next-line @typescript-eslint/no-restricted-types -- tests the `object` type
+            const input: (Match<string> | object)[] = [match(0)];
+            // @ts-expect-error -- TS2322: The content type of the `object` is unknown.
+            const output: Match<string>[] = input.filter(value => isMatch(value));
+
+            expect(output).toStrictEqual(input);
+        });
+    });
+
+    describe('when given a union of different types and a primitive type', () => {
+        it('keeps each content type', () => {
+            const input: (Match<number> | Match<string> | boolean)[] = [
+                match(0),
+                match('0'),
+                true,
+            ];
+            const output: (Match<number> | Match<string>)[] = input.filter(value => isMatch(value));
+
+            expect(output).toStrictEqual([match(0), match('0')]);
         });
     });
 });

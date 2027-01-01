@@ -65,6 +65,16 @@ describe(When, () => {
     });
 });
 
+/**
+ * Returns a given `input`, if it passes the {@linkcode isWhen} check.
+ * TSC must not assume that the content type of the type `T` is a `string`.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
+function stringWhen<T>(input: When<string> | T): When<string> | null {
+    // @ts-expect-error -- TS2322: The content type of the type `T` is unknown.
+    return isWhen(input) ? input : null;
+}
+
 describe(isWhen, () => {
     describe('when given a `When`', () => {
         it('returns true', () => {
@@ -109,6 +119,35 @@ describe(isWhen, () => {
 
             // @ts-expect-error -- TS2345: Argument of type 'unknown' is not assignable.
             expect(isWhen<string>(input)).toBe(true);
+        });
+    });
+
+    describe('when given a union with a type that does not declare the content type', () => {
+        it('does not claim the content type for a type parameter', () => {
+            const input = when(0);
+
+            expect(stringWhen(input)).toBe(input);
+            expect(stringWhen(0)).toBeNull();
+        });
+
+        it('does not claim the content type for an `object`', () => {
+            // eslint-disable-next-line @typescript-eslint/no-restricted-types -- tests the `object` type
+            const input: (When<string> | object)[] = [when(0)];
+            // @ts-expect-error -- TS2322: The content type of the `object` is unknown.
+            const output: When<string>[] = input.filter(value => isWhen(value));
+
+            expect(output).toStrictEqual(input);
+        });
+    });
+
+    describe('when given a union of different types and a primitive type', () => {
+        it('keeps each content type', () => {
+            const whenNumber = when(0);
+            const whenString = when('0');
+            const input: (When<number> | When<string> | boolean)[] = [whenNumber, whenString, true];
+            const output: (When<number> | When<string>)[] = input.filter(value => isWhen(value));
+
+            expect(output).toStrictEqual([whenNumber, whenString]);
         });
     });
 });

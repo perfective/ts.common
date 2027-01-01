@@ -299,25 +299,25 @@ The created function throws a `TypeError` if the result is `null` or `undefined`
 === Type Guards
 
 The signatures in this section are simplified.
-For a union of types with different contents (for example, `Maybe<number> | Maybe<string>`),
-the type guards keep each content type.
+The type guards accept a value of any type and do not check the content type.
+For a union, they narrow each type separately:
+they keep the content type of each `Maybe` type,
+and the content type is `unknown` for a type that does not declare it
+(for example, `unknown`, `object`, or a type parameter).
 
-* `isMaybe<T, U = never>(value: Maybe<T> | U): value is Maybe<T>`
+* `isMaybe<T>(value: Maybe<T>): value is Maybe<T>`
 — returns `true` if a given value is a `Maybe`.
-The content type is inferred from the type of a given value and is not checked.
 ** `isNotMaybe<T, U>(value: Maybe<T> | U): value is U`
 — returns `true` if a given value is not a `Maybe`.
 +
-* `isJust<T, U = never>(value: Maybe<T> | U): value is Just<T>`
+* `isJust<T>(value: Maybe<T>): value is Just<T>`
 — returns `true` if a given value is a `Just`.
-The content type is inferred from the type of a given value and is not checked.
-** `isNotJust<T, U = never>(value: Maybe<T> | U): value is Nothing<T> | U`
+** `isNotJust<T>(value: Maybe<T>): value is Nothing<T>`
 — returns `true` if a given value is not a `Just`.
 +
-* `isNothing<T, U = never>(value: Maybe<T> | U): value is Nothing<T>`
+* `isNothing<T>(value: Maybe<T>): value is Nothing<T>`
 — returns `true` if a given value is a `Nothing`.
-The content type is inferred from the type of a given value and is not checked.
-** `isNotNothing<T, U = never>(value: Maybe<T> | U): value is Just<T> | U`
+** `isNotNothing<T>(value: Maybe<T>): value is Just<T>`
 — returns `true` if a given value is not a `Nothing`.
 
 

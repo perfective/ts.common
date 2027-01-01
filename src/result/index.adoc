@@ -223,25 +223,25 @@ and an identity function as the first element.
 === Type guards
 
 The signatures in this section are simplified.
-For a union of types with different contents (for example, `Result<number> | Result<string>`),
-the type guards keep each content type.
+The type guards accept a value of any type and do not check the content type.
+For a union, they narrow each type separately:
+they keep the content type of each `Result` type,
+and the content type is `unknown` for a type that does not declare it
+(for example, `unknown`, `object`, or a type parameter).
 
-* `isResult<T, U = never>(value: Result<T> | U): value is Result<T>`
+* `isResult<T>(value: Result<T>): value is Result<T>`
 — returns `true` if a given `value` is a `Result`.
-The content type is inferred from the type of a given value and is not checked.
 ** `isNotResult<T, U>(value: Result<T> | U): value is U`
 — returns `true` if a given `value` is not a `Result`.
 +
-* `isSuccess<T, U = never>(value: Result<T> | U): value is Success<T>`
+* `isSuccess<T>(value: Result<T>): value is Success<T>`
 — returns `true` if a given `value` is a `Success`.
-The content type is inferred from the type of a given value and is not checked.
-** `isNotSuccess<T, U = never>(value: Result<T> | U): value is Failure<T> | U`
+** `isNotSuccess<T>(value: Result<T>): value is Failure<T>`
 — returns `true` if a given `value` is not a `Success`.
 +
-* `isFailure<T, U = never>(value: Result<T> | U): value is Failure<T>`
+* `isFailure<T>(value: Result<T>): value is Failure<T>`
 — returns `true` if a given `value` is a `Failure`.
-The content type is inferred from the type of a given value and is not checked.
-** `isNotFailure<T, U = never>(value: Result<T> | U): value is Success<T> | U`
+** `isNotFailure<T>(value: Result<T>): value is Success<T>`
 — returns `true` if a given `value` is not a `Failure`.
 
 

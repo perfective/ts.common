@@ -50,6 +50,16 @@ describe(failureFrom, () => {
     });
 });
 
+/**
+ * Returns a given `input`, if it passes the {@linkcode isFailure} check.
+ * TSC must not assume that the content type of the type `T` is a `string`.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
+function stringFailure<T>(input: Result<string> | T): Failure<string> | null {
+    // @ts-expect-error -- TS2322: The content type of the type `T` is unknown.
+    return isFailure(input) ? input : null;
+}
+
 describe(isFailure, () => {
     describe('when a given `value` is a `Failure`', () => {
         it('returns true', () => {
@@ -91,6 +101,37 @@ describe(isFailure, () => {
 
             // @ts-expect-error -- TS2345: Argument of type 'unknown' is not assignable.
             expect(isFailure<string>(input)).toBe(true);
+        });
+    });
+
+    describe('when given a union with a type that does not declare the content type', () => {
+        it('does not claim the content type for a type parameter', () => {
+            const input = failure<number>(error('Failure'));
+
+            expect(stringFailure(input)).toBe(input);
+            expect(stringFailure(0)).toBeNull();
+        });
+
+        it('does not claim the content type for an `object`', () => {
+            // eslint-disable-next-line @typescript-eslint/no-restricted-types -- tests the `object` type
+            const input: (Result<string> | object)[] = [failure<number>(error('Failure'))];
+            // @ts-expect-error -- TS2322: The content type of the `object` is unknown.
+            const output: Failure<string>[] = input.filter(value => isFailure(value));
+
+            expect(output).toStrictEqual(input);
+        });
+    });
+
+    describe('when given a union of different types and a primitive type', () => {
+        it('keeps each content type', () => {
+            const input: (Failure<number> | Failure<string> | boolean)[] = [
+                failure<number>(error('Failure')),
+                failure<string>(error('Failure')),
+                true,
+            ];
+            const output: (Failure<number> | Failure<string>)[] = input.filter(value => isFailure(value));
+
+            expect(output).toStrictEqual([failure<number>(error('Failure')), failure<string>(error('Failure'))]);
         });
     });
 });

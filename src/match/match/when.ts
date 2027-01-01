@@ -51,25 +51,29 @@ export function when<T>(condition: T | Predicate<T>): When<T> {
 }
 
 /**
- * Selects the {@linkcode When} types from a union `U`, except for a {@linkcode When} of `T`.
+ * Narrows each type of a union `V` to a {@linkcode When}.
  *
- * For a union of {@linkcode When} types, TSC infers `T` from only one of them and infers the other types as `U`.
- * The type guards use this type, so they do not exclude the other types.
+ * Keeps the content type only for the types that declare it.
+ * For the other types that can hold a {@linkcode When} (for example, `object` or a type parameter),
+ * the content type is `never`, because the condition is a predicate of an unknown type,
+ * and TSC can assign a `When<unknown>` to a {@linkcode When} of any type.
  */
-type OtherWhen<T, U> = unknown extends U ? never
-    : U extends When<T> ? never
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
-    : U extends When<any> ? U : never;
+type AsWhen<V> = V extends unknown
+    ? unknown extends V ? When<never>
+        : V extends When<never> ? V
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- checks only if the type can hold the container
+        : When<any> extends V ? V & When<never> : never
+    : never;
 
 /**
  * Returns true if a given value is a {@linkcode When}.
  *
  * The content type is inferred from the type of a given value and is not checked:
- * for an `unknown` value, the content type is `unknown`.
+ * for an `unknown` value, the content type is `never`.
  *
  * @since v0.12.0
  */
-export function isWhen<T, U = never>(value: When<T> | U): value is When<T> | OtherWhen<T, U> {
+export function isWhen<V>(value: V | NoInfer<AsWhen<V>>): value is AsWhen<V> {
     return value instanceof When;
 }
 

@@ -183,6 +183,18 @@ export function wrapped<T>(value: T | T[]): T[] {
 }
 
 /**
+ * Narrows each type of a union `V` to an array.
+ *
+ * Keeps the type of the elements only for the types that declare it.
+ * For the other types that can hold an array (for example, `object` or a type parameter),
+ * the type of the elements is `unknown`.
+ */
+type AsArray<V> = unknown extends V ? unknown[]
+    : V extends readonly unknown[] ? V
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- checks only if the type can hold the container
+    : any[] extends V ? V & unknown[] : never;
+
+/**
  * Returns `true` if a given `value` is an array.
  *
  * Otherwise, returns `false`.
@@ -191,7 +203,7 @@ export function wrapped<T>(value: T | T[]): T[] {
  *
  * @since v0.2.0
  */
-export function isArray(value: unknown): value is unknown[] {
+export function isArray<V>(value: V | NoInfer<AsArray<V>>): value is AsArray<V> {
     return Array.isArray(value);
 }
 

@@ -799,21 +799,19 @@ export function nil<T>(): Nothing<Present<T>> {
 }
 
 /**
- * Selects the {@linkcode Maybe} types from a union `U`, except for a {@linkcode Maybe} of `T`.
+ * Narrows each type of a union `V` to a {@linkcode Maybe}.
  *
- * For a union of {@linkcode Maybe} types, TSC infers `T` from only one of them and infers the other types as `U`.
- * The type guards use this type, so they do not exclude the other types.
+ * Keeps the content type only for the types that declare it.
+ * For the other types that can hold a {@linkcode Maybe} (for example, `object` or a type parameter),
+ * the content type is `unknown`.
  */
-type OtherMaybe<T, U> = unknown extends U ? never
-    : U extends Just<T> | Nothing<T> | Maybe<T> ? never
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
-    : U extends Just<any> | Nothing<any> | Maybe<any> ? U : never;
-
-/**
- * Excludes the {@linkcode Maybe} types from a union `U`.
- */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
-type NotMaybe<U> = Exclude<U, Just<any> | Nothing<any> | Maybe<any>>;
+type AsMaybe<V> = V extends unknown
+    ? unknown extends V ? Maybe<unknown>
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars -- `any` makes the content type `any`
+        : V extends Maybe<infer _T> ? V
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- checks only if the type can hold the container
+        : Maybe<any> extends V ? V & Maybe<unknown> : never
+    : never;
 
 /**
  * Returns true if a given value is a {@linkcode Maybe}.
@@ -823,7 +821,7 @@ type NotMaybe<U> = Exclude<U, Just<any> | Nothing<any> | Maybe<any>>;
  *
  * @since v0.9.0
  */
-export function isMaybe<T, U = never>(value: Maybe<T> | U): value is Maybe<T> | OtherMaybe<T, U> {
+export function isMaybe<V>(value: V | NoInfer<AsMaybe<V>>): value is AsMaybe<V> {
     return value instanceof Maybe;
 }
 
@@ -837,6 +835,24 @@ export function isNotMaybe<T, U>(value: Maybe<T> | U): value is U {
 }
 
 /**
+ * Narrows each type of a union `V` to a {@linkcode Just}.
+ *
+ * Keeps the content type only for the types that declare it.
+ * For the other types that can hold a {@linkcode Just} (for example, `object` or a type parameter),
+ * the content type is `unknown`.
+ */
+type AsJust<V> = V extends unknown
+    ? unknown extends V ? Just<unknown>
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
+        : V extends Nothing<any> ? never
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars -- `any` makes the content type `any`
+        : V extends Just<infer _T> ? V
+        : V extends Maybe<infer T> ? V & Just<T>
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- checks only if the type can hold the container
+        : Just<any> extends V ? V & Just<unknown> : never
+    : never;
+
+/**
  * Returns true if a given value is a {@linkcode Just}.
  *
  * The content type is inferred from the type of a given value and is not checked:
@@ -844,22 +860,49 @@ export function isNotMaybe<T, U>(value: Maybe<T> | U): value is U {
  *
  * @since v0.9.0
  */
-export function isJust<T, U = never>(
-    value: Just<T> | Nothing<T> | Maybe<T> | U,
-): value is Just<T> | Just<unknown> & OtherMaybe<T, U> {
+export function isJust<V>(value: V | NoInfer<AsJust<V>>): value is AsJust<V> {
     return value instanceof Just;
 }
+
+/**
+ * Excludes a {@linkcode Just} from each type of a union `V`.
+ */
+type AsNotJust<V> = V extends unknown
+    ? unknown extends V ? V
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars -- `any` makes the content type `any`
+        : V extends Nothing<infer _T> ? V
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
+        : V extends Just<any> ? never
+        : V extends Maybe<infer T> ? V & Nothing<T>
+        : V
+    : never;
 
 /**
  * Returns true if a given value is not a {@linkcode Just}.
  *
  * @since v0.9.0
  */
-export function isNotJust<T, U = never>(
-    value: Just<T> | Nothing<T> | Maybe<T> | U,
-): value is Nothing<T> | Nothing<unknown> & OtherMaybe<T, U> | NotMaybe<U> {
+export function isNotJust<V>(value: V | NoInfer<AsNotJust<V>>): value is AsNotJust<V> {
     return !(value instanceof Just);
 }
+
+/**
+ * Narrows each type of a union `V` to a {@linkcode Nothing}.
+ *
+ * Keeps the content type only for the types that declare it.
+ * For the other types that can hold a {@linkcode Nothing} (for example, `object` or a type parameter),
+ * the content type is `unknown`.
+ */
+type AsNothing<V> = V extends unknown
+    ? unknown extends V ? Nothing<unknown>
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars -- `any` makes the content type `any`
+        : V extends Nothing<infer _T> ? V
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
+        : V extends Just<any> ? never
+        : V extends Maybe<infer T> ? V & Nothing<T>
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- checks only if the type can hold the container
+        : Nothing<any> extends V ? V & Nothing<unknown> : never
+    : never;
 
 /**
  * Returns true if a given value is a {@linkcode Nothing}.
@@ -869,19 +912,28 @@ export function isNotJust<T, U = never>(
  *
  * @since v0.9.0
  */
-export function isNothing<T, U = never>(
-    value: Just<T> | Nothing<T> | Maybe<T> | U,
-): value is Nothing<T> | Nothing<unknown> & OtherMaybe<T, U> {
+export function isNothing<V>(value: V | NoInfer<AsNothing<V>>): value is AsNothing<V> {
     return value instanceof Nothing;
 }
+
+/**
+ * Excludes a {@linkcode Nothing} from each type of a union `V`.
+ */
+type AsNotNothing<V> = V extends unknown
+    ? unknown extends V ? V
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
+        : V extends Nothing<any> ? never
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars -- `any` makes the content type `any`
+        : V extends Just<infer _T> ? V
+        : V extends Maybe<infer T> ? V & Just<T>
+        : V
+    : never;
 
 /**
  * Returns true if a given value is not a {@linkcode Nothing}.
  *
  * @since v0.9.0
  */
-export function isNotNothing<T, U = never>(
-    value: Just<T> | Nothing<T> | Maybe<T> | U,
-): value is Just<T> | Just<unknown> & OtherMaybe<T, U> | NotMaybe<U> {
+export function isNotNothing<V>(value: V | NoInfer<AsNotNothing<V>>): value is AsNotNothing<V> {
     return !(value instanceof Nothing);
 }

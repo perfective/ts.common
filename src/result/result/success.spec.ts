@@ -84,6 +84,16 @@ describe(successFrom, () => {
     });
 });
 
+/**
+ * Returns a given `input`, if it passes the {@linkcode isSuccess} check.
+ * TSC must not assume that the content type of the type `T` is a `string`.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
+function stringSuccess<T>(input: Result<string> | T): Success<string> | null {
+    // @ts-expect-error -- TS2322: The content type of the type `T` is unknown.
+    return isSuccess(input) ? input : null;
+}
+
 describe(isSuccess, () => {
     describe('when a given `value` is a `Success`', () => {
         it('returns true', () => {
@@ -127,6 +137,46 @@ describe(isSuccess, () => {
 
             // @ts-expect-error -- TS2345: Argument of type 'unknown' is not assignable.
             expect(isSuccess<string>(input)).toBe(true);
+        });
+    });
+
+    describe('when given a union with a type that does not declare the content type', () => {
+        it('does not claim the content type for a type parameter', () => {
+            const input = success(0);
+
+            expect(stringSuccess(input)).toBe(input);
+            expect(stringSuccess(0)).toBeNull();
+        });
+
+        it('does not claim the content type for an `object`', () => {
+            // eslint-disable-next-line @typescript-eslint/no-restricted-types -- tests the `object` type
+            const input: (Result<string> | object)[] = [success(0)];
+            // @ts-expect-error -- TS2322: The content type of the `object` is unknown.
+            const output: Success<string>[] = input.filter(value => isSuccess(value));
+
+            expect(output).toStrictEqual(input);
+        });
+    });
+
+    describe('when given a union of different types and a primitive type', () => {
+        it('keeps each content type', () => {
+            const input: (Success<number> | Success<string> | boolean)[] = [
+                success(0),
+                success('0'),
+                true,
+            ];
+            const output: (Success<number> | Success<string>)[] = input.filter(value => isSuccess(value));
+
+            expect(output).toStrictEqual([success(0), success('0')]);
+        });
+    });
+
+    describe('when given a union of a `Success` and a `Failure`', () => {
+        it('narrows to the `Success`', () => {
+            const input: (Success<number> | Failure<string>)[] = [success(0), failure<string>(error('Failure'))];
+            const output: Success<number>[] = input.filter(value => isSuccess(value));
+
+            expect(output).toStrictEqual([success(0)]);
         });
     });
 });

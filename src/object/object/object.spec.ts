@@ -2470,6 +2470,24 @@ describe(clone, () => {
         });
     });
 
+    describe('when the value is a Proxy that changes its keys', () => {
+        it('reads the keys once', () => {
+            const ownKeys = jest.fn<() => string[]>(() => []).mockReturnValueOnce(['members']);
+            const output: Team = clone(new Proxy(new Team(['a']), { ownKeys }));
+
+            expect(output).toStrictEqual(new Team(['a']));
+            expect(ownKeys).toHaveBeenCalledTimes(1);
+        });
+    });
+
+    describe('when the value is an instance of a tagged class that extends `null`', () => {
+        it('returns the original object', () => {
+            const input = Object.create(Rootless.prototype) as Rootless;
+
+            expect(clone({ input }).input).toBe(input);
+        });
+    });
+
     describe('when the `Object.prototype` has a property with the name of an option', () => {
         it('clones the additional properties of an array', () => {
             const input: Titled = Object.assign(['a'], { title: 'title' });

@@ -171,6 +171,7 @@ export function shallowCopyWith<Options extends ShallowCopyOptions>(
  *
  * Does not copy the additional properties of an array with the `Array.prototype`,
  * and the data of most `Map` and `Set` objects with a replaced prototype.
+ * Does not replace the inherited and the non-enumerable elements of such an array with `undefined` elements.
  * The `ShallowCopyOptions` describe the exact rules.
  *
  * @see {@link ShallowCopyOptions}

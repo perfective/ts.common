@@ -105,6 +105,7 @@ when their prototype is replaced with `null`, the `Object.prototype`, or the pro
 so it is faster for regular code.
 Does not copy the additional properties of an array with the `Array.prototype`,
 and the data of most `Map` and `Set` objects with a replaced prototype.
+Does not replace the inherited and the non-enumerable elements of such an array with `undefined` elements.
 The `ShallowCopyOptions` describe the exact rules.
 ** `shallowCopyOf<T, Options extends ShallowCopyOptions>(value: T, options: Options): ShallowCopy<T, Options>`
 — creates a shallow copy as `shallowCopy()` does, but with given `options`.

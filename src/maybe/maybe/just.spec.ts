@@ -111,7 +111,43 @@ describe(isJust, () => {
             expect(isJust(undefined)).toBe(false);
         });
     });
+
+    describe('when given a value of a known type', () => {
+        it('narrows a `Maybe` and keeps its content type', () => {
+            const input: Maybe<number>[] = [just(0), nothing<number>()];
+            const output: Just<number>[] = input.filter(isJust);
+
+            expect(output).toStrictEqual([just(0)]);
+        });
+
+        it('does not claim the same content type for a union of `Maybe` types', () => {
+            const input: (Maybe<number> | Maybe<string>)[] = [just(0), just('0'), nothing<number>()];
+            // @ts-expect-error -- TS2322: The content type can be a `string`.
+            const output: Just<number>[] = input.filter(value => isJust(value));
+
+            expect(output).toStrictEqual([just(0), just('0')]);
+        });
+    });
+
+    describe('when given a value of an unknown type', () => {
+        it('does not claim the content type', () => {
+            const input: unknown = just(0);
+
+            // @ts-expect-error -- TS2345: Argument of type 'unknown' is not assignable.
+            expect(isJust<string>(input)).toBe(true);
+        });
+    });
 });
+
+/**
+ * Uses a given `input` after the {@linkcode isNotJust} check, so TSC must not narrow it to `never`.
+ */
+function incrementedJust(input: Maybe<number>): Maybe<number> | null {
+    if (isNotJust(input)) {
+        return null;
+    }
+    return input.to(number => number + 1);
+}
 
 describe(isNotJust, () => {
     describe('when given a `Just`', () => {
@@ -132,6 +168,27 @@ describe(isNotJust, () => {
             expect(isNotJust(0)).toBe(true);
             expect(isNotJust(null)).toBe(true);
             expect(isNotJust(undefined)).toBe(true);
+        });
+    });
+
+    describe('when given a value of a known type', () => {
+        it('narrows a `Maybe` to a `Nothing` and keeps its content type', () => {
+            const input: Maybe<number>[] = [just(0), nothing<number>()];
+            const output: Nothing<number>[] = input.filter(isNotJust);
+
+            expect(output).toStrictEqual([nothing<number>()]);
+        });
+
+        it('does not exclude a `Just` from a `Maybe` when returns false', () => {
+            expect(incrementedJust(just(0))).toStrictEqual(just(0).to(number => number + 1));
+            expect(incrementedJust(nothing<number>())).toBeNull();
+        });
+
+        it('excludes only a `Just` from a union with other types', () => {
+            const input: (Just<number> | string)[] = [just(0), '0'];
+            const output: string[] = input.filter(value => isNotJust(value));
+
+            expect(output).toStrictEqual(['0']);
         });
     });
 });

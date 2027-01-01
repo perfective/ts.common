@@ -71,7 +71,43 @@ describe(isNothing, () => {
             expect(isNothing(undefined)).toBe(false);
         });
     });
+
+    describe('when given a value of a known type', () => {
+        it('narrows a `Maybe` and keeps its content type', () => {
+            const input: Maybe<number>[] = [nothing<number>(), just(0)];
+            const output: Nothing<number>[] = input.filter(isNothing);
+
+            expect(output).toStrictEqual([nothing<number>()]);
+        });
+
+        it('does not claim the same content type for a union of `Maybe` types', () => {
+            const input: (Maybe<number> | Maybe<string>)[] = [nothing<number>(), nothing<string>(), just(0)];
+            // @ts-expect-error -- TS2322: The content type can be a `string`.
+            const output: Nothing<number>[] = input.filter(value => isNothing(value));
+
+            expect(output).toStrictEqual([nothing<number>(), nothing<string>()]);
+        });
+    });
+
+    describe('when given a value of an unknown type', () => {
+        it('does not claim the content type', () => {
+            const input: unknown = nothing<number>();
+
+            // @ts-expect-error -- TS2345: Argument of type 'unknown' is not assignable.
+            expect(isNothing<string>(input)).toBe(true);
+        });
+    });
 });
+
+/**
+ * Uses a given `input` after the {@linkcode isNotNothing} check, so TSC must not narrow it to `never`.
+ */
+function incrementedNothing(input: Maybe<number>): Maybe<number> | null {
+    if (isNotNothing(input)) {
+        return null;
+    }
+    return input.to(number => number + 1);
+}
 
 describe(isNotNothing, () => {
     describe('when given a `Just`', () => {
@@ -92,6 +128,27 @@ describe(isNotNothing, () => {
             expect(isNotNothing(0)).toBe(true);
             expect(isNotNothing(null)).toBe(true);
             expect(isNotNothing(undefined)).toBe(true);
+        });
+    });
+
+    describe('when given a value of a known type', () => {
+        it('narrows a `Maybe` to a `Just` and keeps its content type', () => {
+            const input: Maybe<number>[] = [nothing<number>(), just(0)];
+            const output: Just<number>[] = input.filter(isNotNothing);
+
+            expect(output).toStrictEqual([just(0)]);
+        });
+
+        it('does not exclude a `Nothing` from a `Maybe` when returns false', () => {
+            expect(incrementedNothing(nothing<number>())).toStrictEqual(nothing<number>().to(number => number + 1));
+            expect(incrementedNothing(just(0))).toBeNull();
+        });
+
+        it('excludes only a `Nothing` from a union with other types', () => {
+            const input: (Nothing<number> | string)[] = [nothing<number>(), '0'];
+            const output: string[] = input.filter(value => isNotNothing(value));
+
+            expect(output).toStrictEqual(['0']);
         });
     });
 });

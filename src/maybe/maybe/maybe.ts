@@ -783,11 +783,31 @@ export function nil<T>(): Nothing<Present<T>> {
 }
 
 /**
+ * Selects the {@linkcode Maybe} types from a union `U`, except for a {@linkcode Maybe} of `T`.
+ *
+ * For a union of {@linkcode Maybe} types, TSC infers `T` from only one of them and infers the other types as `U`.
+ * The type guards use this type, so they do not exclude the other types.
+ */
+type OtherMaybe<T, U> = unknown extends U ? never
+    : U extends Just<T> | Nothing<T> | Maybe<T> ? never
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
+    : U extends Just<any> | Nothing<any> | Maybe<any> ? U : never;
+
+/**
+ * Excludes the {@linkcode Maybe} types from a union `U`.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
+type NotMaybe<U> = Exclude<U, Just<any> | Nothing<any> | Maybe<any>>;
+
+/**
  * Returns true if a given value is a {@linkcode Maybe}.
+ *
+ * The content type is inferred from the type of a given value and is not checked:
+ * for an `unknown` value, the content type is `unknown`.
  *
  * @since v0.9.0
  */
-export function isMaybe<T>(value: unknown): value is Maybe<T> {
+export function isMaybe<T, U = never>(value: Maybe<T> | U): value is Maybe<T> | OtherMaybe<T, U> {
     return value instanceof Maybe;
 }
 
@@ -803,9 +823,14 @@ export function isNotMaybe<T, U>(value: Maybe<T> | U): value is U {
 /**
  * Returns true if a given value is a {@linkcode Just}.
  *
+ * The content type is inferred from the type of a given value and is not checked:
+ * for an `unknown` value, the content type is `unknown`.
+ *
  * @since v0.9.0
  */
-export function isJust<T>(value: unknown): value is Just<T> {
+export function isJust<T, U = never>(
+    value: Just<T> | Nothing<T> | Maybe<T> | U,
+): value is Just<T> | Just<unknown> & OtherMaybe<T, U> {
     return value instanceof Just;
 }
 
@@ -814,16 +839,23 @@ export function isJust<T>(value: unknown): value is Just<T> {
  *
  * @since v0.9.0
  */
-export function isNotJust<T, U>(value: Just<T> | U): value is U {
+export function isNotJust<T, U = never>(
+    value: Just<T> | Nothing<T> | Maybe<T> | U,
+): value is Nothing<T> | Nothing<unknown> & OtherMaybe<T, U> | NotMaybe<U> {
     return !(value instanceof Just);
 }
 
 /**
  * Returns true if a given value is a {@linkcode Nothing}.
  *
+ * The content type is inferred from the type of a given value and is not checked:
+ * for an `unknown` value, the content type is `unknown`.
+ *
  * @since v0.9.0
  */
-export function isNothing<T>(value: unknown): value is Nothing<T> {
+export function isNothing<T, U = never>(
+    value: Just<T> | Nothing<T> | Maybe<T> | U,
+): value is Nothing<T> | Nothing<unknown> & OtherMaybe<T, U> {
     return value instanceof Nothing;
 }
 
@@ -832,6 +864,8 @@ export function isNothing<T>(value: unknown): value is Nothing<T> {
  *
  * @since v0.9.0
  */
-export function isNotNothing<T, U>(value: Nothing<T> | U): value is U {
+export function isNotNothing<T, U = never>(
+    value: Just<T> | Nothing<T> | Maybe<T> | U,
+): value is Just<T> | Just<unknown> & OtherMaybe<T, U> | NotMaybe<U> {
     return !(value instanceof Nothing);
 }

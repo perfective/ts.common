@@ -391,6 +391,27 @@ describe(isArray, () => {
                 .toBe(false);
         });
     });
+
+    describe('when given a value of a known type', () => {
+        it('keeps the type of the elements', () => {
+            const input: (number[] | string[] | string)[] = [[0], ['0'], '0'];
+            const output: (number[] | string[])[] = input.filter(value => isArray(value));
+            // @ts-expect-error -- TS2322: The type of the elements can be a `number`.
+            const outputString: string[][] = input.filter(value => isArray(value));
+
+            expect(output).toStrictEqual([[0], ['0']]);
+            expect(outputString).toStrictEqual(output);
+        });
+    });
+
+    describe('when given a value of an unknown type', () => {
+        it('does not claim the type of the elements', () => {
+            const input: unknown = [0];
+
+            // @ts-expect-error -- TS2558: Expected 0 type arguments, but got 1.
+            expect(isArray<string>(input)).toBe(true);
+        });
+    });
 });
 
 describe(isNotArray, () => {

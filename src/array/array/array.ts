@@ -187,9 +187,11 @@ export function wrapped<T>(value: T | T[]): T[] {
  *
  * Otherwise, returns `false`.
  *
+ * The types of the elements are not checked: for an `unknown` value, the type of the elements is `unknown`.
+ *
  * @since v0.2.0
  */
-export function isArray<T>(value: unknown): value is T[] {
+export function isArray(value: unknown): value is unknown[] {
     return Array.isArray(value);
 }
 

@@ -409,6 +409,35 @@ describe(isResult, () => {
             expect(isResult(error('Failure'))).toBe(false);
         });
     });
+
+    describe('when given a value of a known type', () => {
+        it('keeps the content type', () => {
+            const value: Result<number> = success(0);
+            const input: (Result<number> | string)[] = [value, '0'];
+            const output: Result<number>[] = input.filter(item => isResult(item));
+
+            expect(output).toStrictEqual([value]);
+        });
+
+        it('keeps each content type of a union', () => {
+            const input: (Result<number> | Result<string>)[] = [success(0), success('0')];
+            const output: (Result<number> | Result<string>)[] = input.filter(item => isResult(item));
+            // @ts-expect-error -- TS2322: The content type can be a `string`.
+            const outputNumber: Result<number>[] = input.filter(item => isResult(item));
+
+            expect(output).toStrictEqual(input);
+            expect(outputNumber).toStrictEqual(input);
+        });
+    });
+
+    describe('when given a value of an unknown type', () => {
+        it('does not claim the content type', () => {
+            const input: unknown = success(0);
+
+            // @ts-expect-error -- TS2345: Argument of type 'unknown' is not assignable.
+            expect(isResult<string>(input)).toBe(true);
+        });
+    });
 });
 
 describe(isNotResult, () => {

@@ -116,6 +116,35 @@ describe(isMatch, () => {
             expect(isMatch(undefined)).toBe(false);
         });
     });
+
+    describe('when given a value of a known type', () => {
+        it('keeps the content type', () => {
+            const value: Match<number> = match(0);
+            const input: (Match<number> | string)[] = [value, '0'];
+            const output: Match<number>[] = input.filter(item => isMatch(item));
+
+            expect(output).toStrictEqual([value]);
+        });
+
+        it('keeps each content type of a union', () => {
+            const input: (Match<number> | Match<string>)[] = [match(0), match('0')];
+            const output: (Match<number> | Match<string>)[] = input.filter(item => isMatch(item));
+            // @ts-expect-error -- TS2322: The content type can be a `string`.
+            const outputNumber: Match<number>[] = input.filter(item => isMatch(item));
+
+            expect(output).toStrictEqual(input);
+            expect(outputNumber).toStrictEqual(input);
+        });
+    });
+
+    describe('when given a value of an unknown type', () => {
+        it('does not claim the content type', () => {
+            const input: unknown = match(0);
+
+            // @ts-expect-error -- TS2345: Argument of type 'unknown' is not assignable.
+            expect(isMatch<string>(input)).toBe(true);
+        });
+    });
 });
 
 describe(isNotMatch, () => {

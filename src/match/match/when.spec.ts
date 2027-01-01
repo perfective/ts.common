@@ -82,6 +82,35 @@ describe(isWhen, () => {
             expect(isWhen(undefined)).toBe(false);
         });
     });
+
+    describe('when given a value of a known type', () => {
+        it('keeps the content type', () => {
+            const value: When<number> = when(0);
+            const input: (When<number> | string)[] = [value, '0'];
+            const output: When<number>[] = input.filter(item => isWhen(item));
+
+            expect(output).toStrictEqual([value]);
+        });
+
+        it('keeps each content type of a union', () => {
+            const input: (When<number> | When<string>)[] = [when(0), when('0')];
+            const output: (When<number> | When<string>)[] = input.filter(item => isWhen(item));
+            // @ts-expect-error -- TS2322: The content type can be a `string`.
+            const outputNumber: When<number>[] = input.filter(item => isWhen(item));
+
+            expect(output).toStrictEqual(input);
+            expect(outputNumber).toStrictEqual(input);
+        });
+    });
+
+    describe('when given a value of an unknown type', () => {
+        it('does not claim the content type', () => {
+            const input: unknown = when(0);
+
+            // @ts-expect-error -- TS2345: Argument of type 'unknown' is not assignable.
+            expect(isWhen<string>(input)).toBe(true);
+        });
+    });
 });
 
 describe(isNotWhen, () => {

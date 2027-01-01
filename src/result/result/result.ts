@@ -854,11 +854,31 @@ export function failureFrom<T, U = T>(map: (value: T) => Error): Unary<T, Failur
 }
 
 /**
+ * Selects the {@linkcode Result} types from a union `U`, except for a {@linkcode Result} of `T`.
+ *
+ * For a union of {@linkcode Result} types, TSC infers `T` from only one of them and infers the other types as `U`.
+ * The type guards use this type, so they do not exclude the other types.
+ */
+type OtherResult<T, U> = unknown extends U ? never
+    : U extends Success<T> | Failure<T> | Result<T> ? never
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
+    : U extends Success<any> | Failure<any> | Result<any> ? U : never;
+
+/**
+ * Excludes the {@linkcode Result} types from a union `U`.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
+type NotResult<U> = Exclude<U, Success<any> | Failure<any> | Result<any>>;
+
+/**
  * Returns true if a given value is a {@linkcode Result}.
+ *
+ * The content type is inferred from the type of a given value and is not checked:
+ * for an `unknown` value, the content type is `unknown`.
  *
  * @since v0.9.0
  */
-export function isResult<T>(value: unknown): value is Result<T> {
+export function isResult<T, U = never>(value: Result<T> | U): value is Result<T> | OtherResult<T, U> {
     return value instanceof Result;
 }
 
@@ -874,9 +894,14 @@ export function isNotResult<T, U>(value: Result<T> | U): value is U {
 /**
  * Returns true if a given value is a {@linkcode Success}.
  *
+ * The content type is inferred from the type of a given value and is not checked:
+ * for an `unknown` value, the content type is `unknown`.
+ *
  * @since v0.9.0
  */
-export function isSuccess<T>(value: unknown): value is Success<T> {
+export function isSuccess<T, U = never>(
+    value: Success<T> | Failure<T> | Result<T> | U,
+): value is Success<T> | Success<unknown> & OtherResult<T, U> {
     return value instanceof Success;
 }
 
@@ -885,16 +910,23 @@ export function isSuccess<T>(value: unknown): value is Success<T> {
  *
  * @since v0.9.0
  */
-export function isNotSuccess<T, U>(value: Success<T> | U): value is U {
+export function isNotSuccess<T, U = never>(
+    value: Success<T> | Failure<T> | Result<T> | U,
+): value is Failure<T> | Failure<unknown> & OtherResult<T, U> | NotResult<U> {
     return !(value instanceof Success);
 }
 
 /**
  * Returns true if a given value is a {@linkcode Failure}.
  *
+ * The content type is inferred from the type of a given value and is not checked:
+ * for an `unknown` value, the content type is `unknown`.
+ *
  * @since v0.9.0
  */
-export function isFailure<T>(value: unknown): value is Failure<T> {
+export function isFailure<T, U = never>(
+    value: Success<T> | Failure<T> | Result<T> | U,
+): value is Failure<T> | Failure<unknown> & OtherResult<T, U> {
     return value instanceof Failure;
 }
 
@@ -903,6 +935,8 @@ export function isFailure<T>(value: unknown): value is Failure<T> {
  *
  * @since v0.9.0
  */
-export function isNotFailure<T, U>(value: Failure<T> | U): value is U {
+export function isNotFailure<T, U = never>(
+    value: Success<T> | Failure<T> | Result<T> | U,
+): value is Success<T> | Success<unknown> & OtherResult<T, U> | NotResult<U> {
     return !(value instanceof Failure);
 }

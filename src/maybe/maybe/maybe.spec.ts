@@ -217,6 +217,35 @@ describe(isMaybe, () => {
             expect(isMaybe(undefined)).toBe(false);
         });
     });
+
+    describe('when given a value of a known type', () => {
+        it('keeps the content type', () => {
+            const value: Maybe<number> = just(0);
+            const input: (Maybe<number> | string)[] = [value, '0'];
+            const output: Maybe<number>[] = input.filter(item => isMaybe(item));
+
+            expect(output).toStrictEqual([value]);
+        });
+
+        it('keeps each content type of a union', () => {
+            const input: (Maybe<number> | Maybe<string>)[] = [just(0), just('0')];
+            const output: (Maybe<number> | Maybe<string>)[] = input.filter(item => isMaybe(item));
+            // @ts-expect-error -- TS2322: The content type can be a `string`.
+            const outputNumber: Maybe<number>[] = input.filter(item => isMaybe(item));
+
+            expect(output).toStrictEqual(input);
+            expect(outputNumber).toStrictEqual(input);
+        });
+    });
+
+    describe('when given a value of an unknown type', () => {
+        it('does not claim the content type', () => {
+            const input: unknown = just(0);
+
+            // @ts-expect-error -- TS2345: Argument of type 'unknown' is not assignable.
+            expect(isMaybe<string>(input)).toBe(true);
+        });
+    });
 });
 
 describe(isNotMaybe, () => {

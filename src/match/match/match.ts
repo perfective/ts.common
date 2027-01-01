@@ -82,11 +82,25 @@ export function match<T>(value: T | Nullary<T>): Match<T> {
 }
 
 /**
+ * Selects the {@linkcode Match} types from a union `U`, except for a {@linkcode Match} of `T`.
+ *
+ * For a union of {@linkcode Match} types, TSC infers `T` from only one of them and infers the other types as `U`.
+ * The type guards use this type, so they do not exclude the other types.
+ */
+type OtherMatch<T, U> = unknown extends U ? never
+    : U extends Match<T> ? never
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
+    : U extends Match<any> ? U : never;
+
+/**
  * Returns true if a given value is a {@linkcode Match}.
+ *
+ * The content type is inferred from the type of a given value and is not checked:
+ * for an `unknown` value, the content type is `unknown`.
  *
  * @since v0.12.0
  */
-export function isMatch<T>(value: unknown): value is Match<T> {
+export function isMatch<T, U = never>(value: Match<T> | U): value is Match<T> | OtherMatch<T, U> {
     return value instanceof Match;
 }
 

@@ -11,8 +11,11 @@ A function `value` is always evaluated: to match a function `f` as a value, use 
 returns the result of applying the value to the `Case.statement` function;
 when a match is not found, or the statement of the first matching case returns `null` or `undefined`,
 returns `Nothing`.
-** `isMatch<T>(value: unknown): value is Match<T>`
+** `isMatch<T, U = never>(value: Match<T> | U): value is Match<T>`
 — returns `true` if a given value is a `Match`.
+The content type is inferred from the type of a given value and is not checked.
+For a union of types with different contents (for example, `Match<number> | Match<string>`),
+keeps each content type.
 ** `isNotMatch<T, U>(value: Match<T> | U): value is U`
 — returns `true` if a given value is not a `Match`.
 +
@@ -26,8 +29,11 @@ A function `condition` is always a predicate: to match a function `f` as a value
 ** `When.to<U>(value: U | Unary<T, U>): Case<T, U>`
 — creates a `Case` with the `condition` and a given `value` (or a callback) as the `statement`.
 A function `value` is always a callback: to return a function `f` as a value, use `to(constant(f))`.
-** `isWhen<T>(value: unknown): value is When<T>`
+** `isWhen<T, U = never>(value: When<T> | U): value is When<T>`
 — returns `true` if a given value is a `When`.
+The content type is inferred from the type of a given value and is not checked.
+For a union of types with different contents (for example, `When<number> | When<string>`),
+keeps each content type.
 ** `isNotWhen<T, U>(value: When<T> | U): value is U`
 — returns `true` if a given value is not a `When`.
 +

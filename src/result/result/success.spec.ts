@@ -99,7 +99,47 @@ describe(isSuccess, () => {
             expect(isSuccess(failure(error('Failure')))).toBe(false);
         });
     });
+
+    describe('when given a value of a known type', () => {
+        it('narrows a `Result` and keeps its content type', () => {
+            const input: Result<number>[] = [success(0), failure<number>(error('Failure'))];
+            const output: Success<number>[] = input.filter(isSuccess);
+
+            expect(output).toStrictEqual([success(0)]);
+        });
+
+        it('does not claim the same content type for a union of `Result` types', () => {
+            const input: (Result<number> | Result<string>)[] = [
+                success(0),
+                success('0'),
+                failure<number>(error('Failure')),
+            ];
+            // @ts-expect-error -- TS2322: The content type can be a `string`.
+            const output: Success<number>[] = input.filter(value => isSuccess(value));
+
+            expect(output).toStrictEqual([success(0), success('0')]);
+        });
+    });
+
+    describe('when given a value of an unknown type', () => {
+        it('does not claim the content type', () => {
+            const input: unknown = success(0);
+
+            // @ts-expect-error -- TS2345: Argument of type 'unknown' is not assignable.
+            expect(isSuccess<string>(input)).toBe(true);
+        });
+    });
 });
+
+/**
+ * Uses a given `input` after the {@linkcode isNotSuccess} check, so TSC must not narrow it to `never`.
+ */
+function incrementedSuccess(input: Result<number>): Result<number> | null {
+    if (isNotSuccess(input)) {
+        return null;
+    }
+    return input.to(number => number + 1);
+}
 
 describe(isNotSuccess, () => {
     describe('when a given `value` is not a `Success`', () => {
@@ -114,6 +154,27 @@ describe(isNotSuccess, () => {
         it('returns false', () => {
             expect(isNotSuccess(success(0))).toBe(false);
             expect(isNotSuccess(success(error('Failure')))).toBe(false);
+        });
+    });
+
+    describe('when given a value of a known type', () => {
+        it('narrows a `Result` to a `Failure` and keeps its content type', () => {
+            const input: Result<number>[] = [success(0), failure<number>(error('Failure'))];
+            const output: Failure<number>[] = input.filter(isNotSuccess);
+
+            expect(output).toStrictEqual([failure<number>(error('Failure'))]);
+        });
+
+        it('does not exclude a `Success` from a `Result` when returns false', () => {
+            expect(incrementedSuccess(success(0))).toStrictEqual(success(0).to(number => number + 1));
+            expect(incrementedSuccess(failure<number>(error('Failure')))).toBeNull();
+        });
+
+        it('excludes only a `Success` from a union with other types', () => {
+            const input: (Success<number> | string)[] = [success(0), '0'];
+            const output: string[] = input.filter(value => isNotSuccess(value));
+
+            expect(output).toStrictEqual(['0']);
         });
     });
 });

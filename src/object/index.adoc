@@ -97,9 +97,18 @@ and a `Date`, a `Map`, or a `Set` from another realm as they are;
 *** copies an instance of an `Array`, `Date`, `Map`, or `Set` subclass to the base class, without its properties;
 *** copies an object whose prototype has no prototype (for example, an instance of a class that extends `null`)
 to a plain object.
+** `deepCopy<T>(value: T): T`
+— copies `value` and each nested object that `shallowCopy()` copies, and shares other objects with the original.
+See <<deep-copying-objects>>.
 ** `clone<T>(value: T): T`
-— creates a deep copy of `value`, copying each nested object like `shallowCopy()`.
-See <<cloning-objects>>.
+— creates a deep copy of an array or a record,
+and copies any other value as `copy()` does, with shared nested objects.
+Deprecated since v0.12.0: use `deepCopy()` instead.
+Differs from `deepCopy()`:
+*** returns an instance of a class and a null-prototype object as they are;
+*** shares the objects inside a `Map` and a `Set`;
+*** does not copy symbol keys and the additional properties of an array, and keeps the holes of a sparse array;
+*** copies an object several times when it has several references, and throws for a circular reference.
 +
 * Type guards:
 ** `hasDefinedProperty<T, const Keys extends readonly [keyof T, ...(keyof T)[]]>(...properties: Keys): (value: T) => value is T & ObjectWithPropertiesThat<T, Keys, 'defined'>`
@@ -381,19 +390,59 @@ Checking for built-in data adds about 5 microseconds per record or ordinary clas
 Native code uses spread, `Array.prototype.slice()` or a constructor.
 
 
-[#cloning-objects]
-=== Cloning objects
+[#deep-copying-objects]
+== Deep copying objects
 
-`clone()` copies each nested object like `shallowCopy()`, with the same special cases.
-It clones property values, array and set elements, and map keys and values.
-Circular and repeated references are preserved.
-
-Objects that `shallowCopy()` returns unchanged, including functions, errors and typed arrays,
-are shared with the original.
-Map keys that are objects are cloned too, unless they are shared,
-so the original keys do not find their entries in the clone.
-
+`deepCopy()` copies nested objects and preserves class prototypes, symbol keys and functions.
 Use `structuredClone()` for plain data.
-It is about 20 times faster (30 milliseconds instead of 600 for 100,000 small records)
-and also clones errors and typed arrays.
+
+[source,typescript]
+----
+const input = { matches: [/b/u.exec('abc')!] };
+const output = deepCopy(input);
+output.matches[0] === input.matches[0]; // false
+output.matches[0].index;                // 1
+----
+
+
+=== What gets copied
+
+* `deepCopy()` copies the value and each nested object like `shallowCopy()`,
+with both <<copying-objects-options,checks>>.
+* It follows property values, array and set elements, and map keys and values.
+* Objects that `shallowCopy()` returns unchanged are shared with the original, and their contents are not copied.
+
+Repeated and circular references are preserved: each object is copied once.
+Deeply nested values do not overflow the stack.
+
+
+=== Special cases
+
+The special cases of <<copying-objects,`shallowCopy()`>> apply to each nested object.
+
+Map keys::
+Object keys are copied, so the original keys do not find their entries in the copy.
+Keys that are shared with the original, such as functions, still do.
+
+Errors::
+An error reading any nested object propagates, so there is no partial copy.
+
+
+=== Performance
+
+`deepCopy()` checks each nested object for built-in data.
+
+.Time per copy in microseconds on Node.js 26 and Apple silicon
+[cols="3,1,1"]
+|===
+|Value |`structuredClone()` |`deepCopy()`
+
+|A record with 3 properties |0.6 |5
+|An array of 1,000 records with 3 properties |270 |5,200
+|An array of 1,000 class instances with 3 properties |270 |5,300
+|An array of 1,000 numbers |11 |160
+|A `Map` of 10 entries |1.6 |1.1
+|===
+
+`structuredClone()` also copies errors, regular expressions and typed arrays.
 However, it throws for functions and drops class prototypes and symbol keys.

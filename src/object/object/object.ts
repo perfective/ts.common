@@ -1,7 +1,7 @@
 import { isAbsent, isPresent } from '../../value/value';
 
 import { isObject, isObjectPrototype, isRecord } from './predicate';
-import { ownEnumerableKeys } from './record';
+import { Entry, ownEnumerableKeys, toRecordFromEntries } from './record';
 
 /**
  * Creates a shallow copy of an array, a `Date`, a `Map`, a `Set`, or a record.
@@ -737,27 +737,57 @@ export function withPrototype(target: object, prototype: unknown): unknown {
         : Object.setPrototypeOf(target, prototype as Record<PropertyKey, unknown> | null);
 }
 
+/* eslint-disable @typescript-eslint/no-deprecated -- keeps the behavior of the deprecated function */
+
 /**
- * Creates a deep copy of a given `value`, copying each nested object like {@link shallowCopy}.
+ * Creates a deep copy of an array or a record.
+ * Copies any other value as {@link copy} does, with shared nested objects.
  *
- * Clones property values, array and set elements, and map keys and values.
- * Preserves circular and repeated references.
- * Shares the objects that `shallowCopy()` returns unchanged, including functions, errors and typed arrays.
- * Map keys that are objects are cloned too, so the original keys do not find their entries in the clone.
- *
- * Use `structuredClone()` for plain data: it is much faster, but it throws for functions
- * and drops class prototypes and symbol keys.
- *
- * See "Cloning objects" in `index.adoc` for details.
+ * Differs from {@link deepCopy}:
+ * - returns an instance of a class and a null-prototype object as they are;
+ * - shares the objects inside a `Map` and a `Set`;
+ * - does not copy symbol keys and the additional properties of an array, and keeps the holes of a sparse array;
+ * - copies an object several times when it has several references, and throws for a circular reference.
  *
  * @since v0.3.0
+ * @deprecated Since v0.12.0. Use {@link deepCopy} instead.
  */
 export function clone<T>(value: T): T {
-    const clones: Map<unknown, Clone> = new Map();
-    const output: T = cloneOnce(value, clones);
-    // Visits also the clones that are added during the iteration, so a deep value does not overflow the stack.
-    clones.forEach((clone: Clone) => {
-        cloneContent(clone, clones);
+    if (Array.isArray(value)) {
+        return value.map(clone) as unknown as T;
+    }
+    if (isRecord(value)) {
+        return Object.entries(value)
+            .map(([key, value]: Entry): Entry => [key, clone(value)])
+            .reduce(toRecordFromEntries, {}) as unknown as T;
+    }
+    return copy(value);
+}
+
+/* eslint-enable @typescript-eslint/no-deprecated */
+
+/**
+ * Creates a deep copy of a given `value` and of each nested object that {@link shallowCopy} copies.
+ * Shares other objects with the original, including functions, most other built-ins and tagged class instances.
+ *
+ * Copies property values, array and set elements, and map keys and values.
+ * Each copy follows the rules of `shallowCopy()` for prototypes, private fields, array holes and errors.
+ * Repeated and circular references are preserved.
+ * Object keys of a map are copied too, so the original keys do not find their entries in the copy.
+ *
+ * See "Deep copying objects" in `index.adoc` for special cases and benchmarks.
+ *
+ * Use `structuredClone()` for plain data: it is much faster,
+ * but it throws for functions and drops class prototypes and symbol keys.
+ *
+ * @since v0.12.0
+ */
+export function deepCopy<T>(value: T): T {
+    const copies: Map<unknown, NestedCopy> = new Map();
+    const output: T = copyOnce(value, copies);
+    // Visits also the copies that are added during the iteration, so a deep value does not overflow the stack.
+    copies.forEach((nested: NestedCopy) => {
+        deepenCopy(nested, copies);
     });
     return output;
 }
@@ -770,37 +800,37 @@ export function clone<T>(value: T): T {
  *
  * @since v0.12.0
  */
-export interface Clone {
+export interface NestedCopy {
     readonly copy: unknown;
     readonly kind: CopyKind;
 }
 
 /**
- * Returns the clone of a given `value` from given `clones`.
- * If there is none, adds a shallow copy of the `value` to the `clones`.
- * Then `clone()` replaces the content of the copy.
+ * Returns the copy of a given `value` from given `copies`.
+ * If there is none, adds a shallow copy of the `value` to the `copies`.
+ * Then `deepCopy()` replaces the content of the copy.
  *
  * @protected
  *
  * @since v0.12.0
  */
-export function cloneOnce<T>(value: T, clones: Map<unknown, Clone>): T {
+export function copyOnce<T>(value: T, copies: Map<unknown, NestedCopy>): T {
     if (!isObject(value)) {
         return value;
     }
-    const known: Clone | undefined = clones.get(value);
+    const known: NestedCopy | undefined = copies.get(value);
     if (known !== undefined) {
         return known.copy as T;
     }
     const prototype: unknown = Object.getPrototypeOf(value);
     const kind: CopyKind = copyKind(value, prototype, {});
     const copy: T = copyOfKind<T>(value, kind, prototype);
-    clones.set(value, { copy, kind });
+    copies.set(value, { copy, kind });
     return copy;
 }
 
 /**
- * Replaces the content of a shallow copy from a given `clone` with its clones:
+ * Replaces the content of a given shallow copy with its copies from given `copies`:
  * the own enumerable properties (and the elements of an array),
  * the entries of a `Map`, and the elements of a `Set`.
  *
@@ -811,26 +841,26 @@ export function cloneOnce<T>(value: T, clones: Map<unknown, Clone>): T {
  * @since v0.12.0
  */
 // eslint-disable-next-line complexity -- exhaustive check
-export function cloneContent({ copy, kind }: Clone, clones: Map<unknown, Clone>): void {
+export function deepenCopy({ copy, kind }: NestedCopy, copies: Map<unknown, NestedCopy>): void {
     if (kind === 'other') {
         return;
     }
     const target = copy as Record<PropertyKey, unknown>;
     ownEnumerableKeys(target).forEach((key: string | symbol) => {
-        Reflect.set(target, key, cloneOnce(Reflect.get(target, key), clones));
+        Reflect.set(target, key, copyOnce(Reflect.get(target, key), copies));
     });
     if (kind === 'map') {
-        cloneEntries(copy as Map<unknown, unknown>, clones);
+        deepenEntries(copy as Map<unknown, unknown>, copies);
     }
     if (kind !== 'set') {
         return;
     }
 
-    cloneElements(copy as Set<unknown>, clones);
+    deepenElements(copy as Set<unknown>, copies);
 }
 
 /**
- * Replaces the keys and the values of a given `map` with their clones.
+ * Replaces the keys and the values of a given `map` with their copies from given `copies`.
  *
  * Calls the methods of `Map.prototype`, as a subclass can override them.
  *
@@ -838,16 +868,16 @@ export function cloneContent({ copy, kind }: Clone, clones: Map<unknown, Clone>)
  *
  * @since v0.12.0
  */
-export function cloneEntries(map: Map<unknown, unknown>, clones: Map<unknown, Clone>): void {
+export function deepenEntries(map: Map<unknown, unknown>, copies: Map<unknown, NestedCopy>): void {
     const entries: [unknown, unknown][] = Array.from(Map.prototype.entries.call(map));
     Map.prototype.clear.call(map);
     entries.forEach(([key, value]: [unknown, unknown]) => {
-        Map.prototype.set.call(map, cloneOnce(key, clones), cloneOnce(value, clones));
+        Map.prototype.set.call(map, copyOnce(key, copies), copyOnce(value, copies));
     });
 }
 
 /**
- * Replaces the elements of a given `set` with their clones.
+ * Replaces the elements of a given `set` with their copies from given `copies`.
  *
  * Calls the methods of `Set.prototype`, as a subclass can override them.
  *
@@ -855,11 +885,11 @@ export function cloneEntries(map: Map<unknown, unknown>, clones: Map<unknown, Cl
  *
  * @since v0.12.0
  */
-export function cloneElements(set: Set<unknown>, clones: Map<unknown, Clone>): void {
+export function deepenElements(set: Set<unknown>, copies: Map<unknown, NestedCopy>): void {
     const elements: unknown[] = Array.from(Set.prototype.values.call(set));
     Set.prototype.clear.call(set);
     elements.forEach((element: unknown) => {
-        Set.prototype.add.call(set, cloneOnce(element, clones));
+        Set.prototype.add.call(set, copyOnce(element, copies));
     });
 }
 

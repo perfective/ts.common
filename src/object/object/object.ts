@@ -64,7 +64,7 @@ export function copy<T>(value: T): T {
  * and a record with a `Symbol.toStringTag` and the non-enumerable `callee`, `length`, and `Symbol.iterator`
  * (as the `arguments` of a function have).
  * A `Proxy` of a record with a non-enumerable and read-only `Symbol.toStringTag` can also be returned as it is,
- * when it throws for the check of its properties.
+ * when it throws for `Object.isExtensible()` or for a check of its properties.
  * Some built-in prototypes (for example, `Date.prototype`) are copied as records.
  * Some other built-in objects (for example, a typed array) are copied as ordinary objects, without their data,
  * when their prototype is replaced with `null`, the `Object.prototype`, or the prototype of a class.
@@ -390,7 +390,8 @@ export function hasNamespaceTag(value: object): boolean {
  * Returns true when a given `value` with the tag of a namespace is a sealed (or frozen) built-in namespace.
  *
  * A namespace has non-enumerable properties with string keys (its methods), and a sealed one has no configurable ones.
- * These properties also show a namespace when a `Proxy` throws for `Object.isExtensible()`.
+ * These properties also show a namespace when a `Proxy` throws for `Object.isExtensible()`,
+ * but an extensible record with the same properties is not different then.
  * Returns true when a `Proxy` throws for the properties, as it is not possible to copy them.
  *
  * @protected

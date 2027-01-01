@@ -1926,6 +1926,15 @@ describe(shallowCopyWith, () => {
         expect(input.map(shallowCopyWith({}))[0].title).toBe('title');
     });
 
+    it('applies `replacedPrototypes` independently of `arrayProperties`', () => {
+        const input = Object.setPrototypeOf(new Map([['a', 1]]), null) as Map<string, number>;
+        const withEntries = shallowCopyWith({ arrayProperties: false })(input);
+        const withoutEntries = shallowCopyWith({ replacedPrototypes: false })(input);
+
+        expect(Map.prototype.get.call(withEntries, 'a')).toBe(1);
+        expect(isMapData(withoutEntries)).toBe(false);
+    });
+
     it('creates a function that returns an array type without the additional properties', () => {
         const input: Titled = Object.assign(['a'], { title: 'title' });
         // @ts-expect-error -- TS2322: Type 'string[]' is not assignable to type 'Titled'.

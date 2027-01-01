@@ -91,9 +91,12 @@ an instance of a class with a custom `Symbol.toStringTag`
 an object with a prototype that is not the prototype of a class (for example, from `Object.create()`),
 a null-prototype object with a non-enumerable `Symbol.toStringTag` (as a module namespace has),
 a record with a non-enumerable, read-only, and configurable `Symbol.toStringTag` (as `Math` has),
-a sealed or frozen record with a non-enumerable and read-only `Symbol.toStringTag` (as a frozen `Math` has),
+a sealed or frozen record with a non-enumerable and read-only `Symbol.toStringTag`
+and another non-enumerable property (as a frozen `Math` has),
 and a record with a `Symbol.toStringTag` and the non-enumerable `callee`, `length`, and `Symbol.iterator`
 (as the `arguments` of a function have).
+A `Proxy` of a record with a non-enumerable and read-only `Symbol.toStringTag` can also be returned as it is,
+when it throws for the check of its properties.
 Some built-in prototypes (for example, `Date.prototype`) are copied as records.
 Some other built-in objects (for example, a typed array) are copied as ordinary objects, without their data,
 when their prototype is replaced with `null`, the `Object.prototype`, or the prototype of a class.

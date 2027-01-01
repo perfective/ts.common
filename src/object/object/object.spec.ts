@@ -91,6 +91,16 @@ class LockedMap extends Map<string, number> {
     }
 }
 
+class LockedSet extends Set<string> {
+    public override add(): this {
+        throw new Error('Locked');
+    }
+
+    public override clear(): void {
+        throw new Error('Locked');
+    }
+}
+
 class TitledSet extends Set<string> {
     public title: string = '';
 }
@@ -2594,6 +2604,35 @@ describe(clone, () => {
         });
     });
 
+    describe('when the value has the tag of another class', () => {
+        it('clones the content by the class of the value', () => {
+            const item: string[] = ['a'];
+            const array = Object.assign(OverriddenArray.of<string[]>(item), { [Symbol.toStringTag]: 'Set' });
+            const map = Object.defineProperty(new Map([['key', item]]), Symbol.toStringTag, { value: 'Set' });
+            const set = Object.defineProperty(new Set([item]), Symbol.toStringTag, { value: 'Map' });
+            const record = { item, [Symbol.toStringTag]: 'Map' };
+            const output = clone({ array, item, map, record, set });
+
+            expect(output.item).not.toBe(item);
+            expect(output.array[0]).toBe(output.item);
+            expect(output.map.get('key')).toBe(output.item);
+            expect(output.set.has(output.item)).toBe(true);
+            expect(output.record.item).toBe(output.item);
+        });
+    });
+
+    describe('when the value is a record or an array from another realm', () => {
+        it('clones the content and keeps the prototype', () => {
+            const input = runInNewContext('({ list: [{ a: 1 }] })') as { list: Record<string, number>[]; };
+            const output = clone(input);
+
+            expect(output.list[0]).not.toBe(input.list[0]);
+            expect(output.list[0]['a']).toBe(1);
+            expect(Object.getPrototypeOf(output)).toBe(Object.getPrototypeOf(input));
+            expect(Object.getPrototypeOf(output.list)).toBe(Object.getPrototypeOf(input.list));
+        });
+    });
+
     describe('when the value is a Map from another realm with a tag that is not copied', () => {
         it('clones the content', () => {
             const map = runInNewContext(`
@@ -2618,6 +2657,7 @@ describe(clone, () => {
 
             expect(Object.keys(output)).toStrictEqual(['0', '1']);
             expect(output).toStrictEqual([undefined, ['a']]);
+            expect(Object.entries(clone({ list: arrayOfHole() }).list)).toStrictEqual([['0', undefined]]);
         });
     });
 
@@ -2667,6 +2707,17 @@ describe(clone, () => {
         });
     });
 
+    describe('when the `Object.prototype` has a read-only index', () => {
+        it('clones the element', () => {
+            const element: number[] = [2];
+            const inherited: PropertyDescriptor = { value: 0 };
+            const output = withInheritedElement(Object.prototype, inherited, () => clone([[1], element]));
+
+            expect(Object.entries(output)).toStrictEqual([['0', [1]], ['1', [2]]]);
+            expect(output[1]).not.toBe(element);
+        });
+    });
+
     describe('when the value is a Proxy of a tagged record and throws for `has`', () => {
         it('reads the enumerable getter of the tag once', () => {
             const getter = jest.fn<() => string>().mockReturnValueOnce('Object').mockReturnValue('Custom');
@@ -2700,6 +2751,27 @@ describe(clone, () => {
 
             expect(output.items).toStrictEqual(['a']);
             expect(output.items).not.toBe(items);
+        });
+    });
+
+    describe('when the value is a tagged record with the same properties as a sealed namespace', () => {
+        const input: { items: string[]; } = Object.defineProperties({ items: ['a'] }, {
+            hidden: { value: true },
+            items: { configurable: false },
+            [Symbol.toStringTag]: { value: 'Custom' },
+        });
+
+        it('clones the properties', () => {
+            const output: { items: string[]; } = clone(input);
+
+            expect(output.items).toStrictEqual(['a']);
+            expect(output.items).not.toBe(input.items);
+        });
+
+        it('returns a Proxy that throws for `isExtensible`', () => {
+            const proxy = notCheckable(input);
+
+            expect(clone(proxy)).toBe(proxy);
         });
     });
 
@@ -2742,6 +2814,12 @@ describe(clone, () => {
     describe('when a getter of an element hides another element', () => {
         it('reads each element once', () => {
             expect(clone(hidingElement([0, 2]))).toStrictEqual([1, undefined]);
+        });
+    });
+
+    describe('when a getter of an element changes the length', () => {
+        it('keeps the initial length', () => {
+            expect(clone(truncating([0, 2]))).toStrictEqual([7, undefined]);
         });
     });
 
@@ -2792,6 +2870,45 @@ describe(clone, () => {
         });
     });
 
+    describe('when the value is an array with additional properties', () => {
+        it('clones the additional properties', () => {
+            const input = Object.assign(['a'], { list: ['b'] });
+            const output = clone(input);
+
+            expect(output).toStrictEqual(input);
+            expect(output.list).not.toBe(input.list);
+            expect(clone((/b/u).exec('abc'))).toHaveProperty('index', 1);
+        });
+    });
+
+    describe('when the value is an instance of a Date, a Map, or a Set subclass', () => {
+        it.each([
+            new TitledDate(0),
+            new TitledMap([['a', 1]]),
+            new TitledSet(['a']),
+        ])('clones the properties and keeps the prototype', value => {
+            const input = Object.assign(value, { list: ['a'] });
+            const output = clone(input);
+
+            expect(output).not.toBe(input);
+            expect(output).toStrictEqual(input);
+            expect(output.list).toStrictEqual(['a']);
+            expect(output.list).not.toBe(input.list);
+            expect(Object.getPrototypeOf(output)).toBe(Object.getPrototypeOf(input));
+        });
+    });
+
+    describe('when the value is an instance of a class that extends `null`', () => {
+        it('clones the properties and keeps the prototype', () => {
+            const input = Object.assign(Object.create(Detached.prototype) as Detached, { members: ['a'] });
+            const output: Detached = clone(input);
+
+            expect(Object.getPrototypeOf(output)).toBe(Detached.prototype);
+            expect(output.members).toStrictEqual(['a']);
+            expect(output.members).not.toBe(input.members);
+        });
+    });
+
     describe('when the value has nested class instances and null-prototype objects', () => {
         it('clones the nested objects and keeps their prototypes', () => {
             const team: Team = new Team(['a']);
@@ -2827,6 +2944,30 @@ describe(clone, () => {
             expect(output).not.toBe(input);
             expect(output).toBeInstanceOf(LockedMap);
             expect(output.get('a')).toBe(1);
+        });
+    });
+
+    describe('when the value is an instance of a Set subclass that overrides the methods', () => {
+        it('clones the elements without the overridden methods', () => {
+            const input: LockedSet = new LockedSet();
+            Set.prototype.add.call(input, 'a');
+            const output: LockedSet = clone(input);
+
+            expect(output).not.toBe(input);
+            expect(output).toBeInstanceOf(LockedSet);
+            expect(output.has('a')).toBe(true);
+        });
+    });
+
+    describe('when the value is an instance of a subclass with an overridden iterator', () => {
+        it('clones the stored elements', () => {
+            const array: string[] = clone(new OverriddenArray('a', 'b'));
+            const map: Map<string, number> = clone(new OverriddenMap([['a', 1]]));
+            const set: Set<string> = clone(new OverriddenSet(['a']));
+
+            expect([array.length, array[0], array[1]]).toStrictEqual([2, 'a', 'b']);
+            expect([map.size, map.get('a')]).toStrictEqual([1, 1]);
+            expect([set.size, set.has('a')]).toStrictEqual([1, true]);
         });
     });
 
@@ -2928,9 +3069,62 @@ describe(clone, () => {
 
     describe('when the value has an object that cannot be copied', () => {
         it('shares the object with the clone', () => {
-            const error: Error = new Error('error');
+            const list: string[] = ['a'];
+            const error: Error & { list: string[]; } = Object.assign(new Error('error'), { list });
 
             expect(clone({ error }).error).toBe(error);
+            expect(error.list).toBe(list);
+        });
+
+        it('shares each object that `shallowCopy()` returns as it is', () => {
+            const foreign = runInNewContext(`[
+                Object.freeze(Math),
+                new Intl.Segmenter().segment('ab'),
+                new Proxy(new Date(0), {}),
+            ]`) as unknown[];
+            const input: unknown[] = [
+                ...foreign,
+                argumentsOf(1, 2),
+                Object.defineProperty(argumentsOf(1, 2), Symbol.toStringTag, { value: 'Custom' }),
+                Math,
+                new Tagged(),
+                new Uint8Array(1),
+                strict(new Date(0)),
+                Object.assign(/regexp/u, { [Symbol.toStringTag]: 'Object' }),
+                Object.create({ constructor: () => 42 }),
+                Object.create(Date.prototype),
+                Object.create(Set.prototype),
+                Object.create(null, { [Symbol.toStringTag]: { value: 'Module' } }),
+            ];
+            const output: unknown[] = clone(input);
+
+            expect(input.filter(value => shallowCopy(value) !== value)).toStrictEqual([]);
+            expect(input.filter((value, index) => output.indexOf(value) !== index)).toStrictEqual([]);
+        });
+    });
+
+    describe('when the value has an object with rare properties', () => {
+        it('copies the object as `shallowCopy()` does', () => {
+            const tag: PropertyDescriptor = { value: 'Custom' };
+            const foreign = runInNewContext('[new Date(0), new Map([["a", 1]]), new Set(["a"]), new (class {})()]') as
+                unknown[];
+            const input: unknown[] = [
+                ...foreign,
+                Object.assign(['a'], { title: 'title' }),
+                Object.setPrototypeOf(['a'], null),
+                Object.setPrototypeOf(new Map([['a', 1]]), null),
+                Object.defineProperty({ a: 1, [Symbol.toStringTag]: 'Custom' }, 'callee', { value: 'a' }),
+                Object.freeze(Object.defineProperty({ a: 1 }, Symbol.toStringTag, tag)),
+                strict({ a: 1 }),
+            ];
+            const prototypes: unknown[] = input.map(Object.getPrototypeOf);
+            const output: unknown[] = clone(input);
+
+            expect(input.filter((value, index) => output.indexOf(value) === index)).toStrictEqual([]);
+            expect(output).toStrictEqual(input.map(shallowCopy));
+            // Compares the identity, as Jest cannot compare the prototypes from another realm.
+            expect(output.map(Object.getPrototypeOf)
+                .filter((prototype, index) => prototypes.indexOf(prototype, index) !== index)).toStrictEqual([]);
         });
     });
 });

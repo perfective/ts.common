@@ -537,9 +537,7 @@ export function isNativeFunction(value: unknown): boolean {
 export function copyOfArray<T>(array: NonNullable<T>, options: ShallowCopyOptions): T {
     const source: readonly unknown[] = array as unknown as readonly unknown[];
     if (options.arrayProperties === false && isArrayPrototype(Object.getPrototypeOf(source))) {
-        // Only the default iterator returns each element, as the type of the copy promises.
-        const elements: Iterable<unknown> = hasDefaultIterator(source) ? source : Array.prototype.values.call(source);
-        return withPrototypeOf(array, Array.from(elements));
+        return withPrototypeOf(array, storedElements(source));
     }
     return isDenseArray(source)
         ? withPrototypeOf(array, copyOfElements(source))
@@ -547,17 +545,31 @@ export function copyOfArray<T>(array: NonNullable<T>, options: ShallowCopyOption
 }
 
 /**
- * Returns true when a given `array` has the iterator of the `Array.prototype` (of this realm).
+ * Returns a new array with each element of a given `array`.
  *
- * Does not read an own `Symbol.iterator`, as a getter can return a different iterator each time.
+ * Does not read the `Symbol.iterator` of the `array`:
+ * a custom iterator can skip elements, and a getter or a `Proxy` can return a different iterator each time.
  *
  * @protected
  *
  * @since v0.12.0
  */
-export function hasDefaultIterator(array: readonly unknown[]): boolean {
-    return Object.getOwnPropertyDescriptor(array, Symbol.iterator) === undefined
-        && array[Symbol.iterator] === Array.prototype.values;
+export function storedElements(array: readonly unknown[]): unknown[] {
+    // The elements become arguments of a function, and the stack limits the number of the arguments.
+    return array.length > 10000
+        ? Array.from(Array.prototype.values.call(array))
+        : Reflect.apply(listOf, undefined, array);
+}
+
+/**
+ * Returns an array of given `elements`.
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
+export function listOf(...elements: unknown[]): unknown[] {
+    return elements;
 }
 
 /**

@@ -12,7 +12,6 @@ import {
     copyOfElements,
     copyOfObject,
     fastShallowCopy,
-    hasDefaultIterator,
     hasInheritedKey,
     hasMethod,
     hasNamespaceTag,
@@ -31,10 +30,12 @@ import {
     isSealedNamespace,
     isSetData,
     isTaggedBuiltIn,
+    listOf,
     shallowCopy,
     shallowCopyOf,
     ShallowCopyOptions,
     shallowCopyWith,
+    storedElements,
     withPropertiesOf,
     withPrototypeOf,
 } from './object';
@@ -1630,14 +1631,30 @@ describe(classOf, () => {
     });
 });
 
-describe(hasDefaultIterator, () => {
-    it('does not read an own iterator', () => {
-        const getter = jest.fn<() => () => Iterator<number>>();
+describe(storedElements, () => {
+    it('does not read the iterator of a Proxy', () => {
+        const get = jest.fn((target: number[], key: string | symbol): unknown => Reflect.get(target, key));
 
-        expect(hasDefaultIterator([1])).toBe(true);
-        expect(hasDefaultIterator(withIterator([1], [2]))).toBe(false);
-        expect(hasDefaultIterator(Object.defineProperty([1], Symbol.iterator, { get: getter }))).toBe(false);
-        expect(getter).not.toHaveBeenCalled();
+        expect(storedElements(new Proxy([1, 2], { get }))).toStrictEqual([1, 2]);
+        expect(get.mock.calls.map(([, key]) => key)).toStrictEqual(expect.not.arrayContaining([Symbol.iterator]));
+    });
+
+    it('returns each element of an array with too many elements for a function call', () => {
+        const input: number[] = Array.from({ length: 1_000_000 }, (_: unknown, index: number): number => index);
+
+        expect(storedElements(withIterator(input, [1]))).toHaveLength(1_000_000);
+    });
+
+    it('returns `undefined` for a hole', () => {
+        // eslint-disable-next-line no-sparse-arrays -- the input
+        expect(storedElements([1, , 3])).toStrictEqual([1, undefined, 3]);
+    });
+});
+
+describe(listOf, () => {
+    it('returns an array of arguments', () => {
+        expect(listOf(1, 'a')).toStrictEqual([1, 'a']);
+        expect(listOf()).toStrictEqual([]);
     });
 });
 

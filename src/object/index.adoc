@@ -75,18 +75,20 @@ so it includes the value types of the properties that only some members of the u
 — creates a shallow copy of a given `value`.
 Copies an array, a `Date`, a `Map`, a `Set`, a record, a null-prototype object, and an instance of a class.
 The copy has the same prototype as the `value`, but the constructor of its class is not called.
-Copies the stored elements of an array, a `Map`, or a `Set`, also when a subclass overrides the iterator.
+Copies the stored elements of an array, a `Map`, or a `Set`,
+also when a subclass overrides the iterator or has a custom `Symbol.toStringTag`.
 Copies the own enumerable string and symbol keys, like the spread operator:
 an accessor property becomes a data property, and the copy of a frozen object is not frozen.
-Does not copy non-enumerable properties and private (`#`) fields,
-so the methods that use private fields throw on the copy.
-The holes of a sparse array become `undefined` elements.
+The holes and the non-enumerable elements of an array become `undefined` elements.
+Does not copy non-enumerable properties, private (`#`) fields, and other internal data of an instance of a class,
+so the methods that use them throw on the copy.
 Returns any other value as it is, not a copy:
 a primitive, a function, a `Proxy` of a `Date`, a `Map`, or a `Set`, and any other built-in object
 (for example, an `Error`, a `RegExp`, a typed array, `Math`, or the `arguments` of a function).
-A record or an instance of a class with a custom `Symbol.toStringTag` is also returned as it is,
-unless it is an instance of an `Array`, a `Date`, a `Map`, or a `Set` subclass.
-A built-in prototype without a `Symbol.toStringTag` (for example, `Date.prototype`) is copied as a record.
+An instance of a class with a custom `Symbol.toStringTag`,
+and an object with a prototype that is not the prototype of a class (for example, from `Object.create()`),
+are also returned as they are.
+Some built-in prototypes (for example, `Date.prototype`) are copied as records.
 ** `clone<T>(value: T): T`
 — creates a clone (deep copy) of a given value.
 +

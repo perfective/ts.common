@@ -95,10 +95,13 @@ then a `Promise` is rejected.
 — a pair of procedures for the `Result.through()` method argument.
 +
 * `ResultOf<T>`
-— resolves to `Result<Exclude<T, Error>>`,
+— resolves to a `Result` of the non-error types,
 if a given type `T` is a union with an `Error` type (for example, `number | Error`),
 or is a broad type that can hold any `Error` (for example, `unknown` or `object`).
+Resolves to `Result<T>`, if `T` has only `Error` types.
 Otherwise, resolves to `Success<T>`.
+An object type that has the `name` and `message` properties, but does not declare the `stack` property,
+is not an `Error` type.
 It is the return type of the `result()` function for a non-error value.
 
 
@@ -136,9 +139,10 @@ If the `reason` is not an `Error`, wraps it into an `Exception` with the `caught
 Pass `rejection` into `Promise.catch()` or `Promise.then()` as an `onRejected` callback
 to wrap a `reason` into a `Failure`.
 +
+* `result<T>(value: { name: string; message: string; stack?: never; } & T): ResultOf<T>`
 * `result<T>(value: Error): Failure<T>`
 * `result<T>(value: T): ResultOf<T>`
-* `result<T>(value: T | Error): Result<Exclude<T, Error>>`
+* `result<T>(value: T | Error): Result<T>` (without the `Error` types of `T`)
 — creates a `Failure` if a given value is an `Error`,
 otherwise creates a `Success`.
 +
@@ -153,12 +157,26 @@ because the value can be an `Error`.
 TypeScript compares types structurally,
 while `result()` checks the `value` with `instanceof Error` at runtime.
 
-An object literal that has the `Error` properties
+An object that has only the `name` and `message` properties of an `Error`
 (for example, `result({ name: 'Error', message: 'Error' })`)
-has the `Failure` return type,
+has the `Success` return type,
+because its type does not declare the `stack` property.
+
+An `Error` can also be assigned to a variable of such a type
+(for example, `const value: { name: string; message: string; } = new Error('Error')`).
+Then `result(value)` has the `Success` return type,
+but returns a `Failure`,
+because the type of the variable does not show that the object is an instance of an `Error`.
+Keep the `Error` in the type of a value that can be an `Error`
+(for example, `{ name: string; message: string; } | Error`),
+so the return type is a `Result`.
+
+An object literal that also has the `stack` property (for example, a serialized error)
+cannot be distinguished from an `Error` by its type.
+It has the `Failure` return type,
 but `result()` returns a `Success` for it,
 because the object is not an instance of an `Error`.
-Use the `success()` or the `failure()` function for such values.
+Use the `success()` function for such values.
 ====
 +
 * `resultOf<T>(callback: Nullary<T>): Result<T>`

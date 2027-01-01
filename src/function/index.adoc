@@ -119,6 +119,35 @@ When both values have the same length, returns the `second` value,
 so `reduce()` returns the last of the longest values.
 
 
+== Name
+
+`Name` type defines a kind of objects that have a "name" (functions, classes, errors, etc).
+
+[source,typescript]
+----
+interface Name {
+    readonly name: string;
+}
+----
+
+* Functions
++
+** `name(value: Name): string`
+— returns the `name` property of a given `value`.
+The name of an anonymous function is an empty string.
++
+* Predicates
++
+** `hasName(name: string): (value: Name) => boolean`
+— returns a predicate that checks if the input value has a given `name`.
+
+[NOTE]
+====
+Minifiers can change the names of functions and classes.
+Do not rely on these names in the code that is minified.
+====
+
+
 == Arguments
 
 * `type BiMap<T1, U1, T2, U2> = [Unary<T1, U1>, Unary<T2, U2>]`

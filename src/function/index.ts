@@ -18,6 +18,11 @@ export {
     toShortest,
 } from './function/length';
 export {
+    hasName,
+    Name,
+    name,
+} from './function/name';
+export {
     constant,
     isNullary,
     naught,

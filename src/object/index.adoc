@@ -89,7 +89,8 @@ A built-in prototype without a `Symbol.toStringTag` (for example, `Date.prototyp
 — creates a clone (deep copy) of a given `value`.
 Copies the `value` as `copy()` does, and recursively clones the values of its properties,
 the elements of an array or a `Set`, and the keys and the values of a `Map`.
-Thus, an object key of the original `Map` does not find an entry in the clone.
+Thus, an object key of the original `Map` does not find an entry in the clone,
+unless `copy()` returns the key as it is.
 Clones each object only once,
 so circular references and several references to one object stay the same in the clone.
 The values that `copy()` returns as they are (for example, a function, an `Error`, or a typed array)

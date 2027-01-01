@@ -1,6 +1,6 @@
 import { isAbsent, isPresent } from '../../value/value';
 
-import { isObject, isRecord } from './predicate';
+import { isObject } from './predicate';
 import { copyOf, ownEnumerableKeys } from './record';
 
 /**
@@ -81,7 +81,8 @@ export function isUntaggedObject(value: unknown): boolean {
  *
  * Copies the `value` as {@link copy} does, and recursively clones the values of its properties,
  * the elements of an array or a `Set`, and the keys and the values of a `Map`.
- * Thus, an object key of the original `Map` does not find an entry in the clone.
+ * Thus, an object key of the original `Map` does not find an entry in the clone,
+ * unless `copy()` returns the key as it is.
  *
  * Clones each object only once,
  * so circular references and several references to one object stay the same in the clone.

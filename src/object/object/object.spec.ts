@@ -589,6 +589,15 @@ describe(clone, () => {
         });
     });
 
+    describe('when the value is a Map with a key that cannot be copied', () => {
+        it('shares the key with the clone', () => {
+            const key: Error = new Error('key');
+            const output: Map<Error, string[]> = clone(new Map([[key, ['value']]]));
+
+            expect(output.get(key)).toStrictEqual(['value']);
+        });
+    });
+
     describe('when the value is a Set', () => {
         it('clones the elements', () => {
             const element: string[] = ['element'];

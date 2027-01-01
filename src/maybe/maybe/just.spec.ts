@@ -15,9 +15,9 @@ import {
     hasUndefinedProperty,
     ObjectWithPresent,
 } from '../../object/property/property';
-import { isPresent } from '../../value/value';
+import { isPresent, Present } from '../../value/value';
 
-import { isJust, isNotJust, Just, just, justFrom, Maybe, nil, Nothing, nothing } from './maybe';
+import { isJust, isNotJust, Just, just, justFrom, JustPicked, Maybe, nil, Nothing, nothing } from './maybe';
 import {
     absentNumber,
     Boxed,
@@ -30,6 +30,23 @@ import {
     unsafeDecimalOutput,
 } from './maybe.mock';
 import { TypeGuardCheck, typeGuardCheck } from './type-guard-check.mock';
+
+interface IdentifiedScores {
+    [name: string]: number;
+    id: number;
+}
+
+function maybeId<T extends { id: number; }>(input: Just<T>): Maybe<Present<T['id']>> {
+    return input.pick('id');
+}
+
+function pickedId<T extends { id?: unknown; }>(input: Just<T>): JustPicked<T, 'id'> {
+    return input.pick('id');
+}
+
+function picked<T, K extends keyof T>(input: Just<T>, property: K): JustPicked<T, K> {
+    return input.pick(property);
+}
 
 describe(just, () => {
     it('can be assigned to Maybe<T>', () => {
@@ -404,6 +421,215 @@ describe(Just, () => {
                 const output: Nothing<number> = just(typeGuardCheck).pick('possible');
 
                 expect(output).toBe(nil());
+            });
+        });
+
+        describe('when the array index is missing', () => {
+            it('returns Maybe the value', () => {
+                const input: Just<number[]> = just<number[]>([1]);
+                const output: Maybe<number> = input.pick(3);
+
+                expect(output).toBe(nothing());
+            });
+
+            it('cannot be assigned to Just', () => {
+                const input: Just<number[]> = just<number[]>([1]);
+                // @ts-expect-error -- TS2322: Type 'Maybe<number>' is not assignable to type 'Just<number>'.
+                const output: Just<number> = input.pick(3);
+
+                expect(output).toBe(nothing());
+            });
+        });
+
+        describe('when the array index is present', () => {
+            it('returns Maybe the value', () => {
+                const input: Just<number[]> = just<number[]>([1]);
+                const output: Maybe<number> = input.pick(0);
+
+                expect(output).toStrictEqual(just(1));
+            });
+
+            it('cannot be assigned to Just', () => {
+                const input: Just<number[]> = just<number[]>([1]);
+                // @ts-expect-error -- TS2322: Type 'Maybe<number>' is not assignable to type 'Just<number>'.
+                const output: Just<number> = input.pick(0);
+
+                expect(output).toStrictEqual(just(1));
+            });
+        });
+
+        describe('when the dictionary key is missing', () => {
+            it('returns Maybe the value', () => {
+                const input: Just<Record<string, number>> = just<Record<string, number>>({});
+                const output: Maybe<number> = input.pick('absent');
+
+                expect(output).toBe(nothing());
+            });
+
+            it('cannot be assigned to Just', () => {
+                const input: Just<Record<string, number>> = just<Record<string, number>>({});
+                // @ts-expect-error -- TS2322: Type 'Maybe<number>' is not assignable to type 'Just<number>'.
+                const output: Just<number> = input.pick('absent');
+
+                expect(output).toBe(nothing());
+            });
+        });
+
+        describe('when the dictionary key is present', () => {
+            it('returns Maybe the value', () => {
+                const input: Just<Record<string, number>> = just<Record<string, number>>({ present: 1 });
+                const output: Maybe<number> = input.pick('present');
+
+                expect(output).toStrictEqual(just(1));
+            });
+
+            it('cannot be assigned to Just', () => {
+                const input: Just<Record<string, number>> = just<Record<string, number>>({ present: 1 });
+                // @ts-expect-error -- TS2322: Type 'Maybe<number>' is not assignable to type 'Just<number>'.
+                const output: Just<number> = input.pick('present');
+
+                expect(output).toStrictEqual(just(1));
+            });
+        });
+
+        describe('when the template literal key is missing', () => {
+            it('returns Maybe the value', () => {
+                const input: Just<Record<`data-${string}`, number>> = just<Record<`data-${string}`, number>>({});
+                const output: Maybe<number> = input.pick('data-id');
+
+                expect(output).toBe(nothing());
+            });
+
+            it('cannot be assigned to Just', () => {
+                const input: Just<Record<`data-${string}`, number>> = just<Record<`data-${string}`, number>>({});
+                // @ts-expect-error -- TS2322: Type 'Maybe<number>' is not assignable to type 'Just<number>'.
+                const output: Just<number> = input.pick('data-id');
+
+                expect(output).toBe(nothing());
+            });
+        });
+
+        describe('when the string index is missing', () => {
+            it('returns Maybe the value', () => {
+                const input: Just<string> = just<string>('abc');
+                const output: Maybe<string> = input.pick(3);
+
+                expect(output).toBe(nothing());
+            });
+
+            it('cannot be assigned to Just', () => {
+                const input: Just<string> = just<string>('abc');
+                // @ts-expect-error -- TS2322: Type 'Maybe<string>' is not assignable to type 'Just<string>'.
+                const output: Just<string> = input.pick(3);
+
+                expect(output).toBe(nothing());
+            });
+        });
+
+        describe('when the array property is declared', () => {
+            it('returns the value as Just', () => {
+                const input: Just<number[]> = just<number[]>([1]);
+                const output: Just<number> = input.pick('length');
+
+                expect(output).toStrictEqual(just(1));
+            });
+        });
+
+        describe('when the tuple position is declared', () => {
+            it('returns the value as Just', () => {
+                const input: Just<[number, string]> = just<[number, string]>([1, 'a']);
+                const output: Just<number> = input.pick(0);
+
+                expect(output).toStrictEqual(just(1));
+            });
+        });
+
+        describe('when the tuple position is a rest element', () => {
+            it('returns Maybe the value', () => {
+                const input: Just<[number, ...number[]]> = just<[number, ...number[]]>([1]);
+                const output: Maybe<number> = input.pick(1);
+
+                expect(output).toBe(nothing());
+            });
+
+            it('cannot be assigned to Just', () => {
+                const input: Just<[number, ...number[]]> = just<[number, ...number[]]>([1]);
+                // @ts-expect-error -- TS2322: Type 'Maybe<number>' is not assignable to type 'Just<number>'.
+                const output: Just<number> = input.pick(1);
+
+                expect(output).toBe(nothing());
+            });
+        });
+
+        describe('when the required property is declared next to an index signature', () => {
+            it('returns the value as Just', () => {
+                const input: Just<IdentifiedScores> = just<IdentifiedScores>({ id: 1 });
+                const output: Just<number> = input.pick('id');
+
+                expect(output).toStrictEqual(just(1));
+            });
+        });
+
+        describe('when the key is allowed only by the index signature next to a required property', () => {
+            it('returns Maybe the value', () => {
+                const input: Just<IdentifiedScores> = just<IdentifiedScores>({ id: 1 });
+                const output: Maybe<number> = input.pick('absent');
+
+                expect(output).toBe(nothing());
+            });
+
+            it('cannot be assigned to Just', () => {
+                const input: Just<IdentifiedScores> = just<IdentifiedScores>({ id: 1 });
+                // @ts-expect-error -- TS2322: Type 'Maybe<number>' is not assignable to type 'Just<number>'.
+                const output: Just<number> = input.pick('absent');
+
+                expect(output).toBe(nothing());
+            });
+        });
+
+        describe('when the type of the value is generic', () => {
+            it('can be assigned to Maybe', () => {
+                expect(maybeId(just({ id: 1 }))).toStrictEqual(just(1));
+            });
+        });
+
+        describe('when a generic function returns JustPicked', () => {
+            it('returns Just for a required property', () => {
+                const output: Just<number> = pickedId(just({ id: 1 }));
+
+                expect(output).toStrictEqual(just(1));
+            });
+
+            it('returns Maybe for an optional property', () => {
+                const output: Maybe<number> = pickedId(just<{ id?: number; }>({}));
+
+                expect(output).toBe(nothing());
+            });
+
+            it('cannot be assigned to Just for an optional property', () => {
+                // @ts-expect-error -- TS2322: Type 'Maybe<number>' is not assignable to type 'Just<number>'.
+                const output: Just<number> = pickedId(just<{ id?: number; }>({}));
+
+                expect(output).toBe(nothing());
+            });
+
+            it('returns Just for a declared key', () => {
+                const output: Just<number> = picked(just([1]), 'length');
+
+                expect(output).toStrictEqual(just(1));
+            });
+
+            it('returns Maybe for a key of an index signature', () => {
+                const output: Maybe<number> = picked(just([1]), 3);
+
+                expect(output).toBe(nothing());
+            });
+
+            it('cannot be assigned to Just for a key of an index signature', () => {
+                // @ts-expect-error -- TS2322: Type 'Maybe<number>' is not assignable to type 'Just<number>'.
+                const output: Just<number> = picked(just([1]), 3);
+
+                expect(output).toBe(nothing());
             });
         });
     });

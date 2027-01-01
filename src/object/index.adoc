@@ -287,9 +287,9 @@ so it keeps keys that start with a number (for example, `'2FA'`), and the `Infin
 [#copying-objects]
 == Copying objects
 
-Use `shallowCopy()` to preserve extra array properties or when a generic function must return `T`.
-Use `fastShallowCopy()` if the differences below are acceptable.
-Spread suffices for plain records or when you only need the values an array yields.
+`shallowCopy()` preserves extra array properties and supports a generic return type `T`.
+`fastShallowCopy()` skips both <<copying-objects-options,checks>>.
+Use spread for plain records or when you only need the values an array yields.
 
 [source,typescript]
 ----
@@ -301,58 +301,44 @@ fastShallowCopy(match);   // ['b'] (string[])
 
 === What gets copied
 
-Copies keep the original prototype and share nested values.
-These rules also apply across realms (iframes and Node.js `vm` contexts).
+* `shallowCopy()` copies records, null-prototype objects and ordinary class instances
+without calling their constructors.
+* For `Array`, `Date`, `Map`, `Set` and their subclasses, it also copies the stored data and ignores custom iterators.
+* Other values pass through unchanged, including functions, errors, promises, regular expressions,
+typed arrays and `arguments`.
 
-[cols="2,3"]
-|===
-|Input |Result of `shallowCopy()`
-
-|`Array`, `Date`, `Map`, `Set` and their subclasses
-|A new instance with the stored data and own enumerable properties.
-Custom iterators are ignored.
-
-|Records, objects with a null prototype and ordinary class instances
-|A new object with the same own enumerable properties.
-The copy skips the class constructor.
-
-|Other values, including functions, errors, regular expressions, promises, typed arrays and `arguments`
-|The original value.
-|===
-
-Only own enumerable properties with string or symbol keys are copied.
-Getter values become writable data properties.
-Array holes and non-enumerable elements become explicit `undefined` entries,
-so a copy of a large sparse array can use much more memory.
+Copies preserve prototypes and share nested values, even across realms (iframes or Node.js `vm` contexts).
+Only own enumerable string and symbol properties are copied.
+Getter results become writable properties.
 Copies of frozen objects are mutable.
-Methods that need private fields or other missing internal data can throw.
-Errors reading the prototype, keys or copied values propagate.
+
+Holes and non-enumerable array elements become explicit `undefined` entries, which can make sparse copies large.
+Methods that need private fields or other missing data can throw.
+Errors reading prototypes, keys or copied values propagate.
 
 
 [#copying-objects-options]
 === Options
 
-`fastShallowCopy()` disables both checks.
-Use `shallowCopyOf()` or `shallowCopyWith()` to disable just one.
+Use `shallowCopyOf()` or `shallowCopyWith()` to disable either check.
 
-* `arrayProperties` — By default, arrays keep extra properties, such as the `index` of a regular expression match.
-With `false`, arrays with `Array.prototype` lose extra properties
-and read inherited and non-enumerable elements.
+* `arrayProperties: false` drops extra properties and reads inherited and non-enumerable elements
+only on arrays with `Array.prototype`.
 Subclasses and arrays with other prototypes keep the default behavior.
-* `replacedPrototypes` — By default, maps and sets retain their contents after a prototype change.
-With `false`, they can become ordinary objects without their contents (see below).
+* `replacedPrototypes: false` can turn maps and sets with changed prototypes
+into ordinary objects without their contents.
 
 
 === Special cases
 
 Prototypes::
-Objects created with `Object.create(proto)` are returned unchanged unless `proto` is `null`,
-has no prototype of its own, or is a supported class prototype.
+Objects created with `Object.create(proto)` keep their identity unless `proto` is `null`,
+has no prototype or is an ordinary class prototype.
 Some built-in prototypes, such as `Date.prototype`, are copied as records.
 
 Tagged objects::
-A class instance with `Symbol.toStringTag` keeps its identity unless it extends `Array`, `Date`, `Map` or `Set`.
-The following objects also keep their identity because they resemble built-ins.
+Class instances with `Symbol.toStringTag` keep their identity unless they extend `Array`, `Date`, `Map` or `Set`.
+These objects also keep their identity.
 * A null-prototype object with a non-enumerable tag (module namespaces).
 * A record with a non-enumerable, read-only, configurable tag (`Math`).
 * A sealed or frozen record with a non-enumerable, read-only tag
@@ -360,20 +346,20 @@ and a non-enumerable string key (frozen `Math`).
 * A tagged record with non-enumerable `callee`, `length` and `Symbol.iterator` properties (`arguments`).
 
 Replaced prototypes::
-Replacing a prototype with `null`, `Object.prototype`, another object without a prototype or an ordinary class prototype
-can turn a typed array or another built-in into an ordinary object on copy.
+If the new prototype is `null`, `Object.prototype`, another object without a prototype or an ordinary class prototype,
+typed arrays and some other built-ins can become ordinary objects on copy.
 Arrays and dates retain their data.
-With `replacedPrototypes: false`, maps and sets lose their contents if classified as ordinary objects.
-They keep them with a class prototype and an own or inherited tag, or with the built-in signatures above.
+With `replacedPrototypes: false`, maps and sets keep their contents for the built-in patterns above
+or if they have both a class prototype and an own or inherited tag.
 
 Proxies::
-Copies of supported arrays, records and class instances are ordinary copies without proxy traps.
-Proxies of dates, maps and sets keep their identity.
-A tagged record may also keep its identity if a trap prevents inspection.
+Copies of supported arrays, records and class instances drop proxy traps.
+Proxies of dates, maps and sets keep their identity, as can tagged records when inspection fails.
 Revoked proxies throw unless the target is a function.
-The length of an array is read once.
-If a proxy reports a shorter length, `shallowCopy()` still copies enumerable indexes beyond it,
-and `arrayProperties: false` uses only the reported length for arrays with `Array.prototype`.
++
+Array length is read once.
+`shallowCopy()` includes enumerable indexes beyond a proxy’s reported length.
+With `arrayProperties: false`, arrays with `Array.prototype` stop at that length.
 
 
 === Performance

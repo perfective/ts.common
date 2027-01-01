@@ -4,6 +4,34 @@ import { isObject, isObjectPrototype, isRecord } from './predicate';
 import { Entry, toRecordFromEntries } from './record';
 
 /**
+ * Creates a shallow copy of the given value.
+ *
+ * Returns an instance of a class and a null-prototype object as they are, not a copy.
+ *
+ * @since v0.3.0
+ * @deprecated Since v0.12.0. Use {@link shallowCopy} instead.
+ */
+// eslint-disable-next-line complexity -- exhaustive check
+export function copy<T>(value: T): T {
+    if (Array.isArray(value)) {
+        return Array.from(value) as unknown as T;
+    }
+    if (value instanceof Date) {
+        return new Date(value) as unknown as T;
+    }
+    if (value instanceof Map) {
+        return new Map(value) as unknown as T;
+    }
+    if (value instanceof Set) {
+        return new Set(value) as unknown as T;
+    }
+    if (isRecord(value)) {
+        return { ...value };
+    }
+    return value;
+}
+
+/**
  * Creates a shallow copy of a given `value`.
  *
  * Copies an array, a `Date`, a `Map`, a `Set`, a record, a null-prototype object, and an instance of a class.
@@ -26,20 +54,56 @@ import { Entry, toRecordFromEntries } from './record';
  * an object with a prototype that is not the prototype of a class (for example, from `Object.create()`),
  * a null-prototype object with a non-enumerable `Symbol.toStringTag` (as a module namespace has),
  * and a record with a non-enumerable, read-only, and configurable `Symbol.toStringTag` (as `Math` has).
- * Some built-in prototypes (for example, `Date.prototype`),
- * a `Map` or a `Set` with the prototype replaced by `null` or `Object.prototype`,
- * and the `arguments` of a function with an own `Symbol.toStringTag`, are copied as records.
+ * Some built-in prototypes (for example, `Date.prototype`) are copied as records.
+ * Some other built-in objects (for example, a typed array) are copied as ordinary objects, without their data,
+ * when their prototype is replaced with `null`, the `Object.prototype`, or the prototype of a class.
  *
- * @since v0.3.0
+ * @see {@link fastShallowCopy} for a faster copy of the values that do not have rare properties.
+ *
+ * @since v0.12.0
+ */
+export function shallowCopy<T>(value: T): T {
+    return shallowCopyOf(value, {});
+}
+
+/**
+ * The checks for the rare properties of a value that make each shallow copy slower.
+ *
+ * A check is off only when its option is `false`.
+ *
+ * @since v0.12.0
+ */
+export interface ShallowCopyOptions {
+    /**
+     * Copies the own properties of an array that are not its elements.
+     *
+     * When `false`, copies an array as `Array.from()` does.
+     * The instances of `Array` subclasses always keep their properties.
+     */
+    readonly arrayProperties?: boolean;
+
+    /**
+     * Copies the entries of a `Map` and the elements of a `Set` when their prototype is replaced
+     * with `null`, the `Object.prototype`, or the prototype of a class.
+     *
+     * When `false`, copies such a `Map` or a `Set` as an ordinary object, without the entries or the elements.
+     */
+    readonly replacedPrototypes?: boolean;
+}
+
+/**
+ * Creates a shallow copy of a given `value` as {@link shallowCopy} does, but with given `options`.
+ *
+ * @since v0.12.0
  */
 // eslint-disable-next-line complexity -- exhaustive check
-export function copy<T>(value: T): T {
+export function shallowCopyOf<T>(value: T, options: ShallowCopyOptions): T {
     if (!isObject(value)) {
         return value;
     }
-    const kind: CopyKind = copyKind(value);
+    const kind: CopyKind = copyKind(value, options);
     if (kind === 'array') {
-        return copyOfArray(value);
+        return copyOfArray(value, options);
     }
     if (kind === 'date') {
         return withPropertiesOf(value, new Date(Date.prototype.getTime.call(value)));
@@ -51,6 +115,31 @@ export function copy<T>(value: T): T {
         return withPropertiesOf(value, new Set(Set.prototype.values.call(value)));
     }
     return kind === 'object' ? copyOfObject(value) : value;
+}
+
+/**
+ * Creates a function that creates a shallow copy of its argument with given `options`.
+ *
+ * @see {@link shallowCopyOf}
+ *
+ * @since v0.12.0
+ */
+export function shallowCopyWith(options: ShallowCopyOptions): <T>(value: T) => T {
+    return <T>(value: T): T => shallowCopyOf(value, options);
+}
+
+/**
+ * Creates a shallow copy of a given `value` as {@link shallowCopy} does, but without the checks for rare properties.
+ *
+ * Does not copy the additional properties of an array,
+ * and the data of a `Map` or a `Set` with a replaced prototype.
+ *
+ * @see {@link ShallowCopyOptions}
+ *
+ * @since v0.12.0
+ */
+export function fastShallowCopy<T>(value: T): T {
+    return shallowCopyOf(value, { arrayProperties: false, replacedPrototypes: false });
 }
 
 /**
@@ -74,27 +163,30 @@ export type CopyKind = 'array' | 'date' | 'map' | 'object' | 'other' | 'set';
  * @since v0.12.0
  */
 // eslint-disable-next-line @typescript-eslint/no-restricted-types, complexity -- exhaustive check of any object
-export function copyKind(value: object): CopyKind {
+export function copyKind(value: object, options: ShallowCopyOptions): CopyKind {
     if (Array.isArray(value)) {
         return 'array';
     }
-    if (isOrdinaryObject(value)) {
+    if (options.replacedPrototypes === false && isOrdinaryObject(value)) {
         return 'object';
     }
     // Checks `instanceof` only to try the most probable kind first, as a failed try is slow.
-    if (value instanceof Map && isMapData(value)) {
-        return 'map';
+    if (value instanceof Date && isDateData(value)) {
+        return 'date';
     }
     if (value instanceof Set && isSetData(value)) {
         return 'set';
     }
-    if (isDateData(value)) {
-        return 'date';
-    }
     if (isMapData(value)) {
         return 'map';
     }
-    return isSetData(value) ? 'set' : 'other';
+    if (isSetData(value)) {
+        return 'set';
+    }
+    if (isOrdinaryObject(value)) {
+        return 'object';
+    }
+    return isDateData(value) ? 'date' : 'other';
 }
 
 /**
@@ -154,7 +246,6 @@ export function isCompleted(callback: () => unknown): boolean {
  * Returns false for an instance of a class with a `Symbol.toStringTag`,
  * and for an object with the `Symbol.toStringTag` of a built-in namespace (see {@link hasNamespaceTag}).
  * Does not read the `Symbol.toStringTag`, as it can be a getter.
- * Thus, returns true for the `arguments` of a function with an own `Symbol.toStringTag`, as it hides their type.
  *
  * @protected
  *
@@ -164,13 +255,48 @@ export function isCompleted(callback: () => unknown): boolean {
 export function isOrdinaryObject(value: object): boolean {
     const prototype: unknown = Object.getPrototypeOf(value);
     const isRecordPrototype: boolean = prototype === null || isObjectPrototype(prototype);
-    // Checks the prototype first, as `toString()` reads the `Symbol.toStringTag`, and a `Proxy` can throw then.
     if (!isRecordPrototype && !isClassPrototype(prototype)) {
         return false;
     }
     return Reflect.has(value, Symbol.toStringTag)
-        ? (isRecordPrototype && !hasNamespaceTag(value))
-        : Object.prototype.toString.call(value) === '[object Object]';
+        ? (isRecordPrototype && !hasNamespaceTag(value) && !isTaggedBuiltIn(value))
+        : hasObjectTag(value);
+}
+
+/**
+ * Returns true when `Object.prototype.toString()` does not show that a given `value` is a built-in object.
+ *
+ * Also returns true for a `Proxy` that throws for an absent property,
+ * as `toString()` does not show the type of a `Proxy` target.
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
+// eslint-disable-next-line @typescript-eslint/no-restricted-types -- accepts an object of any class
+export function hasObjectTag(value: object): boolean {
+    try {
+        return Object.prototype.toString.call(value) === '[object Object]';
+    }
+    catch {
+        return true;
+    }
+}
+
+/**
+ * Returns true when a given `value` with a `Symbol.toStringTag` is a `Date` or the `arguments` of a function.
+ *
+ * The `arguments` do not have internal data to check.
+ * Thus, finds them by the non-enumerable `callee` property that each `arguments` object has.
+ *
+ * @protected
+ *
+ * @since v0.12.0
+ */
+// eslint-disable-next-line @typescript-eslint/no-restricted-types -- accepts an object of any class
+export function isTaggedBuiltIn(value: object): boolean {
+    return Object.getOwnPropertyDescriptor(value, 'callee')?.enumerable === false
+        || isDateData(value);
 }
 
 /**
@@ -227,14 +353,18 @@ export function isNativeFunction(value: unknown): boolean {
 }
 
 /**
- * Creates a shallow copy of a given array.
+ * Creates a shallow copy of a given array with given `options`.
  *
  * @protected
  *
  * @since v0.12.0
  */
-export function copyOfArray<T>(array: NonNullable<T>): T {
+// eslint-disable-next-line complexity -- exhaustive check
+export function copyOfArray<T>(array: NonNullable<T>, options: ShallowCopyOptions): T {
     const source: readonly unknown[] = array as unknown as readonly unknown[];
+    if (options.arrayProperties === false && Object.getPrototypeOf(source) === Array.prototype) {
+        return Array.from(source) as T;
+    }
     if (isDenseArray(source)) {
         const elements: unknown[] = Object.values(source);
         // A getter of an element can hide another element.
@@ -341,7 +471,7 @@ export function clone<T>(value: T): T {
             .map(([key, value]: Entry): Entry => [key, clone(value)])
             .reduce(toRecordFromEntries, {}) as unknown as T;
     }
-    return copy(value);
+    return shallowCopy(value);
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- check if method is defined */

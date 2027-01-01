@@ -490,6 +490,25 @@ const key: Just<string> = just(entry).pick(0); // <.>
 This method is similar to the `pluck` operator in `rxjs`.
 ====
 
+* `JustPicked<T, K extends keyof T>`
+— the return type of `Just.pick()`:
+a `Just` when the type `T` declares the property `K` and the property cannot be absent, otherwise a `Maybe`.
+
+Use `JustPicked` to declare the return type of a generic function that is a shortcut for `Just.pick()`.
+
+.Using `JustPicked` as a return type
+[source,typescript]
+----
+import { Just, just, JustPicked, Maybe } from '@perfective/common/maybe';
+
+function id<T extends { id?: unknown }>(value: Just<T>): JustPicked<T, 'id'> {
+    return value.pick('id');
+}
+
+const required: Just<number> = id(just({ id: 1 }));
+const optional: Maybe<number> = id(just<{ id?: number }>({}));
+----
+
 
 === `Maybe.that()`
 

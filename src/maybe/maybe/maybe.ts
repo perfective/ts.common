@@ -436,8 +436,12 @@ export class Just<T> extends Maybe<T> {
  *
  * Resolves to {@linkcode Just} when `T` declares the property and the property cannot be absent.
  * Otherwise, resolves to {@linkcode Maybe}.
+ *
+ * Use it as the return type of a generic function that calls {@linkcode Just.pick}.
+ *
+ * @since v0.12.0
  */
-type JustPicked<T, K extends keyof T> = T[K] extends Present<T[K]>
+export type JustPicked<T, K extends keyof T> = T[K] extends Present<T[K]>
     ? IsDeclaredKey<T, K> extends true ? Just<T[K]> : Maybe<Present<T[K]>>
     : Maybe<Present<T[K]>>;
 

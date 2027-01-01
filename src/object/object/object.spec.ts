@@ -685,6 +685,8 @@ describe(shallowCopy, () => {
 
                 expect(input.count).toBe(2);
                 expect(output.count).toBe(1);
+                expect(Object.getOwnPropertyDescriptor(output, 'count'))
+                    .toStrictEqual({ value: 1, writable: true, enumerable: true, configurable: true });
             });
         });
 
@@ -814,11 +816,14 @@ describe(shallowCopy, () => {
                 const regExp: RegExp = /regexp/u;
                 const bytes: Uint8Array = new Uint8Array(1);
                 const weakSet: WeakSet<Error> = new WeakSet([error]);
+                const promise: Promise<number> = Promise.resolve(1);
 
                 expect(shallowCopy(error)).toBe(error);
                 expect(shallowCopy(regExp)).toBe(regExp);
                 expect(shallowCopy(bytes)).toBe(bytes);
                 expect(shallowCopy(weakSet)).toBe(weakSet);
+                // Compares outside `expect()`, as it requires `resolves` or `rejects` for a `Promise`.
+                expect(Object.is(shallowCopy(promise), promise)).toBe(true);
             });
         });
 
@@ -1268,6 +1273,23 @@ describe(shallowCopy, () => {
                 expect(Object.getPrototypeOf(shallowCopy(map))).toBe(prototype);
                 expect(Date.prototype.getTime.call(shallowCopy(Object.setPrototypeOf(tagged, prototype) as Date)))
                     .toBe(1);
+            });
+        });
+
+        describe('when the value is a typed array with a replaced prototype', () => {
+            it.each([
+                { prototype: null },
+                { prototype: Object.prototype },
+                { prototype: Object.create(null) as Record<string, unknown> },
+                { prototype: Team.prototype },
+            ])('creates an ordinary object with the elements as properties', ({ prototype }) => {
+                const input = Object.setPrototypeOf(new Uint8Array([1, 2]), prototype) as Uint8Array;
+                const output: Uint8Array = shallowCopy(input);
+
+                expect(output).not.toBe(input);
+                expect(ArrayBuffer.isView(output)).toBe(false);
+                expect(Object.getPrototypeOf(output)).toBe(prototype);
+                expect(Object.entries(output)).toStrictEqual([['0', 1], ['1', 2]]);
             });
         });
 
@@ -1850,6 +1872,14 @@ describe(shallowCopyOf, () => {
             expect(output).not.toBe(input);
             expect(isMapData(output)).toBe(false);
         });
+
+        it('copies a Set with a replaced prototype as an ordinary object', () => {
+            const input = Object.setPrototypeOf(new Set(['a']), null) as Set<string>;
+            const output: Set<string> = shallowCopyOf(input, { replacedPrototypes: false });
+
+            expect(output).not.toBe(input);
+            expect(isSetData(output)).toBe(false);
+        });
     });
 
     describe('when the type of the options does not declare the `arrayProperties`', () => {
@@ -1983,6 +2013,10 @@ describe(fastShallowCopy, () => {
 
     it('copies the elements of a Proxy of an array that throws for its keys', () => {
         expect(fastShallowCopy(new Proxy(['a'], { ownKeys: throwProxyError }))).toStrictEqual(['a']);
+    });
+
+    it('copies only the elements up to the length that a Proxy of an array reports', () => {
+        expect(fastShallowCopy(withLengths([1, 2, 3], 1, 1))).toStrictEqual([1]);
     });
 
     it('copies a non-enumerable element', () => {

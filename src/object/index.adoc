@@ -82,17 +82,12 @@ See <<copying-objects>> for the differences.
 ** `shallowCopyWith<Options extends ShallowCopyOptions>(options: Options): <T>(value: T) => ShallowCopy<T, Options>`
 — returns a function that calls `shallowCopyOf(value, options)`.
 ** `ShallowCopyOptions`
-— both checks default to `true`.
-Only an own property set to `false` disables a check.
-*** `arrayProperties?: boolean`
-— preserves extra array properties, such as the `index` of a regular expression match.
-*** `replacedPrototypes?: boolean`
-— preserves `Map` entries and `Set` elements after a prototype change.
+— the `arrayProperties` and `replacedPrototypes` checks (see <<copying-objects-options>>).
+Both default to `true`, and only an own property set to `false` disables a check.
 ** `ShallowCopy<T, Options extends ShallowCopyOptions>`
 — the result type is `T` unless `arrayProperties` can be `false`.
 In that case, arrays can lose extra properties (for example, `RegExpExecArray` becomes `string[]`).
-Use `ShallowCopyOptions` for runtime options.
-A type such as `object` hides `arrayProperties`, so the result type stays `T` even if the copy loses properties.
+Use `ShallowCopyOptions` for runtime options: a type such as `object` hides `arrayProperties`, so the type stays `T`.
 ** `copy<T>(value: T): T`
 — creates a shallow copy of an array, a `Date`, a `Map`, a `Set`, or a record, and returns any other value as it is.
 Deprecated since v0.12.0: use `shallowCopy()` instead.
@@ -327,22 +322,23 @@ The copy skips the class constructor.
 
 Only own enumerable properties with string or symbol keys are copied.
 Getter values become writable data properties.
+Array holes and non-enumerable elements become explicit `undefined` entries,
+so a copy of a large sparse array can use much more memory.
 Copies of frozen objects are mutable.
 Methods that need private fields or other missing internal data can throw.
 Errors reading the prototype, keys or copied values propagate.
 
 
+[#copying-objects-options]
 === Options
 
 `fastShallowCopy()` disables both checks.
 Use `shallowCopyOf()` or `shallowCopyWith()` to disable just one.
 
-* `arrayProperties` — By default, holes and non-enumerable elements become explicit `undefined` entries.
-Large sparse arrays can use much more memory.
+* `arrayProperties` — By default, arrays keep extra properties, such as the `index` of a regular expression match.
 With `false`, arrays with `Array.prototype` lose extra properties
 and read inherited and non-enumerable elements.
 Subclasses and arrays with other prototypes keep the default behavior.
-Because an array can lose properties, `fastShallowCopy()` cannot guarantee a generic return type `T`.
 * `replacedPrototypes` — By default, maps and sets retain their contents after a prototype change.
 With `false`, they can become ordinary objects without their contents (see below).
 
@@ -375,11 +371,9 @@ Copies of supported arrays, records and class instances are ordinary copies with
 Proxies of dates, maps and sets keep their identity.
 A tagged record may also keep its identity if a trap prevents inspection.
 Revoked proxies throw unless the target is a function.
-
-Array length::
-Each function reads the initial length once.
-If a proxy reports a shorter length, `shallowCopy()` still copies enumerable indexes beyond it.
-With `arrayProperties: false`, arrays with `Array.prototype` use only the reported length.
+The length of an array is read once.
+If a proxy reports a shorter length, `shallowCopy()` still copies enumerable indexes beyond it,
+and `arrayProperties: false` uses only the reported length for arrays with `Array.prototype`.
 
 
 === Performance
@@ -392,12 +386,8 @@ Checking for built-in data adds about 5 microseconds per record or ordinary clas
 |Value |Native code |`fastShallowCopy()` |`shallowCopy()`
 
 |A record with 3 properties |0.04 |0.2 |5
-|A record with 100 properties |2 |2 |7
-|A record with 1,000 properties |130 |24 |29
 |An instance of a class with 3 properties |0.04 |0.3 |6
-|An array of 10 elements |0.02 |0.3 |1
 |An array of 1,000 elements |0.3 |16 |97
-|A `Date` |0.04 |0.3 |0.1
 |A `Map` of 10 entries |0.4 |0.6 |0.5
 |An `Error` (returned as it is) |— |8 |8
 |===

@@ -2091,6 +2091,31 @@ describe(clone, () => {
         });
     });
 
+    describe('when the value is a Proxy of a tagged record and throws for `has`', () => {
+        it('reads the enumerable getter of the tag once', () => {
+            const getter = jest.fn<() => string>().mockReturnValueOnce('Object').mockReturnValue('Custom');
+            const tag: PropertyDescriptor = { configurable: true, enumerable: true, get: getter };
+            const input = new Proxy(Object.defineProperty({ items: [1] }, Symbol.toStringTag, tag), {
+                has: throwProxyError,
+            });
+            const output = clone(input);
+
+            expect(output.items).not.toBe(input.items);
+            expect(output).toStrictEqual({ items: [1], [Symbol.toStringTag]: 'Object' });
+            expect(getter).toHaveBeenCalledTimes(1);
+        });
+    });
+
+    describe('when the value is a Proxy of a tagged record and throws for an absent property', () => {
+        it('clones the properties', () => {
+            const input = withOwnDescriptors({ items: [1], [Symbol.toStringTag]: 'Custom' });
+            const output = clone(input);
+
+            expect(output.items).not.toBe(input.items);
+            expect(output).toStrictEqual({ items: [1], [Symbol.toStringTag]: 'Custom' });
+        });
+    });
+
     describe('when the value is a Proxy that throws for `isExtensible`', () => {
         it('clones a tagged record', () => {
             const items: string[] = ['a'];

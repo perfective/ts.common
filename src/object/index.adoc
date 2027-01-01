@@ -85,11 +85,14 @@ so the methods that use them throw on the copy.
 Returns any other value as it is, not a copy:
 a primitive, a function, a `Proxy` of a `Date`, a `Map`, or a `Set`, and any other built-in object
 (for example, an `Error`, a `RegExp`, a typed array, `Math`, a module namespace, or the `arguments` of a function).
-An instance of a class with a custom `Symbol.toStringTag`
+These objects are also returned as they are:
+an instance of a class with a custom `Symbol.toStringTag`
 (unless the class extends `Array`, `Date`, `Map`, or `Set`),
-and an object with a prototype that is not the prototype of a class (for example, from `Object.create()`),
-are also returned as they are.
-Some built-in prototypes (for example, `Date.prototype`) are copied as records.
+an object with a prototype that is not the prototype of a class (for example, from `Object.create()`),
+a null-prototype object with a non-enumerable `Symbol.toStringTag` (as a module namespace has),
+and a record with a non-enumerable, read-only, and configurable `Symbol.toStringTag` (as `Math` has).
+Some built-in prototypes (for example, `Date.prototype`),
+and a `Map` or a `Set` with the prototype replaced by `null` or `Object.prototype`, are copied as records.
 ** `clone<T>(value: T): T`
 — creates a clone (deep copy) of a given `value`.
 Copies the `value` as `copy()` does, and recursively clones the values of its properties,

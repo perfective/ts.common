@@ -1,7 +1,7 @@
 // eslint-disable-next-line max-classes-per-file -- provide example classes required for testing
 import { runInNewContext, Script } from 'node:vm';
 
-import { describe, expect, it } from '@jest/globals';
+import { afterEach, beforeEach, describe, expect, it } from '@jest/globals';
 
 import {
     clone,
@@ -13,7 +13,9 @@ import {
     copyKind,
     copyOfArray,
     copyOfObject,
+    hasInheritedKey,
     hasMethod,
+    hasNamespaceTag,
     hasNoMethod,
     isClassPrototype,
     isCompleted,
@@ -23,10 +25,11 @@ import {
     isNativeFunction,
     isOrdinaryObject,
     isSetData,
-    ownElements,
     withPropertiesOf,
     withPrototypeOf,
 } from './object';
+
+const inheritedKey: unique symbol = Symbol('inherited');
 
 class Team {
     public static created: number = 0;
@@ -108,6 +111,26 @@ class MistaggedSet extends Set<string> {
     public override get [Symbol.toStringTag](): string {
         return 'Map';
     }
+}
+
+function hidingElement(input: number[]): number[] {
+    return Object.defineProperty(input, '0', {
+        get: () => {
+            Object.defineProperty(input, '1', { enumerable: false });
+            return 1;
+        },
+    });
+}
+
+function withIterator<T>(input: T[], iterated: T[]): T[] {
+    return new Proxy(input, {
+        get: (target, key): unknown => {
+            if (key === Symbol.iterator) {
+                return (): Iterator<T> => iterated.values();
+            }
+            return Reflect.get(target, key);
+        },
+    });
 }
 
 function argumentsOf(..._values: number[]): IArguments {
@@ -497,13 +520,106 @@ describe(copy, () => {
             });
 
             it('does not read a non-enumerable getter', () => {
-                const input: Record<symbol, string> = Object.defineProperty({}, Symbol.toStringTag, {
+                const input: Record<PropertyKey, unknown> = Object.defineProperty({ a: 1 }, Symbol.toStringTag, {
                     get: () => {
                         throw new Error('Read');
                     },
                 });
+                copy(input)['a'] = 2;
+
+                expect(input['a']).toBe(1);
+                expect(Reflect.ownKeys(copy(input))).toStrictEqual(['a']);
+            });
+        });
+
+        describe('when the value is a plain object with a non-enumerable `Symbol.toStringTag`', () => {
+            it('creates a copy without the tag', () => {
+                const input = Object.defineProperty({ a: 1 }, Symbol.toStringTag, { value: 'Record' });
+                copy(input).a = 2;
+
+                expect(input.a).toBe(1);
+                expect(Reflect.ownKeys(copy(input))).toStrictEqual(['a']);
+            });
+        });
+
+        describe('when the `Object.prototype` has a setter for a key of the value', () => {
+            let calls: number;
+
+            beforeEach(() => {
+                calls = 0;
+                const accessor: PropertyDescriptor = {
+                    get: () => undefined,
+                    set: () => {
+                        calls += 1;
+                    },
+                    configurable: true,
+                };
+                // eslint-disable-next-line no-extend-native -- removed after each test
+                Object.defineProperties(Object.prototype, { inherited: accessor, [inheritedKey]: accessor });
+            });
+
+            afterEach(() => {
+                Reflect.deleteProperty(Object.prototype, 'inherited');
+                Reflect.deleteProperty(Object.prototype, inheritedKey);
+            });
+
+            it('copies the property', () => {
+                const named = JSON.parse('{"inherited":1}') as Record<string, unknown>;
+                const keyed = Object.defineProperty({}, inheritedKey, { value: 1, enumerable: true });
+
+                expect(Object.entries(copy(named))).toStrictEqual([['inherited', 1]]);
+                expect(Object.getOwnPropertySymbols(copy(keyed))).toStrictEqual([inheritedKey]);
+                expect(calls).toBe(0);
+            });
+        });
+
+        describe('when the value is an array with a getter that hides another element', () => {
+            it('replaces the hidden element with an undefined element', () => {
+                expect(Object.entries(copy(hidingElement([1, 2])))).toStrictEqual([['0', 1], ['1', undefined]]);
+                expect(Object.entries(copy(hidingElement(Object.assign([1, 2], { title: 'title' })))))
+                    .toStrictEqual([['0', 1], ['1', undefined], ['title', 'title']]);
+            });
+        });
+
+        describe('when the value is a Proxy of an array', () => {
+            it('copies the stored elements when the Proxy overrides the iterator', () => {
+                const input: number[] = withIterator([1, 2], [9]);
+
+                expect(Array.from(input)).toStrictEqual([9]);
+                expect(copy(input)).toStrictEqual([1, 2]);
+            });
+
+            it('copies the additional properties when the Proxy reorders the keys', () => {
+                const sparse: number[] = [];
+                sparse[1] = 2;
+                const input = new Proxy(Object.assign(sparse, { title: 'title' }), {
+                    ownKeys: (target): (string | symbol)[] => Reflect.ownKeys(target).reverse(),
+                });
+
+                expect(Object.entries(copy(input))).toStrictEqual([['0', undefined], ['1', 2], ['title', 'title']]);
+            });
+        });
+
+        describe('when the value is a Proxy of a Date that throws for an absent property', () => {
+            it('returns the original Proxy', () => {
+                const input: Date = new Proxy(new Date(0), {
+                    get: (_, key): never => {
+                        throw new Error(String(key));
+                    },
+                });
 
                 expect(copy(input)).toBe(input);
+            });
+        });
+
+        describe('when the value is a built-in object with a replaced prototype', () => {
+            it('copies a Date as a Date, and a Map as a record', () => {
+                const date = Object.setPrototypeOf(new Date(1), null) as Date;
+                const map = Object.setPrototypeOf(new Map([['a', 1]]), null) as Map<string, number>;
+
+                expect(Date.prototype.getTime.call(copy(date))).toBe(1);
+                expect(copy(map)).not.toBe(map);
+                expect(isMapData(copy(map))).toBe(false);
             });
         });
 
@@ -849,6 +965,32 @@ describe(isOrdinaryObject, () => {
     });
 });
 
+describe(hasNamespaceTag, () => {
+    describe('when the value has the tag of a built-in namespace', () => {
+        it('returns true', () => {
+            expect([Math, JSON, Reflect, Atomics, Intl].map(hasNamespaceTag)).not.toContain(false);
+            expect(hasNamespaceTag(
+                Object.create(null, { [Symbol.toStringTag]: { value: 'Module' } }) as Record<string, unknown>,
+            )).toBe(true);
+        });
+    });
+
+    describe('when the value has a custom tag or does not have a tag', () => {
+        it('returns false', () => {
+            expect(hasNamespaceTag({})).toBe(false);
+            expect(hasNamespaceTag({ [Symbol.toStringTag]: 'Custom' })).toBe(false);
+            expect(hasNamespaceTag(Object.defineProperty({}, Symbol.toStringTag, { value: 'Custom' }))).toBe(false);
+        });
+    });
+});
+
+describe(hasInheritedKey, () => {
+    it('compares the own enumerable keys with the keys of the `Object.prototype`', () => {
+        expect(hasInheritedKey({ a: 1, [Symbol.toStringTag]: 'Custom' })).toBe(false);
+        expect(hasInheritedKey({ constructor: 'a' })).toBe(true);
+    });
+});
+
 describe(isClassPrototype, () => {
     describe('when the prototype and its prototypes are not built-in', () => {
         it('returns true', () => {
@@ -862,7 +1004,7 @@ describe(isClassPrototype, () => {
 
             expect(isClassPrototype(Base.prototype)).toBe(true);
             expect(isClassPrototype(Derived.prototype)).toBe(true);
-            expect(isClassPrototype(Object.create(null, { constructor: { value: Base } }))).toBe(true);
+            expect(isClassPrototype(Object.setPrototypeOf(Base.prototype, null))).toBe(true);
         });
     });
 
@@ -870,6 +1012,13 @@ describe(isClassPrototype, () => {
         it('returns false', () => {
             expect(isClassPrototype(Date.prototype)).toBe(false);
             expect(isClassPrototype(TitledDate.prototype)).toBe(false);
+        });
+    });
+
+    describe('when the prototype has a constructor with another prototype', () => {
+        it('returns false', () => {
+            expect(isClassPrototype({ constructor: () => 42 })).toBe(false);
+            expect(isClassPrototype({ constructor: Team })).toBe(false);
         });
     });
 
@@ -915,15 +1064,6 @@ describe(isDenseArray, () => {
             expect(isDenseArray(Object.assign(['a'], { title: 'title' }))).toBe(false);
             expect(isDenseArray(Object.assign(['a'], { [Symbol.toStringTag]: 'Custom' }))).toBe(false);
         });
-    });
-});
-
-describe(ownElements, () => {
-    it('replaces the elements that are not own or not enumerable with undefined', () => {
-        const input: string[] = Object.defineProperty(['a', 'b'], '1', { enumerable: false });
-        input.length = 3;
-
-        expect(ownElements(input)).toStrictEqual(['a', undefined, undefined]);
     });
 });
 
@@ -974,8 +1114,8 @@ describe(withPropertiesOf, () => {
     });
 
     describe('when the target already has an own property of the source', () => {
-        it('keeps the property of the target', () => {
-            expect(withPropertiesOf({ a: 1, b: 2 }, { a: 0 })).toStrictEqual({ a: 0, b: 2 });
+        it('replaces the property of the target', () => {
+            expect(withPropertiesOf({ a: 1, b: 2 }, { a: 0 })).toStrictEqual({ a: 1, b: 2 });
         });
     });
 
@@ -1137,6 +1277,40 @@ describe(clone, () => {
 
             expect(Object.keys(output)).toStrictEqual(['0', '1']);
             expect(output).toStrictEqual([undefined, ['a']]);
+        });
+    });
+
+    describe('when the value is an array with a non-enumerable or an inherited element', () => {
+        it('replaces the element with an undefined element', () => {
+            const hidden = Object.defineProperty([['a']], '0', { enumerable: false });
+            const inherited: string[][] = [];
+            inherited.length = 1;
+            Object.setPrototypeOf(inherited, Object.create(Array.prototype, { 0: { value: ['a'] } }) as string[][]);
+
+            expect(clone(hidden)).toStrictEqual([undefined]);
+            expect(Object.entries(clone(inherited))).toStrictEqual([['0', undefined]]);
+        });
+    });
+
+    describe('when the value is a Proxy of an array that overrides the iterator', () => {
+        it('clones the stored elements', () => {
+            const row: number[] = [1];
+            const input: number[][] = withIterator([row], []);
+            const output: number[][] = clone(input);
+
+            expect(output).toStrictEqual([[1]]);
+            expect(output[0]).not.toBe(row);
+        });
+    });
+
+    describe('when the value is a record with a non-enumerable `Symbol.toStringTag`', () => {
+        it('clones the enumerable properties without the tag', () => {
+            const input = Object.defineProperty({ items: ['a'] }, Symbol.toStringTag, { value: 'Row' });
+            const output = clone(input);
+            output.items.push('b');
+
+            expect(input.items).toStrictEqual(['a']);
+            expect(Reflect.ownKeys(output)).toStrictEqual(['items']);
         });
     });
 

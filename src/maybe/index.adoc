@@ -464,10 +464,50 @@ the result is `Just<U>` (where `U` is the type of that property).
 Hence, starting a `maybe`-chain with `Just` is strongly recommended
 if the value is already present.
 
+An array index or a dictionary key can be missing, even when the type of the elements excludes `null` and `undefined`.
+Hence, `Just.pick()` returns a `Just` only when the type declares the property by name (or declares the tuple position).
+For a key that is allowed only by an index signature, it returns a `Maybe`.
+
+.Using `Just.pick()` with arrays, tuples, and dictionaries
+[source,typescript]
+----
+import { Just, just, Maybe } from '@perfective/common/maybe';
+
+const scores: Record<string, number> = {};
+const entry: [string, number] = ['id', 1];
+
+const score: Maybe<number> = just(scores).pick('absent'); // <.>
+const first: Maybe<number> = just([1]).pick(0); // <.>
+const length: Just<number> = just([1]).pick('length');
+const key: Just<string> = just(entry).pick(0); // <.>
+----
+<.> Returns `nothing()`.
+<.> Returns `just(1)`, but the type of an array does not declare which indexes are present.
+<.> The type of a tuple declares its positions.
+
 [NOTE]
 ====
 This method is similar to the `pluck` operator in `rxjs`.
 ====
+
+* `JustPicked<T, K extends keyof T>`
+— the return type of `Just.pick()`:
+a `Just` when the type `T` declares the property `K` and the property cannot be absent, otherwise a `Maybe`.
+
+Use `JustPicked` to declare the return type of a generic function that is a shortcut for `Just.pick()`.
+
+.Using `JustPicked` as a return type
+[source,typescript]
+----
+import { Just, just, JustPicked, Maybe } from '@perfective/common/maybe';
+
+function id<T extends { id?: unknown }>(value: Just<T>): JustPicked<T, 'id'> {
+    return value.pick('id');
+}
+
+const required: Just<number> = id(just({ id: 1 }));
+const optional: Maybe<number> = id(just<{ id?: number }>({}));
+----
 
 
 === `Maybe.that()`

@@ -18,6 +18,11 @@ export {
     toShortest,
 } from './function/length';
 export {
+    hasName,
+    Name,
+    name,
+} from './function/name';
+export {
     constant,
     isNullary,
     naught,
@@ -26,6 +31,11 @@ export {
     valueOf,
     Void,
 } from './function/nullary';
+export {
+    hasPrototype,
+    Prototype,
+    prototype,
+} from './function/prototype';
 export {
     isTernary,
     Ternary,

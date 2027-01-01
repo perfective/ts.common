@@ -1,7 +1,6 @@
 import { Unary } from '../../function/function/unary';
 import { isPresent } from '../../value/value';
 
-import { isFirstOccurrence } from './filter';
 import { Compare } from './lift';
 
 /**
@@ -71,8 +70,8 @@ export function intersection<T>(array1: readonly T[], array2: readonly T[]): T[]
     const [longest, shortest] = array1.length >= array2.length
         ? [array1, array2]
         : [array2, array1];
-    const included = unique(shortest);
-    return unique(longest.filter(value => included.includes(value)));
+    const included = new Set(unique(shortest));
+    return unique(longest.filter(value => included.has(value)));
 }
 
 /**
@@ -152,12 +151,19 @@ export function sorted<T>(first?: readonly T[] | Compare<T>, second?: Compare<T>
 /**
  * Returns an array with only the first occurrence of each value in a given `array`.
  *
- * TODO(https://github.com/perfective/ts.common/issues/25): Rewrite using `Set`.
+ * Skips the holes of sparse arrays.
  *
  * @since v0.2.0
  */
 export function unique<T>(array: readonly T[]): T[] {
-    return array.filter(isFirstOccurrence);
+    const seen: Set<T> = new Set();
+    return array.filter((value: T): boolean => {
+        if (seen.has(value)) {
+            return false;
+        }
+        seen.add(value);
+        return true;
+    });
 }
 
 /**

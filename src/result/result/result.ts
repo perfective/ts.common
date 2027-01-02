@@ -694,8 +694,8 @@ export interface ErrorLike {
  * Resolves to a {@linkcode Result} of `T`, if `T` has only {@linkcode Error} types.
  * Otherwise, resolves to a {@linkcode Success} of `T`.
  *
- * An object type that has the `name` and `message` properties, but does not declare the `stack` property,
- * is a non-error type.
+ * An object type that has the `name` and `message` properties, but does not declare the `stack` property
+ * or declares that it is always absent (as {@linkcode ErrorLike}), is a non-error type.
  *
  * It is the return type of the {@linkcode result} function for a non-error value.
  *
@@ -715,6 +715,15 @@ export type ResultFor<T> = [Error | object] extends [T]
  * If the `value` is an {@linkcode Error} that was assigned to a type without the `stack` property,
  * creates a {@linkcode Failure}, but the return type is still a {@linkcode Success}.
  * Use a union with an {@linkcode Error} as the type of this `value` to get a {@linkcode Result}.
+ *
+ * @since v0.12.0
+ */
+export function result<T extends ErrorLike>(value: ErrorLike & T): ResultFor<T>;
+
+/**
+ * Creates a {@linkcode Success} from a given object that has the `name` and `message` properties,
+ * but is not an {@linkcode Error}, when a given type argument `T` also has other types
+ * (for example, `result<ErrorLike | number>({ name: 'Error', message: 'Error' })`).
  *
  * @since v0.12.0
  */

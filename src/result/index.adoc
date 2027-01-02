@@ -100,8 +100,8 @@ if a given type `T` is a union with an `Error` type (for example, `number | Erro
 or is a broad type that can hold any `Error` (for example, `unknown` or `object`).
 Resolves to `Result<T>`, if `T` has only `Error` types.
 Otherwise, resolves to `Success<T>`.
-An object type that has the `name` and `message` properties, but does not declare the `stack` property,
-is not an `Error` type.
+An object type that has the `name` and `message` properties, but does not declare the `stack` property
+or declares that it is always absent (as `ErrorLike`), is not an `Error` type.
 It is the return type of the `result()` function for a non-error value.
 +
 * `ErrorLike`
@@ -155,6 +155,7 @@ If the `reason` is not an `Error`, wraps it into an `Exception` with the `caught
 Pass `rejection` into `Promise.catch()` or `Promise.then()` as an `onRejected` callback
 to wrap a `reason` into a `Failure`.
 +
+* `result<T extends ErrorLike>(value: ErrorLike & T): ResultFor<T>`
 * `result<T>(value: ErrorLike & T): ResultFor<T>`
 * `result<T>(value: Error): Failure<T>`
 * `result<T>(value: T): ResultFor<T>`

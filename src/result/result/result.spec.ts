@@ -888,7 +888,7 @@ describe('type AsNotResult', () => {
  * A wrapper of the {@linkcode result} function
  * that a consumer declares with the exported {@linkcode ErrorLike} type.
  */
-function declaredErrorLike<T>(value: ErrorLike & T): ResultFor<T> {
+function declaredErrorLike<T extends ErrorLike>(value: T): ResultFor<T> {
     return result(value);
 }
 
@@ -905,6 +905,36 @@ describe('type ErrorLike', () => {
         const output: Success<NamedMessage> = declaredErrorLike({ name: 'Error', message: 'Error' });
 
         expect(output).toStrictEqual(success({ name: 'Error', message: 'Error' }));
+    });
+
+    it('is a type of a `Success` value', () => {
+        const value: ErrorLike = { name: 'Error', message: 'Error' };
+        const output: Success<ErrorLike> = result(value);
+
+        expect(output).toStrictEqual(success({ name: 'Error', message: 'Error' }));
+    });
+
+    it('is a type of a `Success` value in a union with a type that is not an `Error`', () => {
+        const value = unionOf<ErrorLike | number>({ name: 'Error', message: 'Error' });
+        const output: Success<ErrorLike | number> = result(value);
+        // @ts-expect-error -- TS2322: Type 'Success<number | ErrorLike>' is not assignable to type 'Result<number>'.
+        const outputNumber: Result<number> = result(value);
+
+        expect(output).toStrictEqual(success({ name: 'Error', message: 'Error' }));
+        expect(outputNumber).toStrictEqual(output);
+    });
+
+    it('is a type of a `Success` value for a union given as a type argument', () => {
+        const output: Success<ErrorLike | number> = result<ErrorLike | number>({ name: 'Error', message: 'Error' });
+
+        expect(output).toStrictEqual(success({ name: 'Error', message: 'Error' }));
+    });
+
+    it('is a type of a `Result` value in a union with an `Error`', () => {
+        const value = unionOf<ErrorLike | Error>(error('Failure'));
+        const output: Result<ErrorLike> = result(value);
+
+        expect(output).toStrictEqual(failure(error('Failure')));
     });
 
     it('is not the type of an `Error`', () => {

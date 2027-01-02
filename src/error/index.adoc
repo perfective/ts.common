@@ -253,7 +253,8 @@ Returns `true` when the prototype of the value cannot be read (for example, for 
 ** `ExcludeError<T>`
 — excludes the `Error` types from a given type `T`.
 Unlike `Exclude<T, Error>`, keeps the types that can be assigned to an `Error`,
-but do not declare the `stack` property (for example, `{ name: string; message: string; }`).
+but do not declare the `stack` property (for example, `{ name: string; message: string; }`),
+or declare that it is always absent (for example, `stack?: never`).
 TypeScript compares types structurally, while `isNotError()` checks the prototype of a value.
 Thus, this type also excludes an object type with the `name`, `message`, and `stack` properties
 (for example, a serialized error).

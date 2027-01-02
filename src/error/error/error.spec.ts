@@ -191,6 +191,13 @@ describe('type ExcludeError', () => {
         expect(output).toBe(value);
     });
 
+    it('keeps a type that declares that the `stack` property is always absent', () => {
+        const value: NamedMessage & { stack?: never; } = { name: 'Error', message: 'Error' };
+        const output: ExcludeError<(NamedMessage & { stack?: never; }) | Error> = value;
+
+        expect(output).toBe(value);
+    });
+
     it('excludes an object type that has the properties of an `Error`', () => {
         const value: NamedMessage & { stack: string; } = { name: 'Error', message: 'Error', stack: '' };
         // @ts-expect-error -- TS2322: Type 'NamedMessage & { stack: string; }' is not assignable to type 'never'.
@@ -204,6 +211,14 @@ describe('type ExtractError', () => {
     it('extracts the `Error` types from a union', () => {
         const value: TypeError = new TypeError('Failure');
         const output: ExtractError<number | TypeError> = value;
+
+        expect(output).toBe(value);
+    });
+
+    it('omits a type that declares that the `stack` property is always absent', () => {
+        const value: NamedMessage & { stack?: never; } = { name: 'Error', message: 'Error' };
+        // @ts-expect-error -- TS2322: Type 'NamedMessage & { stack?: undefined; }' is not assignable to type 'never'.
+        const output: ExtractError<NamedMessage & { stack?: never; }> = value;
 
         expect(output).toBe(value);
     });

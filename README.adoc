@@ -45,6 +45,9 @@ then you would have to write something like this:
 
 [source,typescript]
 ----
+import { isPresent } from '@perfective/common';
+import { isNotEmpty } from '@perfective/common/string';
+
 function userNameOutput(user: User | null | undefined): string {
     if (isPresent(user)) {
         const name = fullName(user.name);
@@ -95,10 +98,10 @@ provides a strictly typed "optional chaining" of the `Maybe.value` properties.
 <.> `link:{perfective-common}/src/maybe/index.adoc#maybeor[Maybe.or()]`
 extracts a `value` from the `Maybe` with a given fallback
 (or throws an error).
-<.> `link:{perfective-common}/src/maybe/index.adoc#maybethat[Maybe.that()]`
-filters a value inside `Maybe`.
 <.> `link:{perfective-common}/src/maybe/index.adoc#maybeto[Maybe.to()]`
 maps a value inside `Maybe` using a given callback.
+<.> `link:{perfective-common}/src/maybe/index.adoc#maybethat[Maybe.that()]`
+filters a value inside `Maybe`.
 
 In addition to these methods,
 the `link:{perfective-common}/src/maybe/index.adoc[Maybe]` monad also provides
@@ -158,6 +161,8 @@ If you write regular imperative code, you may have something like this:
 
 [source,typescript]
 ----
+import { decimal } from '@perfective/common/number';
+
 /** @throws Error if a given id is invalid. */
 function validUserId(id: unknown): number {
     if (typeof id !== 'string') {
@@ -174,21 +179,27 @@ function validUserId(id: unknown): number {
 }
 
 async function userResponseById(id: unknown): Promise<User> {
+    let query: string;
     try {
-        return userForQuery(
-            userByIdQuery(
-                validUserId(id), // <.>
-            ),
+        if (!hasAdminAccess()) {
+            throw new Error('Access Denied');
+        }
+        query = userByIdQuery(
+            validUserId(id), // <.>
         );
     }
     catch (error: unknown) {
         logError(error as Error);
         throw error as Error;
     }
+    return userForQuery(query); // <.>
 }
 ----
 <.> Note that `validUserId()` indicates that it throws an error only in its JSDoc.
 The TypeScript compiler does not check that the code should be wrapped into the `try-catch` block.
+<.> The `userForQuery()` call is outside the `try-catch` block.
+Without `await`, the `catch` block does not handle a rejection of the returned promise,
+so `logError()` logs only the errors that are thrown before the request.
 
 **Using the `Result` monad and functions from the `@perfective/common` subpackages, you can write the same code as**:
 
@@ -266,7 +277,7 @@ It supports three features:
 .Using the `Exception` class and its constructors.
 [source,typescript]
 ----
-import { caughtError, causedBy, chained, exception } from '@perfective/common/error';
+import { caughtError, causedBy, exception, panic } from '@perfective/common/error';
 
 interface FetchRequest {
     method: string;
@@ -310,7 +321,7 @@ async function user(id: string): Promise<User> {
     return Promise.resolve(id)
         .then(userRequest)
         .then(userResponse)
-        .catch(chained('Failed to load user {{id}}', { // <.>
+        .catch(panic('Failed to load user {{id}}', { // <.>
             id,
         }));
 }
@@ -319,8 +330,9 @@ async function user(id: string): Promise<User> {
 <.> Use the `caughtError()` function to wrap a possible non-`Error` value.
 <.> When you use a `try-catch` block,
 use the `causedBy()` function to create an `Exception` with a previous error.
-<.> Use the `chained()` function to create a callback to chain an `Error`
-(for example, in `Promise` or a `Result`).
+<.> Use the `panic()` function to create a callback that throws an `Exception` with a previous error,
+so the `Promise` is rejected.
+To create a callback that returns the `Exception` (for example, for a `Result`), use the `chained()` function.
 
 
 When you want to output a chained `Exception`,
@@ -334,7 +346,7 @@ Exception: Failed to load user `A`
     - Exception: Input `A` is not a number
 ----
 
-If you want to log an `Exception` for debugging purposes, use the `chainedStack()` function.
+If you want to log an `Exception` for debugging purposes, use the `chainStack()` function.
 It will return a similar chain of messages as above,
 but each message will also contain a stack trace for each error.
 

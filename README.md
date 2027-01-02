@@ -39,6 +39,9 @@ If you write functions that have to handle `null` and `undefined` values,
 then you would have to write something like this:
 
 ```typescript
+import { isPresent } from '@perfective/common';
+import { isNotEmpty } from '@perfective/common/string';
+
 function userNameOutput(user: User | null | undefined): string {
     if (isPresent(user)) {
         const name = fullName(user.name);
@@ -89,10 +92,10 @@ function fullName(name: Name): Maybe<string> {
 3. [`Maybe.or()`](https://github.com/perfective/ts.common/blob/main/src/maybe/index.adoc#maybeor)
    extracts a `value` from the `Maybe` with a given fallback
    (or throws an error).
-4. [`Maybe.that()`](https://github.com/perfective/ts.common/blob/main/src/maybe/index.adoc#maybethat)
+4. [`Maybe.to()`](https://github.com/perfective/ts.common/blob/main/src/maybe/index.adoc#maybeto)
+   maps a value inside `Maybe` using a given callback.
+5. [`Maybe.that()`](https://github.com/perfective/ts.common/blob/main/src/maybe/index.adoc#maybethat)
    filters a value inside `Maybe`.
-5. [`Maybe.to()`](https://github.com/perfective/ts.common/blob/main/src/maybe/index.adoc#maybeto) maps a value
-   inside `Maybe` using a given callback.
 
 In addition to these methods,
 the [`Maybe`](https://github.com/perfective/ts.common/tree/main/src/maybe/index.adoc) monad also provides
@@ -150,6 +153,8 @@ declare function logError(error: Error): void;
 If you write regular imperative code, you may have something like this:
 
 ```typescript
+import { decimal } from '@perfective/common/number';
+
 /** @throws Error if a given id is invalid. */
 function validUserId(id: unknown): number {
     if (typeof id !== 'string') {
@@ -167,21 +172,27 @@ function validUserId(id: unknown): number {
 }
 
 async function userResponseById(id: unknown): Promise<User> {
+    let query: string;
     try {
-        return userForQuery(
-            userByIdQuery(
-                validUserId(id), // (1)
-            ),
+        if (!hasAdminAccess()) {
+            throw new Error('Access Denied');
+        }
+        query = userByIdQuery(
+            validUserId(id), // (1)
         );
     } catch (error: unknown) {
         logError(error as Error);
         throw error as Error;
     }
+    return userForQuery(query); // (2)
 }
 ```
 
 1. Note that `validUserId()` indicates that it throws an error only in its JSDoc.
    The TypeScript compiler does not check that the code should be wrapped into the `try-catch` block.
+2. The `userForQuery()` call is outside the `try-catch` block.
+   Without `await`, the `catch` block does not handle a rejection of the returned promise,
+   so `logError()` logs only the errors that are thrown before the request.
 
 **Using the `Result` monad and functions from the `@perfective/common` subpackages, you can write the same code as**:
 
@@ -259,7 +270,7 @@ It supports three features:
 _Using the `Exception` class and its constructors_
 
 ```typescript
-import { caughtError, causedBy, chained, exception } from '@perfective/common/error';
+import { caughtError, causedBy, exception, panic } from '@perfective/common/error';
 
 interface FetchRequest {
     method: string;
@@ -303,7 +314,7 @@ async function userResponse(request: FetchRequest): Promise<User> {
 
 async function user(id: string): Promise<User> {
     return Promise.resolve(id).then(userRequest).then(userResponse).catch(
-        chained('Failed to load user {{id}}', {
+        panic('Failed to load user {{id}}', {
             // <4>
             id,
         }),
@@ -315,8 +326,9 @@ async function user(id: string): Promise<User> {
 2. Use the `caughtError()` function to wrap a possible non-`Error` value.
 3. When you use a `try-catch` block,
    use the `causedBy()` function to create an `Exception` with a previous error.
-4. Use the `chained()` function to create a callback to chain an `Error`
-   (for example, in `Promise` or a `Result`).
+4. Use the `panic()` function to create a callback that throws an `Exception` with a previous error,
+   so the `Promise` is rejected.
+   To create a callback that returns the `Exception` (for example, for a `Result`), use the `chained()` function.
 
 When you want to output a chained `Exception`,
 you can use the `Exception.toString()` method.
@@ -328,7 +340,7 @@ Exception: Failed to load user `A`
     - Exception: Input `A` is not a number
 ```
 
-If you want to log an `Exception` for debugging purposes, use the `chainedStack()` function.
+If you want to log an `Exception` for debugging purposes, use the `chainStack()` function.
 It will return a similar chain of messages as above,
 but each message will also contain a stack trace for each error.
 

@@ -1907,13 +1907,17 @@ a|
 | `link:{ecma-es6}/#sec-function-instances-name[ES6]`
 | Widely available (2016)
 | v0.10.0
-| link:{github-issues}/10[TODO #10]
+a|
+* `Name` type and the `name()` function.
+* `hasName()` predicate.
 
 | `link:{mdn-js-globals}/Function/prototype[prototype]`
 | `link:{ecma-es6}/#sec-function-instances-prototype[ES6]`
 | Widely available (2015)
 | v0.10.0
-| link:{github-issues}/11[TODO #11]
+a|
+* `Prototype` type and the `prototype()` function.
+* `hasPrototype()` predicate.
 
 5+| *Methods*
 

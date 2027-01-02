@@ -2,12 +2,309 @@
 :perfective-common: https://github.com/perfective/ts.common/tree/main
 :github-issues: https://github.com/perfective/ts.common/issues
 
-== Unreleased
+== v0.12.0
 
-* *Raised TypeScript `target` to `es2017`*.
+=== Breaking changes
+
+* Dropped Node.js v18.x and v20.x support,
+as they are no longer supported.
++
+* *Required TypeScript v5.4 or later*:
+the declarations use the `NoInfer` type (link:{github-issues}/463[#463]).
++
+* *Raised the TypeScript `target` to `es2017`*.
 +
 Matches existing use of ES2016/ES2017 APIs such as `Array.prototype.includes`,
 `Object.entries`, and `String.prototype.padStart` / `padEnd`.
++
+* `link:{perfective-common}/src/value/index.adoc[@perfective/common]`:
+** Changed `Present<unknown>` to `{}`, `Defined<unknown>` to `{} | null`, and `NotNull<unknown>` to `{} | undefined`,
+instead of `unknown` (link:{github-issues}/448[#448]).
+** Changed `TypeOf<unknown>` to a union of all type names that `typeOf()` can return, instead of `'unknown'`.
+Changed `typeOf<T>()` to accept a `T` instead of `T | null | undefined`,
+so `typeOf<string>(null)` does not compile (link:{github-issues}/97[#97]).
+** Changed `TypeOf<object>` to `'array' | 'function' | 'object'`,
+and `TypeOf<{}>` to a union of all present type names,
+instead of `'object'` (link:{github-issues}/445[#445]).
+** Removed the third type parameter of `isNotInstanceOf()`:
+the returned type guard has it instead (link:{github-issues}/449[#449]).
++
+* `link:{perfective-common}/src/array/index.adoc[@perfective/common/array]`:
+** *Changed the type guards to infer the content type from the input* (link:{github-issues}/463[#463]):
+*** Changed the type parameter of `isArray()` to the type of the input.
+For an `unknown` value, `isArray()` narrows to `unknown[]`, and `isArray<string>(value)` does not compile.
+Check the elements with another type guard instead.
+*** Changed `isNotArray()` to have only one type parameter: the type of the input.
+*** Changed `isArray()` to keep a `readonly` array type.
+*** Changed the guards to keep the other object types of a union, as their values can also be an array.
+To exclude these types, use `Array.isArray()`.
+** Changed `every()`, `filter()`, `find()`, `findIndex()`, `forEach()`, `map()`, and `some()`
+to pass only the element to the given callback, without the index and the array (link:{github-issues}/202[#202]).
+For example, `map(parseInt)(['1', '2'])` returns `[1, 2]` instead of `[1, NaN]`.
+** Changed `by()` to return a `Predicate<T>` instead of a type guard (link:{github-issues}/211[#211]).
+** Changed `isFirstOccurrence()` and `isLastOccurrence()` to return `false` for the index `-1`
+when the array does not have the value (link:{github-issues}/208[#208]).
+** Changed `intersection()` to skip the holes of both arrays (link:{github-issues}/209[#209]).
++
+* `link:{perfective-common}/src/boolean/index.adoc[@perfective/common/boolean]`:
+** Changed `all()`, `either()`, and `neither()` to stop at the first predicate that defines the result,
+and not to call the other predicates (link:{github-issues}/227[#227]).
++
+* `link:{perfective-common}/src/error/index.adoc[@perfective/common/error]`:
+** Made the properties of `Trace`, `ExceptionTokens`, and `ExceptionContext` read-only.
++
+* `link:{perfective-common}/src/function/index.adoc[@perfective/common/function]`:
+** Made the `length` property of `Length` read-only.
++
+* `link:{perfective-common}/src/maybe/index.adoc[@perfective/common/maybe]`:
+** *Changed the type guards to infer the content type from the input* (link:{github-issues}/463[#463]):
+*** Changed the type parameter of `isMaybe()`, `isJust()`, and `isNothing()` to the type of the input.
+For an `unknown` value, the content type is `unknown`, and `isJust<string>(value)` does not compile.
+Check the content with another type guard instead.
+*** Changed `isNotMaybe()`, `isNotJust()`, and `isNotNothing()` to have only one type parameter: the type of the input.
+*** Changed `isNotJust()` to narrow a `Maybe<T>` to a `Nothing<T>`, and `isNotNothing()` to a `Just<T>`.
+When they return `false`, the type is no longer `never`.
+*** Changed the guards to keep the other object types of a union, as their values can also be a `Maybe`.
+To exclude these types, use `instanceof`.
+** Changed `just()` to reject an `unknown` value,
+and `maybe()` to return a `Maybe<unknown>` for it instead of a `Just<unknown>` (link:{github-issues}/448[#448]).
+** Changed `Just.pick()` to return a `Maybe` instead of a `Just`
+for an array index or a dictionary key that can be missing (link:{github-issues}/197[#197]).
+** Disallowed the assignment of a `Nothing<any>`, or an object with the same public members, to a `Just`
+(link:{github-issues}/463[#463]).
++
+* `link:{perfective-common}/src/number/index.adoc[@perfective/common/number]`:
+** *Narrowed the `isNatural()` parameter from `unknown` to `number`* (link:{github-issues}/137[#137]),
+and changed it to return a `boolean` instead of a type guard (link:{github-issues}/110[#110]).
+For an `unknown` value, use `isNumber(value) && isNatural(value)`.
+** Changed `isInteger()`, `isSafeInteger()`, `isNonNegativeInteger()`, `isPositiveInteger()`,
+`isNonPositiveInteger()`, `isNegativeInteger()`, `isFinite()`, `isInfinity()`, and `isNonNegativeNumber()`
+to return a `boolean` instead of a type guard, so a `false` result no longer narrows a number to `never`
+(link:{github-issues}/110[#110]).
+** Changed `binary()`, `octal()`, and `hexadecimal()` to return `null` instead of `Infinity`
+for a string with a value that is too large for a `number` (link:{github-issues}/328[#328]).
++
+* `link:{perfective-common}/src/object/index.adoc[@perfective/common/object]`:
+** Changed `isObject()` to exclude functions from the narrowed type (link:{github-issues}/369[#369]).
+** Changed `isRecord()` to check the prototype of a value instead of the name of its constructor.
+It returns `true` for an object with an own `constructor` property,
+and `false` for an object that inherits from a record,
+such as `Object.create({})` (link:{github-issues}/102[#102]).
+** Removed the `K` type parameter of `filter()` and `recordFiltered()`.
+The `condition` must accept the value of each property with a string or a number key
+(link:{github-issues}/117[#117]).
+** Changed `hasDefinedProperty()`, `hasUndefinedProperty()`, `hasNotNullProperty()`, `hasNullProperty()`,
+`hasPresentProperty()`, and `hasAbsentProperty()` to narrow only the checked keys.
+Their explicit type argument for the keys is a tuple:
+`hasPresentProperty<T, ['a', 'b']>('a', 'b')` instead of `hasPresentProperty<T, 'a' | 'b'>('a', 'b')`
+(link:{github-issues}/142[#142]).
+** Changed `RecursivePartial` to keep functions (link:{github-issues}/358[#358]),
+tuples (link:{github-issues}/359[#359]), and `Date` properties (link:{github-issues}/371[#371]) as they are,
+and to reject `undefined` as an element of a `readonly` array (link:{github-issues}/371[#371]).
++
+* `link:{perfective-common}/src/promise/index.adoc[@perfective/common/promise]`:
+** Changed `promise<T>()` to return a `Promise<Awaited<T>>` instead of a `Promise<T>` (link:{github-issues}/385[#385]).
++
+* `link:{perfective-common}/src/result/index.adoc[@perfective/common/result]`:
+** *Changed the type guards to infer the content type from the input* (link:{github-issues}/463[#463]):
+*** Changed the type parameter of `isResult()`, `isSuccess()`, and `isFailure()` to the type of the input.
+For an `unknown` value, the content type is `unknown`, and `isSuccess<string>(value)` does not compile.
+Check the content with another type guard instead.
+*** Changed `isNotResult()`, `isNotSuccess()`, and `isNotFailure()`
+to have only one type parameter: the type of the input.
+*** Changed `isNotSuccess()` to narrow a `Result<T>` to a `Failure<T>`, and `isNotFailure()` to a `Success<T>`.
+When they return `false`, the type is no longer `never`.
+*** Changed the guards to keep the other object types of a union, as their values can also be a `Result`.
+To exclude these types, use `instanceof`.
+** Changed `Result.through()` to require the `errorProcedure` (link:{github-issues}/87[#87]).
+Without it, the method threw a `TypeError` on a `Failure`.
+The lifted `through()` function also throws without the `errorProcedure` on a `Success`.
+** Changed `resultOf()` and `resultFrom()` to return a `Failure` instead of a `Success`
+when the callback returns an `Error`,
+and excluded the `Error` types from their return types (link:{github-issues}/414[#414]).
+To keep an `Error` as a value, use `success()` or `successFrom()`.
+** Changed `result()` to return a `Result` type instead of a `Success`
+for a value that can be an `Error` (link:{github-issues}/96[#96]),
+including `unknown` and `object` values (link:{github-issues}/391[#391]).
+** Changed `result()` to return a `Success` type instead of a `Failure`
+for an object literal with only the `name` and `message` properties (link:{github-issues}/409[#409]).
+** Changed `settledResult()` to return a `Promise<Awaited<T>>` instead of a `Promise<T>`
+(link:{github-issues}/399[#399]).
+** Disallowed the assignment of a `Failure<Error>`, or an object with the same public members, to a `Success`
+(link:{github-issues}/463[#463]).
++
+* `link:{perfective-common}/src/string/index.adoc[@perfective/common/string]`:
+** Made the properties of `Tokens` read-only.
+
+
+=== Deprecations
+
+* `link:{perfective-common}/src/array/index.adoc[@perfective/common/array]`:
+** Deprecated the `concatenated(initial, ...arrays)` overload (link:{github-issues}/104[#104]).
+Use `concatenated([initial, ...arrays])` instead.
++
+* `link:{perfective-common}/src/number/index.adoc[@perfective/common/number]`:
+** Deprecated the misspelled `NonPositiveNumer` type.
+Use `NonPositiveNumber` instead.
++
+* `link:{perfective-common}/src/object/index.adoc[@perfective/common/object]`:
+** Deprecated the `copy()` function (link:{github-issues}/38[#38]).
+Use `shallowCopy()` instead.
+** Deprecated the `clone()` function (link:{github-issues}/39[#39]).
+Use `deepCopy()` instead.
+
+
+=== New functions and types
+
+* `link:{perfective-common}/src/value/index.adoc[@perfective/common]`:
+** Added the `IsUnion` type.
+** Added the `WithoutMarker` type (link:{github-issues}/463[#463]).
++
+* `link:{perfective-common}/src/array/index.adoc[@perfective/common/array]`:
+** Added the `AsArray`, `AsNotArray`, and `WithoutMarker` types
+of the values narrowed by the type guards (link:{github-issues}/463[#463]).
++
+* `link:{perfective-common}/src/error/index.adoc[@perfective/common/error]`:
+** Added the `ExcludeError` and `ExtractError` types (link:{github-issues}/495[#495]).
++
+* `link:{perfective-common}/src/function/index.adoc[@perfective/common/function]`:
+** Added the `name()` and `hasName()` functions, and the `Name` type (link:{github-issues}/10[#10]).
+** Added the `prototype()` and `hasPrototype()` functions,
+and the `Prototype` type (link:{github-issues}/11[#11]).
++
+* `link:{perfective-common}/src/match/index.adoc[@perfective/common/match]`:
+** Added the `isMatch()`, `isNotMatch()`, `isWhen()`, and `isNotWhen()` type guards
+(link:{github-issues}/129[#129]).
+** Added the `AsMatch`, `AsNotMatch`, `AsWhen`, `AsNotWhen`, and `WithoutMarker` types
+of the values narrowed by the type guards (link:{github-issues}/463[#463]).
++
+* `link:{perfective-common}/src/maybe/index.adoc[@perfective/common/maybe]`:
+** Added the `JustPicked` type, the return type of `Just.pick()` (link:{github-issues}/197[#197]).
+** Added the `AsMaybe`, `AsNotMaybe`, `AsJust`, `AsNotJust`, `AsNothing`, `AsNotNothing`, and `WithoutMarker` types
+of the values narrowed by the type guards (link:{github-issues}/463[#463]).
++
+* `link:{perfective-common}/src/number/index.adoc[@perfective/common/number]`:
+** Added the `isPositiveNumber()`, `isNegativeNumber()`, and `isNonPositiveNumber()` predicates
+(link:{github-issues}/128[#128]).
+** Added the `assertIsPositiveNumber()`, `assertIsNegativeNumber()`, and `assertIsNonPositiveNumber()` assertions
+(link:{github-issues}/128[#128]).
+** Added the `NonPositiveNumber` type.
++
+* `link:{perfective-common}/src/object/index.adoc[@perfective/common/object]`:
+** *Added the `shallowCopy()` function*,
+which keeps the prototype and the own enumerable properties of a value (link:{github-issues}/38[#38]).
+** Added the `shallowCopyOf()`, `shallowCopyWith()`, and `fastShallowCopy()` functions,
+which can skip the checks for rare properties,
+and the `ShallowCopy`, `ShallowCopyOptions`, and `ArrayCopy` types (link:{github-issues}/38[#38]).
+** *Added the `deepCopy()` function*,
+which copies each nested value as `shallowCopy()` does,
+and keeps repeated and circular references (link:{github-issues}/39[#39]).
+** Added the `ObjectWithPropertiesThat` and `PropertyCondition` types (link:{github-issues}/142[#142]).
+** Added the `FilteredValue` and `RecursivePartialMember` types (link:{github-issues}/495[#495]).
++
+* `link:{perfective-common}/src/result/index.adoc[@perfective/common/result]`:
+** Added the `ResultFor` type, the return type of `result()` (link:{github-issues}/414[#414]).
+** Added the `ErrorLike` type (link:{github-issues}/495[#495]).
+** Added the `ExcludeError` and `ExtractError` types (link:{github-issues}/495[#495]).
+** Added the `AsResult`, `AsNotResult`, `AsSuccess`, `AsNotSuccess`, `AsFailure`, `AsNotFailure`,
+and `WithoutMarker` types
+of the values narrowed by the type guards (link:{github-issues}/463[#463]).
+
+
+=== Improvements
+
+* Updated the build to TypeScript `6.0`.
++
+* `link:{perfective-common}/src/array/index.adoc[@perfective/common/array]`:
+** Supported `readonly` arrays in the functions that do not change an array (link:{github-issues}/215[#215]).
++
+* `link:{perfective-common}/src/maybe/index.adoc[@perfective/common/maybe]`:
+** Supported a `map` that requires a present input in `justFrom()` and `maybeFrom()` (link:{github-issues}/308[#308]).
+** Supported a `null` or an `undefined` fallback in the lifted `or()` function (link:{github-issues}/309[#309]).
++
+* `link:{perfective-common}/src/number/index.adoc[@perfective/common/number]`:
+** Removed `null` from the `arccos()`, `arccosh()`, and `arcsin()` return types.
+** Changed `absolute()`, `squareRoot()`, `l2norm()`, and `cosh()` to return a `NonNegativeNumber`
+(link:{github-issues}/333[#333]).
+** Changed `tan()` to accept `Radians` (link:{github-issues}/113[#113]).
+** Supported `readonly` tuples and arrays
+in `power()`, `arctan2()`, `l2norm()`, `intervalFromValues()`, and `bitmask()` (link:{github-issues}/344[#344]).
++
+* `link:{perfective-common}/src/object/index.adoc[@perfective/common/object]`:
+** Changed `RecursivePartial` to recurse through optional and nullable properties (link:{github-issues}/116[#116]).
++
+* `link:{perfective-common}/src/result/index.adoc[@perfective/common/result]`:
+** Added an optional type parameter for the type of the returned `Failure` to `failureFrom()`
+(link:{github-issues}/415[#415]).
+
+
+=== Fixes
+
+* `link:{perfective-common}/src/value/index.adoc[@perfective/common]`:
+** Fixed `TypeOf<T>` to be `'array'` for `readonly` arrays and tuples (link:{github-issues}/97[#97]).
+** Fixed `isPresent()`, `isDefined()`, and `isNotNull()` narrowing an `unknown` value to `never`
+when they return `false` (link:{github-issues}/448[#448]).
+** Fixed `isNotInstanceOf()` to narrow a value of a union type in both branches (link:{github-issues}/449[#449]).
++
+* `link:{perfective-common}/src/array/index.adoc[@perfective/common/array]`:
+** Fixed `last(0)` returning the whole array instead of an empty array.
+** Fixed `splice(0)` without `count` keeping the last element.
+** Fixed `intersection()` returning the unique values of the second array for two arrays with the same length.
+** Fixed `unique()`, `intersection()`, `isFirstOccurrence()`, and `isLastOccurrence()`
+to handle `NaN` as equal to itself (link:{github-issues}/91[#91]).
+** Fixed `replace(-1, element)` and `remove(-1)` repeating the array after the change of the last element
+(link:{github-issues}/86[#86]).
++
+* `link:{perfective-common}/src/error/index.adoc[@perfective/common/error]`:
+** Fixed `caughtError()` throwing for a value that cannot be converted to a string
+(link:{github-issues}/88[#88]) or for a revoked `Proxy` (link:{github-issues}/251[#251]).
+** Fixed `isError()` throwing for a revoked `Proxy` instead of returning `false` (link:{github-issues}/251[#251]).
+** Fixed `throws()` and `panic()` to throw an `Error` from another realm as it is (link:{github-issues}/252[#252]).
+** Fixed `errorOutput()` to return the same output as `Error.prototype.toString()`
+for an empty name and for a message that ends with `": "` (link:{github-issues}/108[#108]).
+** Fixed `exceptionMessageOutput()` and the `Exception` message to output the token values as they are,
+without replacing the tokens and the replacement patterns (for example, `$&`) in them
+(link:{github-issues}/89[#89]).
+** Fixed `exceptionMessageOutput()` and the `Exception` message
+to support token keys with regular expression syntax characters.
+** Fixed `trace()` and `stackTrace()` to parse the `async`, `new`, and column-less frames
+(link:{github-issues}/106[#106]),
+function names with `$` (link:{github-issues}/101[#101]),
+and private methods, accessors, and dotted names (link:{github-issues}/255[#255]).
+** Fixed `stackTrace()` to parse the stacks with CRLF line endings (link:{github-issues}/253[#253]),
+and to skip the lines of the error message (link:{github-issues}/254[#254]).
++
+* `link:{perfective-common}/src/number/index.adoc[@perfective/common/number]`:
+** Fixed `binary()`, `octal()`, and `hexadecimal()` to truncate negative floats:
+`binary(-2.5)` returns `-10` instead of `-11` (link:{github-issues}/93[#93]).
+** Fixed `interval()` and `intervalFromPair()` to return `null` when `min` or `max` is `NaN`.
+** Fixed `power()` to return `1` for the base `-1` and an infinite exponent.
+** Fixed `maximum()`, `minimum()`, `l2norm()`, and `intervalFromValues()`
+throwing a `RangeError` for large arrays (link:{github-issues}/94[#94]).
+** Fixed `l2norm()` without arguments to return `0` instead of `NaN` (link:{github-issues}/98[#98]).
+** Fixed `raisedFlags()` to return the flags with names that start with a number (link:{github-issues}/90[#90]).
++
+* `link:{perfective-common}/src/object/index.adoc[@perfective/common/object]`:
+** Fixed `members()` to return the enum keys that start with a number (link:{github-issues}/90[#90]).
+** Fixed `numberInput()` to return `undefined` for `NaN` (link:{github-issues}/132[#132]).
+** Fixed `pick()`, `omit()`, `recordWithPicked()`, and `recordWithOmitted()` to support number and symbol keys
+(link:{github-issues}/92[#92]).
+** Fixed `recordFromEntries()`, `toRecordFromEntries()`, `recordFromArray()`,
+`pick()`, `omit()`, `filter()`, and `clone()`
+to keep an own `+__proto__+` property.
++
+* `link:{perfective-common}/src/result/index.adoc[@perfective/common/result]`:
+** Fixed `resultOf()`, `resultFrom()`, `promisedResult()`, `rejection()`, `Success.that()`, and `Success.which()`
+to return a `Failure` for a value that cannot be converted to a string,
+instead of throwing (link:{github-issues}/88[#88]).
++
+* `link:{perfective-common}/src/string/index.adoc[@perfective/common/string]`:
+** Fixed `formatted()` to output the token values as they are,
+without replacing the tokens and the replacement patterns (for example, `$&`) in them
+(link:{github-issues}/89[#89]).
+** Fixed `formatted()` to support token keys with regular expression syntax characters.
+** Fixed `concatTo()` throwing a `RangeError` for very large arrays (link:{github-issues}/427[#427]).
+
 
 == v0.11.0
 

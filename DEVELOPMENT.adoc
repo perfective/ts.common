@@ -79,6 +79,9 @@ Nest these blocks when a condition depends on another condition.
 The name of an `it()` block states the result (`returns null`) and _must not_ have any conditions:
 move the condition into a `describe()` block.
 When a type guard narrows a type, name the branch: `keeps the number type in the false branch`.
+When a test checks a type, the name can end with the type that it checks:
+`resolves to true for an optional property`.
+That type is the subject of the assertion, not a condition of a call.
 * Test a type where it affects a caller.
 An assignment, an inferred return type or a callback argument in a function spec can test the type.
 Use a separate type suite for behavior independent of a function call.

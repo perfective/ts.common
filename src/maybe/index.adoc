@@ -296,7 +296,7 @@ The created function throws a `TypeError` if the result is `null` or `undefined`
 — returns a memoized instance of `Nothing` with a `null` value.
 
 
-=== Type Guards
+=== Type guards
 
 The type guards narrow each type of a union separately and do not check the content type:
 it is `unknown`, unless the type declares it.
@@ -336,11 +336,40 @@ Narrows a `Maybe<T>` to a `Nothing<T>`.
 Narrows a `Maybe<T>` to a `Just<T>`.
 
 
+==== Narrowed types
+
+* `AsMaybe<V>`
+— narrows each member of the union `V` to a `Maybe`, as `isMaybe()` does.
+* `AsNotMaybe<V>`
+— excludes a `Maybe` from each member of the union `V`, as `isNotMaybe()` does.
++
+* `AsJust<V>`
+— narrows each member of the union `V` to a `Just`, as `isJust()` does.
+* `AsNotJust<V>`
+— excludes a `Just` from each member of the union `V`, as `isNotJust()` does.
++
+* `AsNothing<V>`
+— narrows each member of the union `V` to a `Nothing`, as `isNothing()` does.
+* `AsNotNothing<V>`
+— excludes a `Nothing` from each member of the union `V`, as `isNotNothing()` does.
++
+* `WithoutMarker<C extends string>`
+— marks an object type that excludes the containers named by `C`.
+The marker exists only in the type.
+For example, `AsNotMaybe<V>` uses `WithoutMarker<'Just' | 'Nothing'>` for other object types.
+The package re-exports the marker so TypeScript can name it in generated declarations.
+
+
 === `Maybe.onto()`
 
 * `Maybe.onto<U>(flatMap: (value: T) => Maybe<Present<U>>): Maybe<Present<U>>`
-** for a `Just`, applies a given `flatMap` callback to the `Just.value` and returns the result;
-** for a `Nothing`, ignores the `flatMap` callback and returns the same `Nothing`.
+— applies `flatMap` to a present value and returns the result, or keeps the original `Nothing`.
+* `Just.onto<U>(flatMap: (value: T) => Just<Present<U>>): Just<Present<U>>`
+* `Just.onto<U>(flatMap: (value: T) => Nothing<Present<U>>): Nothing<Present<U>>`
+* `Just.onto<U>(flatMap: (value: T) => Maybe<Present<U>>): Maybe<Present<U>>`
+— applies `flatMap` to the present value and preserves the result type.
+* `Nothing.onto<U>(flatMap: (value: T) => Maybe<Present<U>>): Nothing<Present<U>>`
+— returns itself without calling `flatMap`.
 
 [NOTE]
 ====
@@ -352,8 +381,13 @@ and the `flatMap` method in `java.util.Optional`.
 === `Maybe.to()`
 
 * `Maybe.to<U>(map: (value: T) => U | null | undefined): Maybe<U>`
-** for a `Just`, applies a given `map` callback to the `Just.value` and returns the result wrapped into a `Maybe`.
-** for a `Nothing`, ignores the `map` callback and returns the same `Nothing`.
+— maps a present value and wraps the result in a `Maybe`, or keeps the original `Nothing`.
+* `Just.to<U>(map: (value: T) => Present<U>): Just<U>`
+* `Just.to<U>(map: (value: T) => null | undefined): Nothing<U>`
+* `Just.to<U>(map: (value: T) => U | null | undefined): Maybe<U>`
+— wraps the result of `map` in a `Just` for a present value or a `Nothing` for an absent value.
+* `Nothing.to<U>(map: (value: T) => U | null | undefined): Nothing<U>`
+— returns itself without calling `map`.
 
 .Using `Maybe.to()` chaining
 [source,typescript]
@@ -393,9 +427,11 @@ and the `map` method in `java.util.Optional`.
 === `Maybe.into()`
 
 * `Maybe.into<U>(reduce: (value: T | null | undefined) => U): U`
-— applies a given `reduce` callback to the `Maybe.value` and returns the result.
-The purpose of `Maybe.into()` is to terminate the `Maybe`
-and switch to a different type.
+— applies `reduce` to the `Maybe.value` and returns its result, which can have a different type.
+* `Just.into<U>(reduce: (value: T) => U): U`
+— passes the present value to `reduce` and returns its result.
+* `Nothing.into<U>(reduce: (value: null | undefined) => U): U`
+— passes the original absent value to `reduce` and returns its result.
 
 [NOTE]
 ====
@@ -439,8 +475,11 @@ and continue the chain with that new type.
 === `Maybe.pick()`
 
 * `Maybe.pick<K extends keyof T>(property: Value<K>): Maybe<Present<T[K]>>`
-** for a `Just`, returns the value of a given `property` of `Just.value` wrapped into a `Maybe`;
-** for a `Nothing`, ignores the `property` and returns the same `Nothing`.
+— wraps the selected property in a `Maybe`, or keeps the original `Nothing`.
+* `Just.pick<K extends keyof T>(property: Value<K>): JustPicked<T, K>`
+— reads the property and infers a `Just` only for a declared key with a present value type.
+* `Nothing.pick<K extends keyof T>(property: Value<K>): Nothing<Present<T[K]>>`
+— returns itself without evaluating `property`.
 
 The `property` can be a function that returns the property key.
 This function is called only for a `Just`.
@@ -535,9 +574,9 @@ const optional: Maybe<number> = id(just<{ id?: number }>({}));
 === `Maybe.that()`
 
 * `Maybe.that(filter: Predicate<T>): Maybe<T>`
-** for a `Just`, if the value matches a given `filter` predicate,
-returns the same `Just`, otherwise returns `nothing()`.
-** for a `Nothing`, ignores the `filter` and returns itself.
+— keeps a `Just` if its value satisfies `filter`, or returns `nothing()` if it fails.
+* `Nothing.that(filter: Predicate<T>): Nothing<T>`
+— returns itself without calling `filter`.
 
 .Using `Maybe.that()` to filter out a value
 [source,typescript]
@@ -563,11 +602,9 @@ and the `filter` method in `java.util.Optional`.
 === `Maybe.which()`
 
 * `Maybe.which<U extends T>(filter: TypeGuard<T, U>): Maybe<U>`
-** for a `Just`, if the value matches a given `filter`
-link:https://www.typescriptlang.org/docs/handbook/2/narrowing.html[_type guard_],
-returns the same `Just` with a narrowed-down (differentiated) type,
-otherwise returns `nothing()`.
-** for a `Nothing`, ignores the `filter` and returns itself.
+— keeps a `Just` with its type narrowed to `U` if the value passes the guard, or returns `nothing()` if it fails.
+* `Nothing.which<U extends T>(filter: TypeGuard<T, U>): Nothing<U>`
+— returns itself without calling the type guard.
 
 
 `Maybe.which()` is a filter method that requires passing a type guard.
@@ -612,9 +649,9 @@ this code will not compile.
 === `Maybe.when()`
 
 * `Maybe.when(condition: Proposition): Maybe<T>`
-** for a `Just`, if a given `condition` is `true`, returns the same `Just`,
-otherwise returns `nothing()`.
-** for a `Nothing`, ignores the `condition` and returns itself.
+— keeps a `Just` if `condition` is `true`, or returns `nothing()` if it is `false`.
+* `Nothing.when(condition: Proposition): Nothing<T>`
+— returns itself without evaluating `condition`.
 
 [NOTE]
 ====
@@ -641,9 +678,13 @@ if you only want to run the computation when the value is present.
 
 * `Maybe.otherwise(fallback: Value<T>): Just<T>`
 * `Maybe.otherwise(fallback: Value<T | null | undefined>): Maybe<T>`
-** for a `Just`, ignores a given `fallback` value and returns itself.
-** for a `Nothing`, returns a given `fallback` wrapped into a `Maybe`
-(or into a `Just`, if the `fallback` is present).
+— keeps a present value or wraps the fallback in a `Maybe`.
+* `Just.otherwise(fallback: Value<T | null | undefined>): Just<T>`
+— returns itself without evaluating `fallback`.
+* `Nothing.otherwise(fallback: Value<null | undefined>): Nothing<T>`
+* `Nothing.otherwise(fallback: Value<T>): Just<T>`
+* `Nothing.otherwise(fallback: Value<T | null | undefined>): Maybe<T>`
+— wraps the fallback in a `Just` for a present value or a `Nothing` for an absent value.
 
 `Maybe.otherwise(fallback)` method allows passing a fallback value or throwing an error
 if the value is _absent_.
@@ -682,8 +723,12 @@ use `constant()` from `@perfective/common/function` to return a function as the 
 * `Maybe.or(fallback: Value<T | null>): T | null`
 * `Maybe.or(fallback: Value<T | undefined>): T | undefined`
 * `Maybe.or(fallback: Value<T | null | undefined>): T | null | undefined`
-** for a `Just`, ignores a given `fallback` value and returns the `Just.value`.
-** for a `Nothing`, returns the given `fallback` value.
+— returns the present value or the fallback.
+* `Just.or(fallback: Value<T | null | undefined>): T`
+— returns the present value without evaluating `fallback`.
+* `Nothing.or(fallback: Value<null>): null`
+* `Nothing.or(fallback: Value<undefined>): undefined`
+— preserves the exact type of an absent fallback.
 
 The `Maybe.or(fallback)` method allows getting the present monad value
 and providing a fallback value or throwing an error
@@ -733,8 +778,11 @@ This method is similar to the `orElse`, `orElseGet`, and `orElseThrow` methods i
 === `Maybe.through()`
 
 * `Maybe.through(procedure: (value: T) => void): Maybe<T>`
-** for a `Just`, runs a given `procedure` with the `Just.value` as an argument, then returns the original `Just`.
-** for a `Nothing`, ignores the `procedure` and returns itself.
+— runs `procedure` only for a present value and returns the original `Maybe`.
+* `Just.through(procedure: (value: T) => void): this`
+— calls `procedure` with the present value and returns itself.
+* `Nothing.through(procedure: (value: T) => void): Nothing<T>`
+— returns itself without calling `procedure`.
 
 [WARNING]
 ====
@@ -779,19 +827,29 @@ numbers.map(or(0)) === [2.71, 3.14, 0, 0];
 ----
 
 * `onto<T, U>(flatMap: (value: T) => Maybe<Present<U>>): Unary<Maybe<T>, Maybe<Present<U>>>`
+— creates a function that calls `Maybe.onto()` with the given `flatMap`.
 * `to<T, U>(map: (value: T) => U | null | undefined): Unary<Maybe<T>, Maybe<U>>`
+— creates a function that calls `Maybe.to()` with the given `map`.
 * `into<T, U>(reduce: (value: T | null | undefined) => U): Unary<Maybe<T>, U>`
+— creates a function that calls `Maybe.into()` with the given `reduce`.
 * `pick<T, K extends keyof T>(property: Value<K>): Unary<Maybe<T>, Maybe<Present<T[K]>>>`
+— creates a function that calls `Maybe.pick()` with the given `property`.
 * `that<T>(filter: Predicate<T>): Unary<Maybe<T>, Maybe<T>>`
+— creates a function that calls `Maybe.that()` with the given `filter`.
 * `which<T, U extends T>(filter: TypeGuard<T, U>): Unary<Maybe<T>, Maybe<U>>`
+— creates a function that calls `Maybe.which()` with the given `filter`.
 * `when<T>(condition: Proposition): Unary<Maybe<T>, Maybe<T>>`
+— creates a function that calls `Maybe.when()` with the given `condition`.
 * `otherwise<T>(fallback: Value<T>): Unary<Maybe<T>, Just<T>>`
 * `otherwise<T>(fallback: Value<T | null | undefined>): Unary<Maybe<T>, Maybe<T>>`
+— creates a function that calls `Maybe.otherwise()` with the given `fallback`.
 * `or<T>(fallback: Value<T>): Unary<Maybe<T>, T>`
 * `or<T>(fallback: Value<T | null>): Unary<Maybe<T>, T | null>`
 * `or<T>(fallback: Value<T | undefined>): Unary<Maybe<T>, T | undefined>`
 * `or<T>(fallback: Value<T | null | undefined>): Unary<Maybe<T>, T | null | undefined>`
+— creates a function that calls `Maybe.or()` with the given `fallback`.
 * `through<T>(procedure: UnaryVoid<T>): Unary<Maybe<T>, Maybe<T>>`
+— creates a function that calls `Maybe.through()` with the given `procedure`.
 
 
 == Type classes

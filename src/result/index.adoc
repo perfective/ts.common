@@ -85,6 +85,14 @@ then a `Promise` is rejected.
 
 === Types
 
+* `Result<T>`
+— an abstract class that represents either a `Success<T>` or a `Failure<T>`.
+* `Success<T>`
+— a successful result with a `value` of type `T`, which can itself be an `Error`.
+* `Failure<T>`
+— a failed result with an `Error` as its `value`.
+The type parameter `T` describes the value a success would hold.
++
 * `BiMapResult<T, U> = BiMap<T, U, Error, Error>`
 — a pair of callbacks for the `Result.to()` bifunctor.
 +
@@ -103,6 +111,15 @@ Otherwise, resolves to `Success<T>`.
 An object type that has the `name` and `message` properties, but does not declare the `stack` property
 or declares that it is always absent (as `ErrorLike`), is not an `Error` type.
 It is the return type of the `result()` function for a non-error value.
++
+* `ExcludeError<T>`
+— excludes the `Error` types from `T`.
+* `ExtractError<T>`
+— extracts the `Error` types from `T`.
++
+Both types come from `@perfective/common/error`.
+They count a type assignable to `Error` as an error only if it declares a `stack` that can have a value.
+This includes a serialized error with a string `stack`, even though `isError()` checks the prototype.
 +
 * `ErrorLike`
 — an object that has the `name` and `message` properties, but is not an `Error`.
@@ -267,6 +284,30 @@ Narrows a `Result<T>` to a `Failure<T>`.
 Narrows a `Result<T>` to a `Success<T>`.
 
 
+==== Narrowed types
+
+* `AsResult<V>`
+— narrows each member of the union `V` to a `Result`, as `isResult()` does.
+* `AsNotResult<V>`
+— excludes a `Result` from each member of the union `V`, as `isNotResult()` does.
++
+* `AsSuccess<V>`
+— narrows each member of the union `V` to a `Success`, as `isSuccess()` does.
+* `AsNotSuccess<V>`
+— excludes a `Success` from each member of the union `V`, as `isNotSuccess()` does.
++
+* `AsFailure<V>`
+— narrows each member of the union `V` to a `Failure`, as `isFailure()` does.
+* `AsNotFailure<V>`
+— excludes a `Failure` from each member of the union `V`, as `isNotFailure()` does.
++
+* `WithoutMarker<C extends string>`
+— marks an object type that excludes the containers named by `C`.
+The marker exists only in the type.
+For example, `AsNotResult<V>` uses `WithoutMarker<'Success' | 'Failure'>` for other object types.
+The package re-exports the marker so TypeScript can name it in generated declarations.
+
+
 === Errors thrown in callbacks
 
 The `Result` methods and their lifts do not catch errors thrown in the given callbacks:
@@ -278,9 +319,16 @@ and return it as a `Failure`.
 
 === `Result.onto()`
 
-* `Result.onto<U>(flatMap: (value: T) => Result<U>): Result<U>`:
-** for a `Success`, applies a given `flatMap` callback to the `Success.value` and returns the result;
-** for a `Failure`, ignores the `flatMap` callback and returns the same `Failure`.
+* `Result.onto<U>(flatMap: (value: T) => Result<U>): Result<U>`
+— for a `Success`, applies a given `flatMap` callback to the `Success.value` and returns the result.
+For a `Failure`, ignores the `flatMap` callback and returns the same `Failure`.
++
+* `Success.onto<U>(flatMap: (value: T) => Failure<U>): Failure<U>`
+* `Success.onto<U>(flatMap: (value: T) => Success<U>): Success<U>`
+* `Success.onto<U>(flatMap: (value: T) => Result<U>): Result<U>`
+— preserves the result type of `flatMap`.
+* `Failure.onto<U>(flatMap: (value: T) => Result<U>): Failure<U>`
+— returns itself without calling `flatMap`.
 +
 * Lifts:
 ** `onto<T, U>(flatMap: Unary<T, Result<U>>): Unary<Result<T>, Result<U>>`
@@ -358,25 +406,32 @@ it would fail with the earliest error in the chain
 
 === `Result.to()`
 
-* `Result.to<U>(mapValue: Unary<T, U>, mapError?: Unary<Error, Error>): Result<U>`:
-** For a `Success`, applies a given `mapValue` callback to the `Success.value` and returns the result as a `Success`;
-** For a `Failure`, applies a given `mapError` callback to the `Failure.value` and returns the result as a `Failure`.
+* `Result.to<U>(mapValue: Unary<T, U>, mapError?: Unary<Error, Error>): Result<U>`
+— for a `Success`, applies a given `mapValue` callback to the `Success.value` and returns the result as a `Success`.
+For a `Failure`, applies a given `mapError` callback to the `Failure.value` and returns the result as a `Failure`.
 If the `mapError` callback is omitted, returns the same `Failure`.
 +
 This method can be used to track failures that occurred in a previous step
 by chaining them together using the `mapError`.
 +
-* `Result.to<U>(maps: BiMapResult<T, U>): Result<U>`:
-** For a `Success`,
+* `Result.to<U>(maps: BiMapResult<T, U>): Result<U>`
+— for a `Success`,
 applies the first callback of a given `maps` pair to the `Success.value`
 and returns its result wrapped as a `Success`.
-** For a `Failure`,
+For a `Failure`,
 applies the second callback of a given `maps` pair to the `Failure.value`
 and returns its result wrapped as a `Failure`.
 +
 This method allows to use a pair of `mapValue` and `mapError` functions created dynamically.
 +
 You can also use it with the `failureWith` function to only transform a `Failure.value`.
++
+* `Success.to<U>(mapValue: Unary<T, U>, mapError?: Unary<Error, Error>): Success<U>`
+* `Success.to<U>(maps: BiMapResult<T, U>): Success<U>`
+— wraps the mapped value in a `Success`, even if the result is an `Error`.
+* `Failure.to<U>(mapValue: Unary<T, U>, mapError?: Unary<Error, Error>): Failure<U>`
+* `Failure.to<U>(maps: BiMapResult<T, U>): Failure<U>`
+— wraps the mapped error in a `Failure`, or returns itself when the error callback is omitted.
 +
 * Lifts:
 ** `to<T, U>(mapValue: Unary<T, U>, mapError?: Unary<Error, Error>): Unary<Result<T>, Result<U>>`
@@ -499,23 +554,23 @@ result.to(failureWith(mapError)) === result.to(same, mapError);
 
 === `Result.into()`
 
-* `Result.into<U>(fold: BiFoldResult<T, U>): U`:
-** For a `Success`, applies the first callback of the `fold` pair to the `Success.value` and returns the result.
-** For a `Failure`, applies the second callback of the `fold` pair to the `Failure.value` and returns the result.
+* `Result.into<U>(fold: BiFoldResult<T, U>): U`
+— for a `Success`, applies the first callback of the `fold` pair to the `Success.value` and returns the result.
+For a `Failure`, applies the second callback of the `fold` pair to the `Failure.value` and returns the result.
 +
 `Result.into(fold)` allows to pass a pair of reduce callbacks dynamically as one argument.
-
 +
-* `Result.into<U>(reduceValue: Unary<T, U>, reduceError: Unary<Error, U>): U`:
-** For a `Success` applies a given `reduceValue` to the `Success.value`,
-** For a `Failure` applies a given `reduceError` to the `Failure.value` (`Error`).
+* `Result.into<U>(reduceValue: Unary<T, U>, reduceError: Unary<Error, U>): U`
+— for a `Success`, returns the result of applying `reduceValue` to the `Success.value`.
+For a `Failure`, returns the result of applying `reduceError` to the `Failure.value`.
 +
 `Result.into(reduceValue, reduceError)` separates handling of the `Success.value` and `Failure.value`.
 It is especially useful when the `Success.value` is an `Error`,
 because one callback for both cases cannot distinguish between a `Success.value` `Error`
 and a `Failure.value` `Error`.
 +
-When the instance is typed as a `Success`, the `reduceError` callback is optional.
+* `Success.into<U>(reduceValue: Unary<T, U>, reduceError?: Unary<Error, U>): U`
+— calls only `reduceValue` and returns its result.
 +
 * Lifts:
 ** `into<T, U>(reduceValue: Unary<T, U>, reduceError: Unary<Error, U>): Unary<Result<T>, U>`
@@ -580,19 +635,23 @@ we use `Result.into()` to switch into the `apiResponse` `Promise`.
 === `Result.that()`
 
 * `Result.that(filter: Predicate<T>, error: Value<Error>): Result<T>`
-** For a `Success`, if the `value` satisfies a given `filter`, returns itself.
+— for a `Success`, if the `value` satisfies a given `filter`, returns itself.
 Otherwise, returns a `Failure` with a given `error`.
-** For a `Failure`, ignores both arguments and returns itself.
+For a `Failure`, ignores both arguments and returns itself.
 +
 * `Result.that(filter: Predicate<T>, message: Value<string>): Result<T>`
-** For a `Success`, if the `value` satisfies a given `filter`, returns itself.
+— for a `Success`, if the `value` satisfies a given `filter`, returns itself.
 Otherwise, returns a `Failure` with an `Exception` created with a given `message`,
 a `{\{value\}}` token created from the `Success.value`,
 and the `Success.value` passed into the `ExceptionContext`.
 When the `Success.value` cannot be coerced to a string (for example, `Object.create(null)`),
 the token is its `Object.prototype.toString()` output (for example, `[object Object]`).
 When that also throws (for example, for a revoked `Proxy`), the token is the `typeof` of the `Success.value`.
-** For a `Failure`, ignores both arguments and returns itself.
+For a `Failure`, ignores both arguments and returns itself.
++
+* `Failure.that(filter: Predicate<T>, error: Value<Error>): this`
+* `Failure.that(filter: Predicate<T>, message: Value<string>): this`
+— ignores both arguments and returns itself.
 +
 * Lifts:
 ** `that<T>(filter: Predicate<T>, error: Value<Error>): Unary<Result<T>, Result<T>>`
@@ -632,13 +691,13 @@ the function returns a `Failure` with an `Exception` with message `Input id must
 === `Result.which()`
 
 * `Result.which<U extends T>(typeGuard: TypeGuard<T, U>, error: Value<Error>): Result<U>`
-** For a `Success`, if the `value` satisfies a given `typeGuard`,
+— for a `Success`, if the `value` satisfies a given `typeGuard`,
 returns itself with the type narrowed down by the `typeGuard`.
 Otherwise, returns a `Failure` with a given `error`.
-** For a `Failure`, returns itself.
+For a `Failure`, returns itself.
 +
 * `Result.which<U extends T>(typeGuard: TypeGuard<T, U>, message: Value<string>): Result<U>`
-** For a `Success`, if the `value` satisfies a given `typeGuard`,
+— for a `Success`, if the `value` satisfies a given `typeGuard`,
 returns itself with the type narrowed down by the `typeGuard`.
 Otherwise, returns a `Failure` with an `Exception` created with a given `message`,
 a `{\{value\}}` token created from the `Success.value`,
@@ -646,7 +705,11 @@ and the `Success.value` passed into the `ExceptionContext`.
 When the `Success.value` cannot be coerced to a string (for example, `Object.create(null)`),
 the token is its `Object.prototype.toString()` output (for example, `[object Object]`).
 When that also throws (for example, for a revoked `Proxy`), the token is the `typeof` of the `Success.value`.
-** For a `Failure`, returns itself.
+For a `Failure`, returns itself.
++
+* `Failure.which<U extends T>(typeGuard: TypeGuard<T, U>, error: Value<Error>): Failure<U>`
+* `Failure.which<U extends T>(typeGuard: TypeGuard<T, U>, message: Value<string>): Failure<U>`
+— ignores both arguments and returns itself.
 +
 * Lifts:
 ** `which<T, U extends T>(typeGuard: TypeGuard<T, U>, error: Value<Error>): Unary<Result<T>, Result<U>>`
@@ -677,17 +740,21 @@ so the type becomes `Result<number>`.
 === `Result.when()`
 
 * `Result.when(condition: Proposition, error: Value<Error>): Result<T>`
-** For a `Success`, if the `condition` is true, returns itself.
+— for a `Success`, if the `condition` is true, returns itself.
 Otherwise, returns a `Failure` with a given `error`.
-** For a `Failure`, returns itself.
+For a `Failure`, returns itself.
 +
 * `Result.when(condition: Proposition, message: Value<string>): Result<T>`
-** For a `Success`, if the `condition` is true, returns itself.
+— for a `Success`, if the `condition` is true, returns itself.
 Otherwise, returns a `Failure` with an `Exception` created with a given `message`.
 Unlike `Result.that()` and `Result.which()`,
 it does not add the `{\{value\}}` token and the `ExceptionContext`,
 because the `condition` does not depend on the `Success.value`.
-** For a `Failure`, returns itself.
+For a `Failure`, returns itself.
++
+* `Failure.when(condition: Proposition, error: Value<Error>): this`
+* `Failure.when(condition: Proposition, message: Value<string>): this`
+— ignores both arguments and returns itself.
 +
 * Lifts:
 ** `when<T>(condition: Proposition, error: Value<Error>): Unary<Result<T>, Result<T>>`
@@ -738,9 +805,12 @@ then the `bookByIsbn()` method returns a `Failure` with "Access denied" `Excepti
 === `Result.otherwise()`
 
 * `Result.otherwise(recovery: Recovery<T>): Success<T>`
-** For a `Success`, returns itself.
-** For a `Failure`, applies its `value` (`Error`) to a given `recovery` callback
+— for a `Success`, returns itself.
+For a `Failure`, applies its `value` (`Error`) to a given `recovery` callback
 and returns the result wrapped into a `Success`.
++
+* `Success.otherwise(recovery: Recovery<T>): this`
+— returns itself without calling `recovery`.
 +
 * Lift:
 ** `otherwise<T>(recovery: Recovery<T>): Unary<Result<T>, Success<T>>`
@@ -800,8 +870,8 @@ class UserService {
 === `Result.or()`
 
 * `Result.or(recovery: Recovery<T>): T`
-** For a `Success`, returns its own `value`.
-** For a `Failure`, applies its `value` (`Error`) to a given `recovery` callback and returns the result.
+— for a `Success`, returns its own `value`.
+For a `Failure`, applies its `value` (`Error`) to a given `recovery` callback and returns the result.
 +
 * Lift:
 ** `or<T>(recovery: Recovery<T>): Unary<Result<T>, T>`
@@ -869,13 +939,16 @@ class UserService {
 
 === `Result.through()`
 
-* `Result.through(valueProcedure: UnaryVoid<T>, errorProcedure: UnaryVoid<Error>): this`:
-** For a `Success`, passes the `value` _through_ a given `valueProcedure` and returns itself.
-** For a `Failure`, passes the `value` _through_ a given `errorProcedure` and returns itself.
+* `Result.through(valueProcedure: UnaryVoid<T>, errorProcedure: UnaryVoid<Error>): this`
+— for a `Success`, passes the `value` _through_ a given `valueProcedure` and returns itself.
+For a `Failure`, passes the `value` _through_ a given `errorProcedure` and returns itself.
 +
-* `Result.through(procedures: BiVoidResult<T>): this`:
-** For a `Success`, passes the `value` _through_ the first procedure in the `procedures` pair and returns itself.
-** For a `Failure`, passes the `value` _through_ the second procedure in the `procedures` pair and returns itself.
+* `Result.through(procedures: BiVoidResult<T>): this`
+— for a `Success`, passes the `value` _through_ the first procedure in the `procedures` pair and returns itself.
+For a `Failure`, passes the `value` _through_ the second procedure in the `procedures` pair and returns itself.
++
+* `Success.through(valueProcedure: UnaryVoid<T>, errorProcedure?: UnaryVoid<Error>): this`
+— calls only `valueProcedure` and returns itself.
 +
 * Lifts:
 ** `through<T>(valueProcedure: UnaryVoid<T>, errorProcedure: UnaryVoid<Error>): Unary<Result<T>, Result<T>>`

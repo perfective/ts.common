@@ -118,6 +118,20 @@ For an `unknown` or `any` value, use `isArray()`:
 TSC incorrectly narrows the value to `never` when `isNotArray()` returns `false`.
 
 
+=== Narrowed types
+
+* `AsArray<V>`
+— narrows each member of the union `V` to an array, as `isArray()` does.
+* `AsNotArray<V>`
+— excludes an array from each member of the union `V`, as `isNotArray()` does.
++
+* `WithoutMarker<C extends string>`
+— marks an object type that excludes the containers named by `C`.
+The marker exists only in the type.
+For example, `AsNotArray<V>` uses `WithoutMarker<'Array'>` for other object types.
+The package re-exports the marker so TypeScript can name it in generated declarations.
+
+
 == Predicates
 
 * `isEmpty(array: readonly unknown[]): boolean`

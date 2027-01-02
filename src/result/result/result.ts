@@ -678,8 +678,10 @@ export class Failure<T> extends Result<T> {
  *
  * TypeScript compares types structurally, so this object can be assigned to an {@linkcode Error}.
  * An {@linkcode Error} cannot be assigned to this type, because it declares the `stack` property as a `string`.
+ *
+ * @since v0.12.0
  */
-interface ErrorLike {
+export interface ErrorLike {
     readonly name: string;
     readonly message: string;
     readonly stack?: never;
@@ -690,8 +692,10 @@ interface ErrorLike {
  *
  * Unlike `Exclude<T, Error>`, keeps the types that can be assigned to an {@linkcode Error},
  * but do not declare the `stack` property (for example, `{ name: string; message: string; }`).
+ *
+ * @since v0.12.0
  */
-type ExcludeError<T> = T extends Error
+export type ExcludeError<T> = T extends Error
     ? 'stack' extends keyof T ? never : T
     : T;
 

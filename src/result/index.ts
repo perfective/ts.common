@@ -29,6 +29,8 @@ export {
     AsNotSuccess,
     AsResult,
     AsSuccess,
+    ErrorLike,
+    ExcludeError,
     Failure,
     failure,
     failureFrom,

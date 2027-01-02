@@ -45,6 +45,7 @@ export {
     assigned,
     Entry,
     filter,
+    FilteredValue,
     omit,
     pick,
     recordFiltered,

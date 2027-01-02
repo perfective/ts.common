@@ -33,6 +33,11 @@ A tuple (also a tuple with a rest element) stays as it is, so it keeps its lengt
 The same rules apply to the elements of an array.
 ** `Entry<K = string, V = unknown>`
 — a key-value pair (array).
+** `FilteredValue<T>`
+— the value type of each string-keyed or number-keyed property of a given type `T`.
+It is the type of the value that the `condition` of `filter()` and `recordFiltered()` gets.
+It distributes over a union `T`,
+so it includes the value types of the properties that only some members of the union have.
 +
 * Constructors:
 ** `recordFromArray(array: string[]): Record<string, number>`
@@ -60,9 +65,6 @@ but the return type can still have them.
 ** `filter<T>(record: NonNullable<T>, condition: Predicate<FilteredValue<T>>): Partial<T>`
 — creates a copy of a given `record` only with properties that meet a given `condition`.
 The `condition` gets the value of each string-keyed property, so it must accept each of these values.
-`FilteredValue<T>` is `T extends unknown ? T[Exclude<keyof T, symbol>] : never` (not exported).
-It distributes over a union `T`,
-so it includes the value types of the properties that only some members of the union have.
 ** `recordFiltered<T>(condition: Predicate<FilteredValue<T>>): Unary<NonNullable<T>, Partial<T>>`
 — creates a function to `filter()` properties that satisfy a given `condition` from its argument.
 +

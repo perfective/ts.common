@@ -1,6 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { isTruthy } from '../../boolean/predicate/predicate';
+import { isTruthy, Predicate } from '../../boolean/predicate/predicate';
+import { FilteredValue } from '..';
 
 import {
     assigned,
@@ -562,5 +563,37 @@ describe(recordWithAssigned, () => {
                 c: '1',
             });
         });
+    });
+});
+
+/**
+ * A wrapper of the {@linkcode filter} function
+ * that a consumer declares with the exported {@linkcode FilteredValue} type.
+ */
+function declaredFilter<T>(record: NonNullable<T>, condition: Predicate<FilteredValue<T>>): Partial<T> {
+    return filter(record, condition);
+}
+
+describe('type FilteredValue', () => {
+    it('is the type of the values that the condition of `filter()` gets', () => {
+        const output: Partial<{ a: number; b: string; }> = declaredFilter(
+            { a: 1, b: '' },
+            (value: number | string) => value !== '',
+        );
+
+        expect(output).toStrictEqual({ a: 1 });
+    });
+
+    it('includes the value types of each union member', () => {
+        const values: FilteredValue<{ a: number; } | { b: string; }>[] = [1, 'b'];
+
+        expect(values).toStrictEqual([1, 'b']);
+    });
+
+    it('excludes the value types of symbol keys', () => {
+        // @ts-expect-error -- TS2322: Type 'boolean' is not assignable to type 'number'.
+        const value: FilteredValue<{ [Symbol.iterator]: boolean; a: number; }> = true;
+
+        expect(value).toBe(true);
     });
 });

@@ -8,7 +8,7 @@ import { chained, Exception, exception } from '../../error/exception/exception';
 import { panic } from '../../error/panic/panic';
 import { same, Unary } from '../../function/function/unary';
 import { present } from '../../value/value';
-import { AsNotResult, AsResult } from '..';
+import { AsNotResult, AsResult, ErrorLike, ExcludeError } from '..';
 
 import { failureWith, successWith } from './arguments';
 import {
@@ -48,7 +48,7 @@ type AnyObject = object;
 /**
  * Has the required properties of an `Error`, so TSC can assign it to an `Error`.
  */
-interface ErrorLike {
+interface NamedMessage {
     name: string;
     message: string;
 }
@@ -94,17 +94,17 @@ describe('ResultFor', () => {
     });
 
     it('resolves to a Success for an error-like type', () => {
-        const input: ResultFor<ErrorLike> = success<ErrorLike>({ name: 'Error', message: 'Error' });
-        const output: Success<ErrorLike> = input;
+        const input: ResultFor<NamedMessage> = success<NamedMessage>({ name: 'Error', message: 'Error' });
+        const output: Success<NamedMessage> = input;
 
         expect(output).toStrictEqual(success({ name: 'Error', message: 'Error' }));
     });
 
     it('resolves to a Result of the error-like type for a union with an Error type', () => {
-        const input: ResultFor<ErrorLike | Error> = failure<ErrorLike>(error('Failure'));
+        const input: ResultFor<NamedMessage | Error> = failure<NamedMessage>(error('Failure'));
         // @ts-expect-error -- TS2322:
-        //  Type 'Result<ErrorLike>' is not assignable to type 'Success<ErrorLike | Error>'.
-        const output: Success<ErrorLike | Error> = input;
+        //  Type 'Result<NamedMessage>' is not assignable to type 'Success<NamedMessage | Error>'.
+        const output: Success<NamedMessage | Error> = input;
 
         expect(output).toStrictEqual(failure(error('Failure')));
     });
@@ -222,45 +222,45 @@ describe(result, () => {
 
     describe('when a given value is an error-like object', () => {
         it('returns an instance of type Success for an object literal', () => {
-            const output: Success<ErrorLike> = result({ name: 'Error', message: 'Error' });
+            const output: Success<NamedMessage> = result({ name: 'Error', message: 'Error' });
 
             expect(output).toStrictEqual(success({ name: 'Error', message: 'Error' }));
         });
 
         it('returns an instance of type Success for an object literal with a given type argument', () => {
-            const output: Success<ErrorLike> = result<ErrorLike>({ name: 'Error', message: 'Error' });
+            const output: Success<NamedMessage> = result<NamedMessage>({ name: 'Error', message: 'Error' });
 
             expect(output).toStrictEqual(success({ name: 'Error', message: 'Error' }));
         });
 
         it('returns an instance of type Success for a declared type', () => {
-            const value = unionOf<ErrorLike>({ name: 'Error', message: 'Error' });
-            const output: Success<ErrorLike> = result(value);
+            const value = unionOf<NamedMessage>({ name: 'Error', message: 'Error' });
+            const output: Success<NamedMessage> = result(value);
 
             expect(output).toStrictEqual(success({ name: 'Error', message: 'Error' }));
         });
 
         it('returns an instance of type Success for a union without an Error', () => {
-            const value = unionOf<ErrorLike | number>({ name: 'Error', message: 'Error' });
-            const output: Success<ErrorLike | number> = result(value);
+            const value = unionOf<NamedMessage | number>({ name: 'Error', message: 'Error' });
+            const output: Success<NamedMessage | number> = result(value);
 
             expect(output).toStrictEqual(success({ name: 'Error', message: 'Error' }));
         });
 
         it('returns a Result of the error-like type for a union with an Error', () => {
-            const value = unionOf<ErrorLike | Error>(error('Failure'));
+            const value = unionOf<NamedMessage | Error>(error('Failure'));
             // @ts-expect-error -- TS2322:
-            //  Type 'Result<ErrorLike>' is not assignable to type 'Success<ErrorLike | Error>'.
-            const outputSuccess: Success<ErrorLike | Error> = result(value);
-            const output: Result<ErrorLike> = result(value);
+            //  Type 'Result<NamedMessage>' is not assignable to type 'Success<NamedMessage | Error>'.
+            const outputSuccess: Success<NamedMessage | Error> = result(value);
+            const output: Result<NamedMessage> = result(value);
 
             expect(outputSuccess).toStrictEqual(failure(error('Failure')));
             expect(output).toStrictEqual(failure(error('Failure')));
         });
 
         it('returns a Failure typed as a Success for an Error assigned to an error-like type', () => {
-            const value: ErrorLike = error('Failure');
-            const output: Success<ErrorLike> = result(value);
+            const value: NamedMessage = error('Failure');
+            const output: Success<NamedMessage> = result(value);
 
             expect(output).toStrictEqual(failure(error('Failure')));
         });
@@ -292,7 +292,7 @@ describe(result, () => {
         });
 
         it('returns an instance of type Failure with a given error-like type argument', () => {
-            const output: Failure<ErrorLike> = result<ErrorLike>(error('Failure'));
+            const output: Failure<NamedMessage> = result<NamedMessage>(error('Failure'));
 
             expect(output).toStrictEqual(failure(error('Failure')));
         });
@@ -881,5 +881,53 @@ describe('type AsNotResult', () => {
 
         expect(output).toBe('a');
         expect(declaredNotResult(success(1))).toBeNull();
+    });
+});
+
+/**
+ * A wrapper of the {@linkcode result} function
+ * that a consumer declares with the exported {@linkcode ErrorLike} type.
+ */
+function declaredErrorLike<T>(value: ErrorLike & T): ResultFor<T> {
+    return result(value);
+}
+
+/**
+ * A wrapper of the {@linkcode resultOf} function
+ * that a consumer declares with the exported {@linkcode ExcludeError} type.
+ */
+function declaredExcludeError<T>(callback: () => T): Result<ExcludeError<T>> {
+    return resultOf(callback);
+}
+
+describe('type ErrorLike', () => {
+    it('is the type of an object with the required properties of an `Error`', () => {
+        const output: Success<NamedMessage> = declaredErrorLike({ name: 'Error', message: 'Error' });
+
+        expect(output).toStrictEqual(success({ name: 'Error', message: 'Error' }));
+    });
+
+    it('is not the type of an `Error`', () => {
+        const value: Error = error('Failure');
+        // @ts-expect-error -- TS2322: Type 'Error' is not assignable to type 'ErrorLike'.
+        const output: ErrorLike = value;
+
+        expect(output).toBe(value);
+    });
+});
+
+describe('type ExcludeError', () => {
+    it('excludes the `Error` types from the type of a returned value', () => {
+        const output: Result<number> = declaredExcludeError(() => parsed('1'));
+
+        expect(output).toStrictEqual(success(1));
+        expect(declaredExcludeError(() => parsed(''))).toStrictEqual(failure(error('Empty')));
+    });
+
+    it('keeps a type that does not declare the `stack` property', () => {
+        const value: NamedMessage = { name: 'Error', message: 'Error' };
+        const output: ExcludeError<NamedMessage | Error> = value;
+
+        expect(output).toBe(value);
     });
 });

@@ -3452,6 +3452,21 @@ describe(deepCopy, () => {
             });
         });
 
+        describe('when nested data is reachable only through collections', () => {
+            it('copies the shared child once across map keys, values and set elements', () => {
+                const child = { id: 1 };
+                const input = { map: new Map([[{ child }, { child }]]), set: new Set([{ child }]) };
+                const output = deepCopy(input);
+                const [[key, value]] = output.map;
+                const [element] = output.set;
+
+                expect(key.child).toStrictEqual(child);
+                expect(key.child).not.toBe(child);
+                expect(value.child).toBe(key.child);
+                expect(element.child).toBe(key.child);
+            });
+        });
+
         describe('when the function is a callback of an array method', () => {
             it('ignores the index and the array', () => {
                 const input: string[][] = [['a'], ['b']];

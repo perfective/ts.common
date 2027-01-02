@@ -767,13 +767,11 @@ export function clone<T>(value: T): T {
 /* eslint-enable @typescript-eslint/no-deprecated */
 
 /**
- * Creates a deep copy: copies a given `value` and its nested objects by the rules of {@link shallowCopy}.
- * Objects that `shallowCopy()` returns unchanged, such as functions and errors, are shared with the original.
+ * Applies {@link shallowCopy} at every depth, preserving repeated and circular references.
+ * Objects that `shallowCopy()` leaves unchanged, such as functions and errors, stay shared.
+ * Use the copied key for map lookups. Shared keys still work.
  *
- * Repeated and circular references are preserved.
- * Object keys of a map are copied too, so the original keys do not find their entries, unless the keys are shared.
- *
- * See "Deep copying objects" in `index.adoc` for details, benchmarks and the comparison with `structuredClone()`.
+ * See "Deep copying objects" in `index.adoc` for an example and benchmarks.
  *
  * @since v0.12.0
  */

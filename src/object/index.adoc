@@ -393,25 +393,24 @@ Native code uses spread, `Array.prototype.slice()` or a constructor.
 [#deep-copying-objects]
 == Deep copying objects
 
-`deepCopy()` copies a value and its nested objects by the rules of <<copying-objects,`shallowCopy()`>>,
-with both <<copying-objects-options,checks>>.
-For plain data, use `structuredClone()`:
-it is much faster and also copies errors, regular expressions and typed arrays,
-but it throws for functions and drops class prototypes and symbol keys.
+`deepCopy()` follows the <<copying-objects,`shallowCopy()`>> rules at every depth,
+with both <<copying-objects-options,checks>> enabled.
+It visits property values, array and set elements, and map keys and values without recursion.
+Each supported object is copied once, preserving repeated and circular references.
+Other objects, including functions and errors, stay shared.
+
+Use the copied key for map lookups. Shared keys still work.
 
 [source,typescript]
 ----
-const input = { matches: [/b/u.exec('abc')!] };
-const output = deepCopy(input);
-output.matches[0] === input.matches[0]; // false
-output.matches[0].index;                // 1
+const key = { id: 1 };
+const copy = deepCopy({ key, map: new Map([[key, 'value']]) });
+copy.map.has(key);      // false
+copy.map.get(copy.key); // 'value'
 ----
 
-* Property values, array and set elements, and map keys and values are copied at any depth.
-* Objects that `shallowCopy()` returns unchanged are shared with the original, together with their contents.
-* Repeated and circular references are preserved, and deep nesting does not overflow the stack.
-* Object keys of a map are copied, so the original keys do not find their entries in the copy.
-Shared keys, such as functions, still do.
+For plain data, `structuredClone()` is faster and also copies errors, regular expressions and typed arrays.
+It throws for functions and drops class prototypes and symbol keys.
 
 
 === Performance

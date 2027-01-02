@@ -826,7 +826,7 @@ export function nil<T>(): Nothing<Present<T>> {
 export type AsMaybe<V> = (V extends unknown
     ? unknown extends V ? Maybe<unknown>
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
-        : { type: V; } extends { type: Just<any> | Nothing<any> | Maybe<any>; } ? V
+        : V extends Just<any> | Nothing<any> | Maybe<any> ? V
         // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches any object type
         : V extends object ? V & Maybe<unknown> : never
     : never) extends infer U
@@ -890,7 +890,7 @@ export type AsJust<V> = (V extends unknown
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
         : V extends Nothing<any> ? never
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
-        : { type: V; } extends { type: Just<any>; } ? V
+        : V extends Just<any> ? V
         // `Just` is first, because TSC takes the overloads of its methods before the ones of `Maybe`.
         : V extends Maybe<infer T> ? Just<T> & V
         // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches any object type
@@ -924,7 +924,7 @@ export function isJust<V>(
 export type AsNotJust<V> = V extends unknown
     ? unknown extends V ? V
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
-        : { type: V; } extends { type: Nothing<any>; } ? V
+        : V extends Nothing<any> ? V
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
         : V extends Just<any> ? never
         // `Nothing` is first, because TSC takes the overloads of its methods before the ones of `Maybe`.
@@ -941,7 +941,7 @@ export type AsNotJust<V> = V extends unknown
  *
  * @since v0.9.0
  */
-export function isNotJust<V>(value: V | NoInfer<AsNotJust<V>>): value is AsNotJust<V> {
+export function isNotJust<V>(value: V): value is AsNotJust<V> {
     return !(value instanceof Just);
 }
 
@@ -958,7 +958,7 @@ export function isNotJust<V>(value: V | NoInfer<AsNotJust<V>>): value is AsNotJu
 export type AsNothing<V> = (V extends unknown
     ? unknown extends V ? Nothing<unknown>
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
-        : { type: V; } extends { type: Nothing<any>; } ? V
+        : V extends Nothing<any> ? V
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
         : V extends Just<any> ? never
         // `Nothing` is first, because TSC takes the overloads of its methods before the ones of `Maybe`.
@@ -996,7 +996,7 @@ export type AsNotNothing<V> = V extends unknown
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
         : V extends Nothing<any> ? never
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
-        : { type: V; } extends { type: Just<any>; } ? V
+        : V extends Just<any> ? V
         // `Just` is first, because TSC takes the overloads of its methods before the ones of `Maybe`.
         : V extends Maybe<infer T> ? Just<T> & V
         // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches any object type
@@ -1011,6 +1011,6 @@ export type AsNotNothing<V> = V extends unknown
  *
  * @since v0.9.0
  */
-export function isNotNothing<V>(value: V | NoInfer<AsNotNothing<V>>): value is AsNotNothing<V> {
+export function isNotNothing<V>(value: V): value is AsNotNothing<V> {
     return !(value instanceof Nothing);
 }

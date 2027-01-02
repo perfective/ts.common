@@ -876,7 +876,7 @@ export function failureFrom<T, U = T>(map: (value: T) => Error): Unary<T, Failur
 export type AsResult<V> = (V extends unknown
     ? unknown extends V ? Result<unknown>
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
-        : { type: V; } extends { type: Success<any> | Failure<any> | Result<any>; } ? V
+        : V extends Success<any> | Failure<any> | Result<any> ? V
         // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches any object type
         : V extends object ? V & Result<unknown> : never
     : never) extends infer U
@@ -938,7 +938,7 @@ export type AsSuccess<V> = (V extends unknown
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
         : V extends Failure<any> ? never
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
-        : { type: V; } extends { type: Success<any>; } ? V
+        : V extends Success<any> ? V
         // `Success` is first, because TSC takes the overloads of its methods before the ones of `Result`.
         : V extends Result<infer T> ? Success<T> & V
         // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches any object type
@@ -970,7 +970,7 @@ export function isSuccess<V>(
 export type AsNotSuccess<V> = V extends unknown
     ? unknown extends V ? V
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
-        : { type: V; } extends { type: Failure<any>; } ? V
+        : V extends Failure<any> ? V
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
         : V extends Success<any> ? never
         // `Failure` is first, because TSC takes the overloads of its methods before the ones of `Result`.
@@ -987,7 +987,7 @@ export type AsNotSuccess<V> = V extends unknown
  *
  * @since v0.9.0
  */
-export function isNotSuccess<V>(value: V | NoInfer<AsNotSuccess<V>>): value is AsNotSuccess<V> {
+export function isNotSuccess<V>(value: V): value is AsNotSuccess<V> {
     return !(value instanceof Success);
 }
 
@@ -1004,7 +1004,7 @@ export function isNotSuccess<V>(value: V | NoInfer<AsNotSuccess<V>>): value is A
 export type AsFailure<V> = (V extends unknown
     ? unknown extends V ? Failure<unknown>
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
-        : { type: V; } extends { type: Failure<any>; } ? V
+        : V extends Failure<any> ? V
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
         : V extends Success<any> ? never
         // `Failure` is first, because TSC takes the overloads of its methods before the ones of `Result`.
@@ -1040,7 +1040,7 @@ export type AsNotFailure<V> = V extends unknown
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
         : V extends Failure<any> ? never
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
-        : { type: V; } extends { type: Success<any>; } ? V
+        : V extends Success<any> ? V
         // `Success` is first, because TSC takes the overloads of its methods before the ones of `Result`.
         : V extends Result<infer T> ? Success<T> & V
         // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches any object type
@@ -1055,6 +1055,6 @@ export type AsNotFailure<V> = V extends unknown
  *
  * @since v0.9.0
  */
-export function isNotFailure<V>(value: V | NoInfer<AsNotFailure<V>>): value is AsNotFailure<V> {
+export function isNotFailure<V>(value: V): value is AsNotFailure<V> {
     return !(value instanceof Failure);
 }

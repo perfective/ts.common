@@ -94,7 +94,7 @@ export function match<T>(value: T | Nullary<T>): Match<T> {
 export type AsMatch<V> = (V extends unknown
     ? unknown extends V ? Match<unknown>
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
-        : { type: V; } extends { type: Match<any>; } ? V
+        : V extends Match<any> ? V
         // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches any object type
         : V extends object ? V & Match<unknown> : never
     : never) extends infer U

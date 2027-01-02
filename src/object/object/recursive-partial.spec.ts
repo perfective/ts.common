@@ -222,6 +222,7 @@ describe('type RecursivePartial', () => {
 
     it('does not allow an object for a Date property', () => {
         // @ts-expect-error -- TS2740: Type '{}' is missing the following properties from type 'Date'.
+        // eslint-disable-next-line @typescript-eslint/no-base-to-string -- TSC rejects it
         const output: RecursivePartial<Example> = { date: {} };
 
         expect(output).toStrictEqual({ date: {} });

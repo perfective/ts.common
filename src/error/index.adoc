@@ -10,6 +10,8 @@ and provides functions to handle error stack output.
 
 == Exception
 
+`Exception` is a final subclass of `Error`.
+
 .`Exception` type definition.
 [source,typescript]
 ----

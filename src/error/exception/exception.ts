@@ -10,6 +10,8 @@ import { ExceptionTokens } from './exception-tokens';
  * Message tokens will be inlined into the {@linkcode Error.message},
  * but available in the {@linkcode Exception.template} and {@linkcode Exception.tokens}.
  *
+ * @final
+ *
  * @since v0.2.0
  */
 // eslint-disable-next-line unicorn/custom-error-definition -- `Exception` is the established name of this final class

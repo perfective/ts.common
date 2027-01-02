@@ -110,7 +110,18 @@ function contentOfNothing<T>(input: Maybe<string> | T): unknown {
     return isNothing(input) ? input.value : null;
 }
 
+function textIsNothing(input: Maybe<number>): Nothing<string> | null {
+    return isNothing(input) ? input.to(String) : null;
+}
+
 describe(isNothing, () => {
+    describe('when a method of the narrowed value is called', () => {
+        it('returns a `Nothing`', () => {
+            expect(textIsNothing(nothing())).toStrictEqual(nothing());
+            expect(textIsNothing(just(1))).toBeNull();
+        });
+    });
+
     describe('when given a `Just`', () => {
         it('returns false', () => {
             expect(isNothing(just(0))).toBe(false);
@@ -232,7 +243,18 @@ function taggedUnlessNotNothing(input: Maybe<string> | Tagged): Maybe<string> | 
     return isNotNothing(input) ? null : input;
 }
 
+function textIsNotNothing(input: Maybe<number>): Just<string> | null {
+    return isNotNothing(input) ? input.to(String) : null;
+}
+
 describe(isNotNothing, () => {
+    describe('when a method of the narrowed value is called', () => {
+        it('returns a `Just`', () => {
+            expect(textIsNotNothing(just(1))).toStrictEqual(just('1'));
+            expect(textIsNotNothing(nothing())).toBeNull();
+        });
+    });
+
     describe('when the content type of the input is `any`', () => {
         it('keeps the `Nothing` in the type when it returns `false`', () => {
             const input = nothing();

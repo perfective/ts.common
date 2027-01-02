@@ -892,7 +892,8 @@ type AsJust<V> = (V extends unknown
         : V extends Nothing<any> ? never
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
         : { type: V; } extends { type: Just<any>; } ? V
-        : V extends Maybe<infer T> ? V & Just<T>
+        // `Just` is first, because TSC takes the overloads of its methods before the ones of `Maybe`.
+        : V extends Maybe<infer T> ? Just<T> & V
         // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches any object type
         : V extends object ? V & Just<unknown> : never
     : never) extends infer U
@@ -924,7 +925,8 @@ type AsNotJust<V> = V extends unknown
         : { type: V; } extends { type: Nothing<any>; } ? V
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
         : V extends Just<any> ? never
-        : V extends Maybe<infer T> ? V & Nothing<T>
+        // `Nothing` is first, because TSC takes the overloads of its methods before the ones of `Maybe`.
+        : V extends Maybe<infer T> ? Nothing<T> & V
         // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches any object type
         : V extends object ? V & WithoutMarker<'Just'> : V
     : never;
@@ -957,7 +959,8 @@ type AsNothing<V> = (V extends unknown
         : { type: V; } extends { type: Nothing<any>; } ? V
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
         : V extends Just<any> ? never
-        : V extends Maybe<infer T> ? V & Nothing<T>
+        // `Nothing` is first, because TSC takes the overloads of its methods before the ones of `Maybe`.
+        : V extends Maybe<infer T> ? Nothing<T> & V
         // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches any object type
         : V extends object ? V & Nothing<unknown> : never
     : never) extends infer U
@@ -989,7 +992,8 @@ type AsNotNothing<V> = V extends unknown
         : V extends Nothing<any> ? never
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
         : { type: V; } extends { type: Just<any>; } ? V
-        : V extends Maybe<infer T> ? V & Just<T>
+        // `Just` is first, because TSC takes the overloads of its methods before the ones of `Maybe`.
+        : V extends Maybe<infer T> ? Just<T> & V
         // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches any object type
         : V extends object ? V & WithoutMarker<'Nothing'> : V
     : never;

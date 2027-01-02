@@ -182,7 +182,18 @@ function circleJust(input: Circle | Maybe<string>): Just<string> | null {
     return isJust(input) ? input : null;
 }
 
+function textIsJust(input: Maybe<number>): Just<string> | null {
+    return isJust(input) ? input.to(String) : null;
+}
+
 describe(isJust, () => {
+    describe('when a method of the narrowed value is called', () => {
+        it('returns a `Just`', () => {
+            expect(textIsJust(just(1))).toStrictEqual(just('1'));
+            expect(textIsJust(nothing())).toBeNull();
+        });
+    });
+
     describe('when an object type of the input has a literal `type` property', () => {
         it('keeps the object type', () => {
             const input = Object.assign(just(1), { type: 'circle' as const });
@@ -316,7 +327,18 @@ function taggedUnlessNotJust(input: Maybe<string> | Tagged): Maybe<string> | nul
     return isNotJust(input) ? null : input;
 }
 
+function textIsNotJust(input: Maybe<number>): Nothing<string> | null {
+    return isNotJust(input) ? input.to(String) : null;
+}
+
 describe(isNotJust, () => {
+    describe('when a method of the narrowed value is called', () => {
+        it('returns a `Nothing`', () => {
+            expect(textIsNotJust(nothing())).toStrictEqual(nothing());
+            expect(textIsNotJust(just(1))).toBeNull();
+        });
+    });
+
     describe('when the input can still be a `Maybe`', () => {
         it('does not narrow the input to `never`', () => {
             const input = nothing();

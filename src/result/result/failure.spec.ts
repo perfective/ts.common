@@ -111,7 +111,18 @@ function contentOfFailure<T>(input: Result<string> | T): unknown {
     return isFailure(input) ? input.value.message : null;
 }
 
+function textIsFailure(input: Result<number>): Failure<string> | null {
+    return isFailure(input) ? input.to(String) : null;
+}
+
 describe(isFailure, () => {
+    describe('when a method of the narrowed value is called', () => {
+        it('returns a `Failure`', () => {
+            expect(textIsFailure(failure(new Error('Failure')))).toStrictEqual(failure(new Error('Failure')));
+            expect(textIsFailure(success(1))).toBeNull();
+        });
+    });
+
     describe('when a given `value` is a `Failure`', () => {
         it('returns true', () => {
             expect(isFailure(failure(error('Failure')))).toBe(true);
@@ -243,7 +254,18 @@ function taggedUnlessNotFailure(input: Result<string> | Tagged): Result<string> 
     return isNotFailure(input) ? null : input;
 }
 
+function textIsNotFailure(input: Result<number>): Success<string> | null {
+    return isNotFailure(input) ? input.to(String) : null;
+}
+
 describe(isNotFailure, () => {
+    describe('when a method of the narrowed value is called', () => {
+        it('returns a `Success`', () => {
+            expect(textIsNotFailure(success(1))).toStrictEqual(success('1'));
+            expect(textIsNotFailure(failure(new Error('Failure')))).toBeNull();
+        });
+    });
+
     describe('when the input can still be a `Result`', () => {
         it('does not narrow the input to `never`', () => {
             const input = success(0);

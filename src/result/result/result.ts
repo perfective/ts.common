@@ -940,7 +940,8 @@ type AsSuccess<V> = (V extends unknown
         : V extends Failure<any> ? never
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
         : { type: V; } extends { type: Success<any>; } ? V
-        : V extends Result<infer T> ? V & Success<T>
+        // `Success` is first, because TSC takes the overloads of its methods before the ones of `Result`.
+        : V extends Result<infer T> ? Success<T> & V
         // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches any object type
         : V extends object ? V & Success<unknown> : never
     : never) extends infer U
@@ -970,7 +971,8 @@ type AsNotSuccess<V> = V extends unknown
         : { type: V; } extends { type: Failure<any>; } ? V
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
         : V extends Success<any> ? never
-        : V extends Result<infer T> ? V & Failure<T>
+        // `Failure` is first, because TSC takes the overloads of its methods before the ones of `Result`.
+        : V extends Result<infer T> ? Failure<T> & V
         // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches any object type
         : V extends object ? V & WithoutMarker<'Success'> : V
     : never;
@@ -1003,7 +1005,8 @@ type AsFailure<V> = (V extends unknown
         : { type: V; } extends { type: Failure<any>; } ? V
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
         : V extends Success<any> ? never
-        : V extends Result<infer T> ? V & Failure<T>
+        // `Failure` is first, because TSC takes the overloads of its methods before the ones of `Result`.
+        : V extends Result<infer T> ? Failure<T> & V
         // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches any object type
         : V extends object ? V & Failure<unknown> : never
     : never) extends infer U
@@ -1033,7 +1036,8 @@ type AsNotFailure<V> = V extends unknown
         : V extends Failure<any> ? never
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
         : { type: V; } extends { type: Success<any>; } ? V
-        : V extends Result<infer T> ? V & Success<T>
+        // `Success` is first, because TSC takes the overloads of its methods before the ones of `Result`.
+        : V extends Result<infer T> ? Success<T> & V
         // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches any object type
         : V extends object ? V & WithoutMarker<'Failure'> : V
     : never;

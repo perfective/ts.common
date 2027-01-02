@@ -157,7 +157,18 @@ function circleSuccess(input: Circle | Result<string>): Success<string> | null {
     return isSuccess(input) ? input : null;
 }
 
+function textIsSuccess(input: Result<number>): Success<string> | null {
+    return isSuccess(input) ? input.to(String) : null;
+}
+
 describe(isSuccess, () => {
+    describe('when a method of the narrowed value is called', () => {
+        it('returns a `Success`', () => {
+            expect(textIsSuccess(success(1))).toStrictEqual(success('1'));
+            expect(textIsSuccess(failure(new Error('Failure')))).toBeNull();
+        });
+    });
+
     describe('when an object type of the input has a literal `type` property', () => {
         it('keeps the object type', () => {
             const input = Object.assign(success(1), { type: 'circle' as const });
@@ -310,7 +321,18 @@ function taggedUnlessNotSuccess(input: Result<string> | Tagged): Result<string> 
     return isNotSuccess(input) ? null : input;
 }
 
+function textIsNotSuccess(input: Result<number>): Failure<string> | null {
+    return isNotSuccess(input) ? input.to(String) : null;
+}
+
 describe(isNotSuccess, () => {
+    describe('when a method of the narrowed value is called', () => {
+        it('returns a `Failure`', () => {
+            expect(textIsNotSuccess(failure(new Error('Failure')))).toStrictEqual(failure(new Error('Failure')));
+            expect(textIsNotSuccess(success(1))).toBeNull();
+        });
+    });
+
     describe('when the input can still be a `Result`', () => {
         it('does not narrow the input to `never`', () => {
             const input = failure(new Error('Failure'));

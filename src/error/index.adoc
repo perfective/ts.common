@@ -41,7 +41,7 @@ but may be useful in applications.
 <5> Provide a previous error, if exists.
 <6> The output of this exception and each previous error, from the most recent to the original cause.
 
-* `ExceptionMessage`
+* `interface ExceptionMessage`
 — a tokenized exception message with the `template: string` and `tokens: ExceptionTokens` properties.
 ** `exceptionMessage(template: string, tokens: ExceptionTokens = {}): ExceptionMessage`
 — creates an `ExceptionMessage` with a given `template` and optional `tokens`.
@@ -51,10 +51,10 @@ Each token value is wrapped in backticks.
 All tokens are replaced in one pass, so the tokens in the token values stay as they are.
 A token that is not an own key of the `tokens` stays as it is.
 +
-* `ExceptionTokens extends Readonly<Record<string, string>>`
+* `interface ExceptionTokens extends Readonly<Record<string, string>>`
 — a map of `Exception` tokens and their (string) values.
 +
-* `ExceptionContext extends Readonly<Record<string, unknown>>`
+* `interface ExceptionContext extends Readonly<Record<string, unknown>>`
 — additional arbitrary data for an `Exception` that may be useful for logging or debugging.
 
 
@@ -236,7 +236,7 @@ This creates a problem for any attempt to transfer error information.
 Type `Failure` solves this problem by providing a record type to "serialize" `Error` and `Exception`.
 It omits stack information, but keeps the list of the error itself and its previous errors.
 
-* `Failure`
+* `interface Failure`
 — a plain record for serialization
 with the `name: string`, `message: ExceptionMessage`, and `chain: string[]` properties.
 ** `failure(error: Error): Failure`
@@ -256,7 +256,7 @@ Returns `false` when the prototype of the value cannot be read (for example, for
 ** `isNotError<T>(value: Error | T): value is T`
 — returns `true` when the value is not an instance of `Error`.
 Returns `true` when the prototype of the value cannot be read (for example, for a revoked `Proxy`).
-** `ExcludeError<T>`
+** `type ExcludeError<T>`
 — excludes the `Error` types from a given type `T`.
 Unlike `Exclude<T, Error>`, keeps the types that can be assigned to an `Error`,
 but do not declare the `stack` property (for example, `{ name: string; message: string; }`),
@@ -264,7 +264,7 @@ or declare that it is always absent (for example, `stack?: never`).
 TypeScript compares types structurally, while `isNotError()` checks the prototype of a value.
 Thus, this type also excludes an object type with the `name`, `message`, and `stack` properties
 (for example, a serialized error).
-** `ExtractError<T>`
+** `type ExtractError<T>`
 — extracts the `Error` types from a given type `T`.
 It is the opposite of `ExcludeError<T>`, and uses the same rule for the `stack` property.
 +
@@ -319,7 +319,7 @@ For an `Exception`, it does not include the previous errors.
 — returns the `Error.stack` value if it is defined.
 Otherwise, returns the `Error.message` followed by an `at <unknown>` line.
 +
-* `Trace`
+* `interface Trace`
 — one line of a stack trace,
 with the optional read-only `class`, `method`, `filename`, `line`, and `column` properties.
 ** `trace(line: string): Trace`

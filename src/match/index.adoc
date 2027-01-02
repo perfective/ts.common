@@ -2,7 +2,7 @@
 
 The `@perfective/common/match` package provides functions and types for pattern matching.
 
-* `Match<T>`
+* `class Match<T>`
 — matches a value of type `T` against a sequence of cases.
 +
 * `match<T>(value: T | Nullary<T>): Match<T>`
@@ -22,10 +22,10 @@ Does not check the content type: it is `unknown`, unless the type of the input d
 For an `unknown` or `any` value, use `isMatch()`:
 TSC incorrectly narrows the value to `never` when `isNotMatch()` returns `false`.
 +
-* `Case<T, U>`
+* `interface Case<T, U>`
 — a named pair of a `condition: Predicate<T>` and a corresponding `statement: Unary<T, U>`.
 +
-* `When<T>`
+* `class When<T>`
 — a builder for a `Case`.
 +
 * `when<T>(condition: T | Predicate<T>): When<T>`
@@ -53,17 +53,17 @@ TSC incorrectly narrows the value to `never` when `isNotWhen()` returns `false`.
 
 == Narrowed types
 
-* `AsMatch<V>`
+* `type AsMatch<V>`
 — narrows each member of the union `V` to a `Match`, as `isMatch()` does.
-* `AsNotMatch<V>`
+* `type AsNotMatch<V>`
 — excludes a `Match` from each member of the union `V`, as `isNotMatch()` does.
 +
-* `AsWhen<V>`
+* `type AsWhen<V>`
 — narrows each member of the union `V` to a `When`, as `isWhen()` does.
-* `AsNotWhen<V>`
+* `type AsNotWhen<V>`
 — excludes a `When` from each member of the union `V`, as `isNotWhen()` does.
 +
-* `WithoutMarker<C extends string>`
+* `interface WithoutMarker<C extends string>`
 — marks an object type that excludes the containers named by `C`.
 The marker exists only in the type.
 For example, `AsNotWhen<V>` uses `WithoutMarker<'When'>` for other object types.

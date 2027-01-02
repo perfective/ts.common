@@ -255,11 +255,11 @@ Since v0.9.0,
 
 === Types
 
-* `Maybe<T>`
+* `abstract class Maybe<T>`
 — an abstract class, represents either `Just<T>` or `Nothing<T>`.
-* `Just<T>`
+* `class Just<T>`
 — represents a defined non-null value of type `T`.
-* `Nothing<T>`
+* `class Nothing<T>`
 — represents an `undefined` or `null` value.
 
 
@@ -338,22 +338,22 @@ Narrows a `Maybe<T>` to a `Just<T>`.
 
 ==== Narrowed types
 
-* `AsMaybe<V>`
+* `type AsMaybe<V>`
 — narrows each member of the union `V` to a `Maybe`, as `isMaybe()` does.
-* `AsNotMaybe<V>`
+* `type AsNotMaybe<V>`
 — excludes a `Maybe` from each member of the union `V`, as `isNotMaybe()` does.
 +
-* `AsJust<V>`
+* `type AsJust<V>`
 — narrows each member of the union `V` to a `Just`, as `isJust()` does.
-* `AsNotJust<V>`
+* `type AsNotJust<V>`
 — excludes a `Just` from each member of the union `V`, as `isNotJust()` does.
 +
-* `AsNothing<V>`
+* `type AsNothing<V>`
 — narrows each member of the union `V` to a `Nothing`, as `isNothing()` does.
-* `AsNotNothing<V>`
+* `type AsNotNothing<V>`
 — excludes a `Nothing` from each member of the union `V`, as `isNotNothing()` does.
 +
-* `WithoutMarker<C extends string>`
+* `interface WithoutMarker<C extends string>`
 — marks an object type that excludes the containers named by `C`.
 The marker exists only in the type.
 For example, `AsNotMaybe<V>` uses `WithoutMarker<'Just' | 'Nothing'>` for other object types.
@@ -551,7 +551,7 @@ const key: Just<string> = just(entry).pick(0); // <.>
 This method is similar to the `pluck` operator in `rxjs`.
 ====
 
-* `JustPicked<T, K extends keyof T>`
+* `type JustPicked<T, K extends keyof T>`
 — the return type of `Just.pick()`:
 a `Just` when the type `T` declares the property `K` and the property cannot be absent, otherwise a `Maybe`.
 

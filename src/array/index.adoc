@@ -120,12 +120,12 @@ TSC incorrectly narrows the value to `never` when `isNotArray()` returns `false`
 
 === Narrowed types
 
-* `AsArray<V>`
+* `type AsArray<V>`
 — narrows each member of the union `V` to an array, as `isArray()` does.
-* `AsNotArray<V>`
+* `type AsNotArray<V>`
 — excludes an array from each member of the union `V`, as `isNotArray()` does.
 +
-* `WithoutMarker<C extends string>`
+* `interface WithoutMarker<C extends string>`
 — marks an object type that excludes the containers named by `C`.
 The marker exists only in the type.
 For example, `AsNotArray<V>` uses `WithoutMarker<'Array'>` for other object types.

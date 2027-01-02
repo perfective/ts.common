@@ -142,15 +142,15 @@ This results in additional checks needed using this operator.
 To reduce this complexity, the package provides the `typeOf<T>()` function and the conditional `TypeOf<T>` type.
 
 * Types
-** `EcmaType`
+** `type EcmaType = 'undefined' | 'boolean' | 'number' | 'bigint' | 'string' | 'symbol' | 'function' | 'object'`
 — one of the names `'undefined'`, `'boolean'`, `'number'`, `'bigint'`,
 `'string'`, `'symbol'`, `'function'`, or `'object'`.
-** `TsType`
+** `type TsType = EcmaType | 'null' | 'array' | 'unknown'`
 — an `EcmaType` or one of the additional names `'null'`, `'array'`, and `'unknown'`.
 It excludes `'any'` and `'never'` because these types cannot be checked at runtime.
 The name `'unknown'` is a type name only.
 `typeOf()` never returns it.
-** `TypeOf<T>`
+** `type TypeOf<T>`
 — a conditional type that returns `TsType` dynamically.
 For a type that none of its checks match (for example, `unknown`),
 it is the union of all `TsType` names except `unknown`.

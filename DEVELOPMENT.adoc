@@ -191,6 +191,11 @@ The `index.adoc` of a sub-package _must_ match the JSDoc of its exports.
 with the same signature as in the code.
 An entry can omit a part of the signature that only helps TypeScript to infer the types
 (for example, `NoInfer<AsArray<V>>` in `isArray()`).
+* Start the entry of a type with its keyword (`type`, `interface`, `class`, or `abstract class`),
+then its name and its type parameters: `abstract class Maybe<T>`.
+Give the definition of a type alias when the entry fits on one line and names only exported types:
+`type Entry<K = string, V = unknown> = [K, V]`.
+Otherwise, the description explains the type: `type AsJust<V>`.
 * The description of the entry says the same as the description of the JSDoc.
 It starts after the signature with an em dash and a lowercase letter.
 * The entry, or the text of its section, gives the special cases,

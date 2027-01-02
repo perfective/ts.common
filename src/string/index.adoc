@@ -152,7 +152,7 @@ for a given normalization `form`.
 
 == Format
 
-* `Format`
+* `interface Format`
 — represents a template with tokens that can be turned into a string.
 ** `format(template: string, tokens: Tokens | unknown[] = {}): Format`
 — creates a `Format` record with the given `template` and `tokens`.
@@ -165,7 +165,7 @@ All tokens are replaced in one pass, so the tokens in the token values stay as t
 A token that is not an own key of `Format.tokens` stays as it is.
 A token key cannot be empty, cannot contain curly braces, and has to match exactly, including spaces.
 +
-* `Tokens`
+* `interface Tokens extends Readonly<Record<string, string>>`
 — a read-only mapping between a token and its string value.
 ** `tokens(tokens: unknown[] | Tokens): Tokens`
 — creates `Tokens` record from a given array of positional tokens,

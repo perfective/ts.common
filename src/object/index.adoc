@@ -5,39 +5,39 @@ The `@perfective/common/object` package provides functions to work with the stan
 `link:{mdn-js-globals}/Object[Object]` class.
 
 * Types:
-** `ObjectWithDefined<T, K extends keyof T>`
+** `type ObjectWithDefined<T, K extends keyof T> = T & { [P in K]-?: Defined<T[P]>; }`
 — an object of type `T` with a defined value of property `K`.
-** `ObjectWithUndefined<T, K extends keyof T>`
+** `type ObjectWithUndefined<T, K extends keyof T> = T & Partial<Record<K, undefined>>`
 — an object of type `T` with an `undefined` value of property `K`.
-** `ObjectWithNotNull<T, K extends keyof T>`
+** `type ObjectWithNotNull<T, K extends keyof T> = T & { [P in K]: NotNull<T[P]>; }`
 — an object of type `T` with a non-null value of property `K`.
-** `ObjectWithNull<T, K extends keyof T>`
+** `type ObjectWithNull<T, K extends keyof T> = T & Record<K, null>`
 — an object of type `T` with a `null` value of property `K`.
-** `ObjectWithPresent<T, K extends keyof T>`
+** `type ObjectWithPresent<T, K extends keyof T> = T & { [P in K]-?: Present<T[P]>; }`
 — an object of type `T` with a present value of property `K`.
-** `ObjectWithAbsent<T, K extends keyof T>`
+** `type ObjectWithAbsent<T, K extends keyof T> = T & { [P in K]: Absent<T[P]>; }`
 — an object of type `T` with an absent value of property `K`.
-** `PropertyCondition`
+** `type PropertyCondition = 'defined' | 'undefined' | 'notNull' | 'null' | 'present' | 'absent'`
 — a condition that a property type guard checks for each of its properties:
 `'defined'`, `'undefined'`, `'notNull'`, `'null'`, `'present'`, or `'absent'`.
-** `ObjectWithPropertiesThat<T, Keys extends readonly (keyof T)[], Condition extends PropertyCondition>`
+** `type ObjectWithPropertiesThat<T, Keys extends readonly (keyof T)[], Condition extends PropertyCondition>`
 — an object of type `T` with each property of a `Keys` tuple that satisfies a given `Condition`
 (for example, `ObjectWithPresent<T, K>` for `'present'`).
 A key with a union type narrows only to one of the keys of the union, not to all of them.
-** `RecursivePartial<T>`
+** `type RecursivePartial<T>`
 — a generic type that recursively marks all properties of a given type `T` as optional.
 Recurses through the object members of a union property type (for example, an optional or a nullable property),
 and keeps the `null` and `undefined` members.
 A function, a class (constructor), or a `Date` stays as it is.
 A tuple (also a tuple with a rest element) stays as it is, so it keeps its length and its element types.
 The same rules apply to the elements of an array.
-** `RecursivePartialMember<T>`
+** `type RecursivePartialMember<T>`
 — applies `RecursivePartial` to each object member of a given type `T`.
 It is the type of a property of a `RecursivePartial`, when the property is not a tuple.
 The primitive, `null`, `undefined`, function, `Date`, and tuple members stay as they are.
-** `Entry<K = string, V = unknown>`
+** `type Entry<K = string, V = unknown> = [K, V]`
 — a key-value pair (array).
-** `FilteredValue<T>`
+** `type FilteredValue<T>`
 — the value type of each string-keyed or number-keyed property of a given type `T`.
 It is the type of the value that the `condition` of `filter()` and `recordFiltered()` gets.
 It distributes over a union `T`,
@@ -88,14 +88,14 @@ See <<copying-objects>> for the differences.
 — copies `value` with the given `options`.
 ** `shallowCopyWith<Options extends ShallowCopyOptions>(options: Options): <T>(value: T) => ShallowCopy<T, Options>`
 — returns a function that calls `shallowCopyOf(value, options)`.
-** `ShallowCopyOptions`
+** `interface ShallowCopyOptions`
 — the `arrayProperties` and `replacedPrototypes` checks (see <<copying-objects-options>>).
 Both default to `true`, and only an own property set to `false` disables a check.
-** `ShallowCopy<T, Options extends ShallowCopyOptions>`
+** `type ShallowCopy<T, Options extends ShallowCopyOptions>`
 — the result type is `T` unless `arrayProperties` can be `false`.
 In that case, arrays can lose extra properties (for example, `RegExpExecArray` becomes `string[]`).
 Use `ShallowCopyOptions` for runtime options: a type such as `object` hides `arrayProperties`, so the type stays `T`.
-** `ArrayCopy<T>`
+** `type ArrayCopy<T>`
 — the type of an array without its additional properties, or `T` when it is not an array.
 It is the type of a `ShallowCopy` when `arrayProperties` can be `false`.
 ** `copy<T>(value: T): T`
@@ -215,14 +215,14 @@ Validation functions and additional input types cover default https://www.json.o
 `object`, `array`, `string`, `number`, `boolean`, and `null`.
 
 * Types:
-** `Input<T>`
+** `type Input<T>`
 — an unvalidated input of type `T`
 (`InputArray`, `InputObject`, or `InputPrimitive`, or `null`, or `undefined`).
-** `InputArray<T> = Input<T>[]`
+** `type InputArray<T> = Input<T>[]`
 — an array of unvalidated elements.
-** `InputObject<T>`
+** `type InputObject<T> = { [P in keyof T]?: Input<T[P]> | null; }`
 — an object with optional unvalidated properties (`Input<T[P]> | null`).
-** `InputPrimitive<T>`
+** `type InputPrimitive<T>`
 — an unvalidated primitive (JSON) value:
 `T | string | number | boolean | null | undefined`
 when `T` is a `string`, `number`, `boolean`, `null`, or `undefined`.
@@ -294,10 +294,10 @@ A custom validation monad may be added later to allow "collecting" all validatio
 == Enum
 
 * Types:
-** `Enum<T extends number | string> = Record<string, T>`
+** `type Enum<T extends number | string> = Record<string, T>`
 — an `Object` with string keys and string or number values
 as generated by the TypeScript for an `enum` definition.
-** `Member<T extends number | string> = keyof Enum<T>`
+** `type Member<T extends number | string> = keyof Enum<T>`
 — a type of the keys of an `Enum`.
 It is `string` for any `T`, not a union of the member names:
 use `keyof typeof` with the `enum` object to get the names.

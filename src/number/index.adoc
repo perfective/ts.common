@@ -9,15 +9,15 @@ including the JavaScript
 == Number
 
 * Nominal types:
-** `PositiveNumber`
+** `type PositiveNumber = number`
 — a number that is greater than `0`.
-** `NonNegativeNumber`
+** `type NonNegativeNumber = number`
 — a number that is greater than or equal to `0`.
-** `NegativeNumber`
+** `type NegativeNumber = number`
 — a number that is less than `0`.
-** `NonPositiveNumber`
+** `type NonPositiveNumber = number`
 — a number that is less than or equal to `0`.
-** `NonPositiveNumer`
+** `type NonPositiveNumer = NonPositiveNumber`
 — a deprecated alias of `NonPositiveNumber` (since v0.12.0).
 Use `NonPositiveNumber` instead.
 ** `type Sign = -1 | 1`
@@ -104,9 +104,9 @@ Throws `Exception` if the given value is `NaN`.
 +
 * `Number` methods:
 +
-** `Digits`
+** `type Digits = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20`
 — a number of digits after the decimal point: an integer from `0` to `20`.
-** `Precision`
+** `type Precision = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21`
 — a number of significant digits (all digits, before and after the decimal point): an integer from `1` to `21`.
 +
 ** `exponential(fraction: Digits): Unary<number, string>`
@@ -349,17 +349,17 @@ Use this function instead of `Math.min`, as it returns `Infinity` or `NaN` for e
 == Integer
 
 * Nominal types (aliases of `number`):
-** `Integer`
+** `type Integer = number`
 — a number without a fractional part: positive, negative, or zero.
-** `SafeInteger`
+** `type SafeInteger = number`
 — integers from `-(2^53 - 1)` to `2^53 - 1`, inclusive.
-** `PositiveInteger`
+** `type PositiveInteger = number`
 — an integer that is greater than `0`.
-** `NonNegativeInteger`
+** `type NonNegativeInteger = number`
 — an integer that is greater than or equal to `0`.
-** `NonPositiveInteger`
+** `type NonPositiveInteger = number`
 — an integer that is less than or equal to `0`.
-** `NegativeInteger`
+** `type NegativeInteger = number`
 — an integer that is less than `0`.
 +
 * Predicates:
@@ -386,7 +386,7 @@ so a type guard would narrow a `false` result to `never`.
 
 * Nominal types (aliases of `number`):
 +
-** `Natural`
+** `type Natural = number`
 — a non-negative integer, according to the ISO 80000-2.
 +
 * Predicates:
@@ -401,13 +401,13 @@ a `false` result can still be a number (for example, `1.5` or `-1`).
 
 * Nominal types:
 +
-** `Infinity`
+** `type Infinity = PositiveInfinity | NegativeInfinity`
 — either a `PositiveInfinity` or `NegativeInfinity`.
-** `PositiveInfinity`
+** `type PositiveInfinity = typeof Number.POSITIVE_INFINITY`
 — a nominal type for the `Number.POSITIVE_INFINITY`.
-** `NegativeInfinity`
+** `type NegativeInfinity = typeof Number.NEGATIVE_INFINITY`
 — a nominal type for the `Number.NEGATIVE_INFINITY`.
-** `FiniteNumber`
+** `type FiniteNumber = number`
 — a number that is not `Infinity`, nor `NaN`.
 +
 * Predicates:
@@ -525,7 +525,8 @@ Can be used as a callback for the `Array.prototype.sort()` method to sort number
 
 * Type:
 +
-** `Interval` represents a https://en.wikipedia.org/wiki/Interval_(mathematics)[real interval] range
+** `interface Interval`
+— represents a https://en.wikipedia.org/wiki/Interval_(mathematics)[real interval] range
 with the `min: number` and `max: number` properties.
 +
 * Constructors:
@@ -573,11 +574,11 @@ and is less than the given `interval` maximum.
 
 * Types:
 +
-** `Flags<T extends number = number>`
+** `type Flags<T extends number = number> = Enum<T>`
 — an `enum` object with a list of available bitmask flags.
-** `Flag<T extends Flags>`
+** `type Flag<T extends Flags> = T[keyof T] & number`
 — a bitmask flag defined in a given `Flags` enum.
-** `Bitmask<T extends Flags | number = number>`
+** `type Bitmask<T extends Flags | number = number>`
 — a bitmask consisting of one or more `Flags`.
 +
 * Constructor:

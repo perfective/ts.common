@@ -117,6 +117,7 @@ Write for a caller who sees the declaration and its JSDoc in an IDE.
 
 * Describe every type and function, including internal helpers.
 Describe each property of an interface that an `index.ts` exports.
+* A constant that an `index.ts` does not export needs a description only when its name does not explain it.
 * Document each overload signature separately.
 Omit the JSDoc on the implementation signature because callers do not see it.
 * A file can start with a `@file` comment that describes its purpose,

@@ -10,28 +10,28 @@ export interface Trace {
     /**
      * Present only in object, constructor, and promise traces.
      */
-    class?: string;
+    readonly class?: string;
 
     /**
      * Present in object, function, and promise traces.
      * For a line that cannot be parsed, has the whole line, and the other properties are absent.
      */
-    method?: string;
+    readonly method?: string;
 
     /**
      * Present in object, function, constructor, and file traces that have a location.
      */
-    filename?: string;
+    readonly filename?: string;
 
     /**
      * Present in object, function, constructor, and file traces that have a location line.
      */
-    line?: number;
+    readonly line?: number;
 
     /**
      * Present in object, function, constructor, and file traces that have a location column.
      */
-    column?: number;
+    readonly column?: number;
 }
 
 /**

@@ -770,8 +770,8 @@ export function justFrom<T, U>(
  * The {@linkcode Nothing} instances that the {@linkcode nothing} and {@linkcode nil} functions return.
  */
 interface Memo {
-    nothing: Nothing<unknown>;
-    nil: Nothing<unknown>;
+    readonly nothing: Nothing<unknown>;
+    readonly nil: Nothing<unknown>;
 }
 
 const memo: Memo = {

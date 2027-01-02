@@ -1,10 +1,10 @@
 /**
- * A mapping between a token and its string value.
+ * A read-only mapping between a token and its string value.
  *
  * @since v0.3.0
  */
 export interface Tokens
-    extends Record<string, string> {}
+    extends Readonly<Record<string, string>> {}
 
 /**
  * Creates {@link Tokens} record from a given array of positional tokens,
@@ -18,7 +18,7 @@ export interface Tokens
  */
 export function tokens(tokens: unknown[] | Tokens): Tokens {
     if (Array.isArray(tokens)) {
-        return tokens.reduce((tokens: Tokens, value: unknown, i: number): Tokens => {
+        return tokens.reduce<Record<string, string>>((tokens, value, i) => {
             // eslint-disable-next-line @typescript-eslint/no-base-to-string -- generic function
             tokens[i.toString(10)] = String(value);
             return tokens;

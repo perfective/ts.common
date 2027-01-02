@@ -85,7 +85,7 @@ Otherwise, returns `false`.
 [source,typescript]
 ----
 interface Length {
-    length: number;
+    readonly length: number;
 }
 ----
 

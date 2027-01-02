@@ -166,7 +166,7 @@ A token that is not an own key of `Format.tokens` stays as it is.
 A token key cannot be empty, cannot contain curly braces, and has to match exactly, including spaces.
 +
 * `Tokens`
-— a mapping between a token and its string value.
+— a read-only mapping between a token and its string value.
 ** `tokens(tokens: unknown[] | Tokens): Tokens`
 — creates `Tokens` record from a given array of positional tokens,
 where each token is an index of each value in the given array.

@@ -76,12 +76,12 @@ export type PropertyCondition = 'defined' | 'undefined' | 'notNull' | 'null' | '
  * Types of an object `T` with property `K` that satisfies each {@link PropertyCondition}.
  */
 interface ObjectWithCondition<T, K extends keyof T> {
-    defined: ObjectWithDefined<T, K>;
-    undefined: ObjectWithUndefined<T, K>;
-    notNull: ObjectWithNotNull<T, K>;
-    null: ObjectWithNull<T, K>;
-    present: ObjectWithPresent<T, K>;
-    absent: ObjectWithAbsent<T, K>;
+    readonly defined: ObjectWithDefined<T, K>;
+    readonly undefined: ObjectWithUndefined<T, K>;
+    readonly notNull: ObjectWithNotNull<T, K>;
+    readonly null: ObjectWithNull<T, K>;
+    readonly present: ObjectWithPresent<T, K>;
+    readonly absent: ObjectWithAbsent<T, K>;
 }
 
 /**

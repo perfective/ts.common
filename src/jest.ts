@@ -10,9 +10,9 @@
  * Pass {@linkcode TestCase.input} and {@linkcode TestCase.output} into the `describe` run function.
  */
 export interface TestCase<T, U> {
-    name: string;
-    input: T;
-    output: U;
+    readonly name: string;
+    readonly input: T;
+    readonly output: U;
 }
 
 /**

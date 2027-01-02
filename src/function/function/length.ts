@@ -7,7 +7,7 @@ export interface Length {
     /**
      * The number of elements, characters, or arguments.
      */
-    length: number;
+    readonly length: number;
 }
 
 /**

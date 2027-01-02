@@ -8,6 +8,7 @@ import { chained, Exception, exception } from '../../error/exception/exception';
 import { panic } from '../../error/panic/panic';
 import { same, Unary } from '../../function/function/unary';
 import { present } from '../../value/value';
+import { AsNotResult, AsResult } from '..';
 
 import { failureWith, successWith } from './arguments';
 import {
@@ -849,3 +850,36 @@ describe.each([
     });
 });
 /* eslint-enable @typescript-eslint/no-unsafe-class-instance-assignment */
+
+/**
+ * A return type that a consumer declares with the exported {@linkcode AsResult} type.
+ */
+function declaredResult(input: Result<number> | string): AsResult<Result<number> | string> | null {
+    return isResult(input) ? input : null;
+}
+
+/**
+ * A return type that a consumer declares with the exported {@linkcode AsNotResult} type.
+ */
+function declaredNotResult(input: Result<number> | string): AsNotResult<Result<number> | string> | null {
+    return isNotResult(input) ? input : null;
+}
+
+describe('type AsResult', () => {
+    it('is the type of a value that passes the `isResult()` guard', () => {
+        const value: Result<number> = success(1);
+        const output: Result<number> | null = declaredResult(value);
+
+        expect(output).toBe(value);
+        expect(declaredResult('a')).toBeNull();
+    });
+});
+
+describe('type AsNotResult', () => {
+    it('is the type of a value that passes the `isNotResult()` guard', () => {
+        const output: string | null = declaredNotResult('a');
+
+        expect(output).toBe('a');
+        expect(declaredNotResult(success(1))).toBeNull();
+    });
+});

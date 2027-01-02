@@ -188,8 +188,12 @@ export function wrapped<T>(value: T | T[]): T[] {
  * The type of the elements is `unknown` for a type that does not declare it.
  *
  * The last condition gives access to the elements when `V` is a type parameter.
+ *
+ * It is the type of a value that passes the {@linkcode isArray} guard.
+ *
+ * @since v0.12.0
  */
-type AsArray<V> = (V extends unknown
+export type AsArray<V> = (V extends unknown
     ? unknown extends V ? unknown[]
         : V extends readonly unknown[] ? V
         // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches any object type
@@ -215,8 +219,12 @@ export function isArray<V>(
 
 /**
  * Excludes an array from each type of a union `V`.
+ *
+ * It is the type of a value that passes the {@linkcode isNotArray} guard.
+ *
+ * @since v0.12.0
  */
-type AsNotArray<V> = V extends unknown
+export type AsNotArray<V> = V extends unknown
     ? unknown extends V ? V
         : V extends readonly unknown[] ? never
         // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches any object type

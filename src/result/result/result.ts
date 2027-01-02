@@ -868,8 +868,12 @@ export function failureFrom<T, U = T>(map: (value: T) => Error): Unary<T, Failur
  * The content type is `unknown` for a type that does not declare it.
  *
  * The last condition gives access to the members when `V` is a type parameter.
+ *
+ * It is the type of a value that passes the {@linkcode isResult} guard.
+ *
+ * @since v0.12.0
  */
-type AsResult<V> = (V extends unknown
+export type AsResult<V> = (V extends unknown
     ? unknown extends V ? Result<unknown>
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
         : { type: V; } extends { type: Success<any> | Failure<any> | Result<any>; } ? V
@@ -894,8 +898,12 @@ export function isResult<V>(
 
 /**
  * Excludes a {@linkcode Result} from each type of a union `V`.
+ *
+ * It is the type of a value that passes the {@linkcode isNotResult} guard.
+ *
+ * @since v0.12.0
  */
-type AsNotResult<V> = V extends unknown
+export type AsNotResult<V> = V extends unknown
     ? unknown extends V ? V
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
         : V extends Success<any> | Failure<any> | Result<any> ? never
@@ -920,8 +928,12 @@ export function isNotResult<V>(value: V): value is AsNotResult<V> {
  * The content type is `unknown` for a type that does not declare it.
  *
  * The last condition gives access to the members when `V` is a type parameter.
+ *
+ * It is the type of a value that passes the {@linkcode isSuccess} guard.
+ *
+ * @since v0.12.0
  */
-type AsSuccess<V> = (V extends unknown
+export type AsSuccess<V> = (V extends unknown
     ? unknown extends V ? Success<unknown>
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
         : V extends Failure<any> ? never
@@ -950,8 +962,12 @@ export function isSuccess<V>(
 
 /**
  * Excludes a {@linkcode Success} from each type of a union `V`.
+ *
+ * It is the type of a value that passes the {@linkcode isNotSuccess} guard.
+ *
+ * @since v0.12.0
  */
-type AsNotSuccess<V> = V extends unknown
+export type AsNotSuccess<V> = V extends unknown
     ? unknown extends V ? V
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
         : { type: V; } extends { type: Failure<any>; } ? V
@@ -980,8 +996,12 @@ export function isNotSuccess<V>(value: V | NoInfer<AsNotSuccess<V>>): value is A
  * The content type is `unknown` for a type that does not declare it.
  *
  * The last condition gives access to the members when `V` is a type parameter.
+ *
+ * It is the type of a value that passes the {@linkcode isFailure} guard.
+ *
+ * @since v0.12.0
  */
-type AsFailure<V> = (V extends unknown
+export type AsFailure<V> = (V extends unknown
     ? unknown extends V ? Failure<unknown>
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
         : { type: V; } extends { type: Failure<any>; } ? V
@@ -1010,8 +1030,12 @@ export function isFailure<V>(
 
 /**
  * Excludes a {@linkcode Failure} from each type of a union `V`.
+ *
+ * It is the type of a value that passes the {@linkcode isNotFailure} guard.
+ *
+ * @since v0.12.0
  */
-type AsNotFailure<V> = V extends unknown
+export type AsNotFailure<V> = V extends unknown
     ? unknown extends V ? V
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
         : V extends Failure<any> ? never

@@ -86,8 +86,12 @@ export function match<T>(value: T | Nullary<T>): Match<T> {
  * The content type is `unknown` for a type that does not declare it.
  *
  * The last condition gives access to the members when `V` is a type parameter.
+ *
+ * It is the type of a value that passes the {@linkcode isMatch} guard.
+ *
+ * @since v0.12.0
  */
-type AsMatch<V> = (V extends unknown
+export type AsMatch<V> = (V extends unknown
     ? unknown extends V ? Match<unknown>
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
         : { type: V; } extends { type: Match<any>; } ? V
@@ -112,8 +116,12 @@ export function isMatch<V>(
 
 /**
  * Excludes a {@linkcode Match} from each type of a union `V`.
+ *
+ * It is the type of a value that passes the {@linkcode isNotMatch} guard.
+ *
+ * @since v0.12.0
  */
-type AsNotMatch<V> = V extends unknown
+export type AsNotMatch<V> = V extends unknown
     ? unknown extends V ? V
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
         : V extends Match<any> ? never

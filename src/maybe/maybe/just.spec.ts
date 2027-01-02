@@ -16,6 +16,7 @@ import {
     ObjectWithPresent,
 } from '../../object/property/property';
 import { isPresent, Present } from '../../value/value';
+import { AsJust, AsNotJust } from '..';
 
 import { isJust, isNotJust, isNotMaybe, Just, just, justFrom, JustPicked, Maybe, nil, Nothing, nothing } from './maybe';
 import {
@@ -1444,3 +1445,36 @@ describe(Just, () => {
     });
 });
 /* eslint-enable @typescript-eslint/no-unsafe-class-instance-assignment */
+
+/**
+ * A return type that a consumer declares with the exported {@linkcode AsJust} type.
+ */
+function declaredJust(input: Just<number> | string): AsJust<Just<number> | string> | null {
+    return isJust(input) ? input : null;
+}
+
+/**
+ * A return type that a consumer declares with the exported {@linkcode AsNotJust} type.
+ */
+function declaredNotJust(input: Just<number> | string): AsNotJust<Just<number> | string> | null {
+    return isNotJust(input) ? input : null;
+}
+
+describe('type AsJust', () => {
+    it('is the type of a value that passes the `isJust()` guard', () => {
+        const value: Just<number> = just(1);
+        const output: Just<number> | null = declaredJust(value);
+
+        expect(output).toBe(value);
+        expect(declaredJust('a')).toBeNull();
+    });
+});
+
+describe('type AsNotJust', () => {
+    it('is the type of a value that passes the `isNotJust()` guard', () => {
+        const output: string | null = declaredNotJust('a');
+
+        expect(output).toBe('a');
+        expect(declaredNotJust(just(1))).toBeNull();
+    });
+});

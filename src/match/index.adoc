@@ -15,10 +15,12 @@ returns `Nothing`.
 — returns `true` if a given value is a `Match`.
 The signature is simplified: TSC infers `V`, the type of the whole input.
 Does not check the content type: it is `unknown`, unless the type of the input declares it.
+The exported type of the narrowed value is `AsMatch<V>`.
 ** `isNotMatch<V>(value: V): value is Exclude<V, Match<unknown>>`
 — returns `true` if a given value is not a `Match`.
 For an `unknown` or `any` value, use `isMatch()`:
 TSC incorrectly narrows the value to `never` when `isNotMatch()` returns `false`.
+The exported type of the narrowed value is `AsNotMatch<V>`.
 +
 * `Case<T, U>`
 — a named pair of a `condition: Predicate<T>` and a corresponding `statement: Unary<T, U>`.
@@ -34,10 +36,12 @@ A function `value` is always a callback: to return a function `f` as a value, us
 — returns `true` if a given value is a `When`.
 The signature is simplified: TSC infers `V`, the type of the whole input.
 Does not check the content type: it is `never`, unless the type of the input declares it.
+The exported type of the narrowed value is `AsWhen<V>`.
 ** `isNotWhen<V>(value: V): value is Exclude<V, When<never>>`
 — returns `true` if a given value is not a `When`.
 For an `unknown` or `any` value, use `isWhen()`:
 TSC incorrectly narrows the value to `never` when `isNotWhen()` returns `false`.
+The exported type of the narrowed value is `AsNotWhen<V>`.
 +
 * `type CaseEntry<T, U> = [Predicate<T> | Proposition, Unary<T, U> | Value<U>]`
 — a pair of a condition and a corresponding statement.

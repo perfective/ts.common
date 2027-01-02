@@ -6,6 +6,7 @@ import { panic } from '../../error/panic/panic';
 import { same, Unary } from '../../function/function/unary';
 import { isGreaterThan } from '../../number/number/order';
 import { isNotNull } from '../../value/value';
+import { AsFailure, AsNotFailure } from '..';
 
 import {
     Failure,
@@ -685,5 +686,38 @@ describe(Failure, () => {
                 expect(errors).toStrictEqual(['Failure']);
             });
         });
+    });
+});
+
+/**
+ * A return type that a consumer declares with the exported {@linkcode AsFailure} type.
+ */
+function declaredFailure(input: Failure<number> | string): AsFailure<Failure<number> | string> | null {
+    return isFailure(input) ? input : null;
+}
+
+/**
+ * A return type that a consumer declares with the exported {@linkcode AsNotFailure} type.
+ */
+function declaredNotFailure(input: Failure<number> | string): AsNotFailure<Failure<number> | string> | null {
+    return isNotFailure(input) ? input : null;
+}
+
+describe('type AsFailure', () => {
+    it('is the type of a value that passes the `isFailure()` guard', () => {
+        const value: Failure<number> = failure<number>(error('Failure'));
+        const output: Failure<number> | null = declaredFailure(value);
+
+        expect(output).toBe(value);
+        expect(declaredFailure('a')).toBeNull();
+    });
+});
+
+describe('type AsNotFailure', () => {
+    it('is the type of a value that passes the `isNotFailure()` guard', () => {
+        const output: string | null = declaredNotFailure('a');
+
+        expect(output).toBe('a');
+        expect(declaredNotFailure(failure<number>(error('Failure')))).toBeNull();
     });
 });

@@ -5,6 +5,7 @@ import { panic } from '../../error/panic/panic';
 import { constant } from '../../function/function/nullary';
 import { Unary } from '../../function/function/unary';
 import { hasPresentProperty, ObjectWithPresent } from '../../object/property/property';
+import { AsNothing, AsNotNothing } from '..';
 
 import { isNothing, isNotMaybe, isNotNothing, Just, just, Maybe, maybeFrom, nil, Nothing, nothing } from './maybe';
 import {
@@ -1231,3 +1232,36 @@ describe(Nothing, () => {
     });
 });
 /* eslint-enable @typescript-eslint/no-unsafe-class-instance-assignment */
+
+/**
+ * A return type that a consumer declares with the exported {@linkcode AsNothing} type.
+ */
+function declaredNothing(input: Nothing<number> | string): AsNothing<Nothing<number> | string> | null {
+    return isNothing(input) ? input : null;
+}
+
+/**
+ * A return type that a consumer declares with the exported {@linkcode AsNotNothing} type.
+ */
+function declaredNotNothing(input: Nothing<number> | string): AsNotNothing<Nothing<number> | string> | null {
+    return isNotNothing(input) ? input : null;
+}
+
+describe('type AsNothing', () => {
+    it('is the type of a value that passes the `isNothing()` guard', () => {
+        const value: Nothing<number> = nothing<number>();
+        const output: Nothing<number> | null = declaredNothing(value);
+
+        expect(output).toBe(value);
+        expect(declaredNothing('a')).toBeNull();
+    });
+});
+
+describe('type AsNotNothing', () => {
+    it('is the type of a value that passes the `isNotNothing()` guard', () => {
+        const output: string | null = declaredNotNothing('a');
+
+        expect(output).toBe('a');
+        expect(declaredNotNothing(nothing<number>())).toBeNull();
+    });
+});

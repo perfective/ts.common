@@ -13,6 +13,12 @@ export {
     which,
 } from './maybe/lift';
 export {
+    AsJust,
+    AsMaybe,
+    AsNothing,
+    AsNotJust,
+    AsNotMaybe,
+    AsNotNothing,
     isJust,
     isMaybe,
     isNothing,

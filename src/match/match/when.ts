@@ -57,8 +57,12 @@ export function when<T>(condition: T | Predicate<T>): When<T> {
  * It is not `unknown`, because TSC can assign a `When<unknown>` to a {@linkcode When} of any type.
  *
  * The last condition gives access to the members when `V` is a type parameter.
+ *
+ * It is the type of a value that passes the {@linkcode isWhen} guard.
+ *
+ * @since v0.12.0
  */
-type AsWhen<V> = (V extends unknown
+export type AsWhen<V> = (V extends unknown
     ? unknown extends V ? When<never>
         : V extends When<never> ? V
         // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches any object type
@@ -82,8 +86,12 @@ export function isWhen<V>(
 
 /**
  * Excludes a {@linkcode When} from each type of a union `V`.
+ *
+ * It is the type of a value that passes the {@linkcode isNotWhen} guard.
+ *
+ * @since v0.12.0
  */
-type AsNotWhen<V> = V extends unknown
+export type AsNotWhen<V> = V extends unknown
     ? unknown extends V ? V
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
         : V extends When<any> ? never

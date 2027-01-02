@@ -304,6 +304,8 @@ The content type is `unknown` for a type that does not declare it
 (`unknown`, another object type, or a type parameter).
 
 The signatures are simplified: TSC infers `V`, the type of the whole input.
+Each type guard has an exported type of the narrowed value:
+for example, `AsMaybe<V>` for `isMaybe()`, and `AsNotMaybe<V>` for `isNotMaybe()`.
 
 [NOTE]
 ====

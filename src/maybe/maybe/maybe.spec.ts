@@ -5,6 +5,7 @@ import { constant } from '../../function/function/nullary';
 import { same, Unary } from '../../function/function/unary';
 import { isGreaterThan, isLessThan } from '../../number/number/order';
 import { hasAbsentProperty, hasPresentProperty, ObjectWithAbsent } from '../../object/property/property';
+import { AsMaybe, AsNotMaybe } from '..';
 
 import { isMaybe, isNotMaybe, Just, just, Maybe, maybe, maybeFrom, nil, Nothing, nothing } from './maybe';
 import {
@@ -1496,3 +1497,36 @@ describe(Maybe, () => {
     });
 });
 /* eslint-enable @typescript-eslint/no-unsafe-class-instance-assignment */
+
+/**
+ * A return type that a consumer declares with the exported {@linkcode AsMaybe} type.
+ */
+function declaredMaybe(input: Maybe<number> | string): AsMaybe<Maybe<number> | string> | null {
+    return isMaybe(input) ? input : null;
+}
+
+/**
+ * A return type that a consumer declares with the exported {@linkcode AsNotMaybe} type.
+ */
+function declaredNotMaybe(input: Maybe<number> | string): AsNotMaybe<Maybe<number> | string> | null {
+    return isNotMaybe(input) ? input : null;
+}
+
+describe('type AsMaybe', () => {
+    it('is the type of a value that passes the `isMaybe()` guard', () => {
+        const value: Maybe<number> = just(1);
+        const output: Maybe<number> | null = declaredMaybe(value);
+
+        expect(output).toBe(value);
+        expect(declaredMaybe('a')).toBeNull();
+    });
+});
+
+describe('type AsNotMaybe', () => {
+    it('is the type of a value that passes the `isNotMaybe()` guard', () => {
+        const output: string | null = declaredNotMaybe('a');
+
+        expect(output).toBe('a');
+        expect(declaredNotMaybe(just(1))).toBeNull();
+    });
+});

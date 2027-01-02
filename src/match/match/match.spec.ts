@@ -2,6 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 
 import { nil, nothing } from '../../maybe/maybe/maybe';
 import { isGreaterThan } from '../../number/number/order';
+import { AsMatch, AsNotMatch } from '..';
 
 import { concatenate, isMatch, isNotMatch, Match, match } from './match';
 import { when } from './when';
@@ -419,5 +420,38 @@ describe(concatenate, () => {
                 expect(concatenate()).toStrictEqual([]);
             });
         });
+    });
+});
+
+/**
+ * A return type that a consumer declares with the exported {@linkcode AsMatch} type.
+ */
+function declaredMatch(input: Match<number> | string): AsMatch<Match<number> | string> | null {
+    return isMatch(input) ? input : null;
+}
+
+/**
+ * A return type that a consumer declares with the exported {@linkcode AsNotMatch} type.
+ */
+function declaredNotMatch(input: Match<number> | string): AsNotMatch<Match<number> | string> | null {
+    return isNotMatch(input) ? input : null;
+}
+
+describe('type AsMatch', () => {
+    it('is the type of a value that passes the `isMatch()` guard', () => {
+        const value: Match<number> = match(1);
+        const output: Match<number> | null = declaredMatch(value);
+
+        expect(output).toBe(value);
+        expect(declaredMatch('a')).toBeNull();
+    });
+});
+
+describe('type AsNotMatch', () => {
+    it('is the type of a value that passes the `isNotMatch()` guard', () => {
+        const output: string | null = declaredNotMatch('a');
+
+        expect(output).toBe('a');
+        expect(declaredNotMatch(match(1))).toBeNull();
     });
 });

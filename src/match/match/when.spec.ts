@@ -3,6 +3,7 @@ import { describe, expect, it } from '@jest/globals';
 import { is } from '../../boolean/predicate/predicate';
 import { constant, Nullary } from '../../function/function/nullary';
 import { isPositiveInteger } from '../../number/number/integer';
+import { AsNotWhen, AsWhen } from '..';
 
 import { Case } from './case';
 import { match } from './match';
@@ -351,5 +352,38 @@ describe(isNotWhen, () => {
 
             expect(output).toStrictEqual([{ tag: 'id' }]);
         });
+    });
+});
+
+/**
+ * A return type that a consumer declares with the exported {@linkcode AsWhen} type.
+ */
+function declaredWhen(input: When<number> | string): AsWhen<When<number> | string> | null {
+    return isWhen(input) ? input : null;
+}
+
+/**
+ * A return type that a consumer declares with the exported {@linkcode AsNotWhen} type.
+ */
+function declaredNotWhen(input: When<number> | string): AsNotWhen<When<number> | string> | null {
+    return isNotWhen(input) ? input : null;
+}
+
+describe('type AsWhen', () => {
+    it('is the type of a value that passes the `isWhen()` guard', () => {
+        const value: When<number> = when(1);
+        const output: When<number> | null = declaredWhen(value);
+
+        expect(output).toBe(value);
+        expect(declaredWhen('a')).toBeNull();
+    });
+});
+
+describe('type AsNotWhen', () => {
+    it('is the type of a value that passes the `isNotWhen()` guard', () => {
+        const output: string | null = declaredNotWhen('a');
+
+        expect(output).toBe('a');
+        expect(declaredNotWhen(when(1))).toBeNull();
     });
 });

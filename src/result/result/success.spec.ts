@@ -8,6 +8,7 @@ import { constant } from '../../function/function/nullary';
 import { same } from '../../function/function/unary';
 import { isEqualTo, isGreaterThan } from '../../number/number/order';
 import { isNotNull, isNull } from '../../value/value';
+import { AsNotSuccess, AsSuccess } from '..';
 
 import {
     Failure,
@@ -920,3 +921,36 @@ describe(Success, () => {
     });
 });
 /* eslint-enable @typescript-eslint/no-unsafe-class-instance-assignment */
+
+/**
+ * A return type that a consumer declares with the exported {@linkcode AsSuccess} type.
+ */
+function declaredSuccess(input: Success<number> | string): AsSuccess<Success<number> | string> | null {
+    return isSuccess(input) ? input : null;
+}
+
+/**
+ * A return type that a consumer declares with the exported {@linkcode AsNotSuccess} type.
+ */
+function declaredNotSuccess(input: Success<number> | string): AsNotSuccess<Success<number> | string> | null {
+    return isNotSuccess(input) ? input : null;
+}
+
+describe('type AsSuccess', () => {
+    it('is the type of a value that passes the `isSuccess()` guard', () => {
+        const value: Success<number> = success(1);
+        const output: Success<number> | null = declaredSuccess(value);
+
+        expect(output).toBe(value);
+        expect(declaredSuccess('a')).toBeNull();
+    });
+});
+
+describe('type AsNotSuccess', () => {
+    it('is the type of a value that passes the `isNotSuccess()` guard', () => {
+        const output: string | null = declaredNotSuccess('a');
+
+        expect(output).toBe('a');
+        expect(declaredNotSuccess(success(1))).toBeNull();
+    });
+});

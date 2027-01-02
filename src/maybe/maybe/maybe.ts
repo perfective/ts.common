@@ -818,8 +818,12 @@ export function nil<T>(): Nothing<Present<T>> {
  * The content type is `unknown` for a type that does not declare it.
  *
  * The last condition gives access to the members when `V` is a type parameter.
+ *
+ * It is the type of a value that passes the {@linkcode isMaybe} guard.
+ *
+ * @since v0.12.0
  */
-type AsMaybe<V> = (V extends unknown
+export type AsMaybe<V> = (V extends unknown
     ? unknown extends V ? Maybe<unknown>
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
         : { type: V; } extends { type: Just<any> | Nothing<any> | Maybe<any>; } ? V
@@ -846,8 +850,12 @@ export function isMaybe<V>(
 
 /**
  * Excludes a {@linkcode Maybe} from each type of a union `V`.
+ *
+ * It is the type of a value that passes the {@linkcode isNotMaybe} guard.
+ *
+ * @since v0.12.0
  */
-type AsNotMaybe<V> = V extends unknown
+export type AsNotMaybe<V> = V extends unknown
     ? unknown extends V ? V
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
         : V extends Just<any> | Nothing<any> | Maybe<any> ? never
@@ -872,8 +880,12 @@ export function isNotMaybe<V>(value: V): value is AsNotMaybe<V> {
  * The content type is `unknown` for a type that does not declare it.
  *
  * The last condition gives access to the members when `V` is a type parameter.
+ *
+ * It is the type of a value that passes the {@linkcode isJust} guard.
+ *
+ * @since v0.12.0
  */
-type AsJust<V> = (V extends unknown
+export type AsJust<V> = (V extends unknown
     ? unknown extends V ? Just<unknown>
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
         : V extends Nothing<any> ? never
@@ -904,8 +916,12 @@ export function isJust<V>(
 
 /**
  * Excludes a {@linkcode Just} from each type of a union `V`.
+ *
+ * It is the type of a value that passes the {@linkcode isNotJust} guard.
+ *
+ * @since v0.12.0
  */
-type AsNotJust<V> = V extends unknown
+export type AsNotJust<V> = V extends unknown
     ? unknown extends V ? V
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
         : { type: V; } extends { type: Nothing<any>; } ? V
@@ -934,8 +950,12 @@ export function isNotJust<V>(value: V | NoInfer<AsNotJust<V>>): value is AsNotJu
  * The content type is `unknown` for a type that does not declare it.
  *
  * The last condition gives access to the members when `V` is a type parameter.
+ *
+ * It is the type of a value that passes the {@linkcode isNothing} guard.
+ *
+ * @since v0.12.0
  */
-type AsNothing<V> = (V extends unknown
+export type AsNothing<V> = (V extends unknown
     ? unknown extends V ? Nothing<unknown>
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
         : { type: V; } extends { type: Nothing<any>; } ? V
@@ -966,8 +986,12 @@ export function isNothing<V>(
 
 /**
  * Excludes a {@linkcode Nothing} from each type of a union `V`.
+ *
+ * It is the type of a value that passes the {@linkcode isNotNothing} guard.
+ *
+ * @since v0.12.0
  */
-type AsNotNothing<V> = V extends unknown
+export type AsNotNothing<V> = V extends unknown
     ? unknown extends V ? V
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
         : V extends Nothing<any> ? never

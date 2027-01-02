@@ -6,12 +6,16 @@ export {
     fromEntries,
 } from './match/case';
 export {
+    AsMatch,
+    AsNotMatch,
     isMatch,
     isNotMatch,
     Match,
     match,
 } from './match/match';
 export {
+    AsNotWhen,
+    AsWhen,
     isNotWhen,
     isWhen,
     When,

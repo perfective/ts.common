@@ -1,6 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { descending } from '../../number/number/order';
+import { AsArray, AsNotArray } from '..';
 
 import {
     array,
@@ -703,5 +704,38 @@ describe(isNotArray, () => {
 
             expect(output).toStrictEqual([{ tag: 'id' }]);
         });
+    });
+});
+
+/**
+ * A return type that a consumer declares with the exported {@linkcode AsArray} type.
+ */
+function declaredArray(input: number[] | string): AsArray<number[] | string> | null {
+    return isArray(input) ? input : null;
+}
+
+/**
+ * A return type that a consumer declares with the exported {@linkcode AsNotArray} type.
+ */
+function declaredNotArray(input: number[] | string): AsNotArray<number[] | string> | null {
+    return isNotArray(input) ? input : null;
+}
+
+describe('type AsArray', () => {
+    it('is the type of a value that passes the `isArray()` guard', () => {
+        const value: number[] = [1];
+        const output: number[] | null = declaredArray(value);
+
+        expect(output).toBe(value);
+        expect(declaredArray('a')).toBeNull();
+    });
+});
+
+describe('type AsNotArray', () => {
+    it('is the type of a value that passes the `isNotArray()` guard', () => {
+        const output: string | null = declaredNotArray('a');
+
+        expect(output).toBe('a');
+        expect(declaredNotArray([1])).toBeNull();
     });
 });

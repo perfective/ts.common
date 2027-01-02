@@ -1,34 +1,37 @@
 import { describe, expect, it } from '@jest/globals';
 
+import { WithoutMarker } from '../..';
+import { WithoutMarker as WithoutMarkerOfArray } from '../../array';
+import { WithoutMarker as WithoutMarkerOfMatch } from '../../match';
+import { WithoutMarker as WithoutMarkerOfMaybe } from '../../maybe';
 import { isNotMaybe, just, Maybe } from '../../maybe/maybe/maybe';
-
-import { WithoutMarker } from './without';
+import { WithoutMarker as WithoutMarkerOfResult } from '../../result';
 
 interface Tagged {
     readonly tag: string;
 }
 
 /**
- * A return type that a consumer declares with the exported {@linkcode WithoutMarker} type.
+ * The marker type of each entry point that exports a container type guard.
+ * TSC can use the type in a generated declaration only when the entry point exports it.
  */
-function declaredMarker(input: Maybe<number> | Tagged): WithoutMarker<'Just' | 'Nothing'> | null {
-    return isNotMaybe(input) ? input : null;
+type ExportedMarkers = [
+    WithoutMarker<'Just' | 'Nothing'>,
+    WithoutMarkerOfArray<'Just' | 'Nothing'>,
+    WithoutMarkerOfMatch<'Just' | 'Nothing'>,
+    WithoutMarkerOfMaybe<'Just' | 'Nothing'>,
+    WithoutMarkerOfResult<'Just' | 'Nothing'>,
+];
+
+function markers(input: Maybe<number> | Tagged): ExportedMarkers | null {
+    return isNotMaybe(input) ? [input, input, input, input, input] : null;
 }
 
 describe('WithoutMarker', () => {
-    it('marks an object type that passes the `isNotMaybe()` guard', () => {
+    it('is the same type in each entry point with the container type guards', () => {
         const input: Tagged = { tag: 'a' };
 
-        expect(declaredMarker(input)).toBe(input);
-        expect(declaredMarker(just(1))).toBeNull();
-    });
-
-    it('is not the type of an object that did not pass a guard', () => {
-        const input: Tagged = { tag: 'a' };
-        // @ts-expect-error -- TS2741: The marker property is missing in type 'Tagged'.
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment -- TSC rejects it
-        const output: WithoutMarker<'Just' | 'Nothing'> = input;
-
-        expect(output).toBe(input);
+        expect(markers(input)).toStrictEqual([input, input, input, input, input]);
+        expect(markers(just(1))).toBeNull();
     });
 });

@@ -2,8 +2,9 @@ import { describe, expect, it } from '@jest/globals';
 
 import { nil, nothing } from '../../maybe/maybe/maybe';
 import { isGreaterThan } from '../../number/number/order';
+import { AsMatch, AsNotMatch } from '..';
 
-import { AsMatch, AsNotMatch, concatenate, isMatch, isNotMatch, Match, match } from './match';
+import { concatenate, isMatch, isNotMatch, Match, match } from './match';
 import { when } from './when';
 
 const roots = [

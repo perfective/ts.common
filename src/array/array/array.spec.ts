@@ -1,11 +1,10 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { descending } from '../../number/number/order';
+import { AsArray, AsNotArray } from '..';
 
 import {
     array,
-    AsArray,
-    AsNotArray,
     concatenated,
     copy,
     elements,

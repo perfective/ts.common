@@ -6,10 +6,9 @@ import { panic } from '../../error/panic/panic';
 import { same, Unary } from '../../function/function/unary';
 import { isGreaterThan } from '../../number/number/order';
 import { isNotNull } from '../../value/value';
+import { AsFailure, AsNotFailure } from '..';
 
 import {
-    AsFailure,
-    AsNotFailure,
     Failure,
     failure,
     failureFrom,

@@ -119,6 +119,8 @@ Write for a caller who sees the declaration and its JSDoc in an IDE.
 Describe each property of an interface that an `index.ts` exports.
 * Document each overload signature separately.
 Omit the JSDoc on the implementation signature because callers do not see it.
+* A file can start with a `@file` comment that describes its purpose,
+when the declarations of the file do not show it.
 * In a spec, a local fixture can rely on the surrounding test for its description.
 Document a fixture separately when its purpose is unclear, especially for a compiler check.
 

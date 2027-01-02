@@ -1,8 +1,8 @@
 = Promise
 :mdn-js-globals: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects
 
-The `@perfective/common/promise` package provides functions to work with the
-`link:{mdn-js-globals}/Promise[Promise]` class.
+The `@perfective/common/promise` package provides functions to work
+with the `link:{mdn-js-globals}/Promise[Promise]` class.
 
 [source,typescript]
 ----
@@ -27,7 +27,8 @@ function config(path: string): Promise<string> {
 <.> `settlement()` creates an error-first callback that rejects the promise with an error,
 or resolves it with a value.
 <.> `fulfilled()` creates a promise resolved with the default config when the file cannot be read.
-<.> `rejected()` creates a rejected promise. Its reason must be an `Error`.
+<.> `rejected()` creates a rejected promise.
+Its reason must be an `Error`.
 
 == Reference
 

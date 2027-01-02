@@ -18,7 +18,8 @@ import { BiFoldResult, BiMapResult, BiVoidResult } from './arguments';
 declare const brand: unique symbol;
 
 /**
- * A monadic type that represents a result of a function. It can be a successful value or an error value.
+ * A monadic type that represents a result of a function.
+ * It can be a successful value or an error value.
  *
  * The methods do not catch errors thrown in the given callbacks.
  * Use the {@linkcode resultOf} or {@linkcode resultFrom} functions to catch an error as a {@linkcode Failure}.

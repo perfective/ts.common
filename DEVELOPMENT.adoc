@@ -66,10 +66,16 @@ and is published with all other package files.
 ====
 Unfortunately, https://www.npmjs.com[npmjs] only supports Markdown.
 As a result, in addition to the `README.adoc` for the repository,
-there is a `README.md` file with only basic information for the
-https://www.npmjs.com/package/@perfective/common[npm page].
+there is a `README.md` file with only basic information
+for the https://www.npmjs.com/package/@perfective/common[npm page].
 ====
 
+* All documentation (AsciiDoc, Markdown, and JSDoc) _must_ use https://sembr.org/[semantic line breaks]:
+** Start each sentence on a new line,
+also in a list item, a table cell, and a JSDoc tag (for example, after `@deprecated Since v0.12.0.`).
+** Break a long sentence between its clauses or phrases, not between an article and its noun.
+** Keep each line at 120 characters or less.
+Only a URL or a function signature that cannot wrap can be longer.
 * Every type or function _must_ have a JSDoc description.
 JSDocs are visible in IDEs from a caller location,
 so a developer can understand the behavior of a function without reading its code.

@@ -53,7 +53,8 @@ To get a function as the result, wrap it with `constant()`.
 — returns `true` if a given function `f` has length `1`.
 Otherwise, returns `false`.
 ** `same<T>(value: T): T`
-— the `identity` function. Returns a given value.
+— the `identity` function.
+Returns a given value.
 +
 * `type UnaryVoid<T> = (value: T) => void`
 — a procedure with one argument.

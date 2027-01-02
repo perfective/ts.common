@@ -105,9 +105,10 @@ In short:
 
 ## Documentation
 
-- All documentation uses [semantic line breaks](https://sembr.org/):
-  break lines at sense boundaries, and keep each line at 120 characters or less.
-  A URL or a table cell that cannot wrap can be longer, on a line of its own.
+- All documentation (JSDoc included) uses [semantic line breaks](https://sembr.org/):
+  start each sentence on a new line, break long sentences at sense boundaries,
+  and keep each line at 120 characters or less.
+  A URL, a function signature, or a table cell that cannot wrap can be longer, on a line of its own.
 - The consumer docs are `README.adoc` (the full documentation) and a short `README.md` for npm.
   Do not edit them in feature or dependency commits.
   `main` on GitHub must agree with the latest published package.

@@ -29,7 +29,8 @@ export function isUnary(f: Function): boolean {
 }
 
 /**
- * The `identity` function. Returns a given value.
+ * The `identity` function.
+ * Returns a given value.
  *
  * @since v0.4.0
  */

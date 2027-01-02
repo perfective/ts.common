@@ -1,5 +1,6 @@
 /**
- * @file Defines internal functions for the Jest tests. This file is not distributed with the package.
+ * @file Defines internal functions for the Jest tests.
+ * This file is not distributed with the package.
  */
 
 /**

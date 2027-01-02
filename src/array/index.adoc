@@ -194,8 +194,8 @@ The `callback` gets only the element, without the index and the array.
 == Reduce
 
 * `type Reduce<T, V> = (result: V, element: T, index: number, array: T[]) => V`
-— a callback that can be passed into
-the `Array.prototype.reduce()` and `Array.prototype.reduceRight()` methods.
+— a callback that can be passed
+into the `Array.prototype.reduce()` and `Array.prototype.reduceRight()` methods.
 * `type Reducer<T, V> = (result: V, element: T, index: number) => V`
 — a reduce callback (without the `array` argument)
 that can be passed into the `Array.prototype.reduce()` method.

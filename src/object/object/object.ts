@@ -15,7 +15,8 @@ import { Entry, ownEnumerableKeys, toRecordFromEntries } from './record';
  *   to a plain object.
  *
  * @since v0.3.0
- * @deprecated Since v0.12.0. Use {@link shallowCopy} instead.
+ * @deprecated Since v0.12.0.
+ * Use {@link shallowCopy} instead.
  */
 // eslint-disable-next-line complexity -- exhaustive check
 export function copy<T>(value: T): T {
@@ -41,7 +42,8 @@ export function copy<T>(value: T): T {
  * Creates a shallow copy of an array, date, map, set, record, null-prototype object or ordinary class instance.
  * Returns other values unchanged, including functions, most other built-ins and tagged ordinary class instances.
  *
- * Copies preserve the prototype and share nested values. Class constructors do not run.
+ * Copies preserve the prototype and share nested values.
+ * Class constructors do not run.
  * Own enumerable string and symbol properties become data properties.
  * Errors reading copied values propagate, including errors from getters and revoked object proxies.
  * Private fields are omitted, so methods that use them can throw.
@@ -59,7 +61,8 @@ export function shallowCopy<T>(value: T): T {
 
 /**
  * Controls which properties and collection data a shallow copy preserves.
- * Both checks default to `true`. Only an own option set to `false` disables a check.
+ * Both checks default to `true`.
+ * Only an own option set to `false` disables a check.
  *
  * @since v0.12.0
  */
@@ -680,7 +683,8 @@ export function withPrototype(target: object, prototype: unknown): unknown {
  * - duplicates repeated references, and throws for circular references.
  *
  * @since v0.3.0
- * @deprecated Since v0.12.0. Use {@link deepCopy} instead.
+ * @deprecated Since v0.12.0.
+ * Use {@link deepCopy} instead.
  */
 export function clone<T>(value: T): T {
     if (Array.isArray(value)) {
@@ -699,7 +703,8 @@ export function clone<T>(value: T): T {
 /**
  * Applies {@link shallowCopy} at every depth, preserving repeated and circular references.
  * Objects that `shallowCopy()` leaves unchanged, such as functions and errors, stay shared.
- * Object keys of a map are copied, so look up entries by the copied keys. Shared keys still work.
+ * Object keys of a map are copied, so look up entries by the copied keys.
+ * Shared keys still work.
  *
  * See "Deep copying objects" in `index.adoc` for an example and benchmarks.
  *

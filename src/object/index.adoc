@@ -48,7 +48,8 @@ so it includes the value types of the properties that only some members of the u
 — creates an object from a given array with the array values as keys and their indexes as values.
 For a repeated value, keeps its last index.
 ** `recordFromEntries(entries: Entry[]): Record<string, unknown>`
-— creates an object from a given array of entries. An inverse for `Object.entries()`.
+— creates an object from a given array of entries.
+An inverse for `Object.entries()`.
 +
 ** `pick<T, K extends keyof T>(record: NonNullable<T>, ...properties: readonly K[]): Pick<T, K>`
 — creates a copy of a given `record` only with given `properties`.
@@ -137,8 +138,8 @@ Differs from `deepCopy()`:
 ====
 A property type guard checks only the runtime value of each key.
 Thus, a key with a union type narrows only to one of the keys of the union.
-For example, for `key: 'a' | 'b'`, `hasPresentProperty(key)` narrows to
-`ObjectWithPresent<T, 'a'> | ObjectWithPresent<T, 'b'>`,
+For example, for `key: 'a' | 'b'`, `hasPresentProperty(key)` narrows
+to `ObjectWithPresent<T, 'a'> | ObjectWithPresent<T, 'b'>`,
 and `hasPresentProperty('a', 'b')` narrows to both `a` and `b`.
 Explicit type arguments are a tuple with one element for each argument:
 `hasPresentProperty<T, ['a' | 'b']>(key)` for one union key,
@@ -231,18 +232,22 @@ Otherwise, `never`.
 +
 * Basic validation functions:
 ** `stringInput(input: unknown): string | undefined`
-— returns a given `input` if it is a string. Otherwise, returns `undefined`.
+— returns a given `input` if it is a string.
+Otherwise, returns `undefined`.
 ** `numberInput(input: unknown): number | undefined`
-— returns a given `input` if it is a number. Otherwise, returns `undefined`.
+— returns a given `input` if it is a number.
+Otherwise, returns `undefined`.
 Returns `undefined` for `NaN`.
 ** `booleanInput(input: unknown): boolean | undefined`
-— returns a given `input` if it is a boolean. Otherwise, returns `undefined`.
+— returns a given `input` if it is a boolean.
+Otherwise, returns `undefined`.
 ** `arrayInput<T>(input: unknown): Input<T>[] | undefined`
 — checks that the `input` is an array and returns it as an array of _unvalidated_ elements.
 ** `objectInput<T>(input: unknown): InputObject<T> | undefined`
 — checks that the `input` is a non-null, non-array object, and returns it as an object with _unvalidated_ properties.
 ** `nullInput(input: unknown): null | undefined`
-— returns `null` if a given `input` is `null`. Otherwise, returns `undefined`.
+— returns `null` if a given `input` is `null`.
+Otherwise, returns `undefined`.
 
 .Use `Maybe` chain to validate inputs
 [source,typescript]

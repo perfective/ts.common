@@ -28,7 +28,8 @@ export function indexByValue(record: Record<string, number>, value: string, inde
 export type Entry<K = string, V = unknown> = [K, V];
 
 /**
- * Creates an object from a given array of entries. An inverse for `Object.entries()`.
+ * Creates an object from a given array of entries.
+ * An inverse for `Object.entries()`.
  *
  * @see Object.entries()
  *

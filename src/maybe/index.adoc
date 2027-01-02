@@ -193,8 +193,8 @@ function formattedCreatedAt(input: BlogPost): string { // <.>
         .or('Unknown date');
 }
 ----
-<.> The `new Date()` constructor creates a `Date` object even for
-{mdn-js-globals}/Date/Date#return_value[invalid inputs].
+<.> The `new Date()` constructor creates a `Date` object
+even for {mdn-js-globals}/Date/Date#return_value[invalid inputs].
 <.> We postpone the decision of how to handle an invalid value.
 By returning `Maybe<Date>` (instead of `Date|null` or throwing an error)
 we allow consumers of the function to make a decision that is most appropriate to their situation.
@@ -450,8 +450,8 @@ This function is called only for a `Just`.
 Only properties that are defined on the value type are allowed.
 ====
 
-It is similar to the
-https://devblogs.microsoft.com/typescript/announcing-typescript-3-7/#optional-chaining[optional chaining]
+It is similar to
+the https://devblogs.microsoft.com/typescript/announcing-typescript-3-7/#optional-chaining[optional chaining]
 introduced in TypeScript 3.7
 but does not generate excessive JS code for each `null` and `undefined` check in the chain.
 

@@ -9,7 +9,8 @@ import { isTrue } from '../proposition/proposition';
 export type Predicate<T> = (value: T) => boolean;
 
 /**
- * A type predicate. Returns `true` if a given `value` is `boolean`.
+ * A type predicate.
+ * Returns `true` if a given `value` is `boolean`.
  *
  * @since v0.10.0
  */
@@ -18,7 +19,8 @@ export function isBoolean(value: unknown): value is boolean {
 }
 
 /**
- * A type predicate. Returns `true` if a given `value` is not `boolean`.
+ * A type predicate.
+ * Returns `true` if a given `value` is not `boolean`.
  *
  * @since v0.10.0
  */

@@ -62,7 +62,9 @@ export class Exception
     }
 
     /**
-     * Unchains and concatenates all previous errors for user-readable output.
+     * Returns the output of this exception and each previous error, from the most recent to the original cause.
+     *
+     * @since v0.2.0
      */
     public override toString(): string {
         return unchained(this)

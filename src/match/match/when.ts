@@ -11,7 +11,7 @@ import { Case } from './case';
  *
  * @final
  *
- * @since v0.1.0
+ * @since v0.10.0
  */
 export class When<T> {
     /**

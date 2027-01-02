@@ -39,7 +39,7 @@ e.g. `User ID {\{id\}}` or `User {\{user_id\}}`.
 Context is not rendered by default,
 but may be useful in applications.
 <5> Provide a previous error, if exists.
-<6> Human-readable output of all the errors.
+<6> The output of this exception and each previous error, from the most recent to the original cause.
 
 * `ExceptionMessage`
 — a tokenized exception message with the `template: string` and `tokens: ExceptionTokens` properties.

@@ -22,6 +22,9 @@ TSC incorrectly narrows the value to `never` when `isNotMatch()` returns `false`
 * `Case<T, U>`
 — a named pair of a `condition: Predicate<T>` and a corresponding `statement: Unary<T, U>`.
 +
+* `When<T>`
+— a builder for a `Case`.
++
 * `when<T>(condition: T | Predicate<T>): When<T>`
 — creates a `Case<T, U>` builder for a given `condition`.
 When a given `condition` is not a function, the case matches a value that strictly equals the `condition`.

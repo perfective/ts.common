@@ -769,7 +769,7 @@ export function clone<T>(value: T): T {
 /**
  * Applies {@link shallowCopy} at every depth, preserving repeated and circular references.
  * Objects that `shallowCopy()` leaves unchanged, such as functions and errors, stay shared.
- * Use the copied key for map lookups. Shared keys still work.
+ * Object keys of a map are copied, so look up entries by the copied keys. Shared keys still work.
  *
  * See "Deep copying objects" in `index.adoc` for an example and benchmarks.
  *

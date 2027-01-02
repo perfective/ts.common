@@ -395,11 +395,12 @@ Native code uses spread, `Array.prototype.slice()` or a constructor.
 
 `deepCopy()` follows the <<copying-objects,`shallowCopy()`>> rules at every depth,
 with both <<copying-objects-options,checks>> enabled.
-It visits property values, array and set elements, and map keys and values without recursion.
-Each supported object is copied once, preserving repeated and circular references.
+It visits property values, array and set elements, and map keys and values,
+and deep nesting does not overflow the stack.
+Each object that `shallowCopy()` copies is copied once, preserving repeated and circular references.
 Other objects, including functions and errors, stay shared.
 
-Use the copied key for map lookups. Shared keys still work.
+Object keys of a map are copied, so look up entries by the copied keys. Shared keys still work.
 
 [source,typescript]
 ----

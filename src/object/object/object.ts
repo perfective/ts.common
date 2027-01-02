@@ -773,10 +773,7 @@ export function clone<T>(value: T): T {
  * Repeated and circular references are preserved.
  * Object keys of a map are copied too, so the original keys do not find their entries, unless the keys are shared.
  *
- * Use `structuredClone()` for plain data: it is much faster,
- * but it throws for functions and drops class prototypes and symbol keys.
- *
- * See "Deep copying objects" in `index.adoc` for details and benchmarks.
+ * See "Deep copying objects" in `index.adoc` for details, benchmarks and the comparison with `structuredClone()`.
  *
  * @since v0.12.0
  */

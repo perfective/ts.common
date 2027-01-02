@@ -395,7 +395,9 @@ Native code uses spread, `Array.prototype.slice()` or a constructor.
 
 `deepCopy()` copies a value and its nested objects by the rules of <<copying-objects,`shallowCopy()`>>,
 with both <<copying-objects-options,checks>>.
-Use `structuredClone()` for plain data.
+For plain data, use `structuredClone()`:
+it is much faster and also copies errors, regular expressions and typed arrays,
+but it throws for functions and drops class prototypes and symbol keys.
 
 [source,typescript]
 ----
@@ -405,18 +407,10 @@ output.matches[0] === input.matches[0]; // false
 output.matches[0].index;                // 1
 ----
 
-
-=== What gets copied
-
 * Property values, array and set elements, and map keys and values are copied at any depth.
 * Objects that `shallowCopy()` returns unchanged are shared with the original, together with their contents.
-* Repeated and circular references are preserved.
-
-
-=== Special cases
-
-Map keys::
-Object keys are copied, so the original keys do not find their entries in the copy.
+* Repeated and circular references are preserved, and deep nesting does not overflow the stack.
+* Object keys of a map are copied, so the original keys do not find their entries in the copy.
 Shared keys, such as functions, still do.
 
 
@@ -432,6 +426,3 @@ Shared keys, such as functions, still do.
 |An array of 1,000 numbers |11 |160
 |A `Map` of 10 records with 3 properties |5 |60
 |===
-
-`structuredClone()` also copies errors, regular expressions and typed arrays,
-but it throws for functions and drops class prototypes and symbol keys.

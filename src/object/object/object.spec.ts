@@ -83,6 +83,10 @@ class TitledMap extends Map<string, number> {
 }
 
 class LockedMap extends Map<string, number> {
+    public override entries(): MapIterator<[string, number]> {
+        throw new Error('Locked');
+    }
+
     public override set(): this {
         throw new Error('Locked');
     }
@@ -93,6 +97,10 @@ class LockedMap extends Map<string, number> {
 }
 
 class LockedSet extends Set<string> {
+    public override values(): SetIterator<string> {
+        throw new Error('Locked');
+    }
+
     public override add(): this {
         throw new Error('Locked');
     }

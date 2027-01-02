@@ -25,16 +25,15 @@ import {
     resultOf,
     Success,
     success,
+    successFrom,
 } from './result';
 import {
     eitherResult,
-    resultDecimal,
     resultNumber,
     revokedProxy,
+    safeNumberOutput,
     strictErrorOutput,
-    strictExceptionOutput,
     strictNumberOutput,
-    successErrorMessage,
 } from './result.mock';
 
 /**
@@ -783,89 +782,65 @@ describe(isNotResult, () => {
     });
 });
 
-/**
- * The {@linkcode Result} is an abstract class, so the tests for it use {@linkcode Success} and {@linkcode Failure}.
- * The purpose of each test is only to show any relations between methods.
- * Each test should use at least three inputs:
- * - a {@linkcode Success} with a non-error value,
- * - a {@linkcode Success} with an {@linkcode Error} value,
- * - and a {@linkcode Failure}.
- *
- * Some parameters are duplicated to preserve generic form.
- */
-describe.each([
-    // Success with a non-error value
-    [success(0), resultDecimal, resultNumber, strictNumberOutput, array, strictNumberOutput],
-    // Success with an error value
-    [success(error('Success')), successErrorMessage, resultNumber, strictErrorOutput, array, strictExceptionOutput],
-    // Failure (with an error value)
-    [failure<number>(error('Failure')), resultDecimal, resultNumber, strictNumberOutput, array, strictNumberOutput],
-    // @ts-expect-error -- TSC creates a union of all types, while only each row arguments have to match.
-])(Result.name, <T, U1, V1, U2, V2>(
-    result: Result<T>,
-    flatMap1: Unary<T, Result<U1>>,
-    flatMap2: Unary<U1, Result<V1>>,
-    mapValue1: Unary<T, U2>,
-    mapValue2: Unary<U2, V2>,
-    reduce1: Unary<T, string>,
-) => {
-    const mapError1 = chained('Exceptional');
+describe(Result, () => {
+    const cases: { name: string; input: Result<number | Error>; }[] = [
+        { name: 'Success with a number', input: success(0) },
+        { name: 'Success with an Error', input: success(error('Success')) },
+        { name: 'Failure', input: failure(error('Failure')) },
+    ];
+    const mapError = chained('Exceptional');
 
     describe('onto', () => {
-        describe('is a "bind" (>>=) operator for the Result monad', () => {
+        const flatMap = successFrom(safeNumberOutput);
+
+        describe.each(cases)('when the input is a $name', ({ input }) => {
             it('is associative', () => {
-                // Associativity: ma >>= (\x -> f x >>= g)  ===  (ma >>= f) >>= g
-                expect(result.onto(x => flatMap1(x).onto(flatMap2)))
-                    .toStrictEqual(result.onto(flatMap1).onto(flatMap2));
+                expect(input.onto(value => flatMap(value).onto(resultNumber)))
+                    .toStrictEqual(input.onto(flatMap).onto(resultNumber));
             });
         });
     });
 
-    describe('to(mapValue)', () => {
-        describe('is an "fmap" method for the Result functor and a "second" method for the Result bifunctor', () => {
-            it('preserves identity morphisms', () => {
-                // Identity:
-                // - fmap id  ===  id
-                // - second id  ===  id
-                expect(result.to(same))
-                    .toStrictEqual(same(result));
-            });
+    describe('to', () => {
+        describe('to(mapValue)', () => {
+            describe.each(cases)('when the input is a $name', ({ input }) => {
+                it('preserves identity', () => {
+                    expect(input.to(same)).toStrictEqual(input);
+                });
 
-            it('preserves composition of morphisms', () => {
-                // Composition:
-                // - fmap (f . g)  ===  fmap f . fmap g
-                // - second (f . g)  ===  second f . second g
-                expect(result.to(x => mapValue2(mapValue1(x))))
-                    .toStrictEqual(result.to(mapValue1).to(mapValue2));
+                it('preserves composition', () => {
+                    expect(input.to(value => array(safeNumberOutput(value))))
+                        .toStrictEqual(input.to(safeNumberOutput).to(array));
+                });
+            });
+        });
+
+        describe('to(maps)', () => {
+            describe.each(cases)('when the input is a $name', ({ input }) => {
+                it('applies the callbacks as separate arguments', () => {
+                    expect(input.to([safeNumberOutput, mapError])).toStrictEqual(input.to(safeNumberOutput, mapError));
+                });
+
+                it('preserves identity', () => {
+                    expect(input.to([same, same])).toStrictEqual(input);
+                });
+
+                it('combines the success and failure mappings', () => {
+                    expect(input.to([safeNumberOutput, mapError]))
+                        .toStrictEqual(input.to(successWith(safeNumberOutput)).to(failureWith(mapError)));
+                });
             });
         });
     });
 
-    describe('to(maps)', () => {
-        it('is the same as applying the first callback as `mapValue` and the second callback as `mapError`', () => {
-            expect(result.to([mapValue1, mapError1]))
-                .toStrictEqual(result.to(mapValue1, mapError1));
-        });
-
-        describe('is a "bimap" method for the Result bifunctor', () => {
-            it('preserves identity morphisms', () => {
-                // Identity: bimap id id = id
-                expect(result.to([same, same]))
-                    .toStrictEqual(same(result));
+    describe('into', () => {
+        describe('into(fold)', () => {
+            describe.each(cases)('when the input is a $name', ({ input }) => {
+                it('applies the callbacks as separate arguments', () => {
+                    expect(input.into([safeNumberOutput, strictErrorOutput]))
+                        .toBe(input.into(safeNumberOutput, strictErrorOutput));
+                });
             });
-
-            it('the same as applying the "first" and "second" methods', () => {
-                // Ensure: bimap f g  =  first f . second g
-                expect(result.to([mapValue1, mapError1]))
-                    .toStrictEqual(result.to(successWith(mapValue1)).to(failureWith(mapError1)));
-            });
-        });
-    });
-
-    describe('into(fold)', () => {
-        it('is an equivalent of applying a `reduceValue` and `reduceError` as separate arguments', () => {
-            expect(result.into([reduce1, strictErrorOutput]))
-                .toBe(result.into(reduce1, strictErrorOutput));
         });
     });
 });

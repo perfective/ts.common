@@ -12,7 +12,7 @@ const rejected = Promise.reject<number>(reason);
 const fulfilled = Promise.resolve(0);
 
 describe(success, () => {
-    describe('with Promise', () => {
+    describe('when used with a Promise', () => {
         it('can be passed as `onFulfilled` argument to `Promise.then`', async () => {
             const output: Success<number> = await fulfilled.then(success);
 
@@ -34,7 +34,7 @@ describe(rejection, () => {
         expect(output).toStrictEqual(failure(exception('Caught `Rejected Promise`')));
     });
 
-    describe('with Promise', () => {
+    describe('when used with a Promise', () => {
         it('can be passed as `onRejected` argument to `Promise.then`', async () => {
             // eslint-disable-next-line promise/prefer-catch -- tests the second argument of `Promise.then`
             const output: Result<number> = await rejected.then(success, rejection);

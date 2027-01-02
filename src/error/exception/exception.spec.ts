@@ -20,6 +20,60 @@ import {
     valueOutput,
 } from './exception';
 
+describe(Exception, () => {
+    describe('toString', () => {
+        describe('when there are no tokens', () => {
+            const error: Exception = exception('User not found');
+
+            it('returns error name and message', () => {
+                expect(error.toString()).toBe('Exception: User not found');
+            });
+        });
+
+        describe('when the template has tokens', () => {
+            const error: Exception = exception('User {{id}} not found', {
+                id: '42',
+            });
+
+            it('returns error name and tokenized message', () => {
+                expect(error.toString()).toBe('Exception: User `42` not found');
+            });
+        });
+
+        describe('when the exception has context', () => {
+            const error: Exception = exception('User {{id}} not found', {
+                id: '42',
+            }, {
+                user: {
+                    id: 42,
+                },
+            });
+
+            it('returns error name and tokenized message without context', () => {
+                expect(error.toString()).toBe('Exception: User `42` not found');
+            });
+        });
+
+        describe('when the exception has previous errors', () => {
+            const output: Exception = causedBy(error('Resource not found'), 'API request failed');
+            const chain = causedBy(output, 'Internal Server Error');
+
+            it('returns messages for all chained errors', () => {
+                expect(output.toString()).toStrictEqual([
+                    'Exception: API request failed',
+                    '\t- Error: Resource not found',
+                ].join('\n'));
+                expect(chain.toString())
+                    .toStrictEqual([
+                        'Exception: Internal Server Error',
+                        '\t- Exception: API request failed',
+                        '\t- Error: Resource not found',
+                    ].join('\n'));
+            });
+        });
+    });
+});
+
 describe(exception, () => {
     describe('exception(message)', () => {
         const error: Exception = exception('User not found');
@@ -52,12 +106,6 @@ describe(exception, () => {
         it('provides an error stack', () => {
             expect(error.stack).toBeDefined();
         });
-
-        describe('toString()', () => {
-            it('returns error name and message', () => {
-                expect(error.toString()).toBe('Exception: User not found');
-            });
-        });
     });
 
     describe('exception(message, tokens)', () => {
@@ -78,12 +126,6 @@ describe(exception, () => {
         it('has empty context', () => {
             expect(error.context).toStrictEqual({});
         });
-
-        describe('toString()', () => {
-            it('returns error name and tokenized message', () => {
-                expect(error.toString()).toBe('Exception: User `42` not found');
-            });
-        });
     });
 
     describe('exception(message, tokens, context)', () => {
@@ -100,12 +142,6 @@ describe(exception, () => {
                 user: {
                     id: 42,
                 },
-            });
-        });
-
-        describe('toString()', () => {
-            it('returns error name and tokenized message without context', () => {
-                expect(error.toString()).toBe('Exception: User `42` not found');
             });
         });
     });
@@ -252,23 +288,6 @@ describe(causedBy, () => {
 
         it('provides an error stack', () => {
             expect(output.stack).toBeDefined();
-        });
-
-        describe('toString()', () => {
-            const chain = causedBy(output, 'Internal Server Error');
-
-            it('returns messages for all chained errors', () => {
-                expect(output.toString()).toStrictEqual([
-                    'Exception: API request failed',
-                    '\t- Error: Resource not found',
-                ].join('\n'));
-                expect(chain.toString())
-                    .toStrictEqual([
-                        'Exception: Internal Server Error',
-                        '\t- Exception: API request failed',
-                        '\t- Error: Resource not found',
-                    ].join('\n'));
-            });
         });
     });
 

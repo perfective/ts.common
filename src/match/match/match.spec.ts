@@ -20,70 +20,79 @@ const powers = [
 
 describe(Match, () => {
     describe('cases', () => {
-        it('matches constants values', () => {
-            const output = match(1.73).cases(...roots).or(undefined);
+        describe('cases(...Case[])', () => {
+            it('matches a constant value', () => {
+                const output = match(1.73).cases(...roots).or(undefined);
 
-            expect(output).toBe(3);
-        });
-
-        it('matches lazy values', () => {
-            const output = match(() => 0).cases(powers).or(undefined);
-
-            expect(output).toBe(0);
-        });
-
-        describe('when there are no cases', () => {
-            it('returns Nothing', () => {
-                expect(match(Math.PI).cases()).toStrictEqual(nothing());
-                expect(match(Math.PI).cases([])).toStrictEqual(nothing());
+                expect(output).toBe(3);
             });
-        });
 
-        describe('when no case matches', () => {
-            it('returns Nothing', () => {
-                expect(match(Math.PI).cases(roots)).toStrictEqual(nothing());
-            });
-        });
-
-        describe('when the value is lazy', () => {
-            it('evaluates the value once for each call', () => {
-                let calls = 0;
-                const input = match(() => {
-                    calls += 1;
-                    return calls;
+            describe('when there are no cases', () => {
+                it('returns Nothing', () => {
+                    expect(match(Math.PI).cases()).toStrictEqual(nothing());
                 });
+            });
 
-                expect(calls).toBe(0);
-                expect(input.cases(when(0).to('zero'), when(1).to('one')).or(undefined)).toBe('one');
-                expect(input.cases(when(1).to('one'), when(2).to('two')).or(undefined)).toBe('two');
-                expect(calls).toBe(2);
+            describe('when the value is lazy', () => {
+                it('evaluates the value once for each call', () => {
+                    let calls = 0;
+                    const input = match(() => {
+                        calls += 1;
+                        return calls;
+                    });
+
+                    expect(calls).toBe(0);
+                    expect(input.cases(when(0).to('zero'), when(1).to('one')).or(undefined)).toBe('one');
+                    expect(input.cases(when(1).to('one'), when(2).to('two')).or(undefined)).toBe('two');
+                    expect(calls).toBe(2);
+                });
+            });
+
+            describe('when several cases match', () => {
+                it('returns the result of the first matching case', () => {
+                    const output = match(5)
+                        .cases(when(isGreaterThan(3)).to('first'), when(isGreaterThan(1)).to('second'))
+                        .or(undefined);
+
+                    expect(output).toBe('first');
+                });
+            });
+
+            describe('when the statement of the first matching case returns null', () => {
+                it('returns Nothing', () => {
+                    const output = match(5)
+                        .cases<string | null>(when(isGreaterThan(3)).to(null), when(isGreaterThan(1)).to('second'));
+
+                    expect(output).toStrictEqual(nil());
+                });
             });
         });
 
-        describe('when the statement of the matching case is a callback', () => {
-            it('passes the value to the callback', () => {
-                const output = match(-3).cases(powers).or(undefined);
+        describe('cases(Case[])', () => {
+            it('matches lazy values', () => {
+                const output = match(() => 0).cases(powers).or(undefined);
 
-                expect(output).toBe(9);
+                expect(output).toBe(0);
             });
-        });
 
-        describe('when several cases match', () => {
-            it('returns the result of the first matching case', () => {
-                const output = match(5)
-                    .cases(when(isGreaterThan(3)).to('first'), when(isGreaterThan(1)).to('second'))
-                    .or(undefined);
-
-                expect(output).toBe('first');
+            describe('when there are no cases', () => {
+                it('returns Nothing', () => {
+                    expect(match(Math.PI).cases([])).toStrictEqual(nothing());
+                });
             });
-        });
 
-        describe('when the statement of the first matching case returns null', () => {
-            it('returns Nothing', () => {
-                const output = match(5)
-                    .cases<string | null>(when(isGreaterThan(3)).to(null), when(isGreaterThan(1)).to('second'));
+            describe('when no case matches', () => {
+                it('returns Nothing', () => {
+                    expect(match(Math.PI).cases(roots)).toStrictEqual(nothing());
+                });
+            });
 
-                expect(output).toStrictEqual(nil());
+            describe('when the statement of the matching case is a callback', () => {
+                it('passes the value to the callback', () => {
+                    const output = match(-3).cases(powers).or(undefined);
+
+                    expect(output).toBe(9);
+                });
             });
         });
     });

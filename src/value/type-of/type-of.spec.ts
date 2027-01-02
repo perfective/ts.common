@@ -82,85 +82,101 @@ describe(isTsType, () => {
 
 // NOTE: Explicitly defining each constant with a type to verify correct TypeOf<T> type
 describe(typeOf, () => {
-    describe('typeOf<T>', () => {
-        it('is of type TsType for the "any" type', () => {
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any -- testing types
-            const output: TsType = typeOf<any>({});
+    describe('typeOf<T>(value)', () => {
+        describe('when the type argument is `any`', () => {
+            it('is of type TsType', () => {
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any -- testing types
+                const output: TsType = typeOf<any>({});
 
-            expect(output).toBe('object');
+                expect(output).toBe('object');
+            });
         });
 
-        it('is of type TsType without "unknown" for the "unknown" type', () => {
-            const output: Exclude<TsType, 'unknown'> = typeOf<unknown>(null);
+        describe('when the type argument is `unknown`', () => {
+            it('is of type TsType without "unknown"', () => {
+                const output: Exclude<TsType, 'unknown'> = typeOf<unknown>(null);
 
-            expect(output).toBe('null');
+                expect(output).toBe('null');
+            });
+
+            it('cannot be assigned to a single type name', () => {
+                const value: unknown = 42;
+                // @ts-expect-error -- TS2322: Type 'Exclude<TsType, "unknown">' is not assignable to type '"unknown"'.
+                const output: 'unknown' = typeOf(value);
+
+                expect(output).toBe('number');
+            });
         });
 
-        it('cannot be assigned to a single type name for the "unknown" type', () => {
-            const value: unknown = 42;
-            // @ts-expect-error -- TS2322: Type 'Exclude<TsType, "unknown">' is not assignable to type '"unknown"'.
-            const output: 'unknown' = typeOf(value);
+        describe('when the type is `object`', () => {
+            it('is a union of "array", "function", and "object"', () => {
+                // eslint-disable-next-line @typescript-eslint/no-restricted-types -- testing types
+                const value: object = [];
+                const output: 'array' | 'function' | 'object' = typeOf(value);
+                // @ts-expect-error -- TS2322: The result can also be "function" or "array".
+                const objectOnly: 'object' = typeOf(value);
 
-            expect(output).toBe('number');
+                expect(output).toBe('array');
+                expect(objectOnly).toBe('array');
+            });
         });
 
-        it('is a union of "array", "function", and "object" for the "object" type', () => {
-            // eslint-disable-next-line @typescript-eslint/no-restricted-types -- testing types
-            const value: object = [];
-            const output: 'array' | 'function' | 'object' = typeOf(value);
-            // @ts-expect-error -- TS2322: Type '"object" | "function" | "array"' is not assignable to type '"object"'.
-            const objectOnly: 'object' = typeOf(value);
+        describe('when a string is assignable to the type', () => {
+            it('is a union of the present types', () => {
+                const value = 'abc' as { length: number; };
+                const output: Exclude<TsType, 'undefined' | 'null' | 'unknown'> = typeOf(value);
+                // @ts-expect-error -- TS2322: The union type is not assignable to type '"object"'.
+                const objectOnly: 'object' = typeOf(value);
 
-            expect(output).toBe('array');
-            expect(objectOnly).toBe('array');
+                expect(output).toBe('string');
+                expect(objectOnly).toBe('string');
+            });
         });
 
-        it('is a union of the present types for a type that a string is assignable to', () => {
-            const value = 'abc' as { length: number; };
-            const output: Exclude<TsType, 'undefined' | 'null' | 'unknown'> = typeOf(value);
-            // @ts-expect-error -- TS2322: The union type is not assignable to type '"object"'.
-            const objectOnly: 'object' = typeOf(value);
+        describe('when the object type declares properties', () => {
+            it('is "object"', () => {
+                const required: 'object' = typeOf<{ a: number; }>({ a: 1 });
+                const optional: 'object' = typeOf<{ a?: number; }>({});
 
-            expect(output).toBe('string');
-            expect(objectOnly).toBe('string');
+                expect(required).toBe('object');
+                expect(optional).toBe('object');
+            });
         });
 
-        it('is "object" for an object type with properties', () => {
-            const required: 'object' = typeOf<{ a: number; }>({ a: 1 });
-            const optional: 'object' = typeOf<{ a?: number; }>({});
+        describe('when the type is a union', () => {
+            it('returns a union type', () => {
+                const output: 'undefined' | 'null' = typeOf<undefined | null>(undefined);
 
-            expect(required).toBe('object');
-            expect(optional).toBe('object');
+                expect(output).toBe('undefined');
+            });
+
+            it('keeps null and undefined of the inferred type', () => {
+                const value = null as string | null | undefined;
+                const output: 'string' | 'null' | 'undefined' = typeOf(value);
+                // @ts-expect-error -- TS2322: The result can also be "null" or "undefined".
+                const nonNullable: 'string' = typeOf(value);
+
+                expect(output).toBe('null');
+                expect(nonNullable).toBe('null');
+            });
         });
 
-        it('returns a union type for a union type', () => {
-            const output: 'undefined' | 'null' = typeOf<undefined | null>(undefined);
+        describe('when the type argument excludes the null input', () => {
+            it('rejects the call', () => {
+                // @ts-expect-error -- TS2345: Argument of type 'null' is not assignable to parameter of type 'string'.
+                const output: 'string' = typeOf<string>(null);
 
-            expect(output).toBe('undefined');
+                expect(output).toBe('null');
+            });
         });
 
-        it('keeps null and undefined of the inferred type', () => {
-            const value = null as string | null | undefined;
-            const output: 'string' | 'null' | 'undefined' = typeOf(value);
-            // @ts-expect-error -- TS2322: Type '"string" | "null" | "undefined"' is not assignable to type '"string"'.
-            const nonNullable: 'string' = typeOf(value);
+        describe('when the input is undefined', () => {
+            it('cannot be assigned to a different type', () => {
+                // @ts-expect-error -- TS2322: Type '"undefined"' is not assignable to type '"null"'.
+                const output: 'null' = typeOf(undefined);
 
-            expect(output).toBe('null');
-            expect(nonNullable).toBe('null');
-        });
-
-        it('does not compile with null for a non-nullable type argument', () => {
-            // @ts-expect-error -- TS2345: Argument of type 'null' is not assignable to parameter of type 'string'.
-            const output: 'string' = typeOf<string>(null);
-
-            expect(output).toBe('null');
-        });
-
-        it('cannot be assigned to a different Type', () => {
-            // @ts-expect-error -- TS2322: Type '"undefined"' is not assignable to type '"null"'.
-            const output: 'null' = typeOf(undefined);
-
-            expect(output).toBe('undefined');
+                expect(output).toBe('undefined');
+            });
         });
     });
 

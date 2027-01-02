@@ -56,7 +56,7 @@ describe(success, () => {
         expect(output.value).toBe(input);
     });
 
-    describe('is a unit function for the Result monad', () => {
+    describe('when used as a unit function for the Result monad', () => {
         it('is a left identity for the "bind" (Result.onto)', () => {
             // Left identity: unit a >>= f  ===  fa
             expect(success(0).onto(resultDecimal))

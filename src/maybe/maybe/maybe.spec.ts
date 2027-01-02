@@ -718,7 +718,7 @@ describe(Maybe, () => {
     });
 
     describe('to', () => {
-        describe('as the "fmap" operator for the Maybe type', () => {
+        describe('when used as the "fmap" operator for the Maybe type', () => {
             // Functors must preserve identity morphisms:
             //  fmap id = id
             it('preserves identity morphisms', () => {
@@ -729,7 +729,7 @@ describe(Maybe, () => {
 
             // Functors preserve composition of morphisms:
             //  fmap (f . g)  ==  fmap f . fmap g
-            it('preserved composition of morphisms', () => {
+            it('preserves composition of morphisms', () => {
                 expect(maybe(unsafeNumber(0)).to(strictDecimalOutput).to(splitComma))
                     .toStrictEqual(maybe(unsafeNumber(0)).to(strictDecimalSplitComma));
                 expect(nil<number>().to(strictDecimalOutput).to(splitComma))

@@ -441,7 +441,7 @@ An error reading any nested object propagates, so there is no partial copy.
 |An array of 1,000 records with 3 properties |270 |5,200
 |An array of 1,000 class instances with 3 properties |270 |5,300
 |An array of 1,000 numbers |11 |160
-|A `Map` of 10 entries |1.6 |1.1
+|A `Map` of 10 records with 3 properties |5 |60
 |===
 
 `structuredClone()` also copies errors, regular expressions and typed arrays.

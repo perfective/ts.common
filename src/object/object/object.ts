@@ -773,7 +773,7 @@ export function clone<T>(value: T): T {
  * Copies property values, array and set elements, and map keys and values.
  * Each copy follows the rules of `shallowCopy()` for prototypes, private fields, array holes and errors.
  * Repeated and circular references are preserved.
- * Object keys of a map are copied too, so the original keys do not find their entries in the copy.
+ * Map keys that are copied no longer match the original keys. Shared keys, such as functions, still do.
  *
  * See "Deep copying objects" in `index.adoc` for special cases and benchmarks.
  *

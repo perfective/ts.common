@@ -8,6 +8,7 @@ import { chained, Exception, exception } from '../../error/exception/exception';
 import { panic } from '../../error/panic/panic';
 import { same, Unary } from '../../function/function/unary';
 import { present } from '../../value/value';
+import { AsNotResult, AsResult } from '..';
 
 import { failureWith, successWith } from './arguments';
 import {
@@ -439,7 +440,103 @@ describe(resultFrom, () => {
     });
 });
 
+/**
+ * Returns a given `input`, if it passes the {@linkcode isResult} check.
+ * TSC must not assume that the content type of the type `T` is a `string`.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
+function stringResult<T>(input: Result<string> | T): Result<string> | null {
+    // @ts-expect-error -- TS2322: The content type of the type `T` is unknown.
+    return isResult(input) ? input : null;
+}
+
+/**
+ * An object type that does not declare the content type.
+ */
+interface Tagged {
+    readonly tag: string;
+}
+
+/**
+ * Returns a given `input`, if it passes the {@linkcode isResult} check.
+ * TSC must not assume that the content type of a {@linkcode Tagged} value is a `string`.
+ */
+function taggedResult(input: Result<string> | Tagged): Result<string> | null {
+    // @ts-expect-error -- TS2322: The content type of a `Tagged` value is unknown.
+    return isResult(input) ? input : null;
+}
+
+/**
+ * Reads the content of a given `input`, if it passes the {@linkcode isResult} check.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
+function contentOfResult<T>(input: Result<string> | T): unknown {
+    return isResult(input) ? input.value : null;
+}
+
+/**
+ * TSC must not assume that the content type is a `string`.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
+function textOfResult<T>(input: Result<string> | T): string | null {
+    // @ts-expect-error -- TS2322: The content type of the type `T` is unknown.
+    return isResult(input) ? input.value : null;
+}
+
+function unknownResult(input: unknown): Result<string> | null {
+    // @ts-expect-error -- The type of the content of an `unknown` value is unknown.
+    return isResult(input) ? input : null;
+}
+
+function otherThanResult(input: Failure<number> | Result<number> | Success<number> | string): string | null {
+    return isResult(input) ? null : input;
+}
+
+function eitherOfResult<T, U>(input: Result<T> | Result<U>): Result<T> | Result<U> | null {
+    return isResult(input) ? input : null;
+}
+
+/**
+ * The documented alternative to {@linkcode isResult} for an object type that is never a {@linkcode Result}.
+ */
+function exactResult(input: Result<number> | Tagged): Result<number> | null {
+    return input instanceof Result ? input : null;
+}
+
 describe(isResult, () => {
+    describe('when `instanceof` is used instead for a union with another object type', () => {
+        it('excludes the other object type', () => {
+            const input = success(1);
+
+            expect(exactResult(input)).toBe(input);
+            expect(exactResult({ tag: 'a' })).toBeNull();
+        });
+    });
+
+    describe('when the type of the input is `unknown`', () => {
+        it('does not claim the type of the content', () => {
+            const input = success(1);
+
+            expect(unknownResult(input)).toBe(input);
+            expect(unknownResult('other')).toBeNull();
+        });
+    });
+
+    describe('when the input is a union of a `Result` and a primitive', () => {
+        it('excludes the `Result` from the type when it returns `false`', () => {
+            expect(otherThanResult('other')).toBe('other');
+            expect(otherThanResult(success(1))).toBeNull();
+        });
+    });
+
+    describe('when the input is a union of `Result` types with different type parameters', () => {
+        it('keeps each type', () => {
+            const input = success(1);
+
+            expect(eitherOfResult(input)).toBe(input);
+        });
+    });
+
     describe('when a given `value` is a `Result`', () => {
         it('returns true', () => {
             expect(isResult(result(0))).toBe(true);
@@ -453,9 +550,170 @@ describe(isResult, () => {
             expect(isResult(error('Failure'))).toBe(false);
         });
     });
+
+    describe('when given a value of a known type', () => {
+        it('keeps the content type', () => {
+            const value: Result<number> = success(0);
+            const input: (Result<number> | string)[] = [value, '0'];
+            const output: Result<number>[] = input.filter(item => isResult(item));
+
+            expect(output).toStrictEqual([value]);
+        });
+
+        it('keeps each content type of a union', () => {
+            const input: (Result<number> | Result<string>)[] = [success(0), success('0')];
+            const output: (Result<number> | Result<string>)[] = input.filter(item => isResult(item));
+            // @ts-expect-error -- TS2322: The content type can be a `string`.
+            const outputNumber: Result<number>[] = input.filter(item => isResult(item));
+
+            expect(output).toStrictEqual(input);
+            expect(outputNumber).toStrictEqual(input);
+        });
+    });
+
+    describe('when the content type is given as a type argument', () => {
+        it('does not accept an `unknown` value', () => {
+            const input: unknown = success(0);
+
+            // @ts-expect-error -- TS2345: Argument of type 'unknown' is not assignable.
+            expect(isResult<string>(input)).toBe(true);
+        });
+    });
+
+    describe('when given a union with a type that does not declare the content type', () => {
+        it('does not claim the content type for a type parameter', () => {
+            const input = success(0);
+
+            expect(stringResult(input)).toBe(input);
+            expect(stringResult(0)).toBeNull();
+        });
+
+        it('does not claim the content type for an `object`', () => {
+            // eslint-disable-next-line @typescript-eslint/no-restricted-types -- tests the `object` type
+            const input: (Result<string> | object)[] = [success(0)];
+            // @ts-expect-error -- TS2322: The content type of the `object` is unknown.
+            const output: Result<string>[] = input.filter(value => isResult(value));
+
+            expect(output).toStrictEqual(input);
+        });
+    });
+
+    describe('when given a union of different types and a primitive type', () => {
+        it('keeps each content type', () => {
+            const input: (Result<number> | Result<string> | boolean)[] = [
+                success(0),
+                success('0'),
+                true,
+            ];
+            const output: (Result<number> | Result<string>)[] = input.filter(value => isResult(value));
+
+            expect(output).toStrictEqual([success(0), success('0')]);
+        });
+    });
+
+    describe('when given a union of a `Success` and a primitive type', () => {
+        it('keeps the `Success` type', () => {
+            const input: (Success<number> | string)[] = [success(0), '0'];
+            const output: Success<number>[] = input.filter(value => isResult(value));
+
+            expect(output).toStrictEqual([success(0)]);
+        });
+    });
+
+    describe('when given a union with another object type', () => {
+        it('does not claim the content type of the object', () => {
+            const input = Object.assign(success(0), { tag: 'id' });
+
+            expect(taggedResult(input)).toBe(input);
+            expect(taggedResult({ tag: 'id' })).toBeNull();
+        });
+    });
+
+    describe('when the input type is a union with a type parameter', () => {
+        it('gives access to the content as an unknown value', () => {
+            expect(contentOfResult(success(0))).toBe(0);
+            expect(contentOfResult('other')).toBeNull();
+            expect(textOfResult(success(0))).toBe(0);
+        });
+    });
 });
 
+/**
+ * Returns a given `input`, unless it passes the {@linkcode isNotResult} check.
+ * TSC must not assume that the content type of the type `T` is a `string`.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
+function stringUnlessNotResult<T>(input: Result<string> | T): Result<string> | null {
+    // @ts-expect-error -- TS2322: The content type of the type `T` is unknown.
+    return isNotResult(input) ? null : input;
+}
+
+/**
+ * Returns a given `input`, unless it passes the {@linkcode isNotResult} check.
+ * TSC must not assume that the content type of a {@linkcode Tagged} value is a `string`.
+ */
+function taggedUnlessNotResult(input: Result<string> | Tagged): Result<string> | null {
+    // @ts-expect-error -- TS2322: The content type of a `Tagged` value is unknown.
+    return isNotResult(input) ? null : input;
+}
+
+function neverUnlessNotResult(input: unknown): null {
+    if (isNotResult(input)) {
+        // @ts-expect-error -- TS2322: the input can have any type except a `Result`.
+        const unreachable: never = input;
+        return unreachable;
+    }
+    return null;
+}
+
+function primitiveNotResult(input: Failure<number> | Result<number> | Success<number> | string): string | null {
+    return isNotResult(input) ? input : null;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
+function genericNotResult<T>(input: T | string): string | null {
+    // @ts-expect-error -- TS2322: the input can have the type `T`.
+    return isNotResult(input) ? input : null;
+}
+
+function tagOfNotResult(input: Result<number> | Tagged): string | null {
+    return isNotResult(input) ? input.tag : null;
+}
+
+function otherThanNotResult<T, U>(input: Result<T> | Result<U>): Result<T> | Result<U> | null {
+    return isNotResult(input) ? null : input;
+}
+
 describe(isNotResult, () => {
+    describe('when the type of the input is `unknown`', () => {
+        it('does not narrow the input to `never` when it returns `true`', () => {
+            expect(neverUnlessNotResult('other')).toBe('other');
+            expect(neverUnlessNotResult(success(1))).toBeNull();
+        });
+    });
+
+    describe('when the input is a union of a `Result` and another type', () => {
+        it('excludes only the `Result` from the type', () => {
+            expect(primitiveNotResult('other')).toBe('other');
+            expect(primitiveNotResult(success(1))).toBeNull();
+            expect(tagOfNotResult({ tag: 'a' })).toBe('a');
+            expect(tagOfNotResult(success(1))).toBeNull();
+        });
+
+        it('keeps a type parameter', () => {
+            expect(genericNotResult(1)).toBe(1);
+            expect(genericNotResult(success(1))).toBeNull();
+        });
+    });
+
+    describe('when the input is a union of `Result` types with different type parameters', () => {
+        it('keeps each type when it returns `false`', () => {
+            const input = success(1);
+
+            expect(otherThanNotResult(input)).toBe(input);
+        });
+    });
+
     describe('when a given `value` is not a `Result`', () => {
         it('returns true', () => {
             expect(isNotResult(0)).toBe(true);
@@ -467,6 +725,40 @@ describe(isNotResult, () => {
         it('returns false', () => {
             expect(isNotResult(result(0))).toBe(false);
             expect(isNotResult(result(error('Failure')))).toBe(false);
+        });
+    });
+
+    describe('when given a union with a type that does not declare the content type', () => {
+        it('does not claim the content type when returns false', () => {
+            const input = success(0);
+
+            expect(stringUnlessNotResult(input)).toBe(input);
+            expect(stringUnlessNotResult(0)).toBeNull();
+        });
+    });
+
+    describe('when given a union of different types and a primitive type', () => {
+        it('excludes each `Result` type', () => {
+            const input: (Result<number> | Result<string> | boolean)[] = [success(0), true];
+            const output: boolean[] = input.filter(isNotResult);
+
+            expect(output).toStrictEqual([true]);
+        });
+    });
+
+    describe('when given a union with another object type', () => {
+        it('does not claim the content type when returns false', () => {
+            const input = Object.assign(success(0), { tag: 'id' });
+
+            expect(taggedUnlessNotResult(input)).toBe(input);
+            expect(taggedUnlessNotResult({ tag: 'id' })).toBeNull();
+        });
+
+        it('excludes only the other types when returns true', () => {
+            const input: (Result<number> | Tagged)[] = [success(0), { tag: 'id' }];
+            const output: Tagged[] = input.filter(value => isNotResult(value));
+
+            expect(output).toStrictEqual([{ tag: 'id' }]);
         });
     });
 });
@@ -558,3 +850,36 @@ describe.each([
     });
 });
 /* eslint-enable @typescript-eslint/no-unsafe-class-instance-assignment */
+
+/**
+ * A return type that a consumer declares with the exported {@linkcode AsResult} type.
+ */
+function declaredResult(input: Result<number> | string): AsResult<Result<number> | string> | null {
+    return isResult(input) ? input : null;
+}
+
+/**
+ * A return type that a consumer declares with the exported {@linkcode AsNotResult} type.
+ */
+function declaredNotResult(input: Result<number> | string): AsNotResult<Result<number> | string> | null {
+    return isNotResult(input) ? input : null;
+}
+
+describe('type AsResult', () => {
+    it('is the type of a value that passes the `isResult()` guard', () => {
+        const value: Result<number> = success(1);
+        const output: Result<number> | null = declaredResult(value);
+
+        expect(output).toBe(value);
+        expect(declaredResult('a')).toBeNull();
+    });
+});
+
+describe('type AsNotResult', () => {
+    it('is the type of a value that passes the `isNotResult()` guard', () => {
+        const output: string | null = declaredNotResult('a');
+
+        expect(output).toBe('a');
+        expect(declaredNotResult(success(1))).toBeNull();
+    });
+});

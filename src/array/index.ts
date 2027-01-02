@@ -1,5 +1,8 @@
+export { WithoutMarker } from '../value/type-guard/without';
 export {
     array,
+    AsArray,
+    AsNotArray,
     concatenated,
     copy,
     elements,

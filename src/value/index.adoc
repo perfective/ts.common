@@ -75,6 +75,12 @@ while TS compiler keeps checks `typeof value === 'undefined'` and `value === und
 * `type TypeGuard<T, V extends T> = (value: T) => value is V`
 — a function type to check if the value is of a certain type.
 +
+* `interface WithoutMarker<C extends string>`
+— marks an object type that excludes the containers `C`
+(for example, `WithoutMarker<'Just' | 'Nothing'>` excludes a `Maybe`).
+The `isNot*()` type guards return it.
+The marker exists only in the type.
++
 * `type IsUnion<T, C = T> = T extends C ? [C] extends [T] ? false : true : never`
 — resolves to `true` if a given type `T` is a union type, otherwise resolves to `false`.
 +

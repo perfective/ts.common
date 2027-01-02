@@ -1,6 +1,6 @@
-import { isArray } from '../../array/array/array';
 import { Nullary, Value, valueOf } from '../../function/function/nullary';
 import { Maybe, maybe, nothing } from '../../maybe/maybe/maybe';
+import { WithoutMarker } from '../../value/type-guard/without';
 import { isPresent } from '../../value/value';
 
 import { Case } from './case';
@@ -66,7 +66,7 @@ export class Match<T> {
  * @since v0.12.0
  */
 export function concatenate<T, U>(first?: Case<T, U>[] | Case<T, U>, ...rest: Case<T, U>[]): Case<T, U>[] {
-    return isArray(first) ? first : [first, ...rest].filter(isPresent);
+    return Array.isArray(first) ? first : [first, ...rest].filter(isPresent);
 }
 
 /**
@@ -82,19 +82,61 @@ export function match<T>(value: T | Nullary<T>): Match<T> {
 }
 
 /**
- * Returns true if a given value is a {@linkcode Match}.
+ * Narrows each type of a union `V` to a {@linkcode Match}.
+ * The content type is `unknown` for a type that does not declare it.
+ *
+ * The last condition gives access to the members when `V` is a type parameter.
+ *
+ * It is the type of a value that passes the {@linkcode isMatch} guard.
  *
  * @since v0.12.0
  */
-export function isMatch<T>(value: unknown): value is Match<T> {
+export type AsMatch<V> = (V extends unknown
+    ? unknown extends V ? Match<unknown>
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
+        : V extends Match<any> ? V
+        // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches any object type
+        : V extends object ? V & Match<unknown> : never
+    : never) extends infer U
+    ? U extends Match<unknown> ? U : U & Match<unknown>
+    : never;
+
+/**
+ * Returns true if a given value is a {@linkcode Match}.
+ *
+ * Does not check the content type: it is `unknown`, unless the type of the value declares it.
+ *
+ * @since v0.12.0
+ */
+export function isMatch<V>(
+    value: V | NoInfer<AsMatch<V>>,
+): value is AsMatch<V> {
     return value instanceof Match;
 }
 
 /**
- * Returns true if a given value is not a {@linkcode Match}.
+ * Excludes a {@linkcode Match} from each type of a union `V`.
+ *
+ * It is the type of a value that passes the {@linkcode isNotMatch} guard.
  *
  * @since v0.12.0
  */
-export function isNotMatch<T, U>(value: Match<T> | U): value is U {
+export type AsNotMatch<V> = V extends unknown
+    ? unknown extends V ? V
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
+        : V extends Match<any> ? never
+        // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches any object type
+        : V extends object ? V & WithoutMarker<'Match'> : V
+    : never;
+
+/**
+ * Returns true if a given value is not a {@linkcode Match}.
+ *
+ * For an `unknown` or `any` value, use {@linkcode isMatch}:
+ * TSC incorrectly narrows the value to `never` when this guard returns `false`.
+ *
+ * @since v0.12.0
+ */
+export function isNotMatch<V>(value: V): value is AsNotMatch<V> {
     return !(value instanceof Match);
 }

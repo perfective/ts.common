@@ -5,7 +5,13 @@ import { Value, valueOf } from '../../function/function/nullary';
 import { Unary } from '../../function/function/unary';
 import { IsDeclaredKey } from '../../object/property/declared-key';
 import { TypeGuard } from '../../value/type-guard/type-guard';
+import { WithoutMarker } from '../../value/type-guard/without';
 import { isAbsent, isDefined, isNull, isPresent, Present } from '../../value/value';
+
+/**
+ * The key of the type-only property that distinguishes a {@linkcode Just} from a {@linkcode Nothing}.
+ */
+declare const brand: unique symbol;
 
 /**
  * Type {@linkcode Maybe} contains a defined and non-null value `T`
@@ -219,6 +225,15 @@ export abstract class Maybe<T> {
  * @since v0.3.0
  */
 export class Just<T> extends Maybe<T> {
+    /**
+     * Distinguishes a {@linkcode Just} from a {@linkcode Nothing} for TSC.
+     *
+     * Without this property, TSC can assign a `Nothing<any>` to a `Just<any>`.
+     * The property does not exist at runtime.
+     * Its key is a symbol, so it cannot conflict with a property of another type (for example, `{ type: 'circle' }`).
+     */
+    protected declare readonly [brand]: 'Just';
+
     /**
      * Creates an instance of {@linkcode Just} from a given defined non-null `value`.
      *
@@ -799,55 +814,203 @@ export function nil<T>(): Nothing<Present<T>> {
 }
 
 /**
+ * Narrows each type of a union `V` to a {@linkcode Maybe}.
+ * The content type is `unknown` for a type that does not declare it.
+ *
+ * The last condition gives access to the members when `V` is a type parameter.
+ *
+ * It is the type of a value that passes the {@linkcode isMaybe} guard.
+ *
+ * @since v0.12.0
+ */
+export type AsMaybe<V> = (V extends unknown
+    ? unknown extends V ? Maybe<unknown>
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
+        : V extends Just<any> | Nothing<any> | Maybe<any> ? V
+        // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches any object type
+        : V extends object ? V & Maybe<unknown> : never
+    : never) extends infer U
+    ? U extends Pick<Maybe<unknown>, 'value' | 'onto' | 'to' | 'into' | 'or'>
+        ? U
+        : U & Pick<Maybe<unknown>, 'value' | 'onto' | 'to' | 'into' | 'or'>
+    : never;
+
+/**
  * Returns true if a given value is a {@linkcode Maybe}.
+ *
+ * Does not check the content type: it is `unknown`, unless the type of the value declares it.
  *
  * @since v0.9.0
  */
-export function isMaybe<T>(value: unknown): value is Maybe<T> {
+export function isMaybe<V>(
+    value: V | NoInfer<AsMaybe<V>>,
+): value is AsMaybe<V> {
     return value instanceof Maybe;
 }
 
 /**
+ * Excludes a {@linkcode Maybe} from each type of a union `V`.
+ *
+ * It is the type of a value that passes the {@linkcode isNotMaybe} guard.
+ *
+ * @since v0.12.0
+ */
+export type AsNotMaybe<V> = V extends unknown
+    ? unknown extends V ? V
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
+        : V extends Just<any> | Nothing<any> | Maybe<any> ? never
+        // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches any object type
+        : V extends object ? V & WithoutMarker<'Just' | 'Nothing'> : V
+    : never;
+
+/**
  * Returns true if a given value is not a {@linkcode Maybe}.
+ *
+ * For an `unknown` or `any` value, use {@linkcode isMaybe}:
+ * TSC incorrectly narrows the value to `never` when this guard returns `false`.
  *
  * @since v0.9.0
  */
-export function isNotMaybe<T, U>(value: Maybe<T> | U): value is U {
+export function isNotMaybe<V>(value: V): value is AsNotMaybe<V> {
     return !(value instanceof Maybe);
 }
 
 /**
+ * Narrows each type of a union `V` to a {@linkcode Just}.
+ * The content type is `unknown` for a type that does not declare it.
+ *
+ * The last condition gives access to the members when `V` is a type parameter.
+ *
+ * It is the type of a value that passes the {@linkcode isJust} guard.
+ *
+ * @since v0.12.0
+ */
+export type AsJust<V> = (V extends unknown
+    ? unknown extends V ? Just<unknown>
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
+        : V extends Nothing<any> ? never
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
+        : V extends Just<any> ? V
+        // `Just` is first, because TSC takes the overloads of its methods before the ones of `Maybe`.
+        : V extends Maybe<infer T> ? Just<T> & V
+        // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches any object type
+        : V extends object ? V & Just<unknown> : never
+    : never) extends infer U
+    ? U extends Pick<Just<unknown>, 'value' | 'onto' | 'to' | 'into' | 'or'>
+        ? U
+        : U & Pick<Just<unknown>, 'value' | 'onto' | 'to' | 'into' | 'or'>
+    : never;
+
+/**
  * Returns true if a given value is a {@linkcode Just}.
+ *
+ * Does not check the content type: it is `unknown`, unless the type of the value declares it.
  *
  * @since v0.9.0
  */
-export function isJust<T>(value: unknown): value is Just<T> {
+export function isJust<V>(
+    value: V | NoInfer<AsJust<V>>,
+): value is AsJust<V> {
     return value instanceof Just;
 }
 
 /**
+ * Excludes a {@linkcode Just} from each type of a union `V`.
+ *
+ * It is the type of a value that passes the {@linkcode isNotJust} guard.
+ *
+ * @since v0.12.0
+ */
+export type AsNotJust<V> = V extends unknown
+    ? unknown extends V ? V
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
+        : V extends Nothing<any> ? V
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
+        : V extends Just<any> ? never
+        // `Nothing` is first, because TSC takes the overloads of its methods before the ones of `Maybe`.
+        : V extends Maybe<infer T> ? Nothing<T> & V
+        // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches any object type
+        : V extends object ? V & WithoutMarker<'Just'> : V
+    : never;
+
+/**
  * Returns true if a given value is not a {@linkcode Just}.
+ *
+ * For an `unknown` or `any` value, use {@linkcode isJust}:
+ * TSC incorrectly narrows the value to `never` when this guard returns `false`.
  *
  * @since v0.9.0
  */
-export function isNotJust<T, U>(value: Just<T> | U): value is U {
+export function isNotJust<V>(value: V): value is AsNotJust<V> {
     return !(value instanceof Just);
 }
 
 /**
+ * Narrows each type of a union `V` to a {@linkcode Nothing}.
+ * The content type is `unknown` for a type that does not declare it.
+ *
+ * The last condition gives access to the members when `V` is a type parameter.
+ *
+ * It is the type of a value that passes the {@linkcode isNothing} guard.
+ *
+ * @since v0.12.0
+ */
+export type AsNothing<V> = (V extends unknown
+    ? unknown extends V ? Nothing<unknown>
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
+        : V extends Nothing<any> ? V
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
+        : V extends Just<any> ? never
+        // `Nothing` is first, because TSC takes the overloads of its methods before the ones of `Maybe`.
+        : V extends Maybe<infer T> ? Nothing<T> & V
+        // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches any object type
+        : V extends object ? V & Nothing<unknown> : never
+    : never) extends infer U
+    ? U extends Pick<Nothing<unknown>, 'value' | 'onto' | 'to' | 'into' | 'or'>
+        ? U
+        : U & Pick<Nothing<unknown>, 'value' | 'onto' | 'to' | 'into' | 'or'>
+    : never;
+
+/**
  * Returns true if a given value is a {@linkcode Nothing}.
+ *
+ * Does not check the content type: it is `unknown`, unless the type of the value declares it.
  *
  * @since v0.9.0
  */
-export function isNothing<T>(value: unknown): value is Nothing<T> {
+export function isNothing<V>(
+    value: V | NoInfer<AsNothing<V>>,
+): value is AsNothing<V> {
     return value instanceof Nothing;
 }
 
 /**
+ * Excludes a {@linkcode Nothing} from each type of a union `V`.
+ *
+ * It is the type of a value that passes the {@linkcode isNotNothing} guard.
+ *
+ * @since v0.12.0
+ */
+export type AsNotNothing<V> = V extends unknown
+    ? unknown extends V ? V
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
+        : V extends Nothing<any> ? never
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
+        : V extends Just<any> ? V
+        // `Just` is first, because TSC takes the overloads of its methods before the ones of `Maybe`.
+        : V extends Maybe<infer T> ? Just<T> & V
+        // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches any object type
+        : V extends object ? V & WithoutMarker<'Nothing'> : V
+    : never;
+
+/**
  * Returns true if a given value is not a {@linkcode Nothing}.
+ *
+ * For an `unknown` or `any` value, use {@linkcode isNothing}:
+ * TSC incorrectly narrows the value to `never` when this guard returns `false`.
  *
  * @since v0.9.0
  */
-export function isNotNothing<T, U>(value: Nothing<T> | U): value is U {
+export function isNotNothing<V>(value: V): value is AsNotNothing<V> {
     return !(value instanceof Nothing);
 }

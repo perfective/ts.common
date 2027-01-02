@@ -114,6 +114,7 @@ It is a _unit_ function for the `Result` monad.
 [NOTE]
 ====
 An `Error` type can also be used as a `Success` value.
+A `Failure<Error>` cannot be assigned to a `Success<Error>`.
 
 For example, when an API returns an error code
 and this error code is parsed and matched to a specific `Error` subtype.
@@ -222,20 +223,41 @@ and an identity function as the first element.
 
 === Type guards
 
-* `isResult<T>(value: unknown): value is Result<T>`
+The type guards narrow each type of a union separately and do not check the content type:
+it is `unknown`, unless the type declares it.
+
+[NOTE]
+====
+A value of any object type can also be a `Result`, because TSC allows more properties than the type declares.
+Thus, `isResult()` narrows a `Result<number> | User` to a `Result<number> | (User & Result<unknown>)`.
+If a `User` is never a `Result`, use `value instanceof Result`.
+====
+
+[WARNING]
+====
+For an `unknown` or `any` value, use `isResult(value)`, not `!isNotResult(value)`.
+When an `isNot*()` guard returns `false`, TSC incorrectly narrows such a value to `never`,
+which can be assigned to any type.
+====
+
+* `isResult<V>(value: V): value is AsResult<V>`
 — returns `true` if a given `value` is a `Result`.
-** `isNotResult<T, U>(value: Result<T> | U): value is U`
+** `isNotResult<V>(value: V): value is AsNotResult<V>`
 — returns `true` if a given `value` is not a `Result`.
 +
-* `isSuccess<T>(value: unknown): value is Success<T>`
+* `isSuccess<V>(value: V): value is AsSuccess<V>`
 — returns `true` if a given `value` is a `Success`.
-** `isNotSuccess<T, U>(value: Success<T> | U): value is U`
+Narrows a `Result<T>` to a `Success<T>`.
+** `isNotSuccess<V>(value: V): value is AsNotSuccess<V>`
 — returns `true` if a given `value` is not a `Success`.
+Narrows a `Result<T>` to a `Failure<T>`.
 +
-* `isFailure<T>(value: unknown): value is Failure<T>`
+* `isFailure<V>(value: V): value is AsFailure<V>`
 — returns `true` if a given `value` is a `Failure`.
-** `isNotFailure<T, U>(value: Failure<T> | U): value is U`
+Narrows a `Result<T>` to a `Failure<T>`.
+** `isNotFailure<V>(value: V): value is AsNotFailure<V>`
 — returns `true` if a given `value` is not a `Failure`.
+Narrows a `Result<T>` to a `Success<T>`.
 
 
 === Errors thrown in callbacks

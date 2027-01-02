@@ -5,6 +5,7 @@ import { constant } from '../../function/function/nullary';
 import { same, Unary } from '../../function/function/unary';
 import { isGreaterThan, isLessThan } from '../../number/number/order';
 import { hasAbsentProperty, hasPresentProperty, ObjectWithAbsent } from '../../object/property/property';
+import { AsMaybe, AsNotMaybe } from '..';
 
 import { isMaybe, isNotMaybe, Just, just, Maybe, maybe, maybeFrom, nil, Nothing, nothing } from './maybe';
 import {
@@ -31,6 +32,18 @@ function maybeSplit(value: string | null | undefined): Maybe<string[]> {
 
 function nullOutput(_input: number): null {
     return null;
+}
+
+function keysOfTagged(input: Maybe<number> | Tagged): (keyof Tagged)[] {
+    return isNotMaybe(input) ? Object.keys(input) as (keyof typeof input)[] : [];
+}
+
+function keysOfTaggedCopy(input: Maybe<number> | Tagged): (keyof Tagged)[] {
+    if (isNotMaybe(input)) {
+        const copy = { ...input };
+        return Object.keys(copy) as (keyof typeof copy)[];
+    }
+    return [];
 }
 
 describe(maybe, () => {
@@ -196,7 +209,118 @@ describe(maybeFrom, () => {
     });
 });
 
+/**
+ * Returns a given `input`, if it passes the {@linkcode isMaybe} check.
+ * TSC must not assume that the content type of the type `T` is a `string`.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
+function stringMaybe<T>(input: Maybe<string> | T): Maybe<string> | null {
+    // @ts-expect-error -- TS2322: The content type of the type `T` is unknown.
+    return isMaybe(input) ? input : null;
+}
+
+/**
+ * An object type that does not declare the content type.
+ */
+interface Tagged {
+    readonly tag: string;
+}
+
+/**
+ * Returns a given `input`, if it passes the {@linkcode isMaybe} check.
+ * TSC must not assume that the content type of a {@linkcode Tagged} value is a `string`.
+ */
+function taggedMaybe(input: Maybe<string> | Tagged): Maybe<string> | null {
+    // @ts-expect-error -- TS2322: The content type of a `Tagged` value is unknown.
+    return isMaybe(input) ? input : null;
+}
+
+/**
+ * Reads the content of a given `input`, if it passes the {@linkcode isMaybe} check.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
+function contentOfMaybe<T>(input: Maybe<string> | T): unknown {
+    return isMaybe(input) ? input.value : null;
+}
+
+/**
+ * TSC must not assume that the content type is a `string`.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
+function textOfMaybe<T>(input: Maybe<string> | T): string | null {
+    // @ts-expect-error -- TS2322: The content type of the type `T` is unknown.
+    return isMaybe(input) ? input.value : null;
+}
+
+function unknownMaybe(input: unknown): Maybe<string> | null {
+    // @ts-expect-error -- The type of the content of an `unknown` value is unknown.
+    return isMaybe(input) ? input : null;
+}
+
+function otherThanMaybe(input: Just<number> | Maybe<number> | Nothing<number> | string): string | null {
+    return isMaybe(input) ? null : input;
+}
+
+function otherThanJust(input: Just<number> | string): string | null {
+    return isMaybe(input) ? null : input;
+}
+
+function otherThanNothing(input: Nothing<number> | string): string | null {
+    return isMaybe(input) ? null : input;
+}
+
+function eitherOfMaybe<T, U>(input: Maybe<T> | Maybe<U>): Maybe<T> | Maybe<U> | null {
+    return isMaybe(input) ? input : null;
+}
+
+/**
+ * The documented alternative to {@linkcode isMaybe} for an object type that is never a {@linkcode Maybe}.
+ */
+function exactMaybe(input: Maybe<number> | Tagged): Maybe<number> | null {
+    return input instanceof Maybe ? input : null;
+}
+
 describe(isMaybe, () => {
+    describe('when `instanceof` is used instead for a union with another object type', () => {
+        it('excludes the other object type', () => {
+            const input = just(1);
+
+            expect(exactMaybe(input)).toBe(input);
+            expect(exactMaybe({ tag: 'a' })).toBeNull();
+        });
+    });
+
+    describe('when the type of the input is `unknown`', () => {
+        it('does not claim the type of the content', () => {
+            const input = just(1);
+
+            expect(unknownMaybe(input)).toBe(input);
+            expect(unknownMaybe('other')).toBeNull();
+        });
+    });
+
+    describe('when the input is a union of a `Maybe` and a primitive', () => {
+        it('excludes the `Maybe` from the type when it returns `false`', () => {
+            expect(otherThanMaybe('other')).toBe('other');
+            expect(otherThanMaybe(just(1))).toBeNull();
+        });
+
+        it('excludes a `Just` and a `Nothing` from the type when it returns `false`', () => {
+            expect(otherThanJust('other')).toBe('other');
+            expect(otherThanJust(just(1))).toBeNull();
+            expect(otherThanNothing('other')).toBe('other');
+            expect(otherThanNothing(nothing())).toBeNull();
+        });
+    });
+
+    describe('when the input is a union of `Maybe` types with different type parameters', () => {
+        it('keeps each type', () => {
+            const input: Maybe<number> = just(1);
+
+            expect(eitherOfMaybe(input)).toBe(input);
+        });
+    });
+
     describe('when given a `Just`', () => {
         it('returns true', () => {
             expect(isMaybe(just(0))).toBe(true);
@@ -217,9 +341,182 @@ describe(isMaybe, () => {
             expect(isMaybe(undefined)).toBe(false);
         });
     });
+
+    describe('when given a value of a known type', () => {
+        it('keeps the content type', () => {
+            const value: Maybe<number> = just(0);
+            const input: (Maybe<number> | string)[] = [value, '0'];
+            const output: Maybe<number>[] = input.filter(item => isMaybe(item));
+
+            expect(output).toStrictEqual([value]);
+        });
+
+        it('keeps each content type of a union', () => {
+            const input: (Maybe<number> | Maybe<string>)[] = [just(0), just('0')];
+            const output: (Maybe<number> | Maybe<string>)[] = input.filter(item => isMaybe(item));
+            // @ts-expect-error -- TS2322: The content type can be a `string`.
+            const outputNumber: Maybe<number>[] = input.filter(item => isMaybe(item));
+
+            expect(output).toStrictEqual(input);
+            expect(outputNumber).toStrictEqual(input);
+        });
+    });
+
+    describe('when the content type is given as a type argument', () => {
+        it('does not accept an `unknown` value', () => {
+            const input: unknown = just(0);
+
+            // @ts-expect-error -- TS2345: Argument of type 'unknown' is not assignable.
+            expect(isMaybe<string>(input)).toBe(true);
+        });
+    });
+
+    describe('when given a union with a type that does not declare the content type', () => {
+        it('does not claim the content type for a type parameter', () => {
+            const input = just(0);
+
+            expect(stringMaybe(input)).toBe(input);
+            expect(stringMaybe(0)).toBeNull();
+        });
+
+        it('does not claim the content type for an `object`', () => {
+            // eslint-disable-next-line @typescript-eslint/no-restricted-types -- tests the `object` type
+            const input: (Maybe<string> | object)[] = [just(0)];
+            // @ts-expect-error -- TS2322: The content type of the `object` is unknown.
+            const output: Maybe<string>[] = input.filter(value => isMaybe(value));
+
+            expect(output).toStrictEqual(input);
+        });
+    });
+
+    describe('when given a union of different types and a primitive type', () => {
+        it('keeps each content type', () => {
+            const input: (Maybe<number> | Maybe<string> | boolean)[] = [
+                just(0),
+                just('0'),
+                true,
+            ];
+            const output: (Maybe<number> | Maybe<string>)[] = input.filter(value => isMaybe(value));
+
+            expect(output).toStrictEqual([just(0), just('0')]);
+        });
+    });
+
+    describe('when given a union of a `Just` and a primitive type', () => {
+        it('keeps the `Just` type', () => {
+            const input: (Just<number> | string)[] = [just(0), '0'];
+            const output: Just<number>[] = input.filter(value => isMaybe(value));
+
+            expect(output).toStrictEqual([just(0)]);
+        });
+    });
+
+    describe('when given a union with another object type', () => {
+        it('does not claim the content type of the object', () => {
+            const input = Object.assign(just(0), { tag: 'id' });
+
+            expect(taggedMaybe(input)).toBe(input);
+            expect(taggedMaybe({ tag: 'id' })).toBeNull();
+        });
+    });
+
+    describe('when the input type is a union with a type parameter', () => {
+        it('gives access to the content as an unknown value', () => {
+            expect(contentOfMaybe(just(0))).toBe(0);
+            expect(contentOfMaybe('other')).toBeNull();
+            expect(textOfMaybe(just(0))).toBe(0);
+        });
+    });
 });
 
+/**
+ * Returns a given `input`, unless it passes the {@linkcode isNotMaybe} check.
+ * TSC must not assume that the content type of the type `T` is a `string`.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
+function stringUnlessNotMaybe<T>(input: Maybe<string> | T): Maybe<string> | null {
+    // @ts-expect-error -- TS2322: The content type of the type `T` is unknown.
+    return isNotMaybe(input) ? null : input;
+}
+
+/**
+ * Returns a given `input`, unless it passes the {@linkcode isNotMaybe} check.
+ * TSC must not assume that the content type of a {@linkcode Tagged} value is a `string`.
+ */
+function taggedUnlessNotMaybe(input: Maybe<string> | Tagged): Maybe<string> | null {
+    // @ts-expect-error -- TS2322: The content type of a `Tagged` value is unknown.
+    return isNotMaybe(input) ? null : input;
+}
+
+function neverUnlessNotMaybe(input: unknown): null {
+    if (isNotMaybe(input)) {
+        // @ts-expect-error -- TS2322: the input can have any type except a `Maybe`.
+        const unreachable: never = input;
+        return unreachable;
+    }
+    return null;
+}
+
+function primitiveNotMaybe(input: Just<number> | Maybe<number> | Nothing<number> | string): string | null {
+    return isNotMaybe(input) ? input : null;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
+function genericNotMaybe<T>(input: T | string): string | null {
+    // @ts-expect-error -- TS2322: the input can have the type `T`.
+    return isNotMaybe(input) ? input : null;
+}
+
+function tagOfNotMaybe(input: Maybe<number> | Tagged): string | null {
+    return isNotMaybe(input) ? input.tag : null;
+}
+
+function otherThanNotMaybe<T, U>(input: Maybe<T> | Maybe<U>): Maybe<T> | Maybe<U> | null {
+    return isNotMaybe(input) ? null : input;
+}
+
 describe(isNotMaybe, () => {
+    describe('when the type of the input is `unknown`', () => {
+        it('does not narrow the input to `never` when it returns `true`', () => {
+            expect(neverUnlessNotMaybe('other')).toBe('other');
+            expect(neverUnlessNotMaybe(just(1))).toBeNull();
+        });
+    });
+
+    describe('when the input is a union of a `Maybe` and another type', () => {
+        it('excludes only the `Maybe` from the type', () => {
+            expect(primitiveNotMaybe('other')).toBe('other');
+            expect(primitiveNotMaybe(just(1))).toBeNull();
+            expect(tagOfNotMaybe({ tag: 'a' })).toBe('a');
+            expect(tagOfNotMaybe(just(1))).toBeNull();
+        });
+
+        it('keeps a type parameter', () => {
+            expect(genericNotMaybe(1)).toBe(1);
+            expect(genericNotMaybe(just(1))).toBeNull();
+        });
+    });
+
+    describe('when the input is a union of `Maybe` types with different type parameters', () => {
+        it('keeps each type when it returns `false`', () => {
+            const input: Maybe<number> = just(1);
+
+            expect(otherThanNotMaybe(input)).toBe(input);
+        });
+    });
+
+    describe('when the narrowed type is an object type', () => {
+        it('does not add the marker to the keys of the type', () => {
+            expect(keysOfTagged({ tag: 'a' })).toStrictEqual(['tag']);
+            expect(keysOfTagged(just(0))).toStrictEqual([]);
+        });
+
+        it('does not add the marker to a copy of the value', () => {
+            expect(keysOfTaggedCopy({ tag: 'a' })).toStrictEqual(['tag']);
+            expect(keysOfTaggedCopy(just(0))).toStrictEqual([]);
+        });
+    });
+
     describe('when given a `Just`', () => {
         it('returns false', () => {
             expect(isNotMaybe(just(0))).toBe(false);
@@ -238,6 +535,40 @@ describe(isNotMaybe, () => {
             expect(isNotMaybe(0)).toBe(true);
             expect(isNotMaybe(null)).toBe(true);
             expect(isNotMaybe(undefined)).toBe(true);
+        });
+    });
+
+    describe('when given a union with a type that does not declare the content type', () => {
+        it('does not claim the content type when returns false', () => {
+            const input = just(0);
+
+            expect(stringUnlessNotMaybe(input)).toBe(input);
+            expect(stringUnlessNotMaybe(0)).toBeNull();
+        });
+    });
+
+    describe('when given a union of different types and a primitive type', () => {
+        it('excludes each `Maybe` type', () => {
+            const input: (Maybe<number> | Maybe<string> | boolean)[] = [just(0), true];
+            const output: boolean[] = input.filter(isNotMaybe);
+
+            expect(output).toStrictEqual([true]);
+        });
+    });
+
+    describe('when given a union with another object type', () => {
+        it('does not claim the content type when returns false', () => {
+            const input = Object.assign(just(0), { tag: 'id' });
+
+            expect(taggedUnlessNotMaybe(input)).toBe(input);
+            expect(taggedUnlessNotMaybe({ tag: 'id' })).toBeNull();
+        });
+
+        it('excludes only the other types when returns true', () => {
+            const input: (Maybe<number> | Tagged)[] = [just(0), { tag: 'id' }];
+            const output: Tagged[] = input.filter(value => isNotMaybe(value));
+
+            expect(output).toStrictEqual([{ tag: 'id' }]);
         });
     });
 });
@@ -1166,3 +1497,36 @@ describe(Maybe, () => {
     });
 });
 /* eslint-enable @typescript-eslint/no-unsafe-class-instance-assignment */
+
+/**
+ * A return type that a consumer declares with the exported {@linkcode AsMaybe} type.
+ */
+function declaredMaybe(input: Maybe<number> | string): AsMaybe<Maybe<number> | string> | null {
+    return isMaybe(input) ? input : null;
+}
+
+/**
+ * A return type that a consumer declares with the exported {@linkcode AsNotMaybe} type.
+ */
+function declaredNotMaybe(input: Maybe<number> | string): AsNotMaybe<Maybe<number> | string> | null {
+    return isNotMaybe(input) ? input : null;
+}
+
+describe('type AsMaybe', () => {
+    it('is the type of a value that passes the `isMaybe()` guard', () => {
+        const value: Maybe<number> = just(1);
+        const output: Maybe<number> | null = declaredMaybe(value);
+
+        expect(output).toBe(value);
+        expect(declaredMaybe('a')).toBeNull();
+    });
+});
+
+describe('type AsNotMaybe', () => {
+    it('is the type of a value that passes the `isNotMaybe()` guard', () => {
+        const output: string | null = declaredNotMaybe('a');
+
+        expect(output).toBe('a');
+        expect(declaredNotMaybe(just(1))).toBeNull();
+    });
+});

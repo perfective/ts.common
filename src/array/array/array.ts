@@ -1,4 +1,5 @@
 import { Unary } from '../../function/function/unary';
+import { WithoutMarker } from '../../value/type-guard/without';
 import { isPresent } from '../../value/value';
 
 import { Compare } from './lift';
@@ -183,23 +184,63 @@ export function wrapped<T>(value: T | T[]): T[] {
 }
 
 /**
+ * Narrows each type of a union `V` to an array.
+ * The type of the elements is `unknown` for a type that does not declare it.
+ *
+ * The last condition gives access to the elements when `V` is a type parameter.
+ *
+ * It is the type of a value that passes the {@linkcode isArray} guard.
+ *
+ * @since v0.12.0
+ */
+export type AsArray<V> = (V extends unknown
+    ? unknown extends V ? unknown[]
+        : V extends readonly unknown[] ? V
+        // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches any object type
+        : V extends object ? V & unknown[] : never
+    : never) extends infer U
+    ? U extends readonly unknown[] ? U : U & readonly unknown[]
+    : never;
+
+/**
  * Returns `true` if a given `value` is an array.
  *
  * Otherwise, returns `false`.
  *
+ * Does not check the type of the elements: it is `unknown`, unless the type of the value declares it.
+ *
  * @since v0.2.0
  */
-export function isArray<T>(value: unknown): value is T[] {
+export function isArray<V>(
+    value: V | NoInfer<AsArray<V>>,
+): value is AsArray<V> {
     return Array.isArray(value);
 }
+
+/**
+ * Excludes an array from each type of a union `V`.
+ *
+ * It is the type of a value that passes the {@linkcode isNotArray} guard.
+ *
+ * @since v0.12.0
+ */
+export type AsNotArray<V> = V extends unknown
+    ? unknown extends V ? V
+        : V extends readonly unknown[] ? never
+        // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches any object type
+        : V extends object ? V & WithoutMarker<'Array'> : V
+    : never;
 
 /**
  * Returns `true` if a given `value` is not an array.
  *
  * Otherwise, returns `false`.
  *
+ * For an `unknown` or `any` value, use {@linkcode isArray}:
+ * TSC incorrectly narrows the value to `never` when this guard returns `false`.
+ *
  * @since v0.2.0
  */
-export function isNotArray<V = unknown>(value: unknown[] | V): value is V {
+export function isNotArray<V>(value: V): value is AsNotArray<V> {
     return !Array.isArray(value);
 }

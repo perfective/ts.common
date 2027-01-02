@@ -16,8 +16,9 @@ import {
     ObjectWithPresent,
 } from '../../object/property/property';
 import { isPresent, Present } from '../../value/value';
+import { AsJust, AsNotJust } from '..';
 
-import { isJust, isNotJust, Just, just, justFrom, JustPicked, Maybe, nil, Nothing, nothing } from './maybe';
+import { isJust, isNotJust, isNotMaybe, Just, just, justFrom, JustPicked, Maybe, nil, Nothing, nothing } from './maybe';
 import {
     absentNumber,
     Boxed,
@@ -46,6 +47,26 @@ function pickedId<T extends { id?: unknown; }>(input: Just<T>): JustPicked<T, 'i
 
 function picked<T, K extends keyof T>(input: Just<T>, property: K): JustPicked<T, K> {
     return input.pick(property);
+}
+
+// eslint-disable-next-line @typescript-eslint/no-restricted-types -- any object can be a container
+function onlyNothing(input: object): unknown {
+    if (isNotJust(input) && !isNotMaybe(input)) {
+        // @ts-expect-error -- TS2322: the input can be a `Nothing`.
+        const unreachable: never = input;
+        return unreachable;
+    }
+    return null;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- TSC can assign an `any` content to each type
+function nothingOfAny(input: Just<any> | Nothing<any>): Nothing<unknown> | null {
+    if (isJust(input)) {
+        return null;
+    }
+    // @ts-expect-error -- TS2322: the input can be a `Nothing`.
+    const unreachable: never = input;
+    return unreachable;
 }
 
 describe(just, () => {
@@ -107,7 +128,141 @@ describe(justFrom, () => {
     });
 });
 
+/**
+ * Returns a given `input`, if it passes the {@linkcode isJust} check.
+ * TSC must not assume that the content type of the type `T` is a `string`.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
+function stringJust<T>(input: Maybe<string> | T): Just<string> | null {
+    // @ts-expect-error -- TS2322: The content type of the type `T` is unknown.
+    return isJust(input) ? input : null;
+}
+
+/**
+ * An object type that does not declare the content type.
+ */
+interface Tagged {
+    readonly tag: string;
+}
+
+/**
+ * Returns a given `input`, if it passes the {@linkcode isJust} check.
+ * TSC must not assume that the content type of a {@linkcode Tagged} value is a `string`.
+ */
+function taggedJust(input: Maybe<string> | Tagged): Just<string> | null {
+    // @ts-expect-error -- TS2322: The content type of a `Tagged` value is unknown.
+    return isJust(input) ? input : null;
+}
+
+/**
+ * Reads the content of a given `input`, if it passes the {@linkcode isJust} check.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
+function contentOfJust<T>(input: Maybe<string> | T): unknown {
+    return isJust(input) ? input.value : null;
+}
+
+/**
+ * TSC must not assume that the content type is a `string`.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
+function textOfJust<T>(input: Maybe<string> | T): string | null {
+    // @ts-expect-error -- TS2322: The content type of the type `T` is unknown.
+    return isJust(input) ? input.value : null;
+}
+
+interface Circle {
+    readonly type: 'circle';
+}
+
+/**
+ * TSC must not exclude a {@linkcode Circle}, because its `type` is a literal.
+ */
+function circleJust(input: Circle | Maybe<string>): Just<string> | null {
+    // @ts-expect-error -- TS2322: The content type of a `Circle` value is unknown.
+    return isJust(input) ? input : null;
+}
+
+function textIsJust(input: Maybe<number>): Just<string> | null {
+    return isJust(input) ? input.to(String) : null;
+}
+
+function unknownJust(input: unknown): Just<string> | null {
+    // @ts-expect-error -- The type of the content of an `unknown` value is unknown.
+    return isJust(input) ? input : null;
+}
+
+function otherThanJust(input: Just<number> | string): string | null {
+    return isJust(input) ? null : input;
+}
+
+function eitherOfJust<T, U>(input: Just<T> | Just<U>): Just<T> | Just<U> | null {
+    return isJust(input) ? input : null;
+}
+
+function genericJust<T>(input: Just<T> | Nothing<T>): Just<T> | null {
+    return isJust(input) ? input : null;
+}
+
 describe(isJust, () => {
+    describe('when the input is a union of a `Just` and a `Nothing` of a type parameter', () => {
+        it('narrows the input to a `Just`', () => {
+            const input = just(1);
+
+            expect(genericJust(input)).toBe(input);
+            expect(genericJust(nothing())).toBeNull();
+        });
+    });
+
+    describe('when the type of the input is `unknown`', () => {
+        it('does not claim the type of the content', () => {
+            const input = just(1);
+
+            expect(unknownJust(input)).toBe(input);
+            expect(unknownJust('other')).toBeNull();
+        });
+    });
+
+    describe('when the input is a union of a `Just` and a primitive', () => {
+        it('excludes the `Just` from the type when it returns `false`', () => {
+            expect(otherThanJust('other')).toBe('other');
+            expect(otherThanJust(just(1))).toBeNull();
+        });
+    });
+
+    describe('when the input is a union of `Just` types with different type parameters', () => {
+        it('keeps each type', () => {
+            const input = just(1);
+
+            expect(eitherOfJust(input)).toBe(input);
+        });
+    });
+
+    describe('when a method of the narrowed value is called', () => {
+        it('returns a `Just`', () => {
+            expect(textIsJust(just(1))).toStrictEqual(just('1'));
+            expect(textIsJust(nothing())).toBeNull();
+        });
+    });
+
+    describe('when an object type of the input has a literal `type` property', () => {
+        it('keeps the object type', () => {
+            const input = Object.assign(just(1), { type: 'circle' as const });
+
+            expect(circleJust(input)).toBe(input);
+            expect(circleJust({ type: 'circle' })).toBeNull();
+        });
+    });
+
+    describe('when the content type of the input is `any`', () => {
+        it('keeps the `Nothing` in the type when it returns `false`', () => {
+            const input = nothing();
+
+            expect(nothingOfAny(input)).toBe(input);
+            expect(nothingOfAny(just(0))).toBeNull();
+        });
+    });
+
     describe('when given a `Just`', () => {
         it('returns true', () => {
             expect(isJust(just(0))).toBe(true);
@@ -128,9 +283,190 @@ describe(isJust, () => {
             expect(isJust(undefined)).toBe(false);
         });
     });
+
+    describe('when given a value of a known type', () => {
+        it('narrows a `Maybe` and keeps its content type', () => {
+            const input: Maybe<number>[] = [just(0), nothing<number>()];
+            const output: Just<number>[] = input.filter(isJust);
+
+            expect(output).toStrictEqual([just(0)]);
+        });
+
+        it('does not claim the same content type for a union of `Maybe` types', () => {
+            const input: (Maybe<number> | Maybe<string>)[] = [just(0), just('0'), nothing<number>()];
+            // @ts-expect-error -- TS2322: The content type can be a `string`.
+            const output: Just<number>[] = input.filter(value => isJust(value));
+
+            expect(output).toStrictEqual([just(0), just('0')]);
+        });
+    });
+
+    describe('when the content type is given as a type argument', () => {
+        it('does not accept an `unknown` value', () => {
+            const input: unknown = just(0);
+
+            // @ts-expect-error -- TS2345: Argument of type 'unknown' is not assignable.
+            expect(isJust<string>(input)).toBe(true);
+        });
+    });
+
+    describe('when given a union with a type that does not declare the content type', () => {
+        it('does not claim the content type for a type parameter', () => {
+            const input = just(0);
+
+            expect(stringJust(input)).toBe(input);
+            expect(stringJust(0)).toBeNull();
+        });
+
+        it('does not claim the content type for an `object`', () => {
+            // eslint-disable-next-line @typescript-eslint/no-restricted-types -- tests the `object` type
+            const input: (Maybe<string> | object)[] = [just(0)];
+            // @ts-expect-error -- TS2322: The content type of the `object` is unknown.
+            const output: Just<string>[] = input.filter(value => isJust(value));
+
+            expect(output).toStrictEqual(input);
+        });
+    });
+
+    describe('when given a union of different types and a primitive type', () => {
+        it('keeps each content type', () => {
+            const input: (Just<number> | Just<string> | boolean)[] = [
+                just(0),
+                just('0'),
+                true,
+            ];
+            const output: (Just<number> | Just<string>)[] = input.filter(value => isJust(value));
+
+            expect(output).toStrictEqual([just(0), just('0')]);
+        });
+    });
+
+    describe('when given a union with another object type', () => {
+        it('does not claim the content type of the object', () => {
+            const input = Object.assign(just(0), { tag: 'id' });
+
+            expect(taggedJust(input)).toBe(input);
+            expect(taggedJust({ tag: 'id' })).toBeNull();
+        });
+    });
+
+    describe('when the input type is a union with a type parameter', () => {
+        it('gives access to the content as an unknown value', () => {
+            expect(contentOfJust(just(0))).toBe(0);
+            expect(contentOfJust('other')).toBeNull();
+            expect(textOfJust(just(0))).toBe(0);
+        });
+    });
 });
 
+/**
+ * Uses a given `input` after the {@linkcode isNotJust} check, so TSC must not narrow it to `never`.
+ */
+function incrementedJust(input: Maybe<number>): Maybe<number> | null {
+    if (isNotJust(input)) {
+        return null;
+    }
+    return input.to(number => number + 1);
+}
+
+/**
+ * Returns a given `input`, unless it passes the {@linkcode isNotJust} check.
+ * TSC must not assume that the content type of a {@linkcode Tagged} value is a `string`.
+ */
+function taggedUnlessNotJust(input: Maybe<string> | Tagged): Maybe<string> | null {
+    // @ts-expect-error -- TS2322: The content type of a `Tagged` value is unknown.
+    return isNotJust(input) ? null : input;
+}
+
+function textIsNotJust(input: Maybe<number>): Nothing<string> | null {
+    return isNotJust(input) ? input.to(String) : null;
+}
+
+function neverUnlessNotJust(input: unknown): null {
+    if (isNotJust(input)) {
+        // @ts-expect-error -- TS2322: the input can have any type except a `Just`.
+        const unreachable: never = input;
+        return unreachable;
+    }
+    return null;
+}
+
+function primitiveNotJust(input: Just<number> | string): string | null {
+    return isNotJust(input) ? input : null;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
+function genericNotJust<T>(input: T | string): string | null {
+    // @ts-expect-error -- TS2322: the input can have the type `T`.
+    return isNotJust(input) ? input : null;
+}
+
+function tagOfNotJust(input: Just<number> | Tagged): string | null {
+    return isNotJust(input) ? input.tag : null;
+}
+
+function otherThanNotJust<T, U>(input: Just<T> | Just<U>): Just<T> | Just<U> | null {
+    return isNotJust(input) ? null : input;
+}
+
+function genericNothing<T>(input: Just<T> | Nothing<T>): Nothing<T> | null {
+    return isNotJust(input) ? input : null;
+}
+
 describe(isNotJust, () => {
+    describe('when the input is a union of a `Just` and a `Nothing` of a type parameter', () => {
+        it('narrows the input to a `Nothing`', () => {
+            const input = nothing();
+
+            expect(genericNothing(input)).toBe(input);
+            expect(genericNothing(just(1))).toBeNull();
+        });
+    });
+
+    describe('when the type of the input is `unknown`', () => {
+        it('does not narrow the input to `never` when it returns `true`', () => {
+            expect(neverUnlessNotJust('other')).toBe('other');
+            expect(neverUnlessNotJust(just(1))).toBeNull();
+        });
+    });
+
+    describe('when the input is a union of a `Just` and another type', () => {
+        it('excludes only the `Just` from the type', () => {
+            expect(primitiveNotJust('other')).toBe('other');
+            expect(primitiveNotJust(just(1))).toBeNull();
+            expect(tagOfNotJust({ tag: 'a' })).toBe('a');
+            expect(tagOfNotJust(just(1))).toBeNull();
+        });
+
+        it('keeps a type parameter', () => {
+            expect(genericNotJust(1)).toBe(1);
+            expect(genericNotJust(just(1))).toBeNull();
+        });
+    });
+
+    describe('when the input is a union of `Just` types with different type parameters', () => {
+        it('keeps each type when it returns `false`', () => {
+            const input = just(1);
+
+            expect(otherThanNotJust(input)).toBe(input);
+        });
+    });
+
+    describe('when a method of the narrowed value is called', () => {
+        it('returns a `Nothing`', () => {
+            expect(textIsNotJust(nothing())).toStrictEqual(nothing());
+            expect(textIsNotJust(just(1))).toBeNull();
+        });
+    });
+
+    describe('when the input can still be a `Maybe`', () => {
+        it('does not narrow the input to `never`', () => {
+            const input = nothing();
+
+            expect(onlyNothing(input)).toBe(input);
+        });
+    });
+
     describe('when given a `Just`', () => {
         it('returns false', () => {
             expect(isNotJust(just(0))).toBe(false);
@@ -149,6 +485,36 @@ describe(isNotJust, () => {
             expect(isNotJust(0)).toBe(true);
             expect(isNotJust(null)).toBe(true);
             expect(isNotJust(undefined)).toBe(true);
+        });
+    });
+
+    describe('when given a value of a known type', () => {
+        it('narrows a `Maybe` to a `Nothing` and keeps its content type', () => {
+            const input: Maybe<number>[] = [just(0), nothing<number>()];
+            const output: Nothing<number>[] = input.filter(isNotJust);
+
+            expect(output).toStrictEqual([nothing<number>()]);
+        });
+
+        it('does not exclude a `Just` from a `Maybe` when returns false', () => {
+            expect(incrementedJust(just(0))).toStrictEqual(just(0).to(number => number + 1));
+            expect(incrementedJust(nothing<number>())).toBeNull();
+        });
+
+        it('excludes only a `Just` from a union with other types', () => {
+            const input: (Just<number> | string)[] = [just(0), '0'];
+            const output: string[] = input.filter(value => isNotJust(value));
+
+            expect(output).toStrictEqual(['0']);
+        });
+    });
+
+    describe('when given a union with another object type', () => {
+        it('does not claim the content type when returns false', () => {
+            const input = Object.assign(just(0), { tag: 'id' });
+
+            expect(taggedUnlessNotJust(input)).toBe(input);
+            expect(taggedUnlessNotJust({ tag: 'id' })).toBeNull();
         });
     });
 });
@@ -1079,3 +1445,36 @@ describe(Just, () => {
     });
 });
 /* eslint-enable @typescript-eslint/no-unsafe-class-instance-assignment */
+
+/**
+ * A return type that a consumer declares with the exported {@linkcode AsJust} type.
+ */
+function declaredJust(input: Just<number> | string): AsJust<Just<number> | string> | null {
+    return isJust(input) ? input : null;
+}
+
+/**
+ * A return type that a consumer declares with the exported {@linkcode AsNotJust} type.
+ */
+function declaredNotJust(input: Just<number> | string): AsNotJust<Just<number> | string> | null {
+    return isNotJust(input) ? input : null;
+}
+
+describe('type AsJust', () => {
+    it('is the type of a value that passes the `isJust()` guard', () => {
+        const value: Just<number> = just(1);
+        const output: Just<number> | null = declaredJust(value);
+
+        expect(output).toBe(value);
+        expect(declaredJust('a')).toBeNull();
+    });
+});
+
+describe('type AsNotJust', () => {
+    it('is the type of a value that passes the `isNotJust()` guard', () => {
+        const output: string | null = declaredNotJust('a');
+
+        expect(output).toBe('a');
+        expect(declaredNotJust(just(1))).toBeNull();
+    });
+});

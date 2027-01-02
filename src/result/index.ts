@@ -1,3 +1,4 @@
+export { WithoutMarker } from '../value/type-guard/without';
 export {
     BiFoldResult,
     BiMapResult,
@@ -22,6 +23,12 @@ export {
     settledResult,
 } from './result/promise';
 export {
+    AsFailure,
+    AsNotFailure,
+    AsNotResult,
+    AsNotSuccess,
+    AsResult,
+    AsSuccess,
     Failure,
     failure,
     failureFrom,

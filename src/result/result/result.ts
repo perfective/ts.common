@@ -7,9 +7,15 @@ import { caughtError, exception, valueOutput } from '../../error/exception/excep
 import { Nullary, Value, valueOf } from '../../function/function/nullary';
 import { Unary, UnaryVoid } from '../../function/function/unary';
 import { TypeGuard } from '../../value/type-guard/type-guard';
+import { WithoutMarker } from '../../value/type-guard/without';
 import { defined, isDefined } from '../../value/value';
 
 import { BiFoldResult, BiMapResult, BiVoidResult } from './arguments';
+
+/**
+ * The key of the type-only property that distinguishes a {@linkcode Success} from a {@linkcode Failure}.
+ */
+declare const brand: unique symbol;
 
 /**
  * A monadic type that represents a result of a function. It can be a successful value or an error value.
@@ -218,6 +224,15 @@ export abstract class Result<T> {
  * @since v0.9.0
  */
 export class Success<T> extends Result<T> {
+    /**
+     * Distinguishes a {@linkcode Success} from a {@linkcode Failure} for TSC.
+     *
+     * Without this property, TSC can assign a `Failure<Error>` to a `Success<Error>`.
+     * The property does not exist at runtime.
+     * Its key is a symbol, so it cannot conflict with a property of another type (for example, `{ type: 'circle' }`).
+     */
+    protected declare readonly [brand]: 'Success';
+
     /**
      * Constructs a {@linkcode Success} instance with a given `value`.
      *
@@ -849,55 +864,197 @@ export function failureFrom<T, U = T>(map: (value: T) => Error): Unary<T, Failur
 }
 
 /**
+ * Narrows each type of a union `V` to a {@linkcode Result}.
+ * The content type is `unknown` for a type that does not declare it.
+ *
+ * The last condition gives access to the members when `V` is a type parameter.
+ *
+ * It is the type of a value that passes the {@linkcode isResult} guard.
+ *
+ * @since v0.12.0
+ */
+export type AsResult<V> = (V extends unknown
+    ? unknown extends V ? Result<unknown>
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
+        : V extends Success<any> | Failure<any> | Result<any> ? V
+        // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches any object type
+        : V extends object ? V & Result<unknown> : never
+    : never) extends infer U
+    ? U extends Result<unknown> ? U : U & Result<unknown>
+    : never;
+
+/**
  * Returns true if a given value is a {@linkcode Result}.
+ *
+ * Does not check the content type: it is `unknown`, unless the type of the value declares it.
  *
  * @since v0.9.0
  */
-export function isResult<T>(value: unknown): value is Result<T> {
+export function isResult<V>(
+    value: V | NoInfer<AsResult<V>>,
+): value is AsResult<V> {
     return value instanceof Result;
 }
 
 /**
+ * Excludes a {@linkcode Result} from each type of a union `V`.
+ *
+ * It is the type of a value that passes the {@linkcode isNotResult} guard.
+ *
+ * @since v0.12.0
+ */
+export type AsNotResult<V> = V extends unknown
+    ? unknown extends V ? V
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
+        : V extends Success<any> | Failure<any> | Result<any> ? never
+        // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches any object type
+        : V extends object ? V & WithoutMarker<'Success' | 'Failure'> : V
+    : never;
+
+/**
  * Returns true if a given value is not a {@linkcode Result}.
+ *
+ * For an `unknown` or `any` value, use {@linkcode isResult}:
+ * TSC incorrectly narrows the value to `never` when this guard returns `false`.
  *
  * @since v0.9.0
  */
-export function isNotResult<T, U>(value: Result<T> | U): value is U {
+export function isNotResult<V>(value: V): value is AsNotResult<V> {
     return !(value instanceof Result);
 }
 
 /**
+ * Narrows each type of a union `V` to a {@linkcode Success}.
+ * The content type is `unknown` for a type that does not declare it.
+ *
+ * The last condition gives access to the members when `V` is a type parameter.
+ *
+ * It is the type of a value that passes the {@linkcode isSuccess} guard.
+ *
+ * @since v0.12.0
+ */
+export type AsSuccess<V> = (V extends unknown
+    ? unknown extends V ? Success<unknown>
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
+        : V extends Failure<any> ? never
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
+        : V extends Success<any> ? V
+        // `Success` is first, because TSC takes the overloads of its methods before the ones of `Result`.
+        : V extends Result<infer T> ? Success<T> & V
+        // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches any object type
+        : V extends object ? V & Success<unknown> : never
+    : never) extends infer U
+    ? U extends Success<unknown> ? U : U & Success<unknown>
+    : never;
+
+/**
  * Returns true if a given value is a {@linkcode Success}.
+ *
+ * Does not check the content type: it is `unknown`, unless the type of the value declares it.
  *
  * @since v0.9.0
  */
-export function isSuccess<T>(value: unknown): value is Success<T> {
+export function isSuccess<V>(
+    value: V | NoInfer<AsSuccess<V>>,
+): value is AsSuccess<V> {
     return value instanceof Success;
 }
 
 /**
+ * Excludes a {@linkcode Success} from each type of a union `V`.
+ *
+ * It is the type of a value that passes the {@linkcode isNotSuccess} guard.
+ *
+ * @since v0.12.0
+ */
+export type AsNotSuccess<V> = V extends unknown
+    ? unknown extends V ? V
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
+        : V extends Failure<any> ? V
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
+        : V extends Success<any> ? never
+        // `Failure` is first, because TSC takes the overloads of its methods before the ones of `Result`.
+        : V extends Result<infer T> ? Failure<T> & V
+        // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches any object type
+        : V extends object ? V & WithoutMarker<'Success'> : V
+    : never;
+
+/**
  * Returns true if a given value is not a {@linkcode Success}.
+ *
+ * For an `unknown` or `any` value, use {@linkcode isSuccess}:
+ * TSC incorrectly narrows the value to `never` when this guard returns `false`.
  *
  * @since v0.9.0
  */
-export function isNotSuccess<T, U>(value: Success<T> | U): value is U {
+export function isNotSuccess<V>(value: V): value is AsNotSuccess<V> {
     return !(value instanceof Success);
 }
 
 /**
+ * Narrows each type of a union `V` to a {@linkcode Failure}.
+ * The content type is `unknown` for a type that does not declare it.
+ *
+ * The last condition gives access to the members when `V` is a type parameter.
+ *
+ * It is the type of a value that passes the {@linkcode isFailure} guard.
+ *
+ * @since v0.12.0
+ */
+export type AsFailure<V> = (V extends unknown
+    ? unknown extends V ? Failure<unknown>
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
+        : V extends Failure<any> ? V
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
+        : V extends Success<any> ? never
+        // `Failure` is first, because TSC takes the overloads of its methods before the ones of `Result`.
+        : V extends Result<infer T> ? Failure<T> & V
+        // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches any object type
+        : V extends object ? V & Failure<unknown> : never
+    : never) extends infer U
+    ? U extends Failure<unknown> ? U : U & Failure<unknown>
+    : never;
+
+/**
  * Returns true if a given value is a {@linkcode Failure}.
+ *
+ * Does not check the content type: it is `unknown`, unless the type of the value declares it.
  *
  * @since v0.9.0
  */
-export function isFailure<T>(value: unknown): value is Failure<T> {
+export function isFailure<V>(
+    value: V | NoInfer<AsFailure<V>>,
+): value is AsFailure<V> {
     return value instanceof Failure;
 }
 
 /**
+ * Excludes a {@linkcode Failure} from each type of a union `V`.
+ *
+ * It is the type of a value that passes the {@linkcode isNotFailure} guard.
+ *
+ * @since v0.12.0
+ */
+export type AsNotFailure<V> = V extends unknown
+    ? unknown extends V ? V
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
+        : V extends Failure<any> ? never
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
+        : V extends Success<any> ? V
+        // `Success` is first, because TSC takes the overloads of its methods before the ones of `Result`.
+        : V extends Result<infer T> ? Success<T> & V
+        // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches any object type
+        : V extends object ? V & WithoutMarker<'Failure'> : V
+    : never;
+
+/**
  * Returns true if a given value is not a {@linkcode Failure}.
+ *
+ * For an `unknown` or `any` value, use {@linkcode isFailure}:
+ * TSC incorrectly narrows the value to `never` when this guard returns `false`.
  *
  * @since v0.9.0
  */
-export function isNotFailure<T, U>(value: Failure<T> | U): value is U {
+export function isNotFailure<V>(value: V): value is AsNotFailure<V> {
     return !(value instanceof Failure);
 }

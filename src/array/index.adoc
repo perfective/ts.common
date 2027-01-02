@@ -104,13 +104,18 @@ Thus, when the element type `T` is itself an array, pass an array of elements:
 
 == Type guards
 
-* `isArray<T>(value: unknown): value is T[]`
+* `isArray<V>(value: V): value is AsArray<V>`
 — returns `true` if a given `value` is an array.
 Otherwise, returns `false`.
+Does not check the type of the elements: it is `unknown`, unless the type of the input declares it.
+Thus, a `User | User[]` narrows to a `(User & unknown[]) | User[]`.
+If a `User` is never an array, use `Array.isArray()`.
 +
-* `isNotArray<V = unknown>(value: unknown[] | V): value is V`
+* `isNotArray<V>(value: V): value is AsNotArray<V>`
 — returns `true` if a given `value` is not an array.
 Otherwise, returns `false`.
+For an `unknown` or `any` value, use `isArray()`:
+TSC incorrectly narrows the value to `never` when `isNotArray()` returns `false`.
 
 
 == Predicates

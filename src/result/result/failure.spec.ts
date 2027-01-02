@@ -6,9 +6,30 @@ import { panic } from '../../error/panic/panic';
 import { same, Unary } from '../../function/function/unary';
 import { isGreaterThan } from '../../number/number/order';
 import { isNotNull } from '../../value/value';
+import { AsFailure, AsNotFailure } from '..';
 
-import { Failure, failure, failureFrom, isFailure, isNotFailure, Result, Success, success } from './result';
+import {
+    Failure,
+    failure,
+    failureFrom,
+    isFailure,
+    isNotFailure,
+    isNotResult,
+    Result,
+    Success,
+    success,
+} from './result';
 import { appendTo, resultDecimal, strictErrorOutput, strictNumberOutput } from './result.mock';
+
+// eslint-disable-next-line @typescript-eslint/no-restricted-types -- any object can be a container
+function onlySuccess(input: object): unknown {
+    if (isNotFailure(input) && !isNotResult(input)) {
+        // @ts-expect-error -- TS2322: the input can be a `Success`.
+        const unreachable: never = input;
+        return unreachable;
+    }
+    return null;
+}
 
 describe(failure, () => {
     describe('when a given input is an instance of an Error', () => {
@@ -50,7 +71,109 @@ describe(failureFrom, () => {
     });
 });
 
+/**
+ * Returns a given `input`, if it passes the {@linkcode isFailure} check.
+ * TSC must not assume that the content type of the type `T` is a `string`.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
+function stringFailure<T>(input: Result<string> | T): Failure<string> | null {
+    // @ts-expect-error -- TS2322: The content type of the type `T` is unknown.
+    return isFailure(input) ? input : null;
+}
+
+/**
+ * Returns a given `input`, unless it passes the {@linkcode isFailure} check.
+ */
+function unlessIsFailure(input: Success<Error> | Failure<Error>): Success<Error> | null {
+    return isFailure(input) ? null : input;
+}
+
+/**
+ * An object type that does not declare the content type.
+ */
+interface Tagged {
+    readonly tag: string;
+}
+
+/**
+ * Returns a given `input`, if it passes the {@linkcode isFailure} check.
+ * TSC must not assume that the content type of a {@linkcode Tagged} value is a `string`.
+ */
+function taggedFailure(input: Result<string> | Tagged): Failure<string> | null {
+    // @ts-expect-error -- TS2322: The content type of a `Tagged` value is unknown.
+    return isFailure(input) ? input : null;
+}
+
+/**
+ * Reads the content of a given `input`, if it passes the {@linkcode isFailure} check.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
+function contentOfFailure<T>(input: Result<string> | T): unknown {
+    return isFailure(input) ? input.value.message : null;
+}
+
+function textIsFailure(input: Result<number>): Failure<string> | null {
+    return isFailure(input) ? input.to(String) : null;
+}
+
+function unknownFailure(input: unknown): Failure<string> | null {
+    // @ts-expect-error -- The type of the content of an `unknown` value is unknown.
+    return isFailure(input) ? input : null;
+}
+
+function otherThanFailure(input: Failure<number> | string): string | null {
+    return isFailure(input) ? null : input;
+}
+
+function eitherOfFailure<T, U>(input: Failure<T> | Failure<U>): Failure<T> | Failure<U> | null {
+    return isFailure(input) ? input : null;
+}
+
+function genericFailure<T>(input: Failure<T> | Success<T>): Failure<T> | null {
+    return isFailure(input) ? input : null;
+}
+
 describe(isFailure, () => {
+    describe('when the input is a union of a `Failure` and a `Success` of a type parameter', () => {
+        it('narrows the input to a `Failure`', () => {
+            const input = failure(new Error('Failure'));
+
+            expect(genericFailure(input)).toBe(input);
+            expect(genericFailure(success(1))).toBeNull();
+        });
+    });
+
+    describe('when the type of the input is `unknown`', () => {
+        it('does not claim the type of the content', () => {
+            const input = failure(new Error('Failure'));
+
+            expect(unknownFailure(input)).toBe(input);
+            expect(unknownFailure('other')).toBeNull();
+        });
+    });
+
+    describe('when the input is a union of a `Failure` and a primitive', () => {
+        it('excludes the `Failure` from the type when it returns `false`', () => {
+            expect(otherThanFailure('other')).toBe('other');
+            expect(otherThanFailure(failure(new Error('Failure')))).toBeNull();
+        });
+    });
+
+    describe('when the input is a union of `Failure` types with different type parameters', () => {
+        it('keeps each type', () => {
+            const input = failure(new Error('Failure'));
+
+            expect(eitherOfFailure(input)).toBe(input);
+        });
+    });
+
+    describe('when a method of the narrowed value is called', () => {
+        it('returns a `Failure`', () => {
+            expect(textIsFailure(failure(new Error('Failure')))).toStrictEqual(failure(new Error('Failure')));
+            expect(textIsFailure(success(1))).toBeNull();
+        });
+    });
+
     describe('when a given `value` is a `Failure`', () => {
         it('returns true', () => {
             expect(isFailure(failure(error('Failure')))).toBe(true);
@@ -63,9 +186,214 @@ describe(isFailure, () => {
             expect(isFailure(success(0))).toBe(false);
         });
     });
+
+    describe('when given a value of a known type', () => {
+        it('narrows a `Result` and keeps its content type', () => {
+            const input: Result<number>[] = [failure<number>(error('Failure')), success(0)];
+            const output: Failure<number>[] = input.filter(isFailure);
+
+            expect(output).toStrictEqual([failure<number>(error('Failure'))]);
+        });
+
+        it('does not claim the same content type for a union of `Result` types', () => {
+            const input: (Result<number> | Result<string>)[] = [
+                failure<number>(error('Failure')),
+                failure<string>(error('Failure')),
+                success(0),
+            ];
+            // @ts-expect-error -- TS2322: The content type can be a `string`.
+            const output: Failure<number>[] = input.filter(value => isFailure(value));
+
+            expect(output).toStrictEqual([failure<number>(error('Failure')), failure<string>(error('Failure'))]);
+        });
+    });
+
+    describe('when the content type is given as a type argument', () => {
+        it('does not accept an `unknown` value', () => {
+            const input: unknown = failure<number>(error('Failure'));
+
+            // @ts-expect-error -- TS2345: Argument of type 'unknown' is not assignable.
+            expect(isFailure<string>(input)).toBe(true);
+        });
+    });
+
+    describe('when given a union with a type that does not declare the content type', () => {
+        it('does not claim the content type for a type parameter', () => {
+            const input = failure<number>(error('Failure'));
+
+            expect(stringFailure(input)).toBe(input);
+            expect(stringFailure(0)).toBeNull();
+        });
+
+        it('does not claim the content type for an `object`', () => {
+            // eslint-disable-next-line @typescript-eslint/no-restricted-types -- tests the `object` type
+            const input: (Result<string> | object)[] = [failure<number>(error('Failure'))];
+            // @ts-expect-error -- TS2322: The content type of the `object` is unknown.
+            const output: Failure<string>[] = input.filter(value => isFailure(value));
+
+            expect(output).toStrictEqual(input);
+        });
+    });
+
+    describe('when given a union of different types and a primitive type', () => {
+        it('keeps each content type', () => {
+            const input: (Failure<number> | Failure<string> | boolean)[] = [
+                failure<number>(error('Failure')),
+                failure<string>(error('Failure')),
+                true,
+            ];
+            const output: (Failure<number> | Failure<string>)[] = input.filter(value => isFailure(value));
+
+            expect(output).toStrictEqual([failure<number>(error('Failure')), failure<string>(error('Failure'))]);
+        });
+    });
+
+    describe('when given a union of a `Success` and a `Failure` of an `Error`', () => {
+        it('narrows to one type in each branch', () => {
+            const input: (Success<Error> | Failure<Error>)[] = [
+                success<Error>(error('Success')),
+                failure<Error>(error('Failure')),
+            ];
+            const output: Failure<Error>[] = input.filter(value => isFailure(value));
+            const rest: (Success<Error> | null)[] = input.map(unlessIsFailure);
+
+            expect(output).toStrictEqual([input[1]]);
+            expect(rest).toStrictEqual([input[0], null]);
+        });
+    });
+
+    describe('when given a union with another object type', () => {
+        it('does not claim the content type of the object', () => {
+            const input = Object.assign(failure<number>(error('Failure')), { tag: 'id' });
+
+            expect(taggedFailure(input)).toBe(input);
+            expect(taggedFailure({ tag: 'id' })).toBeNull();
+        });
+    });
+
+    describe('when the input type is a union with a type parameter', () => {
+        it('gives access to the content as an unknown value', () => {
+            expect(contentOfFailure(failure<number>(error('Failure')))).toBe('Failure');
+            expect(contentOfFailure('other')).toBeNull();
+        });
+    });
 });
 
+/**
+ * Uses a given `input` after the {@linkcode isNotFailure} check, so TSC must not narrow it to `never`.
+ */
+function incrementedFailure(input: Result<number>): Result<number> | null {
+    if (isNotFailure(input)) {
+        return null;
+    }
+    return input.to(number => number + 1);
+}
+
+/**
+ * Returns a given `input`, unless it passes the {@linkcode isNotFailure} check.
+ */
+function unlessIsNotFailure(input: Success<Error> | Failure<Error>): Failure<Error> | null {
+    return isNotFailure(input) ? null : input;
+}
+
+/**
+ * Returns a given `input`, unless it passes the {@linkcode isNotFailure} check.
+ * TSC must not assume that the content type of a {@linkcode Tagged} value is a `string`.
+ */
+function taggedUnlessNotFailure(input: Result<string> | Tagged): Result<string> | null {
+    // @ts-expect-error -- TS2322: The content type of a `Tagged` value is unknown.
+    return isNotFailure(input) ? null : input;
+}
+
+function textIsNotFailure(input: Result<number>): Success<string> | null {
+    return isNotFailure(input) ? input.to(String) : null;
+}
+
+function neverUnlessNotFailure(input: unknown): null {
+    if (isNotFailure(input)) {
+        // @ts-expect-error -- TS2322: the input can have any type except a `Failure`.
+        const unreachable: never = input;
+        return unreachable;
+    }
+    return null;
+}
+
+function primitiveNotFailure(input: Failure<number> | string): string | null {
+    return isNotFailure(input) ? input : null;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
+function genericNotFailure<T>(input: T | string): string | null {
+    // @ts-expect-error -- TS2322: the input can have the type `T`.
+    return isNotFailure(input) ? input : null;
+}
+
+function tagOfNotFailure(input: Failure<number> | Tagged): string | null {
+    return isNotFailure(input) ? input.tag : null;
+}
+
+function otherThanNotFailure<T, U>(input: Failure<T> | Failure<U>): Failure<T> | Failure<U> | null {
+    return isNotFailure(input) ? null : input;
+}
+
+function genericSuccess<T>(input: Failure<T> | Success<T>): Success<T> | null {
+    return isNotFailure(input) ? input : null;
+}
+
 describe(isNotFailure, () => {
+    describe('when the input is a union of a `Failure` and a `Success` of a type parameter', () => {
+        it('narrows the input to a `Success`', () => {
+            const input = success(1);
+
+            expect(genericSuccess(input)).toBe(input);
+            expect(genericSuccess(failure(new Error('Failure')))).toBeNull();
+        });
+    });
+
+    describe('when the type of the input is `unknown`', () => {
+        it('does not narrow the input to `never` when it returns `true`', () => {
+            expect(neverUnlessNotFailure('other')).toBe('other');
+            expect(neverUnlessNotFailure(failure(new Error('Failure')))).toBeNull();
+        });
+    });
+
+    describe('when the input is a union of a `Failure` and another type', () => {
+        it('excludes only the `Failure` from the type', () => {
+            expect(primitiveNotFailure('other')).toBe('other');
+            expect(primitiveNotFailure(failure(new Error('Failure')))).toBeNull();
+            expect(tagOfNotFailure({ tag: 'a' })).toBe('a');
+            expect(tagOfNotFailure(failure(new Error('Failure')))).toBeNull();
+        });
+
+        it('keeps a type parameter', () => {
+            expect(genericNotFailure(1)).toBe(1);
+            expect(genericNotFailure(failure(new Error('Failure')))).toBeNull();
+        });
+    });
+
+    describe('when the input is a union of `Failure` types with different type parameters', () => {
+        it('keeps each type when it returns `false`', () => {
+            const input = failure(new Error('Failure'));
+
+            expect(otherThanNotFailure(input)).toBe(input);
+        });
+    });
+
+    describe('when a method of the narrowed value is called', () => {
+        it('returns a `Success`', () => {
+            expect(textIsNotFailure(success(1))).toStrictEqual(success('1'));
+            expect(textIsNotFailure(failure(new Error('Failure')))).toBeNull();
+        });
+    });
+
+    describe('when the input can still be a `Result`', () => {
+        it('does not narrow the input to `never`', () => {
+            const input = success(0);
+
+            expect(onlySuccess(input)).toBe(input);
+        });
+    });
+
     describe('when a given `value` is not a `Failure`', () => {
         it('returns true', () => {
             expect(isNotFailure(error('Failure'))).toBe(true);
@@ -76,6 +404,51 @@ describe(isNotFailure, () => {
     describe('when a given `value` is a `Failure`', () => {
         it('returns false', () => {
             expect(isNotFailure(failure(error('Failure')))).toBe(false);
+        });
+    });
+
+    describe('when given a value of a known type', () => {
+        it('narrows a `Result` to a `Success` and keeps its content type', () => {
+            const input: Result<number>[] = [failure<number>(error('Failure')), success(0)];
+            const output: Success<number>[] = input.filter(isNotFailure);
+
+            expect(output).toStrictEqual([success(0)]);
+        });
+
+        it('does not exclude a `Failure` from a `Result` when returns false', () => {
+            expect(incrementedFailure(failure<number>(error('Failure'))))
+                .toStrictEqual(failure<number>(error('Failure')));
+            expect(incrementedFailure(success(0))).toBeNull();
+        });
+
+        it('excludes only a `Failure` from a union with other types', () => {
+            const input: (Failure<number> | string)[] = [failure<number>(error('Failure')), '0'];
+            const output: string[] = input.filter(value => isNotFailure(value));
+
+            expect(output).toStrictEqual(['0']);
+        });
+    });
+
+    describe('when given a union of a `Success` and a `Failure` of an `Error`', () => {
+        it('narrows to one type in each branch', () => {
+            const input: (Success<Error> | Failure<Error>)[] = [
+                success<Error>(error('Success')),
+                failure<Error>(error('Failure')),
+            ];
+            const output: Success<Error>[] = input.filter(value => isNotFailure(value));
+            const rest: (Failure<Error> | null)[] = input.map(unlessIsNotFailure);
+
+            expect(output).toStrictEqual([input[0]]);
+            expect(rest).toStrictEqual([null, input[1]]);
+        });
+    });
+
+    describe('when given a union with another object type', () => {
+        it('does not claim the content type when returns false', () => {
+            const input = Object.assign(failure<number>(error('Failure')), { tag: 'id' });
+
+            expect(taggedUnlessNotFailure(input)).toBe(input);
+            expect(taggedUnlessNotFailure({ tag: 'id' })).toBeNull();
         });
     });
 });
@@ -313,5 +686,38 @@ describe(Failure, () => {
                 expect(errors).toStrictEqual(['Failure']);
             });
         });
+    });
+});
+
+/**
+ * A return type that a consumer declares with the exported {@linkcode AsFailure} type.
+ */
+function declaredFailure(input: Failure<number> | string): AsFailure<Failure<number> | string> | null {
+    return isFailure(input) ? input : null;
+}
+
+/**
+ * A return type that a consumer declares with the exported {@linkcode AsNotFailure} type.
+ */
+function declaredNotFailure(input: Failure<number> | string): AsNotFailure<Failure<number> | string> | null {
+    return isNotFailure(input) ? input : null;
+}
+
+describe('type AsFailure', () => {
+    it('is the type of a value that passes the `isFailure()` guard', () => {
+        const value: Failure<number> = failure<number>(error('Failure'));
+        const output: Failure<number> | null = declaredFailure(value);
+
+        expect(output).toBe(value);
+        expect(declaredFailure('a')).toBeNull();
+    });
+});
+
+describe('type AsNotFailure', () => {
+    it('is the type of a value that passes the `isNotFailure()` guard', () => {
+        const output: string | null = declaredNotFailure('a');
+
+        expect(output).toBe('a');
+        expect(declaredNotFailure(failure<number>(error('Failure')))).toBeNull();
     });
 });

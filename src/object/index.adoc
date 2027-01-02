@@ -31,8 +31,17 @@ and keeps the `null` and `undefined` members.
 A function, a class (constructor), or a `Date` stays as it is.
 A tuple (also a tuple with a rest element) stays as it is, so it keeps its length and its element types.
 The same rules apply to the elements of an array.
+** `RecursivePartialMember<T>`
+— applies `RecursivePartial` to each object member of a given type `T`.
+It is the type of a property of a `RecursivePartial`, when the property is not a tuple.
+The primitive, `null`, `undefined`, function, `Date`, and tuple members stay as they are.
 ** `Entry<K = string, V = unknown>`
 — a key-value pair (array).
+** `FilteredValue<T>`
+— the value type of each string-keyed or number-keyed property of a given type `T`.
+It is the type of the value that the `condition` of `filter()` and `recordFiltered()` gets.
+It distributes over a union `T`,
+so it includes the value types of the properties that only some members of the union have.
 +
 * Constructors:
 ** `recordFromArray(array: string[]): Record<string, number>`
@@ -60,9 +69,6 @@ but the return type can still have them.
 ** `filter<T>(record: NonNullable<T>, condition: Predicate<FilteredValue<T>>): Partial<T>`
 — creates a copy of a given `record` only with properties that meet a given `condition`.
 The `condition` gets the value of each string-keyed property, so it must accept each of these values.
-`FilteredValue<T>` is `T extends unknown ? T[Exclude<keyof T, symbol>] : never` (not exported).
-It distributes over a union `T`,
-so it includes the value types of the properties that only some members of the union have.
 ** `recordFiltered<T>(condition: Predicate<FilteredValue<T>>): Unary<NonNullable<T>, Partial<T>>`
 — creates a function to `filter()` properties that satisfy a given `condition` from its argument.
 +
@@ -88,6 +94,9 @@ Both default to `true`, and only an own property set to `false` disables a check
 — the result type is `T` unless `arrayProperties` can be `false`.
 In that case, arrays can lose extra properties (for example, `RegExpExecArray` becomes `string[]`).
 Use `ShallowCopyOptions` for runtime options: a type such as `object` hides `arrayProperties`, so the type stays `T`.
+** `ArrayCopy<T>`
+— the type of an array without its additional properties, or `T` when it is not an array.
+It is the type of a `ShallowCopy` when `arrayProperties` can be `false`.
 ** `copy<T>(value: T): T`
 — creates a shallow copy of an array, a `Date`, a `Map`, a `Set`, or a record, and returns any other value as it is.
 Deprecated since v0.12.0: use `shallowCopy()` instead.

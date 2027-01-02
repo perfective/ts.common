@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { error, errorOutput, isError, isNotError, stack } from './error';
+import { error, errorOutput, ExcludeError, ExtractError, isError, isNotError, stack } from './error';
 
 describe(error, () => {
     it('creates an Error with a given message', () => {
@@ -156,5 +156,76 @@ describe(stack, () => {
             expect(stack(error))
                 .toBe('No Stack\n    at <unknown>');
         });
+    });
+});
+
+/**
+ * Has the required properties of an `Error`, so TSC can assign it to an `Error`.
+ */
+interface ErrorLike {
+    name: string;
+    message: string;
+}
+
+/**
+ * A return type that a consumer declares with the exported {@linkcode ExcludeError} type.
+ */
+function declaredNotError<T>(value: T): ExcludeError<T> | null {
+    return isNotError(value) ? value as ExcludeError<T> : null;
+}
+
+describe('type ExcludeError', () => {
+    it('excludes the `Error` types from a union', () => {
+        const output: number | null = declaredNotError<number | Error | TypeError>(1);
+
+        expect(output).toBe(1);
+        expect(declaredNotError<number | Error>(error('Failure'))).toBeNull();
+    });
+
+    it('keeps a type that does not declare the `stack` property', () => {
+        const value: ErrorLike = { name: 'Error', message: 'Error' };
+        const output: ExcludeError<ErrorLike | Error> = value;
+
+        expect(output).toBe(value);
+    });
+
+    it('keeps a type that declares that the `stack` property is always absent', () => {
+        const value: ErrorLike & { stack?: never; } = { name: 'Error', message: 'Error' };
+        const output: ExcludeError<(ErrorLike & { stack?: never; }) | Error> = value;
+
+        expect(output).toBe(value);
+    });
+
+    it('excludes an object type that has the properties of an `Error`', () => {
+        const value: ErrorLike & { stack: string; } = { name: 'Error', message: 'Error', stack: '' };
+        // @ts-expect-error -- TS2322: Type 'ErrorLike & { stack: string; }' is not assignable to type 'never'.
+        const output: ExcludeError<ErrorLike & { stack: string; }> = value;
+
+        expect(output).toBe(value);
+    });
+});
+
+describe('type ExtractError', () => {
+    it('extracts the `Error` types from a union', () => {
+        const value: TypeError = new TypeError('Failure');
+        const output: ExtractError<number | TypeError> = value;
+
+        expect(output).toBe(value);
+    });
+
+    it('omits a type that declares that the `stack` property is always absent', () => {
+        const value: ErrorLike & { stack?: never; } = { name: 'Error', message: 'Error' };
+        // @ts-expect-error -- TS2322: Type 'ErrorLike & { stack?: undefined; }' is not assignable to type 'never'.
+        const output: ExtractError<ErrorLike & { stack?: never; }> = value;
+
+        expect(output).toBe(value);
+    });
+
+    it('omits a type that does not declare the `stack` property', () => {
+        const value: ErrorLike = { name: 'Error', message: 'Error' };
+        // @ts-expect-error -- TS2322: Type 'ErrorLike' is not assignable to type 'never'.
+        const output: ExtractError<ErrorLike | number> = value;
+
+        expect(output).toBe(value);
     });
 });

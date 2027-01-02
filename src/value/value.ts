@@ -107,7 +107,7 @@ export function isNull(value: unknown): value is null {
  * Uses a conditional type (instead of only `T & {}`) to support TypeScript prior to v4.9,
  * and to infer `T` without literal types.
  *
- * @see NonNullable
+ * @see {@linkcode NonNullable}
  *
  * @since v0.1.0
  */

@@ -3,7 +3,7 @@ import { BiFold } from '../../function/arguments/bi-fold';
 /**
  * A value that can be passed into {@linkcode Promise.resolve}.
  *
- * @see Promise.resolve()
+ * @see {@linkcode Promise.resolve}
  *
  * @since v0.9.0
  */
@@ -66,7 +66,7 @@ export async function promise<T, E extends Error = Error>(executor: Executor<T, 
  * Passing `Promise.resolve` as a callback causes the `@typescript-eslint/unbound-method` linting error
  * and a TSC error: "TS2322: Type 'unknown' is not assignable to type 'T'".
  *
- * @see Promise.resolve()
+ * @see {@linkcode Promise.resolve}
  * @see {@link https://typescript-eslint.io/rules/unbound-method/}
  *
  * @since v0.9.0
@@ -84,7 +84,7 @@ export async function fulfilled<T>(value: Resolvable<T>): Promise<Awaited<T>> {
  *
  * Passing `Promise.reject` as a callback causes the `@typescript-eslint/unbound-method` linting error.
  *
- * @see Promise.reject()
+ * @see {@linkcode Promise.reject}
  * @see {@link https://typescript-eslint.io/rules/unbound-method/}
  *
  * @since v0.9.0

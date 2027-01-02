@@ -40,7 +40,7 @@ export function isRecord<T>(value: T): value is T & Record<string, unknown> {
  * Returns `false` for any object that is not an array or a record (see {@linkcode isRecord}),
  * also for an empty `Map`, an empty `Set`, and a null-prototype object without properties.
  *
- * @see isFalsy
+ * @see {@linkcode isFalsy}
  *
  * @since v0.3.0
  */

@@ -24,8 +24,8 @@ declare const brand: unique symbol;
  * The methods do not catch errors thrown in the given callbacks.
  * Use the {@linkcode resultOf} or {@linkcode resultFrom} functions to catch an error as a {@linkcode Failure}.
  *
- * @see Success
- * @see Failure
+ * @see {@linkcode Success}
+ * @see {@linkcode Failure}
  *
  * @since v0.9.0
  */
@@ -733,7 +733,7 @@ export function result<T>(value: ErrorLike & T): ResultFor<T>;
  *
  * Use the `success` function if you need to return an {@linkcode Error} as a {@linkcode Success}.
  *
- * @see success()
+ * @see {@linkcode success}
  *
  * @since v0.9.0
  */

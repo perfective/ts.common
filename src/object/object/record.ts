@@ -31,7 +31,7 @@ export type Entry<K = string, V = unknown> = [K, V];
  * Creates an object from a given array of entries.
  * An inverse for `Object.entries()`.
  *
- * @see Object.entries()
+ * @see {@linkcode Object.entries}
  *
  * @since v0.3.0
  */
@@ -63,7 +63,7 @@ export function toRecordFromEntries(record: Record<string, unknown>, value: Entr
  * Does not copy inherited and non-enumerable properties (for example, the methods of a class instance),
  * but the return type can still have them.
  *
- * @see Pick
+ * @see {@linkcode Pick}
  *
  * @since v0.3.0
  */
@@ -75,7 +75,7 @@ export function pick<T, K extends keyof T>(record: NonNullable<T>, ...properties
 /**
  * Creates a function to `pick` given `properties` from its argument.
  *
- * @see pick()
+ * @see {@linkcode pick}
  *
  * @since v0.3.0
  */
@@ -90,7 +90,7 @@ export function recordWithPicked<T, K extends keyof T>(...properties: readonly K
  * Does not copy inherited and non-enumerable properties (for example, the methods of a class instance),
  * but the return type can still have them.
  *
- * @see Omit
+ * @see {@linkcode Omit}
  *
  * @since v0.3.0
  */
@@ -102,7 +102,7 @@ export function omit<T, K extends keyof T>(record: NonNullable<T>, ...properties
 /**
  * Creates a function to `omit` given `properties` from its argument.
  *
- * @see omit()
+ * @see {@linkcode omit}
  *
  * @since v0.3.0
  */
@@ -181,7 +181,7 @@ export function filter<T>(record: NonNullable<T>, condition: Predicate<FilteredV
 /**
  * Creates a function to `filter` properties that satisfy a given `condition` from its argument.
  *
- * @see filter()
+ * @see {@linkcode filter}
  *
  * @since v0.3.0
  */
@@ -192,7 +192,7 @@ export function recordFiltered<T>(condition: Predicate<FilteredValue<T>>): Unary
 /**
  * Creates a shallow copy of a given `value` with given `overrides`.
  *
- * @see Object.assign()
+ * @see {@linkcode Object.assign}
  *
  * @since v0.3.0
  */
@@ -210,7 +210,7 @@ export function assigned<T, V = Partial<T>>(value: T, ...overrides: (V | Partial
 /**
  * Creates a function to assign given `overrides` to its argument.
  *
- * @see assigned
+ * @see {@linkcode assigned}
  *
  * @since v0.3.0
  */

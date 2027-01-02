@@ -72,7 +72,7 @@ export function raisedFlags<T extends number>(
  *
  * Supports flags up to bit 31 (see {@linkcode Bitmask}).
  *
- * @see isFlagOn()
+ * @see {@linkcode isFlagOn}
  *
  * @since v0.6.0
  */

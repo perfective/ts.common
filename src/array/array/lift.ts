@@ -215,7 +215,7 @@ export function pushInto<T>(array: T[]): (...elements: T[]) => number {
 /**
  * A reduce callback (without the `array` argument) that can be passed into the `Array.prototype.reduce()` method.
  *
- * @see https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce
+ * @see {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce}
  *
  * TODO(https://github.com/perfective/ts.common/issues/30): Merge with the Reduce type.
  *

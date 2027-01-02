@@ -7,7 +7,7 @@
  * A tuple (also a tuple with a rest element) stays as it is, so it keeps its length and its element types.
  * The same rules apply to the elements of an array.
  *
- * @see Partial
+ * @see {@linkcode Partial}
  * @see {@link https://stackoverflow.com/questions/41980195/recursive-partialt-in-typescript}
  *
  * @since v0.3.0

@@ -7,7 +7,7 @@ import { isNumber } from '../number/number';
  *
  * Use this function instead of {@linkcode Math.max}, as it returns `-Infinity` or `NaN` for edge cases.
  *
- * @see Math.max
+ * @see {@linkcode Math.max}
  *
  * @since v0.5.0
  */
@@ -26,7 +26,7 @@ export function maximum(values: readonly number[]): number | null {
  *
  * Use this function instead of {@linkcode Math.min}, as it returns `Infinity` or `NaN` for edge cases.
  *
- * @see Math.min
+ * @see {@linkcode Math.min}
  *
  * @since v0.5.0
  */

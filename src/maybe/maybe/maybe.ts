@@ -19,8 +19,8 @@ declare const brand: unique symbol;
  * or a `null` or an `undefined` value
  * (as an instance of {@linkcode Nothing}).
  *
- * @see Just
- * @see Nothing
+ * @see {@linkcode Just}
+ * @see {@linkcode Nothing}
  *
  * @since v0.1.0
  */

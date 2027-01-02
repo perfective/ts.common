@@ -36,14 +36,14 @@ export function isSafeInteger(value: number): boolean {
 }
 
 /**
- * An integer that is greater than or equal to 0.
+ * An integer that is greater than or equal to `0`.
  *
  * @since v0.6.0
  */
 export type NonNegativeInteger = number;
 
 /**
- * Returns `true` if a given number is an integer and is greater than or equal to 0.
+ * Returns `true` if a given number is an integer and is greater than or equal to `0`.
  *
  * @since v0.6.0
  */
@@ -52,14 +52,14 @@ export function isNonNegativeInteger(value: number): boolean {
 }
 
 /**
- * An integer that is greater than 0.
+ * An integer that is greater than `0`.
  *
  * @since v0.6.0
  */
 export type PositiveInteger = number;
 
 /**
- * Returns `true` if a given number is an integer and is greater than 0.
+ * Returns `true` if a given number is an integer and is greater than `0`.
  *
  * @since v0.6.0
  */
@@ -68,14 +68,14 @@ export function isPositiveInteger(value: number): boolean {
 }
 
 /**
- * An integer that is less than or equal to 0.
+ * An integer that is less than or equal to `0`.
  *
  * @since v0.6.0
  */
 export type NonPositiveInteger = number;
 
 /**
- * Returns `true` if a given number is an integer and is less than or equal to 0.
+ * Returns `true` if a given number is an integer and is less than or equal to `0`.
  *
  * @since v0.6.0
  */
@@ -84,14 +84,14 @@ export function isNonPositiveInteger(value: number): boolean {
 }
 
 /**
- * An integer that is less than 0.
+ * An integer that is less than `0`.
  *
  * @since v0.6.0
  */
 export type NegativeInteger = number;
 
 /**
- * Returns `true` if a given number is an integer and is less than 0.
+ * Returns `true` if a given number is an integer and is less than `0`.
  *
  * @since v0.6.0
  */

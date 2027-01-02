@@ -1,44 +1,44 @@
 import { typeException } from '../../error/exception/exception';
 
 /**
- * A number that is greater than 0.
+ * A number that is greater than `0`.
  *
  * @since v0.11.0
  */
 export type PositiveNumber = number;
 
 /**
- * A number that is less than or equal to 0.
+ * A number that is less than or equal to `0`.
  *
  * @since v0.12.0
  */
 export type NonPositiveNumber = number;
 
 /**
- * A number that is less than or equal to 0.
+ * A number that is less than or equal to `0`.
  *
  * @since v0.11.0
  * @deprecated Since v0.12.0.
- * Use {@link NonPositiveNumber} instead.
+ * Use {@linkcode NonPositiveNumber} instead.
  */
 export type NonPositiveNumer = NonPositiveNumber;
 
 /**
- * A number that is less than 0.
+ * A number that is less than `0`.
  *
  * @since v0.11.0
  */
 export type NegativeNumber = number;
 
 /**
- * A number that is greater than or equal to 0.
+ * A number that is greater than or equal to `0`.
  *
  * @since v0.11.0
  */
 export type NonNegativeNumber = number;
 
 /**
- * Returns `true` if a given `value` is a number and not a {@link NaN}.
+ * Returns `true` if a given `value` is a number and not a {@linkcode NaN}.
  *
  * @since v0.2.1
  */
@@ -47,7 +47,7 @@ export function isNumber(value: unknown): value is number {
 }
 
 /**
- * Returns `true` if a given `value` is not a number or is a {@link NaN}.
+ * Returns `true` if a given `value` is not a number or is a {@linkcode NaN}.
  *
  * @since v0.2.1
  */
@@ -58,7 +58,7 @@ export function isNotNumber<T>(value: number | T): value is T {
 
 /**
  * Returns the negated value of a given number.
- * If the given number is 0 or -0, returns 0.
+ * If the given number is `0` or `-0`, returns `0`.
  * If the given number is `NaN`, returns `NaN`.
  *
  * @since v0.5.1
@@ -72,18 +72,18 @@ export function negative(value: number): number {
 
 /**
  * Indicator of the sign of the number.
- * -1 for negative numbers.
- * 1 for positive numbers.
+ * `-1` for negative numbers.
+ * `1` for positive numbers.
  *
  * @since v0.11.0
  */
 export type Sign = -1 | 1;
 
 /**
- * Returns 1 if given a positive number, -1 if given a negative number.
- * Returns `null` if given 0 or -0.
+ * Returns `1` if given a positive number, `-1` if given a negative number.
+ * Returns `null` if given `0` or `-0`.
  *
- * @throws {Exception} - if the given value is NaN.
+ * @throws {Exception} - if the given value is `NaN`.
  *
  * @since v0.11.0
  */
@@ -96,19 +96,19 @@ export function sign(value: number): Sign | null {
 }
 
 /**
- * Asserts that the given number value is not NaN.
+ * Asserts that the given number value is not `NaN`.
  *
- * @throws {Exception} - if the given number value is NaN.
+ * @throws {Exception} - if the given number value is `NaN`.
  *
  * @since v0.11.0
  */
 export function assertIsNotNaN(value: number): asserts value is number;
 
 /**
- * Asserts that the given number value is not NaN.
+ * Asserts that the given number value is not `NaN`.
  * The exception message has the `expected` type or range (`number` by default).
  *
- * @throws {Exception} - if the given number value is NaN.
+ * @throws {Exception} - if the given number value is `NaN`.
  *
  * @since v0.11.0
  */
@@ -116,21 +116,21 @@ export function assertIsNotNaN(value: number): asserts value is number;
 export function assertIsNotNaN(value: number, expected: string): asserts value is number;
 
 /**
- * Asserts that the given number value is not NaN.
+ * Asserts that the given number value is not `NaN`.
  * The exception message has the `name` of the argument (`value` by default).
  *
- * @throws {Exception} - if the given number value is NaN.
+ * @throws {Exception} - if the given number value is `NaN`.
  *
  * @since v0.11.0
  */
 export function assertIsNotNaN(name: string, value: number): asserts value is number;
 
 /**
- * Asserts that the given number value is not NaN.
+ * Asserts that the given number value is not `NaN`.
  * The exception message has the `name` of the argument (`value` by default)
  * and the `expected` type or range (`number` by default).
  *
- * @throws {Exception} - if the given number value is NaN.
+ * @throws {Exception} - if the given number value is `NaN`.
  *
  * @since v0.11.0
  */
@@ -153,7 +153,7 @@ export function assertIsNotNaN(arg1: string | number, arg2: number | string = 'n
 }
 
 /**
- * Returns `true` if the given `value` is greater than or equal to 0.
+ * Returns `true` if the given `value` is greater than or equal to `0`.
  *
  * @since v0.11.0
  */
@@ -162,18 +162,18 @@ export function isNonNegativeNumber(value: number): boolean {
 }
 
 /**
- * Asserts that a given `value` is greater than or equal to 0.
+ * Asserts that a given `value` is greater than or equal to `0`.
  *
- * @throws {Exception} - if a given `value` is less than 0 or is `NaN`.
+ * @throws {Exception} - if a given `value` is less than `0` or is `NaN`.
  *
  * @since v0.11.0
  */
 export function assertIsNonNegativeNumber(value: number): asserts value is NonNegativeNumber;
 
 /**
- * Asserts that a given `value` is greater than or equal to 0.
+ * Asserts that a given `value` is greater than or equal to `0`.
  *
- * @throws {Exception} - if a given `value` is less than 0 or is `NaN`.
+ * @throws {Exception} - if a given `value` is less than `0` or is `NaN`.
  *
  * @since v0.11.0
  */
@@ -195,7 +195,7 @@ export function assertIsNonNegativeNumber(arg1: string | number, arg2?: number):
 }
 
 /**
- * Returns `true` if the given `value` is greater than 0.
+ * Returns `true` if the given `value` is greater than `0`.
  *
  * @since v0.12.0
  */
@@ -204,18 +204,18 @@ export function isPositiveNumber(value: number): boolean {
 }
 
 /**
- * Asserts that a given `value` is greater than 0.
+ * Asserts that a given `value` is greater than `0`.
  *
- * @throws {Exception} - if a given `value` is less than or equal to 0 or is `NaN`.
+ * @throws {Exception} - if a given `value` is less than or equal to `0` or is `NaN`.
  *
  * @since v0.12.0
  */
 export function assertIsPositiveNumber(value: number): asserts value is PositiveNumber;
 
 /**
- * Asserts that a given `value` is greater than 0.
+ * Asserts that a given `value` is greater than `0`.
  *
- * @throws {Exception} - if a given `value` is less than or equal to 0 or is `NaN`.
+ * @throws {Exception} - if a given `value` is less than or equal to `0` or is `NaN`.
  *
  * @since v0.12.0
  */
@@ -237,7 +237,7 @@ export function assertIsPositiveNumber(arg1: string | number, arg2?: number): vo
 }
 
 /**
- * Returns `true` if the given `value` is less than or equal to 0.
+ * Returns `true` if the given `value` is less than or equal to `0`.
  *
  * @since v0.12.0
  */
@@ -246,18 +246,18 @@ export function isNonPositiveNumber(value: number): boolean {
 }
 
 /**
- * Asserts that a given `value` is less than or equal to 0.
+ * Asserts that a given `value` is less than or equal to `0`.
  *
- * @throws {Exception} - if a given `value` is greater than 0 or is `NaN`.
+ * @throws {Exception} - if a given `value` is greater than `0` or is `NaN`.
  *
  * @since v0.12.0
  */
 export function assertIsNonPositiveNumber(value: number): asserts value is NonPositiveNumber;
 
 /**
- * Asserts that a given `value` is less than or equal to 0.
+ * Asserts that a given `value` is less than or equal to `0`.
  *
- * @throws {Exception} - if a given `value` is greater than 0 or is `NaN`.
+ * @throws {Exception} - if a given `value` is greater than `0` or is `NaN`.
  *
  * @since v0.12.0
  */
@@ -279,7 +279,7 @@ export function assertIsNonPositiveNumber(arg1: string | number, arg2?: number):
 }
 
 /**
- * Returns `true` if the given `value` is less than 0.
+ * Returns `true` if the given `value` is less than `0`.
  *
  * @since v0.12.0
  */
@@ -288,18 +288,18 @@ export function isNegativeNumber(value: number): boolean {
 }
 
 /**
- * Asserts that a given `value` is less than 0.
+ * Asserts that a given `value` is less than `0`.
  *
- * @throws {Exception} - if a given `value` is greater than or equal to 0 or is `NaN`.
+ * @throws {Exception} - if a given `value` is greater than or equal to `0` or is `NaN`.
  *
  * @since v0.12.0
  */
 export function assertIsNegativeNumber(value: number): asserts value is NegativeNumber;
 
 /**
- * Asserts that a given `value` is less than 0.
+ * Asserts that a given `value` is less than `0`.
  *
- * @throws {Exception} - if a given `value` is greater than or equal to 0 or is `NaN`.
+ * @throws {Exception} - if a given `value` is greater than or equal to `0` or is `NaN`.
  *
  * @since v0.12.0
  */

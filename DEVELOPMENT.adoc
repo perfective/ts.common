@@ -9,7 +9,7 @@ The caller can still change it through a mutable reference.
 +
 * Use classes for fluent method chains.
 `Exception` also needs a class so that it extends `Error` and supports `instanceof`.
-Treat each concrete public class as final and mark it with `@final`.
+Treat each concrete public class as final.
 +
 * Give each public class a constructor function with the class name in camelCase.
 For an abstract class, the function selects a concrete instance.
@@ -34,6 +34,13 @@ with the `is`/`isNot` prefixes.
 +
 * Within the package, always import directly from the file that declares the value or the type, also in the specs.
 Do not import from an `index.ts`: these files only export the public API to the consumers.
++
+* Each type in the signature of a public function or method _must_ be exported from an `index.ts`,
+because consumers may need it to declare their own types (for example, the return type of a wrapper function).
+Also export a helper type of an exported type,
+when a consumer cannot generate the declaration of a generic function without it.
+TypeScript then reports the TS2883 error (for example, for `ExtractError` of `ResultFor`),
+or the TS7056 error for a recursive type (for example, for `RecursivePartialMember` of `RecursivePartial`).
 
 
 == TypeScript configuration
@@ -95,63 +102,106 @@ for the https://www.npmjs.com/package/@perfective/common[npm page].
 
 * All documentation (AsciiDoc, Markdown, and JSDoc) _must_ use https://sembr.org/[semantic line breaks]:
 ** Start each sentence on a new line,
-also in a list item, a table cell, and a JSDoc tag (for example, after `@deprecated Since v0.12.0.`).
+including in a list item, a table cell, or a JSDoc tag.
 ** Break a long sentence between its clauses or phrases, not between an article and its noun.
 ** Keep each line at 120 characters or less.
 Only a URL, a function signature or a table cell that cannot wrap can be longer.
-* Every type or function _must_ have a JSDoc description.
-This includes internal helpers and overload signatures.
-In a spec, a local fixture can rely on the surrounding test for its description.
+
+
+[[jsdoc]]
+=== JSDoc
+
+Write for a caller who sees the declaration and its JSDoc in an IDE.
+
+==== What to document
+
+* Describe every type and function, including internal helpers.
+Describe each property of an interface that an `index.ts` exports.
+* Document each overload signature separately.
+Omit the JSDoc on the implementation signature because callers do not see it.
+* In a spec, a local fixture can rely on the surrounding test for its description.
 Document a fixture separately when its purpose is unclear, especially for a compiler check.
-JSDocs are visible in IDEs from a caller location,
-so a developer can understand the behavior of a function without reading its code.
-Each property of an interface that an `index.ts` exports _must_ also have a description.
-* Structure each JSDoc in the same way:
-** Start with a description that is a full sentence and says what the function returns or does, or what the type is.
-Put the details and the special cases into the next paragraphs.
-** Put the tags after the description, in this order:
+
+==== Descriptions
+
+* Start with a full sentence that says what the function returns or does, or what the type represents.
+Put details and special cases in the following paragraphs.
+* Start each sentence in a tag on a new line.
+For example, start the replacement instructions on the line after `@deprecated Since v0.12.0.`.
+* Put names and literal values in backticks, for example, `count`, `true`, and `null`.
+Use `{@linkcode RangeError}` to link to a symbol and `{@link URL}` to link to an external resource.
+* Express a numeric limit as a formula when it makes the meaning clearer.
+For example, the maximum array length is `2^32 - 1`.
+In executable TypeScript, write `+2 ** 32 - 1+` for the same value.
+
+==== Tags
+
+Put the tags after the description in the order that the `jsdoc/sort-tags` ESLint rule checks.
+
 `@final`, `@param`, `@returns`, `@throws`, `@protected`, `@see`, `@example`, `@since`, `@deprecated`, `@rejects`.
-The `jsdoc/sort-tags` ESLint rule checks the order.
-** Put a blank line between the description and the tags, and between different tags.
-Do not put a blank line between the same tags, or between `@since` and `@deprecated`.
-** Write `@param name - Description.`, `@returns Description.`, `@throws {Type} - if the condition is true.`,
-and `@rejects {Type} - if the condition is true.`
-Use the `@param` and `@returns` tags only when they add information to the description.
-** Document each overload signature, and do not document the implementation signature of an overloaded function:
-consumers do not see it.
-* The `index.adoc` of a sub-package _must_ match the JSDocs:
-** It has an entry for each function and type that the `index.ts` of the sub-package exports,
+
+Leave a blank line between the description and the tags, and between different tags.
+Keep consecutive tags of the same kind together.
+Keep `@since` and `@deprecated` together.
+
+* Mark each concrete public class with `@final`.
+* Use `@param name - Description.` and `@returns Description.` only when they add information to the description.
+* Use `@throws {Type} - if the condition is true.` for a synchronous exception
+and `@rejects {Type} - if the condition is true.` for a rejected promise.
+When a returned callback throws, describe the error in the paragraph about the callback.
+* Use `@protected` only for internal functions and types exported from their file for use elsewhere in the package.
+For example, a spec can import a helper that must stay out of `index.ts`.
+Omit `@protected` on deprecated declarations.
+* Use `@since vX.Y.Z` for each function and type that an `index.ts` exports
+and for the public methods of exported classes.
+Give the version that first exposed the declaration to consumers.
+The constructor shares the version of its class.
+Omit `@since` on internal declarations.
+* Keep `@since` on deprecated functions and types, even when no `index.ts` exports them.
+Use `@deprecated Since vX.Y.Z.` followed by the replacement when one exists.
+
+==== Example
+
+The two-argument overload of `replicated()` throws immediately when the length is invalid.
+
+[source,typescript]
+----
+/**
+ * Creates an array with a given `value` replicated a given `count` of times.
+ *
+ * @param value - A value to repeat.
+ * @param count - An integer length of a new array, from `0` to `2^32 - 1`.
+ *
+ * @throws {RangeError} - if the given `count` is negative, is not an integer, or is greater than `2^32 - 1`.
+ *
+ * @since v0.2.1
+ */
+export function replicated<T>(value: T, count: number): T[];
+----
+
+The one-argument overload returns a callback.
+Its JSDoc explains that an invalid length causes a `RangeError` when the callback runs.
+
+
+=== API guides
+
+The `index.adoc` of a sub-package _must_ match the JSDoc of its exports.
+
+* Give each function and type that the sub-package exports from `index.ts` an entry
 with the same signature as in the code.
 An entry can omit a part of the signature that only helps TypeScript to infer the types
 (for example, `NoInfer<AsArray<V>>` in `isArray()`).
-** The description of the entry says the same as the description of the JSDoc.
+* The description of the entry says the same as the description of the JSDoc.
 It starts after the signature with an em dash and a lowercase letter.
-** The entry, or the text of its section, gives the special cases,
+* The entry, or the text of its section, gives the special cases,
 the errors that the function throws (`@throws` in the JSDoc), and the deprecations (`@deprecated`).
-** The `index.adoc` can also have examples, notes, and comparisons that the JSDoc does not have.
-** Use `===` for mathematical equivalence in laws and equations.
+* The `index.adoc` can also have examples, notes, and comparisons that the JSDoc does not have.
+* Use `===` for mathematical equivalence in laws and equations.
 Explain the notation where it first appears.
 In executable TypeScript examples, put mathematical equivalences in comments
 so JavaScript does not compare objects by reference.
-** Write the names and the literal values in backticks (for example, `true` and `null`) in both of them.
+* Write names and literal values in backticks, as in the <<jsdoc,JSDoc>>.
 * When the public API changes, update its JSDoc and the corresponding `index.adoc` in the same commit.
 For a documentation correction, check both descriptions against the code.
 If one already matches, correct only the other.
 Examples unique to the guide and links in a JSDoc can change independently.
-* Each type in the signature of a public function or method _must_ be exported from an `index.ts`,
-because consumers may need it to declare their own types (for example, the return type of a wrapper function).
-Also export a helper type of an exported type,
-when a consumer cannot generate the declaration of a generic function without it.
-TypeScript then reports the TS2883 error (for example, for `ExtractError` of `ResultFor`),
-or the TS7056 error for a recursive type (for example, for `RecursivePartialMember` of `RecursivePartial`).
-* Use the `@protected` JSDoc tag only for internal functions and types
-that are exported from their file (for example, for tests), but _must not_ be exported in `index.ts`.
-* Do not add the `@protected` tag to deprecated functions and types, even when `index.ts` does not export them.
-The `@deprecated` tag is sufficient.
-* Each function and type that an `index.ts` exports _must_ have a `@since` tag with the version that added it.
-It tells consumers which version of the package they need.
-Include the public methods of an exported class.
-The constructor shares the version of its class.
-* Do not add the `@since` tag to functions and types that no `index.ts` exports
-(for example, with the `@protected` tag).
-* Keep the `@since` tag on deprecated functions and types, even when no `index.ts` exports them.

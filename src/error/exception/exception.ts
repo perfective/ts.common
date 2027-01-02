@@ -43,7 +43,7 @@ export class Exception
 
     /**
      * A cause of an {@linkcode Exception}.
-     * Can be any {@linkcode Error} or null, if there is no previous error.
+     * Can be any {@linkcode Error} or `null`, if there is no previous error.
      */
     public readonly previous: Error | null;
 
@@ -75,7 +75,7 @@ export class Exception
 
 /**
  * Creates an {@linkcode Exception} with a given `message`, `tokens`, and `context`.
- * The {@linkcode Exception.previous} is null.
+ * The {@linkcode Exception.previous} is `null`.
  *
  * @param message - An error message; may contain tokens wrapped in double curly braces.
  * @param tokens - A map of tokens listed in the `message` and their string values.

@@ -217,7 +217,7 @@ Can be used to throw an exception from a one-line arrow function.
 +
 * `rethrows(previous: Error, message: string, tokens: ExceptionTokens = {}, context: ExceptionContext = {}): never`
 — throws an `Exception` with a given `message` caused by a `previous` `Error`.
-Exception message may contain given `tokens` and additional `context` data.
+The `Exception` can include `tokens` in its message and additional `context` data.
 +
 Similar to `throws`, but requires to provide a previous error.
 
@@ -237,7 +237,8 @@ Type `Failure` solves this problem by providing a record type to "serialize" `Er
 It omits stack information, but keeps the list of the error itself and its previous errors.
 
 * `Failure`
-— a record with the `name: string`, `message: ExceptionMessage`, and `chain: string[]` properties.
+— a plain record for serialization
+with the `name: string`, `message: ExceptionMessage`, and `chain: string[]` properties.
 ** `failure(error: Error): Failure`
 — converts an `Error` or an `Exception` into a `Failure` record.
 When given an `Exception`, the `chain` starts with the `Exception` itself, followed by its previous errors.

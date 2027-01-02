@@ -140,7 +140,7 @@ only when the value is present.
 But `onto` requires the function to return the next `Maybe` instance,
 while `to` will wrap the returned value into `Maybe`.
 
-When writing functions that use Maybe chaining,
+When writing functions that use `Maybe` chaining,
 the best practice is to return the packed value (as `Maybe`, `Just`, or `Nothing`).
 This allows a consumer of the function to decide how they want to unpack it
 or to keep it as `Maybe` for the next chain.
@@ -209,7 +209,7 @@ we may prefer a readable fallback.
 
 == Using the `into()` method with the `maybeFrom()` function
 
-The `Maybe.into()` method allows reducing a Maybe instance into a different type.
+The `Maybe.into()` method allows reducing a `Maybe` instance into a different type.
 It applies the argument function for present and absent values.
 In combination with the `maybeFrom()` function,
 it allows to apply functions with custom handling of absent values
@@ -240,7 +240,7 @@ instead of returning another absent value
 so the result is `Nothing` instead of the default value.
 <.> Applying `decimal()` through `Maybe.to()` gives the same incorrect result.
 <.> Using the `Maybe.into()` method allows working around this issue
-because `Maybe.into()` is called for all Maybe values
+because `Maybe.into()` is called for all `Maybe` values
 (not only present values).
 <.> Use the `maybeFrom()` function as a shortcut.
 

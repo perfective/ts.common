@@ -1,7 +1,7 @@
 import { Timestamp } from './timestamp';
 
 /**
- * Creates a copy of a given {@link Date}.
+ * Creates a copy of a given {@linkcode Date}.
  *
  * If the `date` is invalid, returns `null`.
  *
@@ -12,7 +12,7 @@ import { Timestamp } from './timestamp';
 export function date(date: Date): Date | null;
 
 /**
- * Creates a {@link Date} for a given {@link Timestamp}.
+ * Creates a {@linkcode Date} for a given {@linkcode Timestamp}.
  *
  * If the `timestamp` is invalid
  * (`NaN`, infinite, or more than 8,640,000,000,000,000 milliseconds before or after the Unix epoch),
@@ -26,7 +26,7 @@ export function date(date: Date): Date | null;
 export function date(timestamp: Timestamp): Date | null;
 
 /**
- * Parses a {@link Date} from a given string.
+ * Parses a {@linkcode Date} from a given string.
  *
  * If the `input` cannot be parsed, returns `null`.
  *
@@ -45,7 +45,7 @@ export function date(value: Date | Timestamp | string): Date | null {
 }
 
 /**
- * Creates a {@link Date} for the current moment.
+ * Creates a {@linkcode Date} for the current moment.
  *
  * The function uses the `Date.now()` as it can be mocked in unit tests.
  *
@@ -59,7 +59,7 @@ export function now(): Date {
 }
 
 /**
- * Creates a {@link Date} of the Unix epoch (i.e., January 1, 1970, 00:00:00 UTC).
+ * Creates a {@linkcode Date} of the Unix epoch (i.e., January 1, 1970, 00:00:00 UTC).
  *
  * @see {@link https://developer.mozilla.org/en-US/docs/Glossary/Unix_time}
  *
@@ -70,7 +70,7 @@ export function epoch(): Date {
 }
 
 /**
- * Returns `true` if a given {@link Date} is valid (not an "Invalid Date").
+ * Returns `true` if a given {@linkcode Date} is valid (not an `Invalid Date`).
  *
  * @see {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date#the_epoch_timestamps_and_invalid_date}
  *
@@ -81,7 +81,7 @@ export function isValid(date: Date): boolean {
 }
 
 /**
- * Returns `true` if a given {@link Date} is an "Invalid Date".
+ * Returns `true` if a given {@linkcode Date} is an `Invalid Date`.
  *
  * @see {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date#the_epoch_timestamps_and_invalid_date}
  *

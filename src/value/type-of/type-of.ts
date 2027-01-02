@@ -22,12 +22,12 @@ const ecmaTypes: Set<EcmaType> = new Set<EcmaType>([
 ]);
 
 /**
- * Returns a given `type`, if it is an EcmaType.
+ * Returns a given `type`, if it is an `EcmaType`.
  *
  * Also checks the `type` in compile time
- * (unlike the `as` operator which allows to type cast any string as EcmaType).
+ * (unlike the `as` operator which allows to type cast any string as `EcmaType`).
  *
- * @throws {TypeError} - if the value in runtime is not an EcmaType.
+ * @throws {TypeError} - if the value in runtime is not an `EcmaType`.
  *
  * @since v0.9.0
  */
@@ -39,7 +39,7 @@ export function ecmaType(type: EcmaType): EcmaType {
 }
 
 /**
- * Returns `true` and narrows the variable type, if the given input string is an EcmaType.
+ * Returns `true` and narrows the variable type, if the given input string is an `EcmaType`.
  *
  * @since v0.9.0
  */
@@ -48,10 +48,10 @@ export function isEcmaType(input: string): input is EcmaType {
 }
 
 /**
- * Extended EcmaType to include checks for "null" and "array".
+ * An `EcmaType` or one of the additional names `'null'`, `'array'`, and `'unknown'`.
  *
- * Does not include "any", or "never", as these types cannot be checked in runtime.
- * Includes "unknown" as a type name only: `typeOf()` never returns it.
+ * Excludes `'any'` and `'never'` because these types cannot be checked at runtime.
+ * Includes `'unknown'` as a type name only: `typeOf()` never returns it.
  *
  * @see {@link https://www.typescriptlang.org/docs/handbook/2/everyday-types.html}
  *
@@ -67,12 +67,12 @@ const tsTypes: Set<TsType> = new Set<TsType>([
 ]);
 
 /**
- * Returns a given `type`, if it is a TsType.
+ * Returns a given `type`, if it is a `TsType`.
  *
  * Also checks the `type` in compile time
- * (unlike the `as` operator which allows to type cast any string as TsType).
+ * (unlike the `as` operator which allows to type cast any string as `TsType`).
  *
- * @throws {TypeError} - if the value in runtime is not a TsType.
+ * @throws {TypeError} - if the value in runtime is not a `TsType`.
  *
  * @since v0.9.0
  */
@@ -84,7 +84,7 @@ export function tsType(type: TsType): TsType {
 }
 
 /**
- * Returns `true` and narrows the variable type, if the given input string is a TsType.
+ * Returns `true` and narrows the variable type, if the given input string is a `TsType`.
  *
  * @since v0.9.0
  */

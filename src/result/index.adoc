@@ -740,12 +740,12 @@ so the type becomes `Result<number>`.
 === `Result.when()`
 
 * `Result.when(condition: Proposition, error: Value<Error>): Result<T>`
-— for a `Success`, if the `condition` is true, returns itself.
+— for a `Success`, if the `condition` is `true`, returns itself.
 Otherwise, returns a `Failure` with a given `error`.
 For a `Failure`, returns itself.
 +
 * `Result.when(condition: Proposition, message: Value<string>): Result<T>`
-— for a `Success`, if the `condition` is true, returns itself.
+— for a `Success`, if the `condition` is `true`, returns itself.
 Otherwise, returns a `Failure` with an `Exception` created with a given `message`.
 Unlike `Result.that()` and `Result.which()`,
 it does not add the `{\{value\}}` token and the `ExceptionContext`,

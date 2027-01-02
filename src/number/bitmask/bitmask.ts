@@ -9,14 +9,14 @@ import { Enum, Member, members } from '../../object/enum/enum';
 export type Flags<T extends number = number> = Enum<T>;
 
 /**
- * A bitmask flag defined in a given {@link Flags} enum.
+ * A bitmask flag defined in a given {@linkcode Flags} enum.
  *
  * @since v0.6.0
  */
 export type Flag<T extends Flags> = T[keyof T] & number;
 
 /**
- * A bitmask consisting of one or more {@link Flags}.
+ * A bitmask consisting of one or more {@linkcode Flags}.
  *
  * The bitmask functions use the `|` and `&` operators,
  * which convert their operands to signed 32-bit integers.
@@ -40,7 +40,7 @@ export type Bitmask<T extends Flags | number = number> = T extends Flags ? Flag<
 /**
  * Creates a bitmask with all given flags raised.
  *
- * Returns a signed 32-bit integer (see {@link Bitmask}).
+ * Returns a signed 32-bit integer (see {@linkcode Bitmask}).
  *
  * @since v0.6.0
  */
@@ -51,7 +51,7 @@ export function bitmask<T extends Flags | number = number>(flags: readonly Bitma
 /**
  * Returns the names of the flags that are raised on the given bitmask (the keys of the enum, not the flag values).
  *
- * Supports flags up to bit 31 (see {@link Bitmask}).
+ * Supports flags up to bit 31 (see {@linkcode Bitmask}).
  *
  * @since v0.6.0
  */
@@ -70,7 +70,7 @@ export function raisedFlags<T extends number>(
 /**
  * Creates a function that returns `true` if a given `flag` is raised in the input bitmask.
  *
- * Supports flags up to bit 31 (see {@link Bitmask}).
+ * Supports flags up to bit 31 (see {@linkcode Bitmask}).
  *
  * @see isFlagOn()
  *
@@ -83,7 +83,7 @@ export function hasFlagOn<T extends Flags | number>(flag: Bitmask<T>): Unary<Bit
 /**
  * Returns `true` if a given flag is raised on a bitmask.
  *
- * Supports flags up to bit 31 (see {@link Bitmask}).
+ * Supports flags up to bit 31 (see {@linkcode Bitmask}).
  * Returns `false` for the positive `2 ** 31` flag: declare the bit-31 flag as `1 << 31`.
  *
  * @since v0.6.0

@@ -1,7 +1,7 @@
 import { Unary } from '../../function/function/unary';
 
 /**
- * A number of digits after the decimal point: an integer from 0 to 20.
+ * A number of digits after the decimal point: an integer from `0` to `20`.
  *
  * @since v0.3.0
  */
@@ -9,7 +9,7 @@ export type Digits = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10
     | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20;
 
 /**
- * A number of significant digits (all digits, before and after the decimal point): an integer from 1 to 21.
+ * A number of significant digits (all digits, before and after the decimal point): an integer from `1` to `21`.
  *
  * @since v0.3.0
  */

@@ -26,7 +26,7 @@ declare const brand: unique symbol;
  */
 export abstract class Maybe<T> {
     /**
-     * Either a present value of type `T` or an absent value (null or undefined).
+     * Either a present value of type `T` or an absent value (`null` or `undefined`).
      */
     public abstract readonly value: T | null | undefined;
 
@@ -237,7 +237,7 @@ export class Just<T> extends Maybe<T> {
     /**
      * Creates an instance of {@linkcode Just} from a given defined non-null `value`.
      *
-     * @throws {TypeError} - if the given `value` is null or undefined in runtime.
+     * @throws {TypeError} - if the given `value` is `null` or `undefined` in runtime.
      */
     public constructor(
         public readonly value: Present<T>,
@@ -442,7 +442,7 @@ export type JustPicked<T, K extends keyof T> = T[K] extends Present<T[K]>
     : Maybe<Present<T[K]>>;
 
 /**
- * Type {@linkcode Nothing} represents an undefined or a null value of type `T`.
+ * Type {@linkcode Nothing} represents an `undefined` or a `null` value of type `T`.
  *
  * @final
  *
@@ -450,7 +450,7 @@ export type JustPicked<T, K extends keyof T> = T[K] extends Present<T[K]>
  */
 export class Nothing<T> extends Maybe<T> {
     /**
-     * Creates an instance of {@linkcode Nothing} from a given undefined or null `value`.
+     * Creates an instance of {@linkcode Nothing} from a given `undefined` or `null` `value`.
      *
      * @throws {TypeError} - if the given `value` is defined and non-null in runtime.
      */
@@ -540,7 +540,7 @@ export class Nothing<T> extends Maybe<T> {
     }
 
     /**
-     * Returns a given null or undefined `fallback` value as a {@linkcode Nothing}.
+     * Returns a given `null` or `undefined` `fallback` value as a {@linkcode Nothing}.
      *
      * @since v0.1.0
      */
@@ -565,14 +565,14 @@ export class Nothing<T> extends Maybe<T> {
     }
 
     /**
-     * Returns a given null `fallback` value.
+     * Returns a given `null` `fallback` value.
      *
      * @since v0.1.5
      */
     public or(fallback: Value<null>): null;
 
     /**
-     * Returns a given undefined `fallback` value.
+     * Returns a given `undefined` `fallback` value.
      *
      * @since v0.1.5
      */
@@ -679,7 +679,7 @@ export function maybeFrom<T, U>(
 
 /**
  * Creates a function that applies a given `map` to a `value`
- * and returns the null or undefined result wrapped into a {@linkcode Nothing}.
+ * and returns the `null` or `undefined` result wrapped into a {@linkcode Nothing}.
  *
  * @since v0.9.0
  */
@@ -699,7 +699,7 @@ export function maybeFrom<T, U>(
 
 /**
  * Creates a function that applies a given `map` to a present `value`
- * and returns the null or undefined result wrapped into a {@linkcode Nothing}.
+ * and returns the `null` or `undefined` result wrapped into a {@linkcode Nothing}.
  *
  * @since v0.12.0
  */
@@ -728,7 +728,7 @@ export function maybeFrom<T, U>(
  *
  * A unit (return) function for the {@linkcode Maybe} monad.
  *
- * @throws {TypeError} - if the given `value` is null or undefined in runtime.
+ * @throws {TypeError} - if the given `value` is `null` or `undefined` in runtime.
  *
  * @since v0.1.0
  */
@@ -740,7 +740,7 @@ export function just<T>(value: Present<T>): Just<T> {
  * Creates a function that applies a given `map` to a `value`
  * and returns the result wrapped into a {@linkcode Just}.
  *
- * The created function throws a `TypeError` if the result is null or undefined in runtime.
+ * The created function throws a `TypeError` if the result is `null` or `undefined` in runtime.
  *
  * @since v0.9.0
  */
@@ -752,7 +752,7 @@ export function justFrom<T, U>(
  * Creates a function that applies a given `map` to a present `value`
  * and returns the result wrapped into a {@linkcode Just}.
  *
- * The created function throws a `TypeError` if the result is null or undefined in runtime.
+ * The created function throws a `TypeError` if the result is `null` or `undefined` in runtime.
  *
  * @since v0.12.0
  */

@@ -192,7 +192,7 @@ export function repeat(count: number): Unary<string, string> {
  * Creates a function that replaces a given `search` match in the input string with a given `replacement`.
  * Replaces only the first match, unless `search` is a regular expression with the global flag.
  * Expands the special patterns in the `replacement` (for example, `$&` is the match, and `$$` is a `$`).
- * Use {@link replaceWith} to insert a string as is.
+ * Use {@linkcode replaceWith} to insert a string as is.
  *
  * @since v0.2.0
  */
@@ -202,7 +202,7 @@ export function replace(search: string | RegExp, replacement: string): Unary<str
 }
 
 /**
- * A function to be invoked for every match in the {@link String#replace} method.
+ * A function to be invoked for every match in the `String.prototype.replace()` method.
  *
  * @see {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/replace}
  *

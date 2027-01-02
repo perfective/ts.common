@@ -25,7 +25,7 @@ export type ObjectWithDefined<T, K extends keyof T> = T & {
 };
 
 /**
- * An object of type `T` with an undefined value of property `K`.
+ * An object of type `T` with an `undefined` value of property `K`.
  *
  * @since v0.1.0
  */
@@ -41,7 +41,7 @@ export type ObjectWithNotNull<T, K extends keyof T> = T & {
 };
 
 /**
- * An object of type `T` with a null value of property `K`.
+ * An object of type `T` with a `null` value of property `K`.
  *
  * @since v0.1.0
  */
@@ -73,7 +73,7 @@ export type ObjectWithAbsent<T, K extends keyof T> = T & {
 export type PropertyCondition = 'defined' | 'undefined' | 'notNull' | 'null' | 'present' | 'absent';
 
 /**
- * Types of an object `T` with property `K` that satisfies each {@link PropertyCondition}.
+ * Types of an object `T` with property `K` that satisfies each {@linkcode PropertyCondition}.
  */
 interface ObjectWithCondition<T, K extends keyof T> {
     readonly defined: ObjectWithDefined<T, K>;
@@ -160,7 +160,7 @@ export function hasDefinedProperty<T, const Keys extends readonly [keyof T, ...(
 }
 
 /**
- * Returns a type guard that returns `true` if its argument has an undefined value of each given property.
+ * Returns a type guard that returns `true` if its argument has an `undefined` value of each given property.
  * A property with a union type narrows only to one of the keys of the union.
  *
  * @since v0.2.3

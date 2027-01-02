@@ -29,8 +29,8 @@ export function isNotBoolean<T>(value: T | boolean): value is T {
 }
 
 /**
- * Returns `true` when the value is none of undefined, null, false, NaN, 0, -0, 0n (a `BigInt` zero),
- * "" (an empty string), or the `document.all` builtin.
+ * Returns `true` when the value is none of `undefined`, `null`, `false`, `NaN`, `0`, `-0`, `0n` (a `BigInt` zero),
+ * `""` (an empty string), or the `document.all` builtin.
  *
  * @see {@link https://developer.mozilla.org/en-US/docs/Glossary/Truthy}
  *
@@ -41,8 +41,8 @@ export function isTruthy(value: unknown): boolean {
 }
 
 /**
- * Returns `true` when the value is undefined, null, false, NaN, 0, -0, 0n (a `BigInt` zero), "" (an empty string),
- * or the `document.all` builtin.
+ * Returns `true` when the value is `undefined`, `null`, `false`, `NaN`, `0`, `-0`, `0n` (a `BigInt` zero),
+ * `""` (an empty string), or the `document.all` builtin.
  *
  * @see {@link https://developer.mozilla.org/en-US/docs/Glossary/Falsy}
  *
@@ -53,7 +53,7 @@ export function isFalsy(value: unknown): boolean {
 }
 
 /**
- * Creates a {@linkcode Predicate} that is true if its argument strictly equals a given `input`.
+ * Creates a {@linkcode Predicate} that is `true` if its argument strictly equals a given `input`.
  *
  * As with `===`, `NaN` does not equal `NaN`, and `0` equals `-0`.
  *
@@ -64,7 +64,7 @@ export function is<T>(input: T): Predicate<T> {
 }
 
 /**
- * Creates a {@linkcode Predicate} that is true if its argument does not strictly equal a given `input`.
+ * Creates a {@linkcode Predicate} that is `true` if its argument does not strictly equal a given `input`.
  *
  * As with `!==`, `NaN` does not equal `NaN`, and `0` equals `-0`.
  *
@@ -84,10 +84,10 @@ export function not<T>(predicate: Predicate<T>): Predicate<T> {
 }
 
 /**
- * Creates a {@linkcode Predicate} that is true when all given `predicates` are true.
+ * Creates a {@linkcode Predicate} that is `true` when all given `predicates` are `true`.
  *
  * This is a logical `AND` operation.
- * Calls the `predicates` in order and stops at the first one that is false.
+ * Calls the `predicates` in order and stops at the first one that is `false`.
  *
  * @since v0.2.0
  */
@@ -96,10 +96,10 @@ export function all<T>(...predicates: Predicate<T>[]): Predicate<T> {
 }
 
 /**
- * Creates a {@linkcode Predicate} that is true when at least one of given `predicates` is true.
+ * Creates a {@linkcode Predicate} that is `true` when at least one of given `predicates` is `true`.
  *
  * This is a logical `OR` operation.
- * Calls the `predicates` in order and stops at the first one that is true.
+ * Calls the `predicates` in order and stops at the first one that is `true`.
  *
  * @since v0.2.0
  */
@@ -108,9 +108,9 @@ export function either<T>(...predicates: Predicate<T>[]): Predicate<T> {
 }
 
 /**
- * Creates a {@linkcode Predicate} that is true when none of given `predicates` is true.
+ * Creates a {@linkcode Predicate} that is `true` when none of given `predicates` is `true`.
  *
- * Calls the `predicates` in order and stops at the first one that is true.
+ * Calls the `predicates` in order and stops at the first one that is `true`.
  *
  * @since v0.2.0
  */
@@ -119,8 +119,8 @@ export function neither<T>(...predicates: Predicate<T>[]): Predicate<T> {
 }
 
 /**
- * Creates a {@linkcode Predicate} that is true
- * when at least a given `minimum` number of given `predicates` is true.
+ * Creates a {@linkcode Predicate} that is `true`
+ * when at least a given `minimum` number of given `predicates` is `true`.
  *
  * @since v0.2.0
  */
@@ -129,8 +129,8 @@ export function atLeast<T>(minimum: number, ...predicates: Predicate<T>[]): Pred
 }
 
 /**
- * Creates a {@linkcode Predicate} that is true
- * when no more than a given `maximum` number of given `predicates` is true.
+ * Creates a {@linkcode Predicate} that is `true`
+ * when no more than a given `maximum` number of given `predicates` is `true`.
  *
  * @since v0.2.0
  */
@@ -139,8 +139,8 @@ export function atMost<T>(maximum: number, ...predicates: Predicate<T>[]): Predi
 }
 
 /**
- * Creates a {@linkcode Predicate} that is true
- * when exactly a given `count` of given `predicates` is true.
+ * Creates a {@linkcode Predicate} that is `true`
+ * when exactly a given `count` of given `predicates` is `true`.
  *
  * @since v0.2.0
  */

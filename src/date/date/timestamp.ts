@@ -8,9 +8,9 @@ import { isString } from '../../string/string/string';
 export type Timestamp = number;
 
 /**
- * Returns a {@link Timestamp} for a given {@link Date}.
+ * Returns a {@linkcode Timestamp} for a given {@linkcode Date}.
  *
- * If the given `date` is "Invalid Date", returns `null`.
+ * If the given `date` is `Invalid Date`, returns `null`.
  *
  * @see {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/getTime}
  *
@@ -19,7 +19,7 @@ export type Timestamp = number;
 export function timestamp(date: Date): Timestamp | null;
 
 /**
- * Parses a given date/time `input` string as a {@link Timestamp}.
+ * Parses a given date/time `input` string as a {@linkcode Timestamp}.
  *
  * If the given `input` is invalid, returns `null`.
  *

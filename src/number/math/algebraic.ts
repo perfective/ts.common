@@ -7,7 +7,7 @@ import { assertIsNonNegativeNumber, assertIsNotNaN, NonNegativeNumber } from '..
 /**
  * Returns the cube root of a given number.
  *
- * @throws {Exception} - if the given value is NaN.
+ * @throws {Exception} - if the given value is `NaN`.
  *
  * @since v0.11.0
  */
@@ -18,9 +18,9 @@ export function cubeRoot(value: number): number {
 
 /**
  * Returns the L2 norm (Euclidean norm) of given numbers.
- * Returns 0 for an empty list.
+ * Returns `0` for an empty list.
  *
- * @throws {Exception} - if any of the given values is NaN.
+ * @throws {Exception} - if any of the given values is `NaN`.
  *
  * @since v0.11.0
  */
@@ -28,9 +28,9 @@ export function l2norm(...values: number[]): NonNegativeNumber;
 
 /**
  * Returns the L2 norm (Euclidean norm) of given numbers.
- * Returns 0 for an empty list.
+ * Returns `0` for an empty list.
  *
- * @throws {Exception} - if any of the given values is NaN.
+ * @throws {Exception} - if any of the given values is `NaN`.
  *
  * @since v0.11.0
  */
@@ -45,7 +45,7 @@ export function l2norm(arg1?: readonly number[] | number, ...arg2: number[]): No
 }
 
 /**
- * The largest number of arguments that {@link hypotenuse} passes to one {@link Math.hypot} call.
+ * The largest number of arguments that {@linkcode hypotenuse} passes to one {@linkcode Math.hypot} call.
  *
  * Each engine limits the number of arguments of one call,
  * and a spread over the limit throws `RangeError`:
@@ -63,12 +63,12 @@ export function l2norm(arg1?: readonly number[] | number, ...arg2: number[]): No
 const hypotenuseChunkLength = 10000;
 
 /**
- * Returns the {@link Math.hypot} of given values
- * without passing more than {@link hypotenuseChunkLength} arguments to one call.
+ * Returns the {@linkcode Math.hypot} of given values
+ * without passing more than {@linkcode hypotenuseChunkLength} arguments to one call.
  *
  * A longer array is split into chunks, and the chunk results replace the array until it fits into one call.
- * The result is the {@link Math.hypot} of the chunk results,
- * so it keeps the overflow and underflow protection of {@link Math.hypot}.
+ * The result is the {@linkcode Math.hypot} of the chunk results,
+ * so it keeps the overflow and underflow protection of {@linkcode Math.hypot}.
  *
  * @protected
  */
@@ -85,7 +85,7 @@ export function hypotenuse(values: readonly number[]): number {
 }
 
 /**
- * Returns the list of the variadic arguments of {@link l2norm}.
+ * Returns the list of the variadic arguments of {@linkcode l2norm}.
  * Returns an empty list when there are no arguments (the first argument is `undefined`).
  *
  * @protected
@@ -100,10 +100,10 @@ export function l2normVarArgs(first: number | undefined, rest: number[]): number
 
 /**
  * Returns the result of raising a base to a given exponent.
- * Returns 1 if the base is -1 or 1 and the exponent is Infinity or -Infinity
+ * Returns `1` if the base is `-1` or `1` and the exponent is `Infinity` or `-Infinity`
  * (overrides the default `NaN` result to match IEEE 754).
  *
- * @throws {Exception} - if the base or exponent is NaN.
+ * @throws {Exception} - if the base or exponent is `NaN`.
  *
  * @since v0.11.0
  */
@@ -111,10 +111,10 @@ export function power(base: number, exponent: number): number;
 
 /**
  * Returns the result of raising a base to a given exponent.
- * Returns 1 if the base is -1 or 1 and the exponent is Infinity or -Infinity
+ * Returns `1` if the base is `-1` or `1` and the exponent is `Infinity` or `-Infinity`
  * (overrides the default `NaN` result to match IEEE 754).
  *
- * @throws {Exception} - if the base or exponent is NaN.
+ * @throws {Exception} - if the base or exponent is `NaN`.
  *
  * @since v0.11.0
  */
@@ -123,8 +123,8 @@ export function power([base, exponent]: readonly [number, number]): number;
 /**
  * Returns a function that raises the base to the given exponent.
  *
- * @throws {Exception} - if the base is NaN.
- * The returned function throws if the exponent is NaN.
+ * @throws {Exception} - if the base is `NaN`.
+ * The returned function throws if the exponent is `NaN`.
  *
  * @since v0.11.0
  */
@@ -161,8 +161,8 @@ export function power(arg1: number | readonly [number, number], arg2?: number): 
 /**
  * Returns a function that raises a given base to the specified exponent.
  *
- * @throws {Exception} - if the exponent is NaN.
- * The returned function throws if the base is NaN.
+ * @throws {Exception} - if the exponent is `NaN`.
+ * The returned function throws if the base is `NaN`.
  *
  * @since v0.11.0
  */
@@ -174,7 +174,7 @@ export function powerOf(exponent: number): (base: number) => number {
 /**
  * Returns the square root of a given non-negative number.
  *
- * @throws {Exception} - if the given value is NaN or a negative number.
+ * @throws {Exception} - if the given value is `NaN` or a negative number.
  *
  * @since v0.11.0
  */

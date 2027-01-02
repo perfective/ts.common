@@ -1,14 +1,14 @@
 import { typeException } from '../../error/exception/exception';
 
 /**
- * Nominal type for the {@link Number.POSITIVE_INFINITY}.
+ * Nominal type for the {@linkcode Number.POSITIVE_INFINITY}.
  *
  * @since v0.11.0
  */
 export type PositiveInfinity = typeof Number.POSITIVE_INFINITY;
 
 /**
- * Nominal type for the {@link Number.NEGATIVE_INFINITY}.
+ * Nominal type for the {@linkcode Number.NEGATIVE_INFINITY}.
  *
  * @since v0.11.0
  */
@@ -23,7 +23,7 @@ export type NegativeInfinity = typeof Number.NEGATIVE_INFINITY;
 export type Infinity = PositiveInfinity | NegativeInfinity;
 
 /**
- * Returns `true` if the given value is a positive or negative {@link Infinity}.
+ * Returns `true` if the given value is a positive or negative {@linkcode Infinity}.
  *
  * @since v0.11.0
  */
@@ -32,14 +32,14 @@ export function isInfinity(value: number): boolean {
 }
 
 /**
- * Nominal type for a number that is not {@link Infinity}, nor `NaN`.
+ * Nominal type for a number that is not {@linkcode Infinity}, nor `NaN`.
  *
  * @since v0.11.0
  */
 export type FiniteNumber = number;
 
 /**
- * Returns `true` if a given value is not positive or negative {@link Infinity} and is not `NaN`.
+ * Returns `true` if a given value is not positive or negative {@linkcode Infinity} and is not `NaN`.
  *
  * @since v0.11.0
  */

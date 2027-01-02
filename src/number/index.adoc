@@ -10,13 +10,13 @@ including the JavaScript
 
 * Nominal types:
 ** `PositiveNumber`
-— a number that is greater than 0.
+— a number that is greater than `0`.
 ** `NonNegativeNumber`
-— a number that is greater than or equal to 0.
+— a number that is greater than or equal to `0`.
 ** `NegativeNumber`
-— a number that is less than 0.
+— a number that is less than `0`.
 ** `NonPositiveNumber`
-— a number that is less than or equal to 0.
+— a number that is less than or equal to `0`.
 ** `NonPositiveNumer`
 — a deprecated alias of `NonPositiveNumber` (since v0.12.0).
 Use `NonPositiveNumber` instead.
@@ -34,20 +34,20 @@ Use `NonPositiveNumber` instead.
 * Predicates:
 +
 ** `isPositiveNumber(value: number): boolean`
-— returns `true` if a given `value` is greater than 0.
-Returns `false` if the value is less than or equal to 0 or is `NaN`.
+— returns `true` if a given `value` is greater than `0`.
+Returns `false` if the value is less than or equal to `0` or is `NaN`.
 +
 ** `isNonNegativeNumber(value: number): boolean`
-— returns `true` if a given `value` is greater than or equal to 0.
-Returns `false` if the value is less than 0 or is `NaN`.
+— returns `true` if a given `value` is greater than or equal to `0`.
+Returns `false` if the value is less than `0` or is `NaN`.
 +
 ** `isNegativeNumber(value: number): boolean`
-— returns `true` if a given `value` is less than 0.
-Returns `false` if the value is greater than or equal to 0 or is `NaN`.
+— returns `true` if a given `value` is less than `0`.
+Returns `false` if the value is greater than or equal to `0` or is `NaN`.
 +
 ** `isNonPositiveNumber(value: number): boolean`
-— returns `true` if a given `value` is less than or equal to 0.
-Returns `false` if the value is greater than 0 or is `NaN`.
+— returns `true` if a given `value` is less than or equal to `0`.
+Returns `false` if the value is greater than `0` or is `NaN`.
 +
 * Assertions:
 ** `assertIsNotNaN(value: number): asserts value is number`
@@ -65,41 +65,41 @@ and the `expected` type or range (`number` by default).
 ** `assertIsPositiveNumber(value: number): asserts value is PositiveNumber`
 +
 `assertIsPositiveNumber(name: string, value: number): asserts value is PositiveNumber`
-— asserts that a given `value` is a number and is greater than 0.
+— asserts that a given `value` is a number and is greater than `0`.
 +
-Throws an `Exception` if the value is less than or equal to 0 or `NaN`.
+Throws an `Exception` if the value is less than or equal to `0` or `NaN`.
 +
 ** `assertIsNonNegativeNumber(value: number): asserts value is NonNegativeNumber`
 +
 `assertIsNonNegativeNumber(name: string, value: number): asserts value is NonNegativeNumber`
-— asserts that a given `value` is a number and is greater than or equal to 0.
+— asserts that a given `value` is a number and is greater than or equal to `0`.
 +
-Throws an `Exception` if the value is less than 0 or `NaN`.
+Throws an `Exception` if the value is less than `0` or `NaN`.
 +
 ** `assertIsNegativeNumber(value: number): asserts value is NegativeNumber`
 +
 `assertIsNegativeNumber(name: string, value: number): asserts value is NegativeNumber`
-— asserts that a given `value` is a number and is less than 0.
+— asserts that a given `value` is a number and is less than `0`.
 +
-Throws an `Exception` if the value is greater than or equal to 0 or `NaN`.
+Throws an `Exception` if the value is greater than or equal to `0` or `NaN`.
 +
 ** `assertIsNonPositiveNumber(value: number): asserts value is NonPositiveNumber`
 +
 `assertIsNonPositiveNumber(name: string, value: number): asserts value is NonPositiveNumber`
-— asserts that a given `value` is a number and is less than or equal to 0.
+— asserts that a given `value` is a number and is less than or equal to `0`.
 +
-Throws an `Exception` if the value is greater than 0 or `NaN`.
+Throws an `Exception` if the value is greater than `0` or `NaN`.
 +
 * Functions:
 +
 ** `negative(value: number): number`
 — returns the negated value of a given number.
-If the given number is 0 or -0, returns 0.
+If the given number is `0` or `-0`, returns `0`.
 If the given number is `NaN`, returns `NaN`.
 +
 ** `sign(value: number): Sign | null`
-— returns 1 if given a positive number, -1 if given a negative number.
-Returns `null` if given 0 or -0.
+— returns `1` if given a positive number, `-1` if given a negative number.
+Returns `null` if given `0` or `-0`.
 Throws `Exception` if the given value is `NaN`.
 +
 * `Number` methods:
@@ -178,11 +178,11 @@ Returns `NaN` if either number is `NaN`.
 ** `quotient(dividend: number, divisor: number): number`
 — returns the result of division of a given `dividend` by a given `divisor`.
 Returns `NaN` if either number is `NaN`.
-Returns `Infinity` or `-Infinity` if only the `divisor` is 0, and `NaN` if both numbers are 0.
+Returns `Infinity` or `-Infinity` if only the `divisor` is `0`, and `NaN` if both numbers are `0`.
 ** `remainder(dividend: number, divisor: number): number`
 — returns the remainder of division of a given `dividend` by a given `divisor`.
 Returns `NaN` if either number is `NaN`.
-Returns `NaN` if the `divisor` is 0.
+Returns `NaN` if the `divisor` is `0`.
 ** `absolute(value: number): NonNegativeNumber`
 — returns the absolute value of a given number.
 +
@@ -195,29 +195,29 @@ Throws `Exception` if the given value is `NaN`.
 Throws `Exception` if the given value is `NaN`.
 +
 ** `expm1(value: number): number`
-— returns Euler's number `e` raised to the power of the given number minus 1.
+— returns Euler's number `e` raised to the power of the given number minus `1`.
 Throws `Exception` if the given value is `NaN`.
 +
 * Logarithmic functions:
 +
 ** `log(value: NonNegativeNumber): number`
 — returns the natural logarithm (base e) of a given non-negative number.
-Returns `-Infinity` if the given value is 0.
+Returns `-Infinity` if the given value is `0`.
 Throws `Exception` if the given value is `NaN` or less than zero.
 +
 ** `log10(value: NonNegativeNumber): number`
 — returns the common (base 10) logarithm of a given non-negative number.
-Returns `-Infinity` if the given value is 0.
+Returns `-Infinity` if the given value is `0`.
 Throws `Exception` if the given value is `NaN` or less than zero.
 +
 ** `log1p(value: number): number`
-— returns the natural logarithm (base e) of 1 plus a given number.
-Returns `-Infinity` if the given value is -1.
+— returns the natural logarithm (base e) of `1` plus a given number.
+Returns `-Infinity` if the given value is `-1`.
 Throws `Exception` if the given value is `NaN` or less than `-1`.
 +
 ** `log2(value: NonNegativeNumber): number`
 — returns the binary (base 2) logarithm of a given non-negative number.
-Returns `-Infinity` if the given value is 0.
+Returns `-Infinity` if the given value is `0`.
 Throws `Exception` if the given value is `NaN` or less than zero.
 +
 * Rounding functions:
@@ -226,14 +226,14 @@ Throws `Exception` if the given value is `NaN` or less than zero.
 — rounds a floating-point number to the nearest integer.
 Rounds a number halfway between two integers up (toward +∞):
 `rounded(2.5)` is `3`, and `rounded(-2.5)` is `-2`.
-Returns `-0` if a negative number becomes 0: `rounded(-0.4)` is `-0`.
+Returns `-0` if a negative number becomes `0`: `rounded(-0.4)` is `-0`.
 Returns `Infinity` if the given value is `Infinity`.
 Returns `-Infinity` if the given value is `-Infinity`.
 Throws `Exception` if the given value is `NaN`.
 +
 ** `roundedUp(value: number): number`
 — returns the smallest integer greater than or equal to a given number.
-Returns `-0` if a negative number becomes 0: `roundedUp(-0.5)` is `-0`.
+Returns `-0` if a negative number becomes `0`: `roundedUp(-0.5)` is `-0`.
 Returns `Infinity` if the given value is `Infinity`.
 Returns `-Infinity` if the given value is `-Infinity`.
 Throws `Exception` if the given value is `NaN`.
@@ -252,7 +252,7 @@ Throws `Exception` if the given value is `NaN`.
 +
 ** `truncated(value: number): number`
 — returns the integer part of a floating-point number.
-Returns `-0` if a negative number becomes 0: `truncated(-0.5)` is `-0`.
+Returns `-0` if a negative number becomes `0`: `truncated(-0.5)` is `-0`.
 Returns `Infinity` if the given value is `Infinity`.
 Returns `-Infinity` if the given value is `-Infinity`.
 Throws `Exception` if the given value is `NaN`.
@@ -269,7 +269,7 @@ Throws `Exception` if the given cosine is less than `-1`, greater than `1`, or i
 ** `arccosh(value: number): NonNegativeNumber`
 — returns the inverse hyperbolic cosine [0, +∞) of a given number from [1, +∞).
 +
-Throws `Exception` if the given value is less than 1 or is `NaN`.
+Throws `Exception` if the given value is less than `1` or is `NaN`.
 ** `arcsin(sine: number): Radians`
 — returns the inverse sine [-π/2, π/2] of the given sine value [-1, 1].
 +
@@ -292,12 +292,12 @@ Throws `Exception` if either `y` or `x` is `NaN`.
 ** `arctanh(value: number): number`
 — returns the inverse hyperbolic tangent (-∞, +∞) of a given number from (-1, 1).
 +
-Throws `Exception` if the given value is less than or equal to -1, greater than or equal to 1, or is `NaN`.
+Throws `Exception` if the given value is less than or equal to `-1`, greater than or equal to `1`, or is `NaN`.
 +
 ** `cos(angle: Radians): number`
-— returns the cosine [-1, 1] of a given angle in radians.
+— returns the cosine [-1, 1] of a given finite angle in radians.
 +
-Throws `Exception` if the given angle is `NaN` or `Infinity`.
+Throws `Exception` if the given angle is `NaN`, `Infinity`, or `-Infinity`.
 +
 ** `cosh(value: number): NonNegativeNumber`
 — returns the hyperbolic cosine [1, +∞) of a given number.
@@ -306,9 +306,9 @@ Returns `Infinity` if the result is too large for a `number`: `cosh(1000)` is `I
 Throws `Exception` if the given value is `NaN`.
 +
 ** `sin(angle: Radians): number`
-— returns the sine [-1, 1] of a given angle in radians.
+— returns the sine [-1, 1] of a given finite angle in radians.
 +
-Throws `Exception` if the given angle is `NaN` or `Infinity`.
+Throws `Exception` if the given angle is `NaN`, `Infinity`, or `-Infinity`.
 +
 ** `sinh(value: number): number`
 — returns the hyperbolic sine (-∞, +∞) of a given number.
@@ -317,19 +317,19 @@ Returns `Infinity` or `-Infinity` if the result is too large for a `number`: `si
 Throws `Exception` if the given value is `NaN`.
 +
 ** `tan(angle: Radians): number`
-— returns the tangent (-∞, +∞) of a given angle in radians.
+— returns the tangent (-∞, +∞) of a given finite angle in radians.
 For `Math.PI / 2`, the result is a finite number, because `Math.PI` is not exactly π.
 +
-Throws `Exception` if the given angle is `NaN` or `Infinity`.
+Throws `Exception` if the given angle is `NaN`, `Infinity`, or `-Infinity`.
 +
 ** `tanh(value: number): number`
 — returns the hyperbolic tangent (-1, 1) of a given number.
 +
-Returns 1 if the given value is `Infinity`.
+Returns `1` if the given value is `Infinity`.
 +
-Returns -1 if the given value is `-Infinity`.
+Returns `-1` if the given value is `-Infinity`.
 +
-The result for a large finite number is rounded to 1 or -1: `tanh(20)` is `1`.
+The result for a large finite number is rounded to `1` or `-1`: `tanh(20)` is `1`.
 +
 Throws `Exception` if the given value is `NaN`.
 +
@@ -354,13 +354,13 @@ Use this function instead of `Math.min`, as it returns `Infinity` or `NaN` for e
 ** `SafeInteger`
 — integers from `-(2^53 - 1)` to `2^53 - 1`, inclusive.
 ** `PositiveInteger`
-— an integer that is greater than 0.
+— an integer that is greater than `0`.
 ** `NonNegativeInteger`
-— an integer that is greater than or equal to 0.
+— an integer that is greater than or equal to `0`.
 ** `NonPositiveInteger`
-— an integer that is less than or equal to 0.
+— an integer that is less than or equal to `0`.
 ** `NegativeInteger`
-— an integer that is less than 0.
+— an integer that is less than `0`.
 +
 * Predicates:
 +
@@ -373,13 +373,13 @@ so a type guard would narrow a `false` result to `never`.
 ** `isSafeInteger(value: number): boolean`
 — returns `true` if a given number is an integer from `-(2^53 - 1)` to `2^53 - 1`, inclusive.
 ** `isNonNegativeInteger(value: number): boolean`
-— returns `true` if a given number is an integer and is greater than or equal to 0.
+— returns `true` if a given number is an integer and is greater than or equal to `0`.
 ** `isPositiveInteger(value: number): boolean`
-— returns `true` if a given number is an integer and is greater than 0.
+— returns `true` if a given number is an integer and is greater than `0`.
 ** `isNonPositiveInteger(value: number): boolean`
-— returns `true` if a given number is an integer and is less than or equal to 0.
+— returns `true` if a given number is an integer and is less than or equal to `0`.
 ** `isNegativeInteger(value: number): boolean`
-— returns `true` if a given number is an integer and is less than 0.
+— returns `true` if a given number is an integer and is less than `0`.
 
 
 == Natural
@@ -540,7 +540,7 @@ If `min` is greater than `max`, or either of them is `NaN`, returns `null`.
 — creates an `Interval` from the minimum and maximum numbers in a given array of numbers (ignores `NaN`).
 If the given array is empty or contains only `NaN`, returns `null`.
 ** `intervalFromNullable(min: number | null, max: number | null): Interval | null`
-— creates an `Interval` from the given `min` and `max` numbers, which can be null.
+— creates an `Interval` from the given `min` and `max` numbers, which can be `null`.
 If `min` is greater than `max`, returns `null`.
 If the `min` is `null`, the interval will have a minimum of -∞.
 If the `max` is `null`, the interval will have a maximum of +∞.

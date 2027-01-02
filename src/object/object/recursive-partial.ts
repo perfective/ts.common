@@ -30,7 +30,7 @@ type TupleMember<T> = T extends readonly (infer U)[]
     : never;
 
 /**
- * A generic type that applies {@link RecursivePartial} to each object member of a given type `T`.
+ * A generic type that applies {@linkcode RecursivePartial} to each object member of a given type `T`.
  *
  * Distributes over a union type `T`, so the `null`, `undefined`, and other primitive members stay as they are.
  * A tuple member (also a tuple with a rest element) stays as it is, so it keeps its length and its element types.
@@ -48,7 +48,7 @@ export type RecursivePartialMember<T> = T extends Date | Function
         : T extends object ? RecursivePartial<T> : T;
 
 /**
- * A generic type that applies {@link RecursivePartial} to the elements of a given array type `T`.
+ * A generic type that applies {@linkcode RecursivePartial} to the elements of a given array type `T`.
  * Keeps a readonly array readonly.
  */
 type RecursivePartialArray<T> = T extends (infer U)[]

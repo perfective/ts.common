@@ -39,7 +39,7 @@ export class When<T> {
 }
 
 /**
- * Creates a {@link Case} builder for a given `condition`.
+ * Creates a {@linkcode Case} builder for a given `condition`.
  *
  * When a given `condition` is not a function, the case matches a value that strictly equals the `condition`.
  * A function `condition` is always a predicate.

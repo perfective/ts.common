@@ -1,7 +1,7 @@
 import { BiFold } from '../../function/arguments/bi-fold';
 
 /**
- * A value that can be passed into {@link Promise.resolve}.
+ * A value that can be passed into {@linkcode Promise.resolve}.
  *
  * @see Promise.resolve()
  *

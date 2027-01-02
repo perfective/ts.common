@@ -1,11 +1,11 @@
 import { isNumber } from '../number/number';
 
 /**
- * Returns the largest of given numbers (ignores {@link NaN}).
+ * Returns the largest of given numbers (ignores {@linkcode NaN}).
  *
- * If the given `values` array is empty or contains only {@link NaN}, returns `null`.
+ * If the given `values` array is empty or contains only {@linkcode NaN}, returns `null`.
  *
- * Use this function instead of {@link Math.max}, as it returns `-Infinity` or `NaN` for edge cases.
+ * Use this function instead of {@linkcode Math.max}, as it returns `-Infinity` or `NaN` for edge cases.
  *
  * @see Math.max
  *
@@ -20,11 +20,11 @@ export function maximum(values: readonly number[]): number | null {
 }
 
 /**
- * Returns the smallest of given numbers (ignores {@link NaN}).
+ * Returns the smallest of given numbers (ignores {@linkcode NaN}).
  *
- * If the given `values` array is empty or contains only {@link NaN}, returns `null`.
+ * If the given `values` array is empty or contains only {@linkcode NaN}, returns `null`.
  *
- * Use this function instead of {@link Math.min}, as it returns `Infinity` or `NaN` for edge cases.
+ * Use this function instead of {@linkcode Math.min}, as it returns `Infinity` or `NaN` for edge cases.
  *
  * @see Math.min
  *

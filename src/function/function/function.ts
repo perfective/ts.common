@@ -1,5 +1,5 @@
 /**
- * Returns `true` if a given `value` is a {@link Function}.
+ * Returns `true` if a given `value` is a {@linkcode Function}.
  * Otherwise, returns `false`.
  *
  * @since v0.1.0
@@ -10,7 +10,7 @@ export function isFunction(value: unknown): value is Function {
 }
 
 /**
- * Returns `true` if a given `value` is not a {@link Function}.
+ * Returns `true` if a given `value` is not a {@linkcode Function}.
  * Otherwise, returns `false`.
  *
  * @since v0.1.0

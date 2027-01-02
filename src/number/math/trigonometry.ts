@@ -12,7 +12,7 @@ export type Radians = number;
 /**
  * Returns the inverse cosine [0, π] of the given cosine value [-1, 1].
  *
- * @throws {Exception} - if the given cosine is less than -1, greater than 1, or is NaN.
+ * @throws {Exception} - if the given cosine is less than `-1`, greater than `1`, or is `NaN`.
  *
  * @since v0.11.0
  */
@@ -28,7 +28,7 @@ export function arccos(cosine: number): Radians {
 /**
  * Returns the inverse hyperbolic cosine [0, +∞) of a given number from [1, +∞).
  *
- * @throws {Exception} - if the given value is less than 1 or is NaN.
+ * @throws {Exception} - if the given value is less than `1` or is `NaN`.
  *
  * @since v0.11.0
  */
@@ -43,7 +43,7 @@ export function arccosh(value: number): NonNegativeNumber {
 /**
  * Returns the inverse sine [-π/2, π/2] of the given sine value [-1, 1].
  *
- * @throws {Exception} - if the given value is less than -1, greater than 1, or is NaN.
+ * @throws {Exception} - if the given value is less than `-1`, greater than `1`, or is `NaN`.
  *
  * @since v0.11.0
  */
@@ -59,7 +59,7 @@ export function arcsin(sine: number): Radians {
 /**
  * Returns the inverse hyperbolic sine (-∞, +∞) of a given number from (-∞, +∞).
  *
- * @throws {Exception} - if the given value is NaN.
+ * @throws {Exception} - if the given value is `NaN`.
  *
  * @since v0.11.0
  */
@@ -71,7 +71,7 @@ export function arcsinh(value: number): number {
 /**
  * Returns the inverse tangent [-π/2, π/2] of a given number from (-∞, +∞).
  *
- * @throws {Exception} - if the given value is NaN.
+ * @throws {Exception} - if the given value is `NaN`.
  *
  * @since v0.11.0
  */
@@ -113,7 +113,7 @@ export function arctan2(arg1: number | readonly [number, number], arg2?: number)
 /**
  * Returns the inverse hyperbolic tangent (-∞, +∞) of a given number from (-1, 1).
  *
- * @throws {Exception} - if the given value is less than or equal -1, greater than or equal 1, or is NaN.
+ * @throws {Exception} - if the given value is less than or equal to `-1`, greater than or equal to `1`, or is `NaN`.
  *
  * @since v0.11.0
  */
@@ -129,7 +129,7 @@ export function arctanh(value: number): number {
 /**
  * Returns the cosine [-1, 1] of a given finite angle in radians.
  *
- * @throws {Exception} - if the given angle is NaN or Infinity.
+ * @throws {Exception} - if the given angle is `NaN`, `Infinity`, or `-Infinity`.
  *
  * @since v0.11.0
  */
@@ -142,7 +142,7 @@ export function cos(angle: Radians): number {
  * Returns the hyperbolic cosine [1, +∞) of a given number.
  * Returns `Infinity` if the result is too large for a `number`: `cosh(1000)` is `Infinity`.
  *
- * @throws {Exception} - if the given value is NaN.
+ * @throws {Exception} - if the given value is `NaN`.
  *
  * @since v0.11.0
  */
@@ -154,7 +154,7 @@ export function cosh(value: number): NonNegativeNumber {
 /**
  * Returns the sine [-1, 1] of a given finite angle in radians.
  *
- * @throws {Exception} - if the given angle is NaN or Infinity.
+ * @throws {Exception} - if the given angle is `NaN`, `Infinity`, or `-Infinity`.
  *
  * @since v0.11.0
  */
@@ -167,7 +167,7 @@ export function sin(angle: Radians): number {
  * Returns the hyperbolic sine (-∞, +∞) of a given number.
  * Returns `Infinity` or `-Infinity` if the result is too large for a `number`: `sinh(1000)` is `Infinity`.
  *
- * @throws {Exception} - if the given value is NaN.
+ * @throws {Exception} - if the given value is `NaN`.
  *
  * @since v0.11.0
  */
@@ -180,7 +180,7 @@ export function sinh(value: number): number {
  * Returns the tangent (-∞, +∞) of a given finite angle in radians.
  * For `Math.PI / 2`, the result is a finite number, because `Math.PI` is not exactly π.
  *
- * @throws {Exception} - if the given angle is NaN or Infinity.
+ * @throws {Exception} - if the given angle is `NaN`, `Infinity`, or `-Infinity`.
  *
  * @since v0.11.0
  */
@@ -191,11 +191,11 @@ export function tan(angle: Radians): number {
 
 /**
  * Returns the hyperbolic tangent (-1, 1) of a given number.
- * Returns 1 if a given value is Infinity.
- * Returns -1 if a given value is -Infinity.
- * The result for a large finite number is rounded to 1 or -1: `tanh(20)` is `1`.
+ * Returns `1` if a given value is `Infinity`.
+ * Returns `-1` if a given value is `-Infinity`.
+ * The result for a large finite number is rounded to `1` or `-1`: `tanh(20)` is `1`.
  *
- * @throws {Exception} - if the given value is NaN.
+ * @throws {Exception} - if the given value is `NaN`.
  *
  * @since v0.11.0
  */

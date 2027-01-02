@@ -8,11 +8,11 @@ The `@perfective/common/object` package provides functions to work with the stan
 ** `ObjectWithDefined<T, K extends keyof T>`
 — an object of type `T` with a defined value of property `K`.
 ** `ObjectWithUndefined<T, K extends keyof T>`
-— an object of type `T` with an undefined value of property `K`.
+— an object of type `T` with an `undefined` value of property `K`.
 ** `ObjectWithNotNull<T, K extends keyof T>`
 — an object of type `T` with a non-null value of property `K`.
 ** `ObjectWithNull<T, K extends keyof T>`
-— an object of type `T` with a null value of property `K`.
+— an object of type `T` with a `null` value of property `K`.
 ** `ObjectWithPresent<T, K extends keyof T>`
 — an object of type `T` with a present value of property `K`.
 ** `ObjectWithAbsent<T, K extends keyof T>`
@@ -124,11 +124,11 @@ Differs from `deepCopy()`:
 ** `hasDefinedProperty<T, const Keys extends readonly [keyof T, ...(keyof T)[]]>(...properties: Keys): (value: T) => value is T & ObjectWithPropertiesThat<T, Keys, 'defined'>`
 — returns a type guard that returns `true` if its argument has a defined value of each given property.
 ** `hasUndefinedProperty<T, const Keys extends readonly [keyof T, ...(keyof T)[]]>(...properties: Keys): (value: T) => value is T & ObjectWithPropertiesThat<T, Keys, 'undefined'>`
-— returns a type guard that returns `true` if its argument has an undefined value of each given property.
+— returns a type guard that returns `true` if its argument has an `undefined` value of each given property.
 ** `hasNotNullProperty<T, const Keys extends readonly [keyof T, ...(keyof T)[]]>(...properties: Keys): (value: T) => value is T & ObjectWithPropertiesThat<T, Keys, 'notNull'>`
 — returns a type guard that returns `true` if its argument has a non-null value of each given property.
 ** `hasNullProperty<T, const Keys extends readonly [keyof T, ...(keyof T)[]]>(...properties: Keys): (value: T) => value is T & ObjectWithPropertiesThat<T, Keys, 'null'>`
-— returns a type guard that returns `true` if its argument has a null value of each given property.
+— returns a type guard that returns `true` if its argument has a `null` value of each given property.
 ** `hasPresentProperty<T, const Keys extends readonly [keyof T, ...(keyof T)[]]>(...properties: Keys): (value: T) => value is T & ObjectWithPropertiesThat<T, Keys, 'present'>`
 — returns a type guard that returns `true` if its argument has a present value of each given property.
 ** `hasAbsentProperty<T, const Keys extends readonly [keyof T, ...(keyof T)[]]>(...properties: Keys): (value: T) => value is T & ObjectWithPropertiesThat<T, Keys, 'absent'>`
@@ -148,7 +148,7 @@ and `hasPresentProperty<T, ['a', 'b']>('a', 'b')` for two literal keys.
 +
 * Predicates:
 ** `isObject<T>(value: T | null): value is Exclude<T, Function> & object`
-— returns `true` when the value is not null and is not a primitive (or a function).
+— returns `true` when the value is not `null` and is not a primitive (or a function).
 The type guard excludes the function members of a union type `T`,
 so they stay in the type of the value when `isObject()` returns `false`.
 ** `isRecord<T>(value: T): value is T & Record<string, unknown>`
@@ -157,6 +157,8 @@ It checks the prototype of the value, not its `constructor` property,
 so an own `constructor` property does not change the result,
 and an object from another realm (for example, `vm`) is a record.
 A null-prototype object (`Object.create(null)`) is not a record.
+The guard intersects `T` with `Record<string, unknown>`.
+TypeScript can still keep other object types such as `Date` in the true branch.
 ** `isEmpty(value: unknown): boolean`
 — returns `true` when the value is falsy, an empty array or a `Record` without properties.
 It checks only the own enumerable string keys of a record (as `Object.keys()` returns them),

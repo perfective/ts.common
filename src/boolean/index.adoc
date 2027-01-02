@@ -81,10 +81,10 @@ Calls the `predicates` in order and stops at the first one that is `true`.
 Calls the `predicates` in order and stops at the first one that is `true`.
 +
 * `atLeast<T>(minimum: number, ...predicates: Predicate<T>[]): Predicate<T>`
-— creates a `Predicate` that is `true` when at least a given `minimum` number of given `predicates` is true.
+— creates a `Predicate` that is `true` when at least a given `minimum` number of given `predicates` is `true`.
 +
 * `atMost<T>(maximum: number, ...predicates: Predicate<T>[]): Predicate<T>`
-— creates a `Predicate` that is `true` when no more than a given `maximum` number of given `predicates` is true.
+— creates a `Predicate` that is `true` when no more than a given `maximum` number of given `predicates` is `true`.
 +
 * `exactly<T>(count: number, ...predicates: Predicate<T>[]): Predicate<T>`
-— creates a `Predicate` that is `true` when exactly a given `count` number of given `predicates` is true.
+— creates a `Predicate` that is `true` when exactly a given `count` number of given `predicates` is `true`.

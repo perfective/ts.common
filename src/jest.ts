@@ -46,7 +46,7 @@ export function testCase<T, U>(...parameters: [T, U] | [string, T, U]): TestCase
 }
 
 /**
- * Creates a Jest Spy for the `Date.now()` function to always return a given {@link Date}.
+ * Creates a Jest Spy for the `Date.now()` function to always return a given {@linkcode Date}.
  *
  * @see {@link https://jestjs.io/docs/mock-function-api#jestspiedsource}
  */

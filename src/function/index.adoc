@@ -103,7 +103,7 @@ interface Length {
 — returns `true` if a given `value` has non-positive length.
 +
 ** `isNotEmpty(value: Length): boolean`
-— returns `true` if a given `value` has `length` greater than 0.
+— returns `true` if a given `value` has `length` greater than `0`.
 +
 * Reducers
 +

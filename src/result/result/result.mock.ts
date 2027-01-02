@@ -7,7 +7,7 @@ import { isNull } from '../../value/value';
 import { Failure, failure, Result, Success, success } from './result';
 
 /**
- * Obscures the type of a T and Error values, so TS compiler considers them as a T | Error only.
+ * Returns a value as `T | Error` so TypeScript does not narrow the union before the test.
  */
 export function eitherResult<T>(value: T | Error): T | Error {
     return value;

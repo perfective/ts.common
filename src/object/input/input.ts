@@ -115,7 +115,7 @@ export function objectInput<T>(input: unknown): InputObject<T> | undefined {
 }
 
 /**
- * If a given `input` is null, returns the `input`.
+ * If a given `input` is `null`, returns the `input`.
  * Otherwise, returns `undefined`.
  *
  * @since v0.4.0

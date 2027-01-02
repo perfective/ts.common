@@ -7,7 +7,7 @@ import { Entry, ownEnumerableKeys, toRecordFromEntries } from './record';
  * Creates a shallow copy of an array, a `Date`, a `Map`, a `Set`, or a record.
  * Returns any other value as it is, not a copy.
  *
- * Differs from {@link shallowCopy}:
+ * Differs from {@linkcode shallowCopy}:
  * - returns an instance of a class, a null-prototype object,
  *   and a `Date`, a `Map`, or a `Set` from another realm as they are;
  * - copies an instance of an `Array`, `Date`, `Map`, or `Set` subclass to the base class, without its properties;
@@ -16,7 +16,7 @@ import { Entry, ownEnumerableKeys, toRecordFromEntries } from './record';
  *
  * @since v0.3.0
  * @deprecated Since v0.12.0.
- * Use {@link shallowCopy} instead.
+ * Use {@linkcode shallowCopy} instead.
  */
 // eslint-disable-next-line complexity -- exhaustive check
 export function copy<T>(value: T): T {
@@ -51,7 +51,7 @@ export function copy<T>(value: T): T {
  *
  * See "Copying objects" in `index.adoc` for tags, custom prototypes, proxies and benchmarks.
  *
- * @see {@link fastShallowCopy} for the two checks you can skip.
+ * @see {@linkcode fastShallowCopy} for the two checks you can skip.
  *
  * @since v0.12.0
  */
@@ -87,7 +87,7 @@ export interface ShallowCopyOptions {
  * The result type is `T` unless `arrayProperties` can be `false`.
  * In that case, arrays can lose extra properties (for example, `RegExpExecArray` becomes `string[]`).
  *
- * Use {@link ShallowCopyOptions} for runtime options.
+ * Use {@linkcode ShallowCopyOptions} for runtime options.
  * A type such as `object` hides `arrayProperties`, so the result type stays `T` even if the copy loses properties.
  *
  * @since v0.12.0
@@ -108,9 +108,9 @@ export type ArrayCopy<T> = T extends readonly (infer Element)[]
     : T;
 
 /**
- * Copies `value` like {@link shallowCopy} with the given `options`.
+ * Copies `value` like {@linkcode shallowCopy} with the given `options`.
  *
- * @see {@link ShallowCopyOptions} for the effect of each option.
+ * @see {@linkcode ShallowCopyOptions} for the effect of each option.
  *
  * @since v0.12.0
  */
@@ -129,8 +129,8 @@ export function shallowCopyOf<T, Options extends ShallowCopyOptions>(
 /**
  * Returns a function that calls `shallowCopyOf(value, options)`.
  *
- * @see {@link shallowCopyOf}
- * @see {@link ShallowCopyOptions} for the effect of each option.
+ * @see {@linkcode shallowCopyOf}
+ * @see {@linkcode ShallowCopyOptions} for the effect of each option.
  *
  * @since v0.12.0
  */
@@ -141,14 +141,14 @@ export function shallowCopyWith<Options extends ShallowCopyOptions>(
 }
 
 /**
- * Calls {@link shallowCopyOf} with both checks disabled to speed up copies of ordinary arrays and small records.
+ * Calls {@linkcode shallowCopyOf} with both checks disabled to speed up copies of ordinary arrays and small records.
  *
  * Arrays with `Array.prototype` lose extra properties and retain inherited and non-enumerable element values.
  * Maps and sets with replaced prototypes can lose their contents.
  *
- * Use {@link shallowCopy} when a generic function must return `T`, since `T` may require extra array properties.
+ * Use {@linkcode shallowCopy} when a generic function must return `T`, since `T` may require extra array properties.
  *
- * @see {@link ShallowCopyOptions}
+ * @see {@linkcode ShallowCopyOptions}
  *
  * @since v0.12.0
  */
@@ -204,10 +204,10 @@ export function contentOfKind(value: object, kind: Exclude<CopyKind, 'other'>): 
 }
 
 /**
- * Returns the {@link CopyKind} of a given `value` with a given `prototype`.
+ * Returns the {@linkcode CopyKind} of a given `value` with a given `prototype`.
  *
- * Checks the internal data of the built-in objects, as `instanceof` is false for an object from another realm
- * and true for a `Proxy`, and any object can have a custom `Symbol.toStringTag`.
+ * Checks the internal data of the built-in objects, as `instanceof` is `false` for an object from another realm
+ * and `true` for a `Proxy`, and any object can have a custom `Symbol.toStringTag`.
  *
  * @protected
  */
@@ -306,7 +306,7 @@ export function isCompleted(callback: () => unknown): boolean {
  * a null-prototype object, a record, or an instance of a class that does not extend a built-in class.
  *
  * Returns `false` for an instance of a class with a `Symbol.toStringTag`,
- * and for an object with the `Symbol.toStringTag` of a built-in namespace (see {@link hasNamespaceTag}).
+ * and for an object with the `Symbol.toStringTag` of a built-in namespace (see {@linkcode hasNamespaceTag}).
  * Does not read the `Symbol.toStringTag`, as it can be a getter.
  *
  * @protected
@@ -439,7 +439,7 @@ export function hasNamespaceTag(value: object, prototype: unknown): boolean {
  *
  * @protected
  *
- * @see {@link hasNamespaceTag}
+ * @see {@linkcode hasNamespaceTag}
  */
 // eslint-disable-next-line @typescript-eslint/no-restricted-types, complexity -- exhaustive check of any object
 export function isNamespaceTag(value: object, prototype: unknown, tag: PropertyDescriptor | undefined): boolean {
@@ -565,7 +565,7 @@ export function lengthOf(array: { readonly length: unknown; }): number {
 }
 
 /**
- * Returns a new array of the indexes from 0 up to a given `length`.
+ * Returns a new array of the indexes from `0` up to a given `length`.
  *
  * Does not read or assign an index that an array or an object can inherit, as it can be a getter or a setter.
  *
@@ -674,9 +674,9 @@ export function withPrototype(target: object, prototype: unknown): unknown {
 
 /**
  * Creates a deep copy of an array or a record.
- * Copies any other value as {@link copy} does, with shared nested objects.
+ * Copies any other value as {@linkcode copy} does, with shared nested objects.
  *
- * Differs from {@link deepCopy}:
+ * Differs from {@linkcode deepCopy}:
  * - returns class instances and null-prototype objects unchanged;
  * - shares the contents of maps and sets;
  * - drops symbol keys and extra array properties, and keeps array holes;
@@ -684,7 +684,7 @@ export function withPrototype(target: object, prototype: unknown): unknown {
  *
  * @since v0.3.0
  * @deprecated Since v0.12.0.
- * Use {@link deepCopy} instead.
+ * Use {@linkcode deepCopy} instead.
  */
 export function clone<T>(value: T): T {
     if (Array.isArray(value)) {
@@ -701,7 +701,7 @@ export function clone<T>(value: T): T {
 /* eslint-enable @typescript-eslint/no-deprecated */
 
 /**
- * Applies {@link shallowCopy} at every depth, preserving repeated and circular references.
+ * Applies {@linkcode shallowCopy} at every depth, preserving repeated and circular references.
  * Objects that `shallowCopy()` leaves unchanged, such as functions and errors, stay shared.
  * Object keys of a map are copied, so look up entries by the copied keys.
  * Shared keys still work.
@@ -721,7 +721,7 @@ export function deepCopy<T>(value: T): T {
 }
 
 /**
- * A shallow copy of an object, with the {@link CopyKind} of the object,
+ * A shallow copy of an object, with the {@linkcode CopyKind} of the object,
  * as it is slow to find the kind of the copy again.
  *
  * @protected

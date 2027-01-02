@@ -31,9 +31,8 @@ declare const brand: unique symbol;
  */
 export abstract class Result<T> {
     /**
-     * Either an {@linkcode Error} for a Failure or any other value for Success.
-     *
-     * Success value may be an {@linkcode Error} as well.
+     * An {@linkcode Error} for a `Failure` or a value of type `T` for a `Success`.
+     * The value of a `Success` can also be an {@linkcode Error}.
      */
     public abstract readonly value: T | Error;
 
@@ -41,7 +40,7 @@ export abstract class Result<T> {
      * Applies a given `flatMap` callback to the {@linkcode Result.value|value} property,
      * if the instance is a {@linkcode Success}.
      *
-     * Ignores the `flatMap` for the Failure.
+     * Ignores the `flatMap` for the `Failure`.
      *
      * @returns The result of the `flatMap` for a {@linkcode Success}, or the same {@linkcode Failure}.
      *

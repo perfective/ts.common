@@ -3,7 +3,7 @@ import { Exception, isException, unchained } from '../exception/exception';
 import { ExceptionMessage } from '../exception/exception-message';
 
 /**
- * Failure type should be used to transform Error objects into a plain transferable record.
+ * A plain record that represents an `Error` for serialization.
  *
  * @since v0.3.0
  */

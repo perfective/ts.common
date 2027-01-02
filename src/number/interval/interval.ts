@@ -22,7 +22,7 @@ export interface Interval {
 }
 
 /**
- * Creates an {@link Interval} from given `min` and `max` numbers.
+ * Creates an {@linkcode Interval} from given `min` and `max` numbers.
  *
  * If `min` is greater than `max`, or either of them is `NaN`, returns `null`.
  *
@@ -40,7 +40,8 @@ export function interval(min: number, max: number): Interval | null {
 }
 
 /**
- * Creates an {@link Interval} from a given pair of numbers, where the first number is `min` and the second is `max`.
+ * Creates an {@linkcode Interval} from a given pair of numbers,
+ * where the first number is `min` and the second is `max`.
  *
  * If `min` is greater than `max`, or either of them is `NaN`, returns `null`.
  *
@@ -51,7 +52,7 @@ export function intervalFromPair([min, max]: readonly [number, number]): Interva
 }
 
 /**
- * Creates an {@link Interval} from the minimum and maximum numbers in a given array of numbers (ignores `NaN`).
+ * Creates an {@linkcode Interval} from the minimum and maximum numbers in a given array of numbers (ignores `NaN`).
  *
  * If the given array is empty or contains only `NaN`, returns `null`.
  *
@@ -69,12 +70,12 @@ export function intervalFromValues(values: readonly number[]): Interval | null {
 }
 
 /**
- * Creates an {@link Interval} from the given `min` and `max` numbers, which can be null.
+ * Creates an {@linkcode Interval} from the given `min` and `max` numbers, which can be `null`.
  *
  * If `min` is greater than `max`, returns `null`.
  * If the `min` is `null`, the interval will have a minimum of -∞.
  * If the `max` is `null`, the interval will have a maximum of +∞.
- * Unlike {@link interval}, treats `NaN` as `null`.
+ * Unlike {@linkcode interval}, treats `NaN` as `null`.
  *
  * @since v0.5.0
  */

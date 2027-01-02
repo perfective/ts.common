@@ -10,7 +10,7 @@ export type Defined<T> = T extends undefined ? never : unknown extends T ? T & (
 /**
  * Returns a given `value`, if it is defined.
  *
- * @throws {TypeError} - if the `value` is undefined.
+ * @throws {TypeError} - if the `value` is `undefined`.
  *
  * @since v0.9.0
  */
@@ -51,7 +51,7 @@ export function isUndefined(value: unknown): value is undefined {
 /**
  * Constructs a type by excluding `null` from `T`.
  *
- * Unlike {@link NonNullable}, this type does not exclude `undefined`.
+ * Unlike {@linkcode NonNullable}, this type does not exclude `undefined`.
  * For the `unknown` type, it is `{} | undefined`.
  *
  * @since v0.1.0
@@ -60,9 +60,9 @@ export function isUndefined(value: unknown): value is undefined {
 export type NotNull<T> = T extends null ? never : unknown extends T ? T & ({} | undefined) : T;
 
 /**
- * Returns a given `value`, if it is not null.
+ * Returns a given `value`, if it is not `null`.
  *
- * @throws {TypeError} - if the `value` is null.
+ * @throws {TypeError} - if the `value` is `null`.
  *
  * @since v0.9.0
  */
@@ -115,9 +115,9 @@ export function isNull(value: unknown): value is null {
 export type Present<T> = T extends {} ? T : T extends null | undefined ? never : T & {};
 
 /**
- * Returns a given `value`, if it is defined and is not null.
+ * Returns a given `value`, if it is defined and is not `null`.
  *
- * @throws {TypeError} - if the `value` is null or undefined.
+ * @throws {TypeError} - if the `value` is `null` or `undefined`.
  *
  * @since v0.9.0
  */

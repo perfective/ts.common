@@ -13,7 +13,7 @@ import { ExceptionTokens } from '../exception/exception-tokens';
 export type Panic = (cause?: unknown) => never;
 
 /**
- * Throws an {@linkcode Exception} with a given `message` template with `tokens`
+ * Throws an `Exception` with a given `message` template with `tokens`
  * and additional `context` data.
  *
  * @throws {Exception} - created with given parameters.
@@ -48,7 +48,7 @@ export function throws<E extends Error>(
 }
 
 /**
- * Creates a function that throws an {@linkcode Exception} with a given `message` template
+ * Creates a function that throws an `Exception` with a given `message` template
  * with `tokens` and additional `context` data.
  * If the `cause` is defined (`null` included), sets the `cause` as a `previous` error.
  * Wraps a non-{@linkcode Error} `cause` with {@linkcode caughtError}.
@@ -84,8 +84,8 @@ export function panic<E extends Error>(
 }
 
 /**
- * Throws an {@linkcode Exception} with a given `message` caused by a `previous` {@linkcode Error}.
- * Exception message may contain given `tokens` and additional `context` data.
+ * Throws an `Exception` with a given `message` caused by a `previous` {@linkcode Error}.
+ * The `Exception` can include `tokens` in its message and additional `context` data.
  *
  * @throws {Exception} - created with given parameters.
  *

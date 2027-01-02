@@ -7,12 +7,12 @@ export interface Tokens
     extends Readonly<Record<string, string>> {}
 
 /**
- * Creates {@link Tokens} record from a given array of positional tokens,
+ * Creates {@linkcode Tokens} record from a given array of positional tokens,
  * where each token is an index of each value in the given array.
  * Converts each value with `String()` (for example, `undefined` to `'undefined'`),
  * and skips the empty slots of a sparse array.
  *
- * If given a {@link Tokens} object returns the given object.
+ * If given a {@linkcode Tokens} object returns the given object.
  *
  * @since v0.3.0
  */
@@ -33,7 +33,7 @@ export function tokens(tokens: unknown[] | Tokens): Tokens {
  *
  * @since v0.3.0
  * @deprecated Since v0.12.0.
- * Use {@link replacedTokens} instead.
+ * Use {@linkcode replacedTokens} instead.
  */
 export function tokenKey(key: string): RegExp {
     // eslint-disable-next-line security/detect-non-literal-regexp -- TODO(https://github.com/perfective/ts.common/issues/52)

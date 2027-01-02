@@ -38,7 +38,7 @@ export function isEmpty(value: Length): boolean {
 }
 
 /**
- * Returns `true` if a given `value` has length greater than 0.
+ * Returns `true` if a given `value` has length greater than `0`.
  *
  * @since v0.6.0
  */

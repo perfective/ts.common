@@ -234,7 +234,7 @@ export function reduce<T, V>(reducer: Reducer<T, V>, initial: V): Unary<readonly
 
 /**
  * Creates a callback that reduces the input array with a given `reducer` callback without an initial value.
- * If the input array is empty, the callback throws a {@link TypeError}.
+ * If the input array is empty, the callback throws a {@linkcode TypeError}.
  *
  * @since v0.2.0
  */
@@ -255,7 +255,7 @@ export function reduceRight<T, V>(reducer: Reducer<T, V>, initial: V): Unary<rea
 /**
  * Creates a callback that reduces the input array with a given `reducer` callback without an initial value
  * starting from the end of the array.
- * If the input array is empty, the callback throws a {@link TypeError}.
+ * If the input array is empty, the callback throws a {@linkcode TypeError}.
  *
  * @since v0.2.0
  */

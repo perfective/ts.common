@@ -148,6 +148,8 @@ Keep `@since` and `@deprecated` together.
 * Use `@param name - Description.` and `@returns Description.` only when they add information to the description.
 * Use `@throws {Type} - if the condition is true.` for a synchronous exception
 and `@rejects {Type} - if the condition is true.` for a rejected promise.
+When a function always throws or always rejects, describe the error instead of a condition:
+`@throws {Exception} - created with given parameters.`.
 When a returned callback throws, describe the error in the paragraph about the callback.
 * Use `@protected` only for internal functions and types exported from their file for use elsewhere in the package.
 For example, a spec can import a helper that must stay out of `index.ts`.

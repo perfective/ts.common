@@ -7,8 +7,28 @@ import { same, Unary } from '../../function/function/unary';
 import { isGreaterThan } from '../../number/number/order';
 import { isNotNull } from '../../value/value';
 
-import { Failure, failure, failureFrom, isFailure, isNotFailure, Result, Success, success } from './result';
+import {
+    Failure,
+    failure,
+    failureFrom,
+    isFailure,
+    isNotFailure,
+    isNotResult,
+    Result,
+    Success,
+    success,
+} from './result';
 import { appendTo, resultDecimal, strictErrorOutput, strictNumberOutput } from './result.mock';
+
+// eslint-disable-next-line @typescript-eslint/no-restricted-types -- any object can be a container
+function onlySuccess(input: object): unknown {
+    if (isNotFailure(input) && !isNotResult(input)) {
+        // @ts-expect-error -- TS2322: the input can be a `Success`.
+        const unreachable: never = input;
+        return unreachable;
+    }
+    return null;
+}
 
 describe(failure, () => {
     describe('when a given input is an instance of an Error', () => {
@@ -224,6 +244,14 @@ function taggedUnlessNotFailure(input: Result<string> | Tagged): Result<string> 
 }
 
 describe(isNotFailure, () => {
+    describe('when the input can still be a `Result`', () => {
+        it('does not narrow the input to `never`', () => {
+            const input = success(0);
+
+            expect(onlySuccess(input)).toBe(input);
+        });
+    });
+
     describe('when a given `value` is not a `Failure`', () => {
         it('returns true', () => {
             expect(isNotFailure(error('Failure'))).toBe(true);

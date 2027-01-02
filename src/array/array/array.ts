@@ -224,7 +224,7 @@ type AsNotArray<V> = V extends unknown
     ? unknown extends V ? V
         : V extends readonly unknown[] ? never
         // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches any object type
-        : V extends object ? V & WithoutMarker<unknown[]> : V
+        : V extends object ? V & WithoutMarker<'Array'> : V
     : never;
 
 /**

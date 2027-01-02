@@ -123,7 +123,7 @@ type AsNotMatch<V> = V extends unknown
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
         : V extends Match<any> ? never
         // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches any object type
-        : V extends object ? V & WithoutMarker<Match<unknown>> : V
+        : V extends object ? V & WithoutMarker<'Match'> : V
     : never;
 
 /**

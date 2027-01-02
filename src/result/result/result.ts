@@ -900,7 +900,7 @@ type AsNotResult<V> = V extends unknown
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
         : V extends Success<any> | Failure<any> | Result<any> ? never
         // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches any object type
-        : V extends object ? V & WithoutMarker<Result<unknown>> : V
+        : V extends object ? V & WithoutMarker<'Success' | 'Failure'> : V
     : never;
 
 /**
@@ -963,7 +963,7 @@ type AsNotSuccess<V> = V extends unknown
         : V extends Success<any> ? never
         : V extends Result<infer T> ? V & Failure<T>
         // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches any object type
-        : V extends object ? V & WithoutMarker<Success<unknown>> : V
+        : V extends object ? V & WithoutMarker<'Success'> : V
     : never;
 
 /**
@@ -1026,7 +1026,7 @@ type AsNotFailure<V> = V extends unknown
         : { type: V; } extends { type: Success<any>; } ? V
         : V extends Result<infer T> ? V & Success<T>
         // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches any object type
-        : V extends object ? V & WithoutMarker<Failure<unknown>> : V
+        : V extends object ? V & WithoutMarker<'Failure'> : V
     : never;
 
 /**

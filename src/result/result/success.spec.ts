@@ -12,6 +12,7 @@ import { isNotNull, isNull } from '../../value/value';
 import {
     Failure,
     failure,
+    isNotResult,
     isNotSuccess,
     isSuccess,
     Result,
@@ -29,6 +30,16 @@ import {
     successDecimal,
     successErrorMessage,
 } from './result.mock';
+
+// eslint-disable-next-line @typescript-eslint/no-restricted-types -- any object can be a container
+function onlyFailure(input: object): unknown {
+    if (isNotSuccess(input) && !isNotResult(input)) {
+        // @ts-expect-error -- TS2322: the input can be a `Failure`.
+        const unreachable: never = input;
+        return unreachable;
+    }
+    return null;
+}
 
 describe(success, () => {
     it('creates an instance of Success', () => {
@@ -279,6 +290,14 @@ function taggedUnlessNotSuccess(input: Result<string> | Tagged): Result<string> 
 }
 
 describe(isNotSuccess, () => {
+    describe('when the input can still be a `Result`', () => {
+        it('does not narrow the input to `never`', () => {
+            const input = failure(new Error('Failure'));
+
+            expect(onlyFailure(input)).toBe(input);
+        });
+    });
+
     describe('when a given `value` is not a `Success`', () => {
         it('returns true', () => {
             expect(isNotSuccess(0)).toBe(true);

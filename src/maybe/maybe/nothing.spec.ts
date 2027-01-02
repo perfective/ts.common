@@ -6,7 +6,7 @@ import { constant } from '../../function/function/nullary';
 import { Unary } from '../../function/function/unary';
 import { hasPresentProperty, ObjectWithPresent } from '../../object/property/property';
 
-import { isNothing, isNotNothing, Just, just, Maybe, maybeFrom, nil, Nothing, nothing } from './maybe';
+import { isNothing, isNotMaybe, isNotNothing, Just, just, Maybe, maybeFrom, nil, Nothing, nothing } from './maybe';
 import {
     Boxed,
     justDecimalOutput,
@@ -18,6 +18,16 @@ import {
     unsafeNumber,
 } from './maybe.mock';
 import { TypeGuardCheck } from './type-guard-check.mock';
+
+// eslint-disable-next-line @typescript-eslint/no-restricted-types -- any object can be a container
+function onlyJust(input: object): unknown {
+    if (isNotNothing(input) && !isNotMaybe(input)) {
+        // @ts-expect-error -- TS2322: the input can be a `Just`.
+        const unreachable: never = input;
+        return unreachable;
+    }
+    return null;
+}
 
 describe(nothing, () => {
     it('can be assigned to Maybe<T>', () => {
@@ -213,6 +223,14 @@ function taggedUnlessNotNothing(input: Maybe<string> | Tagged): Maybe<string> | 
 }
 
 describe(isNotNothing, () => {
+    describe('when the input can still be a `Maybe`', () => {
+        it('does not narrow the input to `never`', () => {
+            const input = just(0);
+
+            expect(onlyJust(input)).toBe(input);
+        });
+    });
+
     describe('when given a `Just`', () => {
         it('returns true', () => {
             expect(isNotNothing(just(0))).toBe(true);

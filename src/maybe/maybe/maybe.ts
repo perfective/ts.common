@@ -843,7 +843,7 @@ type AsNotMaybe<V> = V extends unknown
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
         : V extends Just<any> | Nothing<any> | Maybe<any> ? never
         // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches any object type
-        : V extends object ? V & WithoutMarker<Maybe<unknown>> : V
+        : V extends object ? V & WithoutMarker<'Just' | 'Nothing'> : V
     : never;
 
 /**
@@ -908,7 +908,7 @@ type AsNotJust<V> = V extends unknown
         : V extends Just<any> ? never
         : V extends Maybe<infer T> ? V & Nothing<T>
         // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches any object type
-        : V extends object ? V & WithoutMarker<Just<unknown>> : V
+        : V extends object ? V & WithoutMarker<'Just'> : V
     : never;
 
 /**
@@ -973,7 +973,7 @@ type AsNotNothing<V> = V extends unknown
         : { type: V; } extends { type: Just<any>; } ? V
         : V extends Maybe<infer T> ? V & Just<T>
         // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches any object type
-        : V extends object ? V & WithoutMarker<Nothing<unknown>> : V
+        : V extends object ? V & WithoutMarker<'Nothing'> : V
     : never;
 
 /**

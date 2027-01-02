@@ -17,7 +17,7 @@ import {
 } from '../../object/property/property';
 import { isPresent, Present } from '../../value/value';
 
-import { isJust, isNotJust, Just, just, justFrom, JustPicked, Maybe, nil, Nothing, nothing } from './maybe';
+import { isJust, isNotJust, isNotMaybe, Just, just, justFrom, JustPicked, Maybe, nil, Nothing, nothing } from './maybe';
 import {
     absentNumber,
     Boxed,
@@ -46,6 +46,16 @@ function pickedId<T extends { id?: unknown; }>(input: Just<T>): JustPicked<T, 'i
 
 function picked<T, K extends keyof T>(input: Just<T>, property: K): JustPicked<T, K> {
     return input.pick(property);
+}
+
+// eslint-disable-next-line @typescript-eslint/no-restricted-types -- any object can be a container
+function onlyNothing(input: object): unknown {
+    if (isNotJust(input) && !isNotMaybe(input)) {
+        // @ts-expect-error -- TS2322: the input can be a `Nothing`.
+        const unreachable: never = input;
+        return unreachable;
+    }
+    return null;
 }
 
 describe(just, () => {
@@ -267,6 +277,14 @@ function taggedUnlessNotJust(input: Maybe<string> | Tagged): Maybe<string> | nul
 }
 
 describe(isNotJust, () => {
+    describe('when the input can still be a `Maybe`', () => {
+        it('does not narrow the input to `never`', () => {
+            const input = nothing();
+
+            expect(onlyNothing(input)).toBe(input);
+        });
+    });
+
     describe('when given a `Just`', () => {
         it('returns false', () => {
             expect(isNotJust(just(0))).toBe(false);

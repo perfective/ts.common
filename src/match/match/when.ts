@@ -93,7 +93,7 @@ type AsNotWhen<V> = V extends unknown
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches any content type
         : V extends When<any> ? never
         // eslint-disable-next-line @typescript-eslint/no-restricted-types -- matches any object type
-        : V extends object ? V & WithoutMarker<When<never>> : V
+        : V extends object ? V & WithoutMarker<'When'> : V
     : never;
 
 /**

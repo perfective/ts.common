@@ -159,8 +159,6 @@ export function fastShallowCopy<T>(value: T): ShallowCopy<T, { arrayProperties: 
  * An object of the `other` kind cannot be copied.
  *
  * @protected
- *
- * @since v0.12.0
  */
 export type CopyKind = 'array' | 'date' | 'elements' | 'map' | 'object' | 'other' | 'set';
 
@@ -169,8 +167,6 @@ export type CopyKind = 'array' | 'date' | 'elements' | 'map' | 'object' | 'other
  * Returns a `value` of the `other` kind as it is.
  *
  * @protected
- *
- * @since v0.12.0
  */
 export function copyOfKind<T>(value: NonNullable<T>, kind: CopyKind, prototype: unknown): T {
     return kind === 'other' ? value : withPrototype(contentOfKind(value, kind), prototype) as T;
@@ -181,8 +177,6 @@ export function copyOfKind<T>(value: NonNullable<T>, kind: CopyKind, prototype: 
  * The prototype of the object can be different from the prototype of the `value`.
  *
  * @protected
- *
- * @since v0.12.0
  */
 // eslint-disable-next-line @typescript-eslint/no-restricted-types, complexity -- exhaustive check of any object
 export function contentOfKind(value: object, kind: Exclude<CopyKind, 'other'>): object {
@@ -213,8 +207,6 @@ export function contentOfKind(value: object, kind: Exclude<CopyKind, 'other'>): 
  * and true for a `Proxy`, and any object can have a custom `Symbol.toStringTag`.
  *
  * @protected
- *
- * @since v0.12.0
  */
 // eslint-disable-next-line @typescript-eslint/no-restricted-types, complexity -- exhaustive check of any object
 export function copyKind(value: object, prototype: unknown, options: ShallowCopyOptions): CopyKind {
@@ -248,8 +240,6 @@ export function copyKind(value: object, prototype: unknown, options: ShallowCopy
  * Ignores an inherited property, as the `Object.prototype` can be changed.
  *
  * @protected
- *
- * @since v0.12.0
  */
 // eslint-disable-next-line @typescript-eslint/no-restricted-types -- accepts an object of any class
 export function hasOwnFalse(value: object, key: string): boolean {
@@ -260,8 +250,6 @@ export function hasOwnFalse(value: object, key: string): boolean {
  * Returns true when a given `prototype` is a given `base` prototype, or inherits from it.
  *
  * @protected
- *
- * @since v0.12.0
  */
 // eslint-disable-next-line @typescript-eslint/no-restricted-types -- accepts an object of any class
 export function isPrototypeFrom(prototype: unknown, base: object): boolean {
@@ -272,8 +260,6 @@ export function isPrototypeFrom(prototype: unknown, base: object): boolean {
  * Returns true when a given `value` has the internal data of a `Date` (of any realm).
  *
  * @protected
- *
- * @since v0.12.0
  */
 export function isDateData(value: unknown): boolean {
     return isCompleted(() => Date.prototype.getTime.call(value));
@@ -283,8 +269,6 @@ export function isDateData(value: unknown): boolean {
  * Returns true when a given `value` has the internal data of a `Map` (of any realm).
  *
  * @protected
- *
- * @since v0.12.0
  */
 export function isMapData(value: unknown): boolean {
     return isCompleted(() => Map.prototype.has.call(value, undefined));
@@ -294,8 +278,6 @@ export function isMapData(value: unknown): boolean {
  * Returns true when a given `value` has the internal data of a `Set` (of any realm).
  *
  * @protected
- *
- * @since v0.12.0
  */
 export function isSetData(value: unknown): boolean {
     return isCompleted(() => Set.prototype.has.call(value, undefined));
@@ -305,8 +287,6 @@ export function isSetData(value: unknown): boolean {
  * Returns true when a given `callback` does not throw.
  *
  * @protected
- *
- * @since v0.12.0
  */
 export function isCompleted(callback: () => unknown): boolean {
     try {
@@ -327,8 +307,6 @@ export function isCompleted(callback: () => unknown): boolean {
  * Does not read the `Symbol.toStringTag`, as it can be a getter.
  *
  * @protected
- *
- * @since v0.12.0
  */
 // eslint-disable-next-line @typescript-eslint/no-restricted-types, complexity -- exhaustive check of any object
 export function isOrdinaryObject(value: object, prototype: unknown): boolean {
@@ -347,8 +325,6 @@ export function isOrdinaryObject(value: object, prototype: unknown): boolean {
  * Returns false for the prototype of a class that extends `null`.
  *
  * @protected
- *
- * @since v0.12.0
  */
 // eslint-disable-next-line complexity -- exhaustive check
 export function isRecordPrototype(prototype: unknown): boolean {
@@ -364,8 +340,6 @@ export function isRecordPrototype(prototype: unknown): boolean {
  * Does not read the tag, as it can be a getter.
  *
  * @protected
- *
- * @since v0.12.0
  */
 // eslint-disable-next-line @typescript-eslint/no-restricted-types -- accepts an object of any class
 export function hasTag(value: object, prototype: unknown): boolean {
@@ -381,8 +355,6 @@ export function hasTag(value: object, prototype: unknown): boolean {
  * Returns true when a given `prototype` of a value has an own or inherited `Symbol.toStringTag`.
  *
  * @protected
- *
- * @since v0.12.0
  */
 export function hasInheritedTag(prototype: unknown): boolean {
     return isObject(prototype) && hasTag(prototype, Object.getPrototypeOf(prototype));
@@ -395,8 +367,6 @@ export function hasInheritedTag(prototype: unknown): boolean {
  * as `toString()` does not show the type of a `Proxy` target.
  *
  * @protected
- *
- * @since v0.12.0
  */
 // eslint-disable-next-line @typescript-eslint/no-restricted-types -- accepts an object of any class
 export function hasObjectTag(value: object): boolean {
@@ -415,8 +385,6 @@ export function hasObjectTag(value: object): boolean {
  * Thus, finds them by the non-enumerable properties that each `arguments` object has.
  *
  * @protected
- *
- * @since v0.12.0
  */
 // eslint-disable-next-line @typescript-eslint/no-restricted-types -- accepts an object of any class
 export function isTaggedBuiltIn(value: object): boolean {
@@ -430,8 +398,6 @@ export function isTaggedBuiltIn(value: object): boolean {
  * Returns `undefined` when a `Proxy` throws for the property, as it can throw for an absent property.
  *
  * @protected
- *
- * @since v0.12.0
  */
 // eslint-disable-next-line @typescript-eslint/no-restricted-types -- accepts an object of any class
 export function ownDescriptor(value: object, key: string | symbol): PropertyDescriptor | undefined {
@@ -453,8 +419,6 @@ export function ownDescriptor(value: object, key: string | symbol): PropertyDesc
  * Also returns true for a `Proxy` that throws for the check of its properties, as it is not possible to copy them.
  *
  * @protected
- *
- * @since v0.12.0
  */
 // eslint-disable-next-line @typescript-eslint/no-restricted-types -- accepts an object of any class
 export function hasNamespaceTag(value: object, prototype: unknown): boolean {
@@ -473,8 +437,6 @@ export function hasNamespaceTag(value: object, prototype: unknown): boolean {
  * @protected
  *
  * @see {@link hasNamespaceTag}
- *
- * @since v0.12.0
  */
 // eslint-disable-next-line @typescript-eslint/no-restricted-types, complexity -- exhaustive check of any object
 export function isNamespaceTag(value: object, prototype: unknown, tag: PropertyDescriptor | undefined): boolean {
@@ -494,8 +456,6 @@ export function isNamespaceTag(value: object, prototype: unknown, tag: PropertyD
  * but an extensible record with the same properties is not different then.
  *
  * @protected
- *
- * @since v0.12.0
  */
 // eslint-disable-next-line @typescript-eslint/no-restricted-types -- accepts an object of any class
 export function isSealedNamespace(value: object): boolean {
@@ -507,8 +467,6 @@ export function isSealedNamespace(value: object): boolean {
  * and some of the properties with string keys are not enumerable.
  *
  * @protected
- *
- * @since v0.12.0
  */
 export function hasSealedMethods(properties: PropertyDescriptorMap): boolean {
     const symbols: PropertyDescriptor[] = Object.getOwnPropertySymbols(properties)
@@ -523,8 +481,6 @@ export function hasSealedMethods(properties: PropertyDescriptorMap): boolean {
  * Returns false for a `Proxy` that throws when it is checked.
  *
  * @protected
- *
- * @since v0.12.0
  */
 // eslint-disable-next-line @typescript-eslint/no-restricted-types -- accepts an object of any class
 export function isExtensible(value: object): boolean {
@@ -541,8 +497,6 @@ export function isExtensible(value: object): boolean {
  * are prototypes of classes that are not built-in.
  *
  * @protected
- *
- * @since v0.12.0
  */
 // eslint-disable-next-line complexity -- exhaustive check
 export function isClassPrototype(prototype: unknown): boolean {
@@ -561,8 +515,6 @@ export function isClassPrototype(prototype: unknown): boolean {
  * Does not call a getter of the `constructor`.
  *
  * @protected
- *
- * @since v0.12.0
  */
 // eslint-disable-next-line complexity -- exhaustive check
 export function classOf(prototype: unknown): unknown {
@@ -578,8 +530,6 @@ export function classOf(prototype: unknown): unknown {
  * Returns true when a given `value` is a function without a source code in JavaScript.
  *
  * @protected
- *
- * @since v0.12.0
  */
 export function isNativeFunction(value: unknown): boolean {
     return typeof value === 'function'
@@ -590,8 +540,6 @@ export function isNativeFunction(value: unknown): boolean {
  * Creates an array with the elements and the additional properties of a given `array`.
  *
  * @protected
- *
- * @since v0.12.0
  */
 // eslint-disable-next-line @typescript-eslint/no-restricted-types -- the array can have any or no prototype
 export function copyOfArray(array: readonly unknown[]): object {
@@ -607,8 +555,6 @@ export function copyOfArray(array: readonly unknown[]): object {
  * Returns the `length` of a given `array` as a non-negative integer, as a `Proxy` can return any value.
  *
  * @protected
- *
- * @since v0.12.0
  */
 export function lengthOf(array: { readonly length: unknown; }): number {
     const length: number = Math.trunc(Number(array.length));
@@ -621,8 +567,6 @@ export function lengthOf(array: { readonly length: unknown; }): number {
  * Does not read or assign an index that an array or an object can inherit, as it can be a getter or a setter.
  *
  * @protected
- *
- * @since v0.12.0
  */
 export function indexesOf(length: number): number[] {
     const holes: unknown[] = [];
@@ -637,8 +581,6 @@ export function indexesOf(length: number): number[] {
  * a custom iterator can skip elements, and a getter or a `Proxy` can return a different iterator each time.
  *
  * @protected
- *
- * @since v0.12.0
  */
 export function storedElements(array: readonly unknown[], length: number): unknown[] {
     // eslint-disable-next-line security/detect-object-injection -- reads only the elements
@@ -649,8 +591,6 @@ export function storedElements(array: readonly unknown[], length: number): unkno
  * Returns true when a given `prototype` is the `Array.prototype` (of any realm).
  *
  * @protected
- *
- * @since v0.12.0
  */
 export function isArrayPrototype(prototype: unknown): boolean {
     return prototype === Array.prototype
@@ -662,8 +602,6 @@ export function isArrayPrototype(prototype: unknown): boolean {
  * (also non-enumerable, as a getter of an element can make them enumerable).
  *
  * @protected
- *
- * @since v0.12.0
  */
 export function isDenseArray(keys: readonly (string | symbol)[], length: number): boolean {
     // The last key is the `length`.
@@ -680,8 +618,6 @@ export function isDenseArray(keys: readonly (string | symbol)[], length: number)
  * as a getter of an element can hide another element.
  *
  * @protected
- *
- * @since v0.12.0
  */
 export function copyOfElements(array: readonly unknown[], length: number): unknown[] {
     return indexesOf(length).map((index: number): unknown => {
@@ -699,8 +635,6 @@ export function copyOfElements(array: readonly unknown[], length: number): unkno
  * Does not use `Object.assign()`, as it reads the keys of the `source` again.
  *
  * @protected
- *
- * @since v0.12.0
  */
 // eslint-disable-next-line @typescript-eslint/no-restricted-types -- accepts an object of any class
 export function withPropertiesOf<T extends object>(source: object, keys: readonly (string | symbol)[], target: T): T {
@@ -724,8 +658,6 @@ export function withPropertiesOf<T extends object>(source: object, keys: readonl
  * Returns the same `target`, not a copy.
  *
  * @protected
- *
- * @since v0.12.0
  */
 // eslint-disable-next-line @typescript-eslint/no-restricted-types -- accepts an object of any class
 export function withPrototype(target: object, prototype: unknown): unknown {
@@ -788,8 +720,6 @@ export function deepCopy<T>(value: T): T {
  * as it is slow to find the kind of the copy again.
  *
  * @protected
- *
- * @since v0.12.0
  */
 export interface NestedCopy {
     readonly copy: unknown;
@@ -802,8 +732,6 @@ export interface NestedCopy {
  * Then `deepCopy()` replaces the content of the copy.
  *
  * @protected
- *
- * @since v0.12.0
  */
 export function copyOnce<T>(value: T, copies: Map<unknown, NestedCopy>): T {
     if (!isObject(value)) {
@@ -828,8 +756,6 @@ export function copyOnce<T>(value: T, copies: Map<unknown, NestedCopy>): T {
  * Does not change an object of the `other` kind, as it is not a copy.
  *
  * @protected
- *
- * @since v0.12.0
  */
 // eslint-disable-next-line complexity -- exhaustive check
 export function deepenCopy({ copy, kind }: NestedCopy, copies: Map<unknown, NestedCopy>): void {
@@ -856,8 +782,6 @@ export function deepenCopy({ copy, kind }: NestedCopy, copies: Map<unknown, Nest
  * Calls the methods of `Map.prototype`, as a subclass can override them.
  *
  * @protected
- *
- * @since v0.12.0
  */
 export function deepenEntries(map: Map<unknown, unknown>, copies: Map<unknown, NestedCopy>): void {
     const entries: [unknown, unknown][] = Array.from(Map.prototype.entries.call(map));
@@ -873,8 +797,6 @@ export function deepenEntries(map: Map<unknown, unknown>, copies: Map<unknown, N
  * Calls the methods of `Set.prototype`, as a subclass can override them.
  *
  * @protected
- *
- * @since v0.12.0
  */
 export function deepenElements(set: Set<unknown>, copies: Map<unknown, NestedCopy>): void {
     const elements: unknown[] = Array.from(Set.prototype.values.call(set));

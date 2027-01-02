@@ -31,7 +31,5 @@ type DeclaredKey<T> = NamedKey<T> | (NamedKey<T> extends infer K
  * A direct check narrows `K` in the result, and then the result for a generic `T` is not assignable to its base type.
  *
  * @protected
- *
- * @since v0.12.0
  */
 export type IsDeclaredKey<T, K> = [K] extends [DeclaredKey<T>] ? true : false;

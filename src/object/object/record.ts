@@ -15,8 +15,6 @@ export function recordFromArray(array: string[]): Record<string, number> {
  * A reducer to build a record with the array values as keys and their indexes as values.
  *
  * @protected
- *
- * @since v0.12.0
  */
 export function indexByValue(record: Record<string, number>, value: string, index: number): Record<string, number> {
     return toRecordFromEntries(record, [value, index]) as Record<string, number>;
@@ -118,8 +116,6 @@ export function recordWithOmitted<T, K extends keyof T>(
  * The spread operator copies the same keys.
  *
  * @protected
- *
- * @since v0.12.0
  */
 export function ownEnumerableKeys<T>(record: NonNullable<T>): (string | symbol)[] {
     const symbols: symbol[] = Object.getOwnPropertySymbols(record)
@@ -131,8 +127,6 @@ export function ownEnumerableKeys<T>(record: NonNullable<T>): (string | symbol)[
  * Returns a given `property` as an own property key: converts a number to a string.
  *
  * @protected
- *
- * @since v0.12.0
  */
 export function ownPropertyKey(property: PropertyKey): string | symbol {
     return typeof property === 'number' ? String(property) : property;
@@ -142,8 +136,6 @@ export function ownPropertyKey(property: PropertyKey): string | symbol {
  * Creates a copy of a given `record` only with given own `keys`.
  *
  * @protected
- *
- * @since v0.12.0
  */
 export function copyOf<T>(record: NonNullable<T>, keys: readonly (string | symbol)[]): Record<PropertyKey, unknown> {
     // Boxes a primitive (for example, a string), as `Reflect.get()` throws for a primitive.

@@ -98,6 +98,8 @@ In short:
 - Each type and each function must have a JSDoc description.
 - Use the `@protected` JSDoc tag only for internal functions and types that `index.ts` must not export.
   Do not add it to deprecated code: the `@deprecated` tag is sufficient.
+- Use the `@since` JSDoc tag only for the functions and types that an `index.ts` exports.
+  Do not add it to internal code, but keep it on deprecated code.
 - Each sub-package documents its API in its `index.adoc`.
   Update it in the same commit as the code.
 

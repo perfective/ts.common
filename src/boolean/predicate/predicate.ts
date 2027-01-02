@@ -150,8 +150,6 @@ export function exactly<T>(count: number, ...predicates: Predicate<T>[]): Predic
  * Returns a function that applies a given `value` to a {@linkcode Predicate}.
  *
  * @protected
- *
- * @since v0.12.0
  */
 export function bool<T>(value: T): Unary<Predicate<T>, boolean> {
     return (predicate: Predicate<T>): boolean => predicate(value);

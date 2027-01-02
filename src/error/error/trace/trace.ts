@@ -55,8 +55,6 @@ export function stackTrace(error: Error): Trace[] {
  * (for example, when the message was changed after the stack was created).
  *
  * @protected
- *
- * @since v0.12.0
  */
 export function stackFrames(stack: string, message: string): string {
     const start: number = stack.indexOf(message);

@@ -33,8 +33,6 @@ export function members<T extends number | string>(value: Enum<T>): Member<T>[] 
  * its value is the name of a member with a number value that converts to the `key`.
  *
  * @protected
- *
- * @since v0.12.0
  */
 export function isReverseMapping<T extends number | string>(value: Enum<T>, key: string): boolean {
     // eslint-disable-next-line security/detect-object-injection -- only reading the property

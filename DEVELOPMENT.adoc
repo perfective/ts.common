@@ -83,3 +83,8 @@ or the TS7056 error for a recursive type (for example, for `RecursivePartialMemb
 that are exported from their file (for example, for tests), but _must not_ be exported in `index.ts`.
 * Do not add the `@protected` tag to deprecated functions and types, even when `index.ts` does not export them.
 The `@deprecated` tag is sufficient.
+* Each function and type that an `index.ts` exports _must_ have a `@since` tag with the version that added it.
+It tells consumers which version of the package they need.
+* Do not add the `@since` tag to functions and types that no `index.ts` exports
+(for example, with the `@protected` tag).
+* Keep the `@since` tag on deprecated functions and types, even when no `index.ts` exports them.

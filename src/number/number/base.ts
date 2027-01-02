@@ -120,8 +120,6 @@ export function hexadecimal(value: Integer | string): string | Integer | null {
  * A radix that {@link base} supports.
  *
  * @protected
- *
- * @since v0.12.0
  */
 export type Base = 2 | 8 | 16;
 
@@ -132,8 +130,6 @@ export type Base = 2 | 8 | 16;
  * or `null` if the string cannot be parsed or its value is too large for a `number`.
  *
  * @protected
- *
- * @since v0.12.0
  */
 export function base(base: Base, value: Integer | string): string | Integer | null {
     if (typeof value === 'string') {

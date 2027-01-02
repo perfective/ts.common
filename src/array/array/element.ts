@@ -203,8 +203,6 @@ export function remove<T>(index: number): Unary<readonly T[], T[]> {
  * For the last element (`-1`), `index + 1` is `0`, and `slice(0)` would copy the whole array.
  *
  * @protected
- *
- * @since v0.12.0
  */
 export function indexAfter(index: number, length: number): number {
     const integer = Math.trunc(index);

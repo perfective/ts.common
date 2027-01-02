@@ -62,8 +62,6 @@ export class Match<T> {
  * Creates a list of cases for the {@linkcode Match.cases} method input.
  *
  * @protected
- *
- * @since v0.12.0
  */
 export function concatenate<T, U>(first?: Case<T, U>[] | Case<T, U>, ...rest: Case<T, U>[]): Case<T, U>[] {
     return Array.isArray(first) ? first : [first, ...rest].filter(isPresent);

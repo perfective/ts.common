@@ -71,8 +71,6 @@ const hypotenuseChunkLength = 10000;
  * so it keeps the overflow and underflow protection of {@link Math.hypot}.
  *
  * @protected
- *
- * @since v0.12.0
  */
 export function hypotenuse(values: readonly number[]): number {
     let norms: readonly number[] = values;
@@ -91,8 +89,6 @@ export function hypotenuse(values: readonly number[]): number {
  * Returns an empty list when there are no arguments (the first argument is `undefined`).
  *
  * @protected
- *
- * @since v0.12.0
  */
 // eslint-disable-next-line unicorn/name-replacements -- "VarArgs" is the established term for variadic arguments
 export function l2normVarArgs(first: number | undefined, rest: number[]): number[] {

@@ -53,8 +53,6 @@ export function isLastOccurrence<T>(value: T, index: number, array: readonly T[]
  * Returns `-1`, if the `array` has no `NaN`.
  *
  * @protected
- *
- * @since v0.12.0
  */
 export function lastNanIndex(array: readonly unknown[]): number {
     for (let index = array.length - 1; index >= 0; index--) {

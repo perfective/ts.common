@@ -55,8 +55,6 @@ export function isEmpty(value: unknown): boolean {
  * Returns true when the value is an array without elements.
  *
  * @protected
- *
- * @since v0.12.0
  */
 export function isEmptyArray(value: unknown): boolean {
     return Array.isArray(value)
@@ -67,8 +65,6 @@ export function isEmptyArray(value: unknown): boolean {
  * Returns true when the value is a {@linkcode Record} without own enumerable string keys.
  *
  * @protected
- *
- * @since v0.12.0
  */
 export function isEmptyRecord(value: unknown): boolean {
     return isRecord(value)
@@ -81,8 +77,6 @@ export function isEmptyRecord(value: unknown): boolean {
  * Returns false when the value is not an object (for example, null or undefined).
  *
  * @protected
- *
- * @since v0.12.0
  */
 export function isObjectPrototype(prototype: unknown): boolean {
     return isObject(prototype)

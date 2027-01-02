@@ -130,8 +130,6 @@ export type TypeOf<T> = T extends undefined
 
 /**
  * Resolves to the names of the types that can be assigned to a given object type.
- *
- * @since v0.12.0
  */
 type ObjectTypeOf<T> = string extends T
     ? Exclude<TsType, 'undefined' | 'null' | 'unknown'>

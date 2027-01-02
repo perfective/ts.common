@@ -32,7 +32,8 @@ export function tokens(tokens: unknown[] | Tokens): Tokens {
  * Escapes the regular expression syntax characters in the given key.
  *
  * @since v0.3.0
- * @deprecated Since v0.12.0. Use {@link replacedTokens} instead.
+ * @deprecated Since v0.12.0.
+ * Use {@link replacedTokens} instead.
  */
 export function tokenKey(key: string): RegExp {
     // eslint-disable-next-line security/detect-non-literal-regexp -- TODO(https://github.com/perfective/ts.common/issues/52)
@@ -51,8 +52,6 @@ export function tokenKey(key: string): RegExp {
  * Does not replace the tokens in the token values.
  *
  * @protected
- *
- * @since v0.12.0
  */
 export function replacedTokens(
     template: string,

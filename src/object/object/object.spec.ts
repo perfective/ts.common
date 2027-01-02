@@ -172,6 +172,18 @@ class MistaggedSet extends Set<string> {
 
 type Titled = string[] & { title: string; };
 
+interface Nested {
+    readonly value: unknown;
+}
+
+function firstKey(value: unknown): unknown {
+    return Array.from((value as Map<unknown, unknown> | Set<unknown>).keys())[0];
+}
+
+function firstValue(value: unknown): unknown {
+    return Array.from((value as Map<unknown, unknown>).values())[0];
+}
+
 function hidingElement(input: number[]): number[] {
     let reads = 0;
     return Object.defineProperty(input, '0', {
@@ -2885,6 +2897,20 @@ describe(deepCopy, () => {
             });
         });
 
+        describe('when the prototype has a setter or a read-only property with the name of an own property', () => {
+            it.each([{ set: throwProxyError }, { value: 'inherited' }])('copies the own property', inherited => {
+                const list: string[] = ['a'];
+                class Example extends Team {}
+                Object.defineProperty(Example.prototype, 'list', inherited);
+                const own: PropertyDescriptor = { enumerable: true, value: list };
+                const input = Object.defineProperty(new Example([]), 'list', own) as Team & { list: string[]; };
+                const output = deepCopy(input);
+
+                expect(output.list).toStrictEqual(['a']);
+                expect(output.list).not.toBe(list);
+            });
+        });
+
         describe('when the value is an instance of an Array subclass', () => {
             it('copies the elements and the properties', () => {
                 const input: TitledArray = new TitledArray('a', 'b');
@@ -2969,6 +2995,8 @@ describe(deepCopy, () => {
                     Object.freeze(Math),
                     new Intl.Segmenter().segment('ab'),
                     new Proxy(new Date(0), {}),
+                    new Proxy(new Map(), {}),
+                    new Number(1),
                 ]`) as unknown[];
                 const input: unknown[] = [
                     ...foreign,
@@ -3109,6 +3137,26 @@ describe(deepCopy, () => {
         describe('when the value is an array with a getter that hides another element', () => {
             it('reads each element once', () => {
                 expect(deepCopy(hidingElement([0, 2]))).toStrictEqual([1, undefined]);
+            });
+        });
+
+        describe('when a getter hides an element and makes a named property enumerable', () => {
+            it('copies the property with its name', () => {
+                const title: string[] = ['title'];
+                const input: number[] = [0, 2];
+                Object.defineProperties(input, {
+                    0: {
+                        get: () => {
+                            Object.defineProperties(input, { 1: { enumerable: false }, title: { enumerable: true } });
+                            return 1;
+                        },
+                    },
+                    title: { configurable: true, value: title },
+                });
+                const output = deepCopy(input) as number[] & { title: string[]; };
+
+                expect(Object.entries(output)).toStrictEqual([['0', 1], ['1', undefined], ['title', ['title']]]);
+                expect(output.title).not.toBe(title);
             });
         });
 
@@ -3440,6 +3488,15 @@ describe(deepCopy, () => {
             });
         });
 
+        describe('when the value is a Map or a Set with equal objects', () => {
+            it('copies each object', () => {
+                const output = deepCopy({ map: new Map([[['a'], 1], [['a'], 2]]), set: new Set([['a'], ['a']]) });
+
+                expect(Array.from(output.map.values())).toStrictEqual([1, 2]);
+                expect(output.set.size).toBe(2);
+            });
+        });
+
         describe('when a key of a Map has other references', () => {
             it('copies the key once with its nested objects', () => {
                 const key: string[][] = [['a']];
@@ -3490,6 +3547,22 @@ describe(deepCopy, () => {
             });
         });
 
+        describe('when the value is a Map or a Set that has itself', () => {
+            it('keeps the references inside the copy', () => {
+                const map: Map<unknown, unknown> = new Map();
+                map.set(map, map);
+                const set: Set<unknown> = new Set();
+                set.add(set);
+                const output = deepCopy({ map, set });
+
+                expect(output.map).not.toBe(map);
+                expect(Array.from(output.map)).toHaveLength(1);
+                expect(output.map.get(output.map)).toBe(output.map);
+                expect(output.set).not.toBe(set);
+                expect(Array.from(output.set)[0]).toBe(output.set);
+            });
+        });
+
         describe('when the value has a long circular reference', () => {
             it('copies each object', () => {
                 const nodes: Record<string, unknown>[] = Array.from({ length: 20000 }, () => ({}));
@@ -3509,11 +3582,21 @@ describe(deepCopy, () => {
         });
 
         describe('when the value has a deeply nested object', () => {
-            it('does not overflow the stack', () => {
-                const input = Array.from({ length: 20000 }).reduce<unknown[]>(value => [value], []);
+            const levels: unknown[] = Array.from({ length: 20000 });
 
-                expect(deepCopy(input)).not.toBe(input);
-                expect(deepCopy(input)[0]).not.toBe(input[0]);
+            it.each<[string, (value: unknown) => unknown, (value: unknown) => unknown]>([
+                ['arrays', (value): unknown => [value], (value): unknown => (value as unknown[])[0]],
+                ['records', (value): unknown => ({ value }), (value): unknown => (value as Nested).value],
+                ['keys of a Map', (value): unknown => new Map([[value, 1]]), firstKey],
+                ['values of a Map', (value): unknown => new Map([[1, value]]), firstValue],
+                ['elements of a Set', (value): unknown => new Set([value]), firstKey],
+            ])('does not overflow the stack for %s', (_, nest, nested) => {
+                const last: string[] = ['last'];
+                const output: unknown = deepCopy(levels.reduce<unknown>(value => nest(value), last));
+                const innermost: unknown = levels.reduce<unknown>(value => nested(value), output);
+
+                expect(innermost).toStrictEqual(['last']);
+                expect(innermost).not.toBe(last);
             });
         });
     });

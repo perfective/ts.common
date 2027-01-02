@@ -13,6 +13,11 @@ import {
     copyOfArray,
     copyOfElements,
     copyOfKind,
+    copyOnce,
+    deepCopy,
+    deepenCopy,
+    deepenElements,
+    deepenEntries,
     fastShallowCopy,
     hasInheritedTag,
     hasMethod,
@@ -38,6 +43,7 @@ import {
     isSetData,
     isTaggedBuiltIn,
     lengthOf,
+    NestedCopy,
     ownDescriptor,
     shallowCopy,
     shallowCopyOf,
@@ -74,6 +80,34 @@ class TitledDate extends Date {
 
 class TitledMap extends Map<string, number> {
     public title: string = '';
+}
+
+class LockedMap extends Map<string, number> {
+    public override entries(): MapIterator<[string, number]> {
+        throw new Error('Locked');
+    }
+
+    public override set(): this {
+        throw new Error('Locked');
+    }
+
+    public override clear(): void {
+        throw new Error('Locked');
+    }
+}
+
+class LockedSet extends Set<string> {
+    public override values(): SetIterator<string> {
+        throw new Error('Locked');
+    }
+
+    public override add(): this {
+        throw new Error('Locked');
+    }
+
+    public override clear(): void {
+        throw new Error('Locked');
+    }
 }
 
 class TitledSet extends Set<string> {
@@ -138,6 +172,18 @@ class MistaggedSet extends Set<string> {
 
 type Titled = string[] & { title: string; };
 
+interface Nested {
+    readonly value: unknown;
+}
+
+function firstKey(value: unknown): unknown {
+    return Array.from((value as Map<unknown, unknown> | Set<unknown>).keys())[0];
+}
+
+function firstValue(value: unknown): unknown {
+    return Array.from((value as Map<unknown, unknown>).values())[0];
+}
+
 function hidingElement(input: number[]): number[] {
     let reads = 0;
     return Object.defineProperty(input, '0', {
@@ -169,11 +215,11 @@ function revealingPrototype(value: unknown): Record<string, unknown> {
     return Object.defineProperty(input, '__proto__', { configurable: true, value });
 }
 
-function withIterator(input: number[], iterated: number[]): number[] {
+function withIterator<T>(input: T[], iterated: T[]): T[] {
     return new Proxy(input, {
         get: (target, key): unknown => {
             if (key === Symbol.iterator) {
-                return (): Iterator<number> => iterated.values();
+                return (): Iterator<T> => iterated.values();
             }
             return Reflect.get(target, key);
         },
@@ -2559,82 +2605,1065 @@ describe(withPropertiesOf, () => {
     });
 });
 
+/* eslint-disable @typescript-eslint/no-deprecated -- tests the deprecated function until its removal */
+
 describe(clone, () => {
-    it('creates a deep copy of an array', () => {
-        interface Example {
-            real: string;
-            imaginary?: string;
-        }
+    describe('clone(value)', () => {
+        describe('when the value is an array', () => {
+            it('creates a deep copy', () => {
+                interface Example {
+                    real: string;
+                    imaginary?: string;
+                }
 
-        const input: Example[] = [{
-            real: 'real',
-            imaginary: '-1',
-        }];
-        const output: Example[] = clone(input);
+                const input: Example[] = [{
+                    real: 'real',
+                    imaginary: '-1',
+                }];
+                const output: Example[] = clone(input);
 
-        expect(output).not.toBe(input);
-        expect(output).toStrictEqual(input);
-        expect(output[0]).not.toBe(input[0]);
+                expect(output).not.toBe(input);
+                expect(output).toStrictEqual(input);
+                expect(output[0]).not.toBe(input[0]);
 
-        delete output[0].imaginary;
+                delete output[0].imaginary;
 
-        expect(output).not.toStrictEqual(input);
+                expect(output).not.toStrictEqual(input);
+            });
+        });
+
+        describe('when the value is a plain object', () => {
+            it('creates a deep copy', () => {
+                interface Example {
+                    array: string[];
+                    name?: string;
+                }
+
+                const input: Example = {
+                    array: ['a', 'b', 'c'],
+                };
+                const output: Example = clone(input);
+
+                expect(output).not.toBe(input);
+                expect(output).toStrictEqual(input);
+                expect(output.array).not.toBe(input.array);
+
+                input.name = 'example';
+
+                expect(output).not.toStrictEqual(input);
+
+                input.array.pop();
+
+                expect(output.array).not.toStrictEqual(input.array);
+            });
+        });
+
+        describe('when the value has an instance of a class or a null-prototype object', () => {
+            it('shares the object with the copy', () => {
+                const team: Team = new Team(['a']);
+                const dictionary = Object.create(null) as Record<string, unknown>;
+
+                expect(clone(team)).toBe(team);
+                expect(clone([team])[0]).toBe(team);
+                expect(clone([dictionary])[0]).toBe(dictionary);
+            });
+        });
+
+        describe('when the value is a Map or a Set', () => {
+            it('creates a shallow copy', () => {
+                const item: string[] = ['a'];
+                const map: Map<string, string[]> = new Map([['key', item]]);
+                const set: Set<string[]> = new Set([item]);
+
+                expect(clone(map)).not.toBe(map);
+                expect(clone(map).get('key')).toBe(item);
+                expect(clone(set)).not.toBe(set);
+                expect(clone(set).has(item)).toBe(true);
+            });
+        });
+
+        describe('when the value has symbol keys or is an array with additional properties', () => {
+            it('does not copy the properties', () => {
+                const symbol: unique symbol = Symbol('symbol');
+                const array: Titled = Object.assign(['a'], { title: 'title' });
+
+                expect(Reflect.ownKeys(clone({ a: 1, [symbol]: 1 }))).toStrictEqual(['a']);
+                expect(Object.keys(clone(array))).toStrictEqual(['0']);
+            });
+        });
+
+        describe('when the value is a sparse array', () => {
+            it('keeps the holes', () => {
+                const output: unknown[] = clone(arrayOfHole());
+
+                expect(output).toHaveLength(1);
+                expect(Object.keys(output)).toStrictEqual([]);
+            });
+        });
+
+        describe('when the value has several references to one object', () => {
+            it('copies the object several times', () => {
+                const shared: string[] = ['a'];
+                const output: string[][] = clone([shared, shared]);
+
+                expect(output).toStrictEqual([['a'], ['a']]);
+                expect(output[1]).not.toBe(output[0]);
+            });
+        });
+
+        describe('when the value has a circular reference', () => {
+            it('throws an error', () => {
+                const input: unknown[] = [];
+                input.push(input);
+
+                expect(() => clone(input)).toThrow(RangeError);
+            });
+        });
     });
+});
 
-    it('creates a deep copy of a plain object', () => {
-        interface Example {
-            array: string[];
-            name?: string;
-        }
+/* eslint-enable @typescript-eslint/no-deprecated */
 
-        const input: Example = {
-            array: ['a', 'b', 'c'],
-        };
-        const output: Example = clone(input);
+describe(deepCopy, () => {
+    describe('deepCopy(value)', () => {
+        describe('when the value is an array', () => {
+            it('creates a deep copy', () => {
+                interface Example {
+                    real: string;
+                    imaginary?: string;
+                }
 
-        expect(output).not.toBe(input);
-        expect(output).toStrictEqual(input);
-        expect(output.array).not.toBe(input.array);
+                const input: Example[] = [{
+                    real: 'real',
+                    imaginary: '-1',
+                }];
+                const output: Example[] = deepCopy(input);
 
-        input.name = 'example';
+                expect(output).not.toBe(input);
+                expect(output).toStrictEqual(input);
+                expect(output[0]).not.toBe(input[0]);
 
-        expect(output).not.toStrictEqual(input);
+                delete output[0].imaginary;
 
-        input.array.pop();
+                expect(output).not.toStrictEqual(input);
+            });
+        });
 
-        expect(output.array).not.toStrictEqual(input.array);
+        describe('when the value is a plain object', () => {
+            it('creates a deep copy', () => {
+                interface Example {
+                    array: string[];
+                    name?: string;
+                }
+
+                const input: Example = {
+                    array: ['a', 'b', 'c'],
+                };
+                const output: Example = deepCopy(input);
+
+                expect(output).not.toBe(input);
+                expect(output).toStrictEqual(input);
+                expect(output.array).not.toBe(input.array);
+
+                input.name = 'example';
+
+                expect(output).not.toStrictEqual(input);
+
+                input.array.pop();
+
+                expect(output.array).not.toStrictEqual(input.array);
+            });
+        });
+
+        describe('when the value is a plain object with an own `constructor` property', () => {
+            it('creates a deep copy', () => {
+                const input = JSON.parse('{"constructor":{"name":"x"}}') as Record<string, unknown>;
+                const output: Record<string, unknown> = deepCopy(input);
+
+                expect(output).not.toBe(input);
+                expect(Object.keys(output)).toStrictEqual(['constructor']);
+                expect(output.constructor).toStrictEqual({ name: 'x' });
+                expect(output.constructor).not.toBe(input.constructor);
+            });
+        });
+
+        describe('when the value is a sparse array', () => {
+            it('replaces the holes with undefined elements', () => {
+                const input: string[][] = [];
+                input[1] = ['a'];
+                const output: string[][] = deepCopy(input);
+
+                expect(Object.keys(output)).toStrictEqual(['0', '1']);
+                expect(output).toStrictEqual([undefined, ['a']]);
+                expect(Object.entries(deepCopy({ list: arrayOfHole() }).list)).toStrictEqual([['0', undefined]]);
+            });
+        });
+
+        describe('when the value is an array with additional properties', () => {
+            it('copies the additional properties', () => {
+                const input = Object.assign(['a'], { list: ['b'] });
+                const output = deepCopy(input);
+
+                expect(output).toStrictEqual(input);
+                expect(output.list).not.toBe(input.list);
+                expect(deepCopy((/b/u).exec('abc'))).toHaveProperty('index', 1);
+            });
+        });
+
+        describe('when the value is a plain object with symbol keys', () => {
+            it('copies the property', () => {
+                const key: symbol = Symbol('key');
+                const list: string[] = ['a'];
+                const output: Record<symbol, string[]> = deepCopy({ [key]: list });
+
+                expect(output).toStrictEqual({ [key]: ['a'] });
+                expect(Reflect.get(output, key)).not.toBe(list);
+            });
+        });
+
+        describe('when the value is a plain object with an own `__proto__` property', () => {
+            it('copies the property and keeps the prototype', () => {
+                const input = JSON.parse('{"__proto__":{"admin":true}}') as Record<string, unknown>;
+                const output: Record<string, unknown> = deepCopy(input);
+
+                expect(Object.entries(output)).toStrictEqual([['__proto__', { admin: true }]]);
+                expect(Object.getPrototypeOf(output)).toBe(Object.prototype);
+                expect(output['admin']).toBeUndefined();
+            });
+        });
+
+        describe('when the value is a plain object with a getter', () => {
+            it('copies the value of the getter as a data property', () => {
+                const list: string[] = ['a'];
+                const input = {
+                    get list(): string[] {
+                        return list;
+                    },
+                };
+                const output: { readonly list: string[]; } = deepCopy(input);
+
+                expect(output.list).not.toBe(list);
+                expect(Object.getOwnPropertyDescriptor(output, 'list'))
+                    .toStrictEqual({ value: ['a'], writable: true, enumerable: true, configurable: true });
+            });
+        });
+
+        describe('when the value is a plain object with a non-enumerable property', () => {
+            it('does not copy the property', () => {
+                const input: Record<string, unknown> = Object.defineProperty({}, 'hidden', { value: true });
+
+                expect('hidden' in deepCopy(input)).toBe(false);
+            });
+        });
+
+        describe('when the value is a frozen object', () => {
+            it('returns a copy that is not frozen', () => {
+                const output: { list: string[]; } = deepCopy(Object.freeze({ list: Object.freeze(['a']) as string[] }));
+                output.list.push('b');
+
+                expect(output.list).toStrictEqual(['a', 'b']);
+            });
+        });
+
+        describe('when the value is a null-prototype object', () => {
+            it('copies the properties and keeps the null prototype', () => {
+                const input = Object.create(null) as Record<string, string[]>;
+                input['list'] = ['a'];
+                const output: Record<string, string[]> = deepCopy(input);
+
+                expect(Object.getPrototypeOf(output)).toBeNull();
+                expect(output['list']).toStrictEqual(['a']);
+                expect(output['list']).not.toBe(input['list']);
+            });
+        });
+
+        describe('when the value is an instance of a class', () => {
+            it('copies the properties and keeps the prototype', () => {
+                const input: Team = new Team(['a']);
+                const output: Team = deepCopy(input);
+
+                expect(output).toStrictEqual(input);
+                expect(output).toBeInstanceOf(Team);
+                expect(output.members).not.toBe(input.members);
+                expect(output.size()).toBe(1);
+            });
+
+            it('does not call the constructor', () => {
+                const input: Team = new Team([]);
+                const { created } = Team;
+                deepCopy([input]);
+
+                expect(Team.created).toBe(created);
+            });
+        });
+
+        describe('when the prototype has a setter or a read-only property with the name of an own property', () => {
+            it.each([{ set: throwProxyError }, { value: 'inherited' }])('copies the own property', inherited => {
+                const list: string[] = ['a'];
+                class Example extends Team {}
+                Object.defineProperty(Example.prototype, 'list', inherited);
+                const own: PropertyDescriptor = { enumerable: true, value: list };
+                const input = Object.defineProperty(new Example([]), 'list', own) as Team & { list: string[]; };
+                const output = deepCopy(input);
+
+                expect(output.list).toStrictEqual(['a']);
+                expect(output.list).not.toBe(list);
+            });
+        });
+
+        describe('when the value is an instance of an Array subclass', () => {
+            it('copies the elements and the properties', () => {
+                const input: TitledArray = new TitledArray('a', 'b');
+                input.title = 'title';
+                const output: TitledArray = deepCopy(input);
+
+                expect(output).not.toBe(input);
+                expect(output).toStrictEqual(input);
+                expect(output).toBeInstanceOf(TitledArray);
+                expect(output.title).toBe('title');
+            });
+        });
+
+        describe('when the value is an instance of a Date, a Map, or a Set subclass', () => {
+            it.each([
+                new TitledDate(0),
+                new TitledMap([['a', 1]]),
+                new TitledSet(['a']),
+            ])('copies the properties and keeps the prototype', value => {
+                const input = Object.assign(value, { list: ['a'] });
+                const output = deepCopy(input);
+
+                expect(output).not.toBe(input);
+                expect(output).toStrictEqual(input);
+                expect(output.list).toStrictEqual(['a']);
+                expect(output.list).not.toBe(input.list);
+                expect(Object.getPrototypeOf(output)).toBe(Object.getPrototypeOf(input));
+            });
+        });
+
+        describe('when the value is an instance of a Map subclass that overrides the methods', () => {
+            it('copies the entries without the overridden methods', () => {
+                const input: LockedMap = new LockedMap();
+                Map.prototype.set.call(input, 'a', 1);
+                const output: LockedMap = deepCopy(input);
+
+                expect(output).not.toBe(input);
+                expect(output).toBeInstanceOf(LockedMap);
+                expect(output.get('a')).toBe(1);
+            });
+        });
+
+        describe('when the value is an instance of a Set subclass that overrides the methods', () => {
+            it('copies the elements without the overridden methods', () => {
+                const input: LockedSet = new LockedSet();
+                Set.prototype.add.call(input, 'a');
+                const output: LockedSet = deepCopy(input);
+
+                expect(output).not.toBe(input);
+                expect(output).toBeInstanceOf(LockedSet);
+                expect(output.has('a')).toBe(true);
+            });
+        });
+
+        describe('when the value is an invalid Date', () => {
+            it('returns an invalid Date', () => {
+                const input: Date = new Date(Number.NaN);
+                const output: Date = deepCopy(input);
+
+                expect(output).not.toBe(input);
+                expect(output.getTime()).toBeNaN();
+            });
+        });
+
+        describe('when the value is a function', () => {
+            it('returns the original function', () => {
+                expect(deepCopy(deepCopy)).toBe(deepCopy);
+            });
+        });
+
+        describe('when the value has an object that cannot be copied', () => {
+            it('shares the object with the copy', () => {
+                const list: string[] = ['a'];
+                const error: Error & { list: string[]; } = Object.assign(new Error('error'), { list });
+
+                expect(deepCopy({ error }).error).toBe(error);
+                expect(error.list).toBe(list);
+            });
+
+            it('shares each object that `shallowCopy()` returns as it is', () => {
+                const foreign = runInNewContext(`[
+                    Object.freeze(Math),
+                    new Intl.Segmenter().segment('ab'),
+                    new Proxy(new Date(0), {}),
+                    new Proxy(new Map(), {}),
+                    new Number(1),
+                ]`) as unknown[];
+                const input: unknown[] = [
+                    ...foreign,
+                    argumentsOf(1, 2),
+                    Object.defineProperty(argumentsOf(1, 2), Symbol.toStringTag, { value: 'Custom' }),
+                    Math,
+                    new Tagged(),
+                    new Uint8Array(1),
+                    strict(new Date(0)),
+                    Object.assign(/regexp/u, { [Symbol.toStringTag]: 'Object' }),
+                    Object.create({ constructor: () => 42 }),
+                    Object.create(Date.prototype),
+                    Object.create(Set.prototype),
+                    Object.create(null, { [Symbol.toStringTag]: { value: 'Module' } }),
+                ];
+                const output: unknown[] = deepCopy(input);
+
+                expect(input.filter(value => shallowCopy(value) !== value)).toStrictEqual([]);
+                expect(input.filter((value, index) => output.indexOf(value) !== index)).toStrictEqual([]);
+            });
+        });
+
+        describe('when the value is an instance of a subclass with an overridden iterator', () => {
+            it('copies the stored elements', () => {
+                const array: string[] = deepCopy(new OverriddenArray('a', 'b'));
+                const map: Map<string, number> = deepCopy(new OverriddenMap([['a', 1]]));
+                const set: Set<string> = deepCopy(new OverriddenSet(['a']));
+
+                expect([array.length, array[0], array[1]]).toStrictEqual([2, 'a', 'b']);
+                expect([map.size, map.get('a')]).toStrictEqual([1, 1]);
+                expect([set.size, set.has('a')]).toStrictEqual([1, true]);
+            });
+        });
+
+        describe('when the value is a Map or a Set from another realm', () => {
+            it('copies the content', () => {
+                const map = runInNewContext('new Map([["a", ["value"]]])') as Map<string, string[]>;
+                const set = runInNewContext('new Set([["element"]])') as Set<string[]>;
+
+                expect(deepCopy(map).get('a')).toHaveLength(1);
+                expect(deepCopy(map).get('a')).not.toBe(map.get('a'));
+                expect(deepCopy(set).size).toBe(1);
+                expect(Array.from(deepCopy(set))[0]).not.toBe(Array.from(set)[0]);
+            });
+        });
+
+        describe('when the value is a record or an array from another realm', () => {
+            it('copies the content and keeps the prototype', () => {
+                const input = runInNewContext('({ list: [{ a: 1 }] })') as { list: Record<string, number>[]; };
+                const output = deepCopy(input);
+
+                expect(output.list[0]).not.toBe(input.list[0]);
+                expect(output.list[0]['a']).toBe(1);
+                expect(Object.getPrototypeOf(output)).toBe(Object.getPrototypeOf(input));
+                expect(Object.getPrototypeOf(output.list)).toBe(Object.getPrototypeOf(input.list));
+            });
+        });
+
+        describe('when the value is an array or a Date with the tag of a collection', () => {
+            it('copies the value as an array or as a Date', () => {
+                const rows = Object.assign([{ id: 1 }], { [Symbol.toStringTag]: 'Map' });
+                const date = Object.assign(new TitledDate(1), { [Symbol.toStringTag]: 'Set' });
+
+                expect(deepCopy(rows)[0]).toStrictEqual({ id: 1 });
+                expect(deepCopy(rows)[0]).not.toBe(rows[0]);
+                expect(deepCopy({ date }).date.getTime()).toBe(1);
+                expect(deepCopy({ date }).date).not.toBe(date);
+            });
+        });
+
+        describe('when the value has the tag of another class', () => {
+            it('copies the content by the class of the value', () => {
+                const item: string[] = ['a'];
+                const array = Object.assign(OverriddenArray.of<string[]>(item), { [Symbol.toStringTag]: 'Set' });
+                const map = Object.defineProperty(new Map([['key', item]]), Symbol.toStringTag, { value: 'Set' });
+                const set = Object.defineProperty(new Set([item]), Symbol.toStringTag, { value: 'Map' });
+                const record = { item, [Symbol.toStringTag]: 'Map' };
+                const output = deepCopy({ array, item, map, record, set });
+
+                expect(output.item).not.toBe(item);
+                expect(output.array[0]).toBe(output.item);
+                expect(output.map.get('key')).toBe(output.item);
+                expect(output.set.has(output.item)).toBe(true);
+                expect(output.record.item).toBe(output.item);
+            });
+        });
+
+        describe('when the value is a Map from another realm with a tag that is not copied', () => {
+            it('copies the content', () => {
+                const map = runInNewContext(`
+                    Object.defineProperty(new (class extends Map {
+                        get [Symbol.toStringTag]() { return this.tag; }
+                    })(), 'tag', { value: 'Map' })
+                `) as Map<string, string[]>;
+                const item: string[] = ['item'];
+                map.set('key', item);
+                const output = deepCopy({ map, item });
+
+                expect(output.item).not.toBe(item);
+                expect(output.map.get('key')).toBe(output.item);
+            });
+        });
+
+        describe('when the value is a plain object with a non-enumerable `Symbol.toStringTag`', () => {
+            it('copies the enumerable properties without the tag', () => {
+                const input = Object.defineProperty({ items: ['a'] }, Symbol.toStringTag, { value: 'Row' });
+                const output = deepCopy(input);
+                output.items.push('b');
+
+                expect(input.items).toStrictEqual(['a']);
+                expect(Reflect.ownKeys(output)).toStrictEqual(['items']);
+            });
+        });
+
+        describe('when the `Object.prototype` has a setter of an index', () => {
+            it('copies the element and does not call the setter', () => {
+                const element: number[] = [2];
+                const setter = jest.fn<() => void>();
+                const output: number[][] = withInheritedSetter(setter, () => deepCopy([[1], element]));
+
+                expect(Object.entries(output)).toStrictEqual([['0', [1]], ['1', [2]]]);
+                expect(output[1]).not.toBe(element);
+                expect(setter).not.toHaveBeenCalled();
+            });
+        });
+
+        describe('when the `Object.prototype` has a read-only index', () => {
+            it('copies the element', () => {
+                const element: number[] = [2];
+                const inherited: PropertyDescriptor = { value: 0 };
+                const output = withInheritedElement(Object.prototype, inherited, () => deepCopy([[1], element]));
+
+                expect(Object.entries(output)).toStrictEqual([['0', [1]], ['1', [2]]]);
+                expect(output[1]).not.toBe(element);
+            });
+        });
+
+        describe('when the value is an array with a getter that hides another element', () => {
+            it('reads each element once', () => {
+                expect(deepCopy(hidingElement([0, 2]))).toStrictEqual([1, undefined]);
+            });
+        });
+
+        describe('when a getter hides an element and makes a named property enumerable', () => {
+            it('copies the property with its name', () => {
+                const title: string[] = ['title'];
+                const input: number[] = [0, 2];
+                Object.defineProperties(input, {
+                    0: {
+                        get: () => {
+                            Object.defineProperties(input, { 1: { enumerable: false }, title: { enumerable: true } });
+                            return 1;
+                        },
+                    },
+                    title: { configurable: true, value: title },
+                });
+                const output = deepCopy(input) as number[] & { title: string[]; };
+
+                expect(Object.entries(output)).toStrictEqual([['0', 1], ['1', undefined], ['title', ['title']]]);
+                expect(output.title).not.toBe(title);
+            });
+        });
+
+        describe('when the value is a Proxy of an array that overrides the iterator', () => {
+            it('copies the stored elements', () => {
+                const row: number[] = [1];
+                const input: number[][] = withIterator([row], []);
+                const output: number[][] = deepCopy(input);
+
+                expect(output).toStrictEqual([[1]]);
+                expect(output[0]).not.toBe(row);
+            });
+        });
+
+        describe('when the value is an array with a getter that changes the length', () => {
+            it('keeps the initial length', () => {
+                expect(deepCopy(truncating([0, 2]))).toStrictEqual([7, undefined]);
+            });
+        });
+
+        describe('when the `Object.prototype` has a property with the name of an option', () => {
+            it('copies the additional properties of an array', () => {
+                const input: Titled = Object.assign(['a'], { title: 'title' });
+
+                expect(withInheritedFalse('arrayProperties', () => deepCopy(input))).toStrictEqual(input);
+            });
+        });
+
+        describe('when the value is a Proxy that changes its prototype', () => {
+            it('reads the prototype once', () => {
+                const getPrototypeOf = jest.fn<() => Date | Team>(() => Date.prototype)
+                    .mockReturnValueOnce(Team.prototype);
+                const output: Team = deepCopy(new Proxy(new Team(['a']), { getPrototypeOf }));
+
+                expect(output).toStrictEqual(new Team(['a']));
+                expect(getPrototypeOf).toHaveBeenCalledTimes(1);
+            });
+        });
+
+        describe('when the value is a Proxy that changes its keys', () => {
+            it('reads the keys once', () => {
+                const ownKeys = jest.fn<() => string[]>(() => []).mockReturnValueOnce(['members']);
+                const output: Team = deepCopy(new Proxy(new Team(['a']), { ownKeys }));
+
+                expect(output).toStrictEqual(new Team(['a']));
+                expect(ownKeys).toHaveBeenCalledTimes(1);
+            });
+        });
+
+        describe('when the value is a Map with a replaced prototype', () => {
+            it('copies the entries', () => {
+                const item: string[] = ['a'];
+                const input = Object.setPrototypeOf(new Map([['key', item]]), null) as Map<string, string[]>;
+                const output: unknown = Map.prototype.get.call(deepCopy(input), 'key');
+
+                expect(output).toStrictEqual(['a']);
+                expect(output).not.toBe(item);
+            });
+        });
+
+        describe('when a getter makes the own `__proto__` property enumerable', () => {
+            it('copies the property and keeps the prototype', () => {
+                const value: Record<string, number> = { a: 1 };
+                const output: Record<string, unknown> = deepCopy(revealingPrototype(value));
+                const [, [, property]] = Object.entries(output);
+
+                expect(Object.getPrototypeOf(output)).toBe(Object.prototype);
+                expect(property).toStrictEqual(value);
+                expect(property).not.toBe(value);
+            });
+        });
+
+        describe('when the value is a Proxy of a tagged record and throws for `isExtensible`', () => {
+            it('copies a tagged record', () => {
+                const items: string[] = ['a'];
+                const input = notCheckable(Object.defineProperty({ items }, Symbol.toStringTag, { value: 'Custom' }));
+                const output: { items: string[]; } = deepCopy(input);
+
+                expect(output.items).toStrictEqual(['a']);
+                expect(output.items).not.toBe(items);
+            });
+        });
+
+        describe('when the value is a tagged record with the same properties as a sealed namespace', () => {
+            const input: { items: string[]; } = Object.defineProperties({ items: ['a'] }, {
+                hidden: { value: true },
+                items: { configurable: false },
+                [Symbol.toStringTag]: { value: 'Custom' },
+            });
+
+            it('copies the properties', () => {
+                const output: { items: string[]; } = deepCopy(input);
+
+                expect(output.items).toStrictEqual(['a']);
+                expect(output.items).not.toBe(input.items);
+            });
+
+            it('returns a Proxy that throws for `isExtensible`', () => {
+                const proxy = notCheckable(input);
+
+                expect(deepCopy(proxy)).toBe(proxy);
+            });
+        });
+
+        describe('when the value is a Proxy of a tagged record and throws for `has`', () => {
+            it('reads the enumerable getter of the tag once', () => {
+                const getter = jest.fn<() => string>().mockReturnValueOnce('Object').mockReturnValue('Custom');
+                const tag: PropertyDescriptor = { configurable: true, enumerable: true, get: getter };
+                const input = new Proxy(Object.defineProperty({ items: [1] }, Symbol.toStringTag, tag), {
+                    has: throwProxyError,
+                });
+                const output = deepCopy(input);
+
+                expect(output.items).not.toBe(input.items);
+                expect(output).toStrictEqual({ items: [1], [Symbol.toStringTag]: 'Object' });
+                expect(getter).toHaveBeenCalledTimes(1);
+            });
+        });
+
+        describe('when the value is a Proxy of a tagged record and throws for an absent property', () => {
+            it('copies the properties', () => {
+                const input = withOwnDescriptors({ items: [1], [Symbol.toStringTag]: 'Custom' });
+                const output = deepCopy(input);
+
+                expect(output.items).not.toBe(input.items);
+                expect(output).toStrictEqual({ items: [1], [Symbol.toStringTag]: 'Custom' });
+            });
+        });
+
+        describe('when the value has an object that `shallowCopy()` cannot read', () => {
+            it('throws an error', () => {
+                expect(() => deepCopy([revoked({ a: 1 })])).toThrow(TypeError);
+                expect(() => deepCopy([new Proxy({ a: 1 }, { getPrototypeOf: throwProxyError })])).toThrow('Proxy');
+                expect(() => deepCopy([new Proxy({ a: 1 }, { ownKeys: throwProxyError })])).toThrow('Proxy');
+                expect(() => deepCopy([new Proxy({ a: 1 }, { get: throwProxyError })])).toThrow('Proxy');
+            });
+        });
+
+        describe('when the value is an array with a non-enumerable or an inherited element', () => {
+            it('replaces the element with an undefined element', () => {
+                const hidden = Object.defineProperty([['a']], '0', { enumerable: false });
+                const inherited: string[][] = [];
+                inherited.length = 1;
+                Object.setPrototypeOf(inherited, Object.create(Array.prototype, { 0: { value: ['a'] } }) as string[][]);
+
+                expect(deepCopy(hidden)).toStrictEqual([undefined]);
+                expect(Object.entries(deepCopy(inherited))).toStrictEqual([['0', undefined]]);
+            });
+        });
+
+        describe('when the value is an instance of a class with a private field', () => {
+            it('creates a copy without the private field', () => {
+                const [output]: Secret[] = deepCopy([new Secret()]);
+
+                expect(output).toBeInstanceOf(Secret);
+                expect(() => output.value()).toThrow(TypeError);
+            });
+        });
+
+        describe('when the value is an instance of a tagged class that extends `null`', () => {
+            it('returns the original object', () => {
+                const input = Object.create(Rootless.prototype) as Rootless;
+
+                expect(deepCopy({ input }).input).toBe(input);
+            });
+        });
+
+        describe('when the value is an instance of a class that extends `null`', () => {
+            it('copies the properties and keeps the prototype', () => {
+                const input = Object.assign(Object.create(Detached.prototype) as Detached, { members: ['a'] });
+                const output: Detached = deepCopy(input);
+
+                expect(Object.getPrototypeOf(output)).toBe(Detached.prototype);
+                expect(output.members).toStrictEqual(['a']);
+                expect(output.members).not.toBe(input.members);
+            });
+        });
+
+        describe('when the value is a plain object with a custom `Symbol.toStringTag`', () => {
+            it('copies the properties', () => {
+                const input = { items: ['a'], [Symbol.toStringTag]: 'Row' };
+                const output = deepCopy(input);
+
+                expect(output.items).toStrictEqual(['a']);
+                expect(output.items).not.toBe(input.items);
+                expect(output[Symbol.toStringTag]).toBe('Row');
+            });
+        });
+
+        describe('when the value is a string', () => {
+            it('returns the original string', () => {
+                expect(deepCopy('3.14')).toBe('3.14');
+            });
+        });
+
+        describe('when the value is a Date', () => {
+            it('copies the Date', () => {
+                const input: { date: Date; } = { date: new Date(0) };
+                const output: { date: Date; } = deepCopy(input);
+
+                expect(output).toStrictEqual(input);
+                expect(output.date).not.toBe(input.date);
+            });
+        });
+
+        describe('when the value is a Map', () => {
+            it('copies the keys and the values', () => {
+                const key: string[] = ['key'];
+                const value: string[] = ['value'];
+                const input: Map<string[], string[]> = new Map([[key, value]]);
+                const output: Map<string[], string[]> = deepCopy(input);
+
+                expect(output).toStrictEqual(input);
+                expect(output.has(key)).toBe(false);
+                expect(Array.from(output.values())[0]).not.toBe(value);
+                expect(input.get(key)).toBe(value);
+            });
+        });
+
+        describe('when the value is a Map with a key that cannot be copied', () => {
+            it('shares the key with the copy', () => {
+                const key: Error = new Error('key');
+                const output: Map<Error, string[]> = deepCopy(new Map([[key, ['value']]]));
+
+                expect(output.get(key)).toStrictEqual(['value']);
+            });
+        });
+
+        describe('when the value is a Set', () => {
+            it('copies the elements', () => {
+                const element: string[] = ['element'];
+                const input: Set<string[]> = new Set([element]);
+                const output: Set<string[]> = deepCopy(input);
+
+                expect(output).toStrictEqual(input);
+                expect(output.has(element)).toBe(false);
+                expect(input.has(element)).toBe(true);
+            });
+        });
+
+        describe('when the value is undefined', () => {
+            it('returns undefined', () => {
+                // eslint-disable-next-line @typescript-eslint/no-confusing-void-expression -- testing undefined value
+                expect(deepCopy(undefined)).toBeUndefined();
+            });
+        });
+
+        describe('when the value is null', () => {
+            it('returns null', () => {
+                expect(deepCopy(null)).toBeNull();
+            });
+        });
+
+        describe('when the value is a boolean', () => {
+            it('returns the original boolean', () => {
+                expect(deepCopy(true)).toBe(true);
+                expect(deepCopy(false)).toBe(false);
+            });
+        });
+
+        describe('when the value is a number', () => {
+            it('returns the original number', () => {
+                expect(deepCopy(Math.PI)).toBe(Math.PI);
+                expect(deepCopy(Number.NEGATIVE_INFINITY)).toBe(Number.NEGATIVE_INFINITY);
+                expect(deepCopy(Number.NaN)).toBeNaN();
+            });
+        });
+
+        describe('when the value has nested class instances and null-prototype objects', () => {
+            it('copies the nested objects and keeps their prototypes', () => {
+                const team: Team = new Team(['a']);
+                const empty = Object.create(null) as Record<string, unknown>;
+                const output = deepCopy({ list: [team], empty });
+
+                expect(output).toStrictEqual({ list: [team], empty });
+                expect(output.list[0]).toBeInstanceOf(Team);
+                expect(output.list[0].members).not.toBe(team.members);
+                expect(output.empty).not.toBe(empty);
+                expect(Object.getPrototypeOf(output.empty)).toBeNull();
+            });
+        });
+
+        describe('when the value has an object with rare properties', () => {
+            it('copies the object as `shallowCopy()` does', () => {
+                const tag: PropertyDescriptor = { value: 'Custom' };
+                const foreign = runInNewContext(`[
+                    new Date(0),
+                    new Map([["a", 1]]),
+                    new Set(["a"]),
+                    new (class {})(),
+                ]`) as unknown[];
+                const input: unknown[] = [
+                    ...foreign,
+                    Object.assign(['a'], { title: 'title' }),
+                    Object.setPrototypeOf(['a'], null),
+                    Object.setPrototypeOf(new Map([['a', 1]]), null),
+                    Object.defineProperty({ a: 1, [Symbol.toStringTag]: 'Custom' }, 'callee', { value: 'a' }),
+                    Object.freeze(Object.defineProperty({ a: 1 }, Symbol.toStringTag, tag)),
+                    strict({ a: 1 }),
+                ];
+                const prototypes: unknown[] = input.map(Object.getPrototypeOf);
+                const output: unknown[] = deepCopy(input);
+
+                expect(input.filter((value, index) => output.indexOf(value) === index)).toStrictEqual([]);
+                expect(output).toStrictEqual(input.map(shallowCopy));
+                // Compares the identity, as Jest cannot compare the prototypes from another realm.
+                expect(output.map(Object.getPrototypeOf)
+                    .filter((prototype, index) => prototypes.indexOf(prototype, index) !== index)).toStrictEqual([]);
+            });
+        });
+
+        describe('when the value has several references to one object', () => {
+            it('copies the object once', () => {
+                const shared: string[] = ['a'];
+                const output: string[][] = deepCopy([shared, shared]);
+
+                expect(output[0]).not.toBe(shared);
+                expect(output[1]).toBe(output[0]);
+            });
+        });
+
+        describe('when the value is a Map or a Set with several entries', () => {
+            it('keeps the order of the entries', () => {
+                const map: Map<string, number> = new Map([['b', 1], ['a', 2], ['c', 3]]);
+                const set: Set<string> = new Set(['b', 'a', 'c']);
+
+                expect(Array.from(deepCopy(map).keys())).toStrictEqual(['b', 'a', 'c']);
+                expect(Array.from(deepCopy(set))).toStrictEqual(['b', 'a', 'c']);
+            });
+        });
+
+        describe('when the value is a Map or a Set with equal objects', () => {
+            it('copies each object', () => {
+                const output = deepCopy({ map: new Map([[['a'], 1], [['a'], 2]]), set: new Set([['a'], ['a']]) });
+
+                expect(Array.from(output.map.values())).toStrictEqual([1, 2]);
+                expect(output.set.size).toBe(2);
+            });
+        });
+
+        describe('when a key of a Map has other references', () => {
+            it('copies the key once with its nested objects', () => {
+                const key: string[][] = [['a']];
+                const output = deepCopy({ key, map: new Map([[key, 'value']]) });
+                const copy: string[][] = Array.from(output.map.keys())[0];
+
+                expect(copy).toBe(output.key);
+                expect(copy).toStrictEqual(key);
+                expect(copy[0]).not.toBe(key[0]);
+            });
+        });
+
+        describe('when nested data is reachable only through collections', () => {
+            it('copies the shared child once across map keys, values and set elements', () => {
+                const child = { id: 1 };
+                const input = { map: new Map([[{ child }, { child }]]), set: new Set([{ child }]) };
+                const output = deepCopy(input);
+                const [[key, value]] = output.map;
+                const [element] = output.set;
+
+                expect(key.child).toStrictEqual(child);
+                expect(key.child).not.toBe(child);
+                expect(value.child).toBe(key.child);
+                expect(element.child).toBe(key.child);
+            });
+        });
+
+        describe('when the function is a callback of an array method', () => {
+            it('ignores the index and the array', () => {
+                const input: string[][] = [['a'], ['b']];
+                const output: string[][] = input.map(deepCopy);
+
+                expect(output).toStrictEqual(input);
+                expect(output[1]).not.toBe(input[1]);
+            });
+        });
+
+        describe('when the value has circular references', () => {
+            it('keeps the references inside the copy', () => {
+                const input: Record<string, unknown> = {};
+                input['self'] = input;
+                input['map'] = new Map([['parent', input]]);
+                const output: Record<string, unknown> = deepCopy(input);
+
+                expect(output).not.toBe(input);
+                expect(output['self']).toBe(output);
+                expect((output['map'] as Map<string, unknown>).get('parent')).toBe(output);
+            });
+        });
+
+        describe('when the value is a Map or a Set that has itself', () => {
+            it('keeps the references inside the copy', () => {
+                const map: Map<unknown, unknown> = new Map();
+                map.set(map, map);
+                const set: Set<unknown> = new Set();
+                set.add(set);
+                const output = deepCopy({ map, set });
+
+                expect(output.map).not.toBe(map);
+                expect(Array.from(output.map)).toHaveLength(1);
+                expect(output.map.get(output.map)).toBe(output.map);
+                expect(output.set).not.toBe(set);
+                expect(Array.from(output.set)[0]).toBe(output.set);
+            });
+        });
+
+        describe('when the value has a long circular reference', () => {
+            it('copies each object', () => {
+                const nodes: Record<string, unknown>[] = Array.from({ length: 20000 }, () => ({}));
+                nodes.forEach((node, index) => {
+                    node['next'] = nodes[(index + 1) % nodes.length];
+                });
+                const output: Record<string, unknown> = deepCopy(nodes[0]);
+                const visited: Set<unknown> = new Set(nodes);
+                const last = nodes.reduce<Record<string, unknown>>(current => {
+                    visited.add(current);
+                    return current['next'] as Record<string, unknown>;
+                }, output);
+
+                expect(last).toBe(output);
+                expect(visited.size).toBe(40000);
+            });
+        });
+
+        describe('when the value has a deeply nested object', () => {
+            const levels: unknown[] = Array.from({ length: 20000 });
+
+            it.each<[string, (value: unknown) => unknown, (value: unknown) => unknown]>([
+                ['arrays', (value): unknown => [value], (value): unknown => (value as unknown[])[0]],
+                ['records', (value): unknown => ({ value }), (value): unknown => (value as Nested).value],
+                ['keys of a Map', (value): unknown => new Map([[value, 1]]), firstKey],
+                ['values of a Map', (value): unknown => new Map([[1, value]]), firstValue],
+                ['elements of a Set', (value): unknown => new Set([value]), firstKey],
+            ])('does not overflow the stack for %s', (_, nest, nested) => {
+                const last: string[] = ['last'];
+                const output: unknown = deepCopy(levels.reduce<unknown>(value => nest(value), last));
+                const innermost: unknown = levels.reduce<unknown>(value => nested(value), output);
+
+                expect(innermost).toStrictEqual(['last']);
+                expect(innermost).not.toBe(last);
+            });
+        });
     });
+});
 
-    it('creates a deep copy of a plain object with an own `constructor` property', () => {
-        const input: Record<string, unknown> = JSON.parse('{"constructor":{"name":"x"}}') as Record<string, unknown>;
-        const output: Record<string, unknown> = clone(input);
+describe(copyOnce, () => {
+    describe('when the copies have a copy of the value', () => {
+        it('returns the same copy', () => {
+            const value: string[] = ['value'];
+            const known: string[] = ['copy'];
 
-        expect(output).not.toBe(input);
-        expect(Object.keys(output)).toStrictEqual(['constructor']);
-        expect(output.constructor).toStrictEqual({ name: 'x' });
-        expect(output.constructor).not.toBe(input.constructor);
-    });
-
-    describe('when the value is an instance of a class', () => {
-        it('creates a copy with the same prototype', () => {
-            const input: Team = new Team(['a']);
-
-            expect(clone(input)).not.toBe(input);
-            expect(clone(input)).toStrictEqual(input);
-            expect(clone([input])[0]).not.toBe(input);
-            expect(clone([input])).toStrictEqual([input]);
+            expect(copyOnce(value, new Map([[value, { copy: known, kind: 'array' }]]))).toBe(known);
         });
     });
 
-    describe('when the value is a null-prototype object', () => {
-        it('creates a copy with a null prototype', () => {
-            const input = Object.create(null) as Record<string, unknown>;
-            input['name'] = 'null';
+    describe('when the copies do not have a copy of the value', () => {
+        it('adds a shallow copy to the copies', () => {
+            const value: string[] = ['value'];
+            const copies: Map<unknown, NestedCopy> = new Map();
+            const output: string[] = copyOnce(value, copies);
 
-            expect(clone(input)).not.toBe(input);
-            expect(clone(input)).toStrictEqual(input);
-            expect(clone({ input }).input).not.toBe(input);
-            expect(clone({ input })).toStrictEqual({ input });
+            expect(output).not.toBe(value);
+            expect(Array.from(copies.values(), nested => nested.copy)[0]).toBe(output);
+            expect(Array.from(copies)).toStrictEqual([[value, { copy: output, kind: 'array' }]]);
+        });
+    });
+});
+
+describe(deepenEntries, () => {
+    it('replaces the entries of the same Map with their copies in the same order', () => {
+        const value: string[] = ['value'];
+        const map: Map<string, string[]> = new Map([['b', value], ['a', []]]);
+        deepenEntries(map, new Map());
+
+        expect(Array.from(map)).toStrictEqual([['b', ['value']], ['a', []]]);
+        expect(map.get('b')).not.toBe(value);
+    });
+});
+
+describe(deepenElements, () => {
+    it('replaces the elements of the same Set with their copies in the same order', () => {
+        const element: string[] = ['b'];
+        const set: Set<string[]> = new Set([element, ['a']]);
+        deepenElements(set, new Map());
+
+        expect(Array.from(set)).toStrictEqual([['b'], ['a']]);
+        expect(set.has(element)).toBe(false);
+    });
+});
+
+describe(deepenCopy, () => {
+    it('replaces the content of the same object with its copies', () => {
+        const list: string[] = ['a'];
+        const output: Record<string, string[]> = { list };
+        deepenCopy({ copy: output, kind: 'object' }, new Map());
+
+        expect(output).toStrictEqual({ list: ['a'] });
+        expect(output['list']).not.toBe(list);
+    });
+
+    describe('when the object is not a copy', () => {
+        it('does not change the object', () => {
+            const list: string[] = ['a'];
+            const output: Error & { list: string[]; } = Object.assign(new Error('error'), { list });
+            deepenCopy({ copy: output, kind: 'other' }, new Map());
+
+            expect(output.list).toBe(list);
         });
     });
 });

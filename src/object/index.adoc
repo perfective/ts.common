@@ -97,14 +97,18 @@ and a `Date`, a `Map`, or a `Set` from another realm as they are;
 *** copies an instance of an `Array`, `Date`, `Map`, or `Set` subclass to the base class, without its properties;
 *** copies an object whose prototype has no prototype (for example, an instance of a class that extends `null`)
 to a plain object.
+** `deepCopy<T>(value: T): T`
+— copies `value` and its nested objects by the rules of `shallowCopy()`.
+See <<deep-copying-objects>>.
 ** `clone<T>(value: T): T`
-— creates a clone (deep copy) of a given value.
-+
-[WARNING]
-====
-The `clone()` function may not work as intended.
-Do not use it until it is reimplemented.
-====
+— creates a deep copy of an array or a record,
+and copies any other value as `copy()` does, with shared nested objects.
+Deprecated since v0.12.0: use `deepCopy()` instead.
+Differs from `deepCopy()`:
+*** returns class instances and null-prototype objects unchanged;
+*** shares the contents of maps and sets;
+*** drops symbol keys and extra array properties, and keeps array holes;
+*** duplicates repeated references, and throws for circular references.
 +
 * Type guards:
 ** `hasDefinedProperty<T, const Keys extends readonly [keyof T, ...(keyof T)[]]>(...properties: Keys): (value: T) => value is T & ObjectWithPropertiesThat<T, Keys, 'defined'>`
@@ -384,3 +388,40 @@ Checking for built-in data adds about 5 microseconds per record or ordinary clas
 |===
 
 Native code uses spread, `Array.prototype.slice()` or a constructor.
+
+
+[#deep-copying-objects]
+== Deep copying objects
+
+`deepCopy()` applies the rules of <<copying-objects,`shallowCopy()`>> at every depth,
+with both <<copying-objects-options,checks>> enabled.
+It traverses properties, array and set elements, and map keys and values without overflowing the stack.
+Each object is copied at most once, preserving repeated and circular references.
+Functions, errors and other unchanged objects stay shared.
+
+Map lookups require the copied object key unless the key is shared.
+
+[source,typescript]
+----
+const key = { id: 1 };
+const copy = deepCopy({ key, map: new Map([[key, 'value']]) });
+copy.map.has(key);      // false
+copy.map.get(copy.key); // 'value'
+----
+
+For plain data, `structuredClone()` is faster and also copies errors, regular expressions and typed arrays.
+It throws for functions and drops class prototypes and symbol keys.
+
+
+=== Performance
+
+.Time per copy in microseconds on Node.js 26 and Apple silicon
+[cols="3,1,1"]
+|===
+|Value |`structuredClone()` |`deepCopy()`
+
+|A record with 3 properties |0.6 |5
+|An array of 1,000 records with 3 properties |270 |5,200
+|An array of 1,000 numbers |11 |160
+|A `Map` of 10 records with 3 properties |5 |60
+|===

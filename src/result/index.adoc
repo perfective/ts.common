@@ -108,16 +108,6 @@ It is the return type of the `result()` function for a non-error value.
 — an object that has the `name` and `message` properties, but is not an `Error`.
 An `Error` cannot be assigned to this type, because it declares the `stack` property as a `string`.
 The `result()` function uses this type to tell such an object from an `Error`.
-+
-* `ExcludeError<T>`
-— excludes the `Error` types from a given type `T`.
-The `@perfective/common/error` package defines this type, and the `@perfective/common/result` package also exports it.
-It is the type of the `Success` value that the `resultOf()` and `resultFrom()` functions return.
-+
-* `ExtractError<T>`
-— extracts the `Error` types from a given type `T`.
-The `@perfective/common/error` package defines this type, and the `@perfective/common/result` package also exports it.
-`ResultFor<T>` uses it to find out if `T` has an `Error` type.
 
 
 === Functions

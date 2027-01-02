@@ -1,9 +1,8 @@
 import { Value, valueOf } from '../../function/function/nullary';
 import { isString } from '../../string/string/string';
 import { isDefined } from '../../value/value';
-import { caughtError, Exception, exception } from '../exception/exception';
+import { caughtError, causedBy, exception } from '../exception/exception';
 import { ExceptionContext } from '../exception/exception-context';
-import { exceptionMessage } from '../exception/exception-message';
 import { ExceptionTokens } from '../exception/exception-tokens';
 
 /**
@@ -76,11 +75,9 @@ export function panic<E extends Error>(
     return (cause?: unknown): never => {
         const error: Error | string = valueOf(first);
         if (isString(error)) {
-            throw new Exception(
-                exceptionMessage(error, second),
-                third,
-                isDefined(cause) ? caughtError(cause) : null,
-            );
+            throw isDefined(cause)
+                ? causedBy(caughtError(cause), error, second, third)
+                : exception(error, second, third);
         }
         throw error;
     };
@@ -101,5 +98,5 @@ export function rethrows(
     tokens: ExceptionTokens = {},
     context: ExceptionContext = {},
 ): never {
-    throw new Exception(exceptionMessage(message, tokens), context, previous);
+    throw causedBy(previous, message, tokens, context);
 }

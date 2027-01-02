@@ -17,22 +17,6 @@ the declarations use the `NoInfer` type (link:{github-issues}/463[#463]).
 Matches existing use of ES2016/ES2017 APIs such as `Array.prototype.includes`,
 `Object.entries`, and `String.prototype.padStart` / `padEnd`.
 +
-* *Changed the type guards of arrays, `Maybe`, and `Result` to infer the content type from the input*
-(link:{github-issues}/463[#463]):
-+
-** Changed the type parameter of `isArray()`, `isMaybe()`, `isJust()`, `isNothing()`,
-`isResult()`, `isSuccess()`, and `isFailure()` to the type of the input.
-For an `unknown` value, the content type is `unknown`, and `isJust<string>(value)` does not compile.
-Check the content with another type guard instead.
-** Changed `isNotArray()`, `isNotMaybe()`, `isNotJust()`, `isNotNothing()`,
-`isNotResult()`, `isNotSuccess()`, and `isNotFailure()` to have only one type parameter: the type of the input.
-** Changed `isNotJust()` to narrow a `Maybe<T>` to a `Nothing<T>`, and `isNotNothing()` to a `Just<T>`.
-Changed `isNotSuccess()` to narrow a `Result<T>` to a `Failure<T>`, and `isNotFailure()` to a `Success<T>`.
-When they return `false`, the type is no longer `never`.
-** Changed the guards to keep the other object types of a union, as their values can also be a container.
-To exclude these types, use `instanceof` or `Array.isArray()`.
-** Changed `isArray()` to keep a `readonly` array type.
-+
 * `@perfective/common`:
 ** Changed `Present<unknown>` to `{}`, `Defined<unknown>` to `{} | null`, and `NotNull<unknown>` to `{} | undefined`,
 instead of `unknown` (link:{github-issues}/448[#448]).
@@ -46,6 +30,14 @@ instead of `'object'` (link:{github-issues}/445[#445]).
 the returned type guard has it instead (link:{github-issues}/449[#449]).
 +
 * `@perfective/common/array`:
+** *Changed the type guards to infer the content type from the input* (link:{github-issues}/463[#463]):
+*** Changed the type parameter of `isArray()` to the type of the input.
+For an `unknown` value, `isArray()` narrows to `unknown[]`, and `isArray<string>(value)` does not compile.
+Check the elements with another type guard instead.
+*** Changed `isNotArray()` to have only one type parameter: the type of the input.
+*** Changed `isArray()` to keep a `readonly` array type.
+*** Changed the guards to keep the other object types of a union, as their values can also be an array.
+To exclude these types, use `Array.isArray()`.
 ** Changed `every()`, `filter()`, `find()`, `findIndex()`, `forEach()`, `map()`, and `some()`
 to pass only the element to the given callback, without the index and the array (link:{github-issues}/202[#202]).
 For example, `map(parseInt)(['1', '2'])` returns `[1, 2]` instead of `[1, NaN]`.
@@ -58,10 +50,22 @@ when the array does not have the value (link:{github-issues}/208[#208]).
 ** Changed `all()`, `either()`, and `neither()` to stop at the first predicate that defines the result,
 and not to call the other predicates (link:{github-issues}/227[#227]).
 +
-* `@perfective/common/error`, `@perfective/common/function`, and `@perfective/common/string`:
-** Made the properties of `Trace`, `ExceptionTokens`, `ExceptionContext`, `Length`, and `Tokens` read-only.
+* `@perfective/common/error`:
+** Made the properties of `Trace`, `ExceptionTokens`, and `ExceptionContext` read-only.
++
+* `@perfective/common/function`:
+** Made the `length` property of `Length` read-only.
 +
 * `@perfective/common/maybe`:
+** *Changed the type guards to infer the content type from the input* (link:{github-issues}/463[#463]):
+*** Changed the type parameter of `isMaybe()`, `isJust()`, and `isNothing()` to the type of the input.
+For an `unknown` value, the content type is `unknown`, and `isJust<string>(value)` does not compile.
+Check the content with another type guard instead.
+*** Changed `isNotMaybe()`, `isNotJust()`, and `isNotNothing()` to have only one type parameter: the type of the input.
+*** Changed `isNotJust()` to narrow a `Maybe<T>` to a `Nothing<T>`, and `isNotNothing()` to a `Just<T>`.
+When they return `false`, the type is no longer `never`.
+*** Changed the guards to keep the other object types of a union, as their values can also be a `Maybe`.
+To exclude these types, use `instanceof`.
 ** Changed `just()` to reject an `unknown` value,
 and `maybe()` to return a `Maybe<unknown>` for it instead of a `Just<unknown>` (link:{github-issues}/448[#448]).
 ** Changed `Just.pick()` to return a `Maybe` instead of a `Just`
@@ -102,6 +106,16 @@ and to reject `undefined` as an element of a `readonly` array (link:{github-issu
 ** Changed `promise<T>()` to return a `Promise<Awaited<T>>` instead of a `Promise<T>` (link:{github-issues}/385[#385]).
 +
 * `@perfective/common/result`:
+** *Changed the type guards to infer the content type from the input* (link:{github-issues}/463[#463]):
+*** Changed the type parameter of `isResult()`, `isSuccess()`, and `isFailure()` to the type of the input.
+For an `unknown` value, the content type is `unknown`, and `isSuccess<string>(value)` does not compile.
+Check the content with another type guard instead.
+*** Changed `isNotResult()`, `isNotSuccess()`, and `isNotFailure()`
+to have only one type parameter: the type of the input.
+*** Changed `isNotSuccess()` to narrow a `Result<T>` to a `Failure<T>`, and `isNotFailure()` to a `Success<T>`.
+When they return `false`, the type is no longer `never`.
+*** Changed the guards to keep the other object types of a union, as their values can also be a `Result`.
+To exclude these types, use `instanceof`.
 ** Changed `Result.through()` to require the `errorProcedure` (link:{github-issues}/87[#87]).
 Without it, the method threw a `TypeError` on a `Failure`.
 The lifted `through()` function also throws without the `errorProcedure` on a `Success`.
@@ -118,6 +132,9 @@ for an object literal with only the `name` and `message` properties (link:{githu
 (link:{github-issues}/399[#399]).
 ** Disallowed the assignment of a `Failure<Error>`, or an object with the same public members, to a `Success`
 (link:{github-issues}/463[#463]).
++
+* `@perfective/common/string`:
+** Made the properties of `Tokens` read-only.
 
 
 === Deprecations
@@ -141,6 +158,14 @@ Use `deepCopy()` instead.
 
 * `@perfective/common`:
 ** Added the `IsUnion` type.
+** Added the `WithoutMarker` type (link:{github-issues}/463[#463]).
++
+* `@perfective/common/array`:
+** Added the `AsArray`, `AsNotArray`, and `WithoutMarker` types
+of the values narrowed by the type guards (link:{github-issues}/463[#463]).
++
+* `@perfective/common/error`:
+** Added the `ExcludeError` and `ExtractError` types (link:{github-issues}/495[#495]).
 +
 * `@perfective/common/function`:
 ** Added the `name()` and `hasName()` functions, and the `Name` type (link:{github-issues}/10[#10]).
@@ -150,9 +175,13 @@ and the `Prototype` type (link:{github-issues}/11[#11]).
 * `@perfective/common/match`:
 ** Added the `isMatch()`, `isNotMatch()`, `isWhen()`, and `isNotWhen()` type guards
 (link:{github-issues}/129[#129]).
+** Added the `AsMatch`, `AsNotMatch`, `AsWhen`, `AsNotWhen`, and `WithoutMarker` types
+of the values narrowed by the type guards (link:{github-issues}/463[#463]).
 +
 * `@perfective/common/maybe`:
 ** Added the `JustPicked` type, the return type of `Just.pick()` (link:{github-issues}/197[#197]).
+** Added the `AsMaybe`, `AsNotMaybe`, `AsJust`, `AsNotJust`, `AsNothing`, `AsNotNothing`, and `WithoutMarker` types
+of the values narrowed by the type guards (link:{github-issues}/463[#463]).
 +
 * `@perfective/common/number`:
 ** Added the `isPositiveNumber()`, `isNegativeNumber()`, and `isNonPositiveNumber()` predicates
@@ -176,15 +205,10 @@ and keeps repeated and circular references (link:{github-issues}/39[#39]).
 * `@perfective/common/result`:
 ** Added the `ResultFor` type, the return type of `result()` (link:{github-issues}/414[#414]).
 ** Added the `ErrorLike` type (link:{github-issues}/495[#495]).
-** Added the `ExcludeError` and `ExtractError` types,
-also exported from `@perfective/common/error` (link:{github-issues}/495[#495]).
-+
-* Added the types of the values narrowed by the type guards (link:{github-issues}/463[#463]):
-** `AsArray` and `AsNotArray`;
-** `AsMatch`, `AsNotMatch`, `AsWhen`, and `AsNotWhen`;
-** `AsMaybe`, `AsNotMaybe`, `AsJust`, `AsNotJust`, `AsNothing`, and `AsNotNothing`;
-** `AsResult`, `AsNotResult`, `AsSuccess`, `AsNotSuccess`, `AsFailure`, and `AsNotFailure`;
-** `WithoutMarker`.
+** Added the `ExcludeError` and `ExtractError` types (link:{github-issues}/495[#495]).
+** Added the `AsResult`, `AsNotResult`, `AsSuccess`, `AsNotSuccess`, `AsFailure`, `AsNotFailure`,
+and `WithoutMarker` types
+of the values narrowed by the type guards (link:{github-issues}/463[#463]).
 
 
 === Improvements
@@ -241,6 +265,8 @@ for an empty name and for a message that ends with `": "` (link:{github-issues}/
 ** Fixed `exceptionMessageOutput()` and the `Exception` message to output the token values as they are,
 without replacing the tokens and the replacement patterns (for example, `$&`) in them
 (link:{github-issues}/89[#89]).
+** Fixed `exceptionMessageOutput()` and the `Exception` message
+to support token keys with regular expression syntax characters.
 ** Fixed `trace()` and `stackTrace()` to parse the `async`, `new`, and column-less frames
 (link:{github-issues}/106[#106]),
 function names with `$` (link:{github-issues}/101[#101]),
@@ -276,8 +302,7 @@ instead of throwing (link:{github-issues}/88[#88]).
 ** Fixed `formatted()` to output the token values as they are,
 without replacing the tokens and the replacement patterns (for example, `$&`) in them
 (link:{github-issues}/89[#89]).
-** Fixed `formatted()`, `exceptionMessageOutput()`, and the `Exception` message
-to support token keys with regular expression syntax characters.
+** Fixed `formatted()` to support token keys with regular expression syntax characters.
 ** Fixed `concatTo()` throwing a `RangeError` for very large arrays (link:{github-issues}/427[#427]).
 
 

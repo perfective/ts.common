@@ -2,16 +2,18 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { array } from '../../array/array/array';
-import { error } from '../../error/error/error';
+import { error, ExcludeError } from '../../error/error/error';
 import { typeError } from '../../error/error/type-error';
 import { chained, Exception, exception } from '../../error/exception/exception';
 import { panic } from '../../error/panic/panic';
 import { same, Unary } from '../../function/function/unary';
 import { present } from '../../value/value';
-import { AsNotResult, AsResult, ErrorLike, ExcludeError } from '..';
 
 import { failureWith, successWith } from './arguments';
 import {
+    AsNotResult,
+    AsResult,
+    ErrorLike,
     Failure,
     failure,
     isNotResult,

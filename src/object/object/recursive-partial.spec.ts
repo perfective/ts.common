@@ -1,8 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { RecursivePartialMember } from '..';
-
-import { RecursivePartial } from './recursive-partial';
+import { RecursivePartial, RecursivePartialMember } from './recursive-partial';
 
 interface Nested {
     first: string;

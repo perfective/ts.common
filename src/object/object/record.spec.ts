@@ -1,12 +1,12 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { isTruthy, Predicate } from '../../boolean/predicate/predicate';
-import { FilteredValue } from '..';
 
 import {
     assigned,
     copyOf,
     filter,
+    FilteredValue,
     indexByValue,
     omit,
     ownEnumerableKeys,

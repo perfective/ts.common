@@ -5,9 +5,21 @@ import { panic } from '../../error/panic/panic';
 import { constant } from '../../function/function/nullary';
 import { Unary } from '../../function/function/unary';
 import { hasPresentProperty, ObjectWithPresent } from '../../object/property/property';
-import { AsNothing, AsNotNothing } from '..';
 
-import { isNothing, isNotMaybe, isNotNothing, Just, just, Maybe, maybeFrom, nil, Nothing, nothing } from './maybe';
+import {
+    AsNothing,
+    AsNotNothing,
+    isNothing,
+    isNotMaybe,
+    isNotNothing,
+    Just,
+    just,
+    Maybe,
+    maybeFrom,
+    nil,
+    Nothing,
+    nothing,
+} from './maybe';
 import {
     Boxed,
     justDecimalOutput,

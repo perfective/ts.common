@@ -3,9 +3,8 @@ import { runInNewContext, Script } from 'node:vm';
 
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 
-import { ArrayCopy } from '..';
-
 import {
+    ArrayCopy,
     classOf,
     clone,
     contentOfKind,

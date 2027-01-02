@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { Predicate } from '../../boolean';
+import { Predicate } from '../../boolean/predicate/predicate';
 import { Unary } from '../../function/function/unary';
 import { ascending } from '../../number/number/order';
 import { isPresent } from '../../value/value';

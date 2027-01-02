@@ -1,8 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { ExcludeError, ExtractError } from '..';
-
-import { error, errorOutput, isError, isNotError, stack } from './error';
+import { error, errorOutput, ExcludeError, ExtractError, isError, isNotError, stack } from './error';
 
 describe(error, () => {
     it('creates an Error with a given message', () => {

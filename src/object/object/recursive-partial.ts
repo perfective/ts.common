@@ -36,9 +36,11 @@ type TupleMember<T> = T extends readonly (infer U)[]
  * A tuple member (also a tuple with a rest element) stays as it is, so it keeps its length and its element types.
  * A function member stays as it is, because a mapped type does not keep the call signature.
  * A `Date` member stays as it is, because a `Date` without some of its methods is not a date.
+ *
+ * @since v0.12.0
  */
 // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type -- includes functions and constructors
-type RecursivePartialMember<T> = T extends Date | Function
+export type RecursivePartialMember<T> = T extends Date | Function
     ? T
     : T extends readonly (infer U)[]
         ? U[] extends T ? RecursivePartialArray<T> : T

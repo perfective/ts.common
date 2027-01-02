@@ -96,8 +96,6 @@ export type ShallowCopy<T, Options extends ShallowCopyOptions> = Options extends
 /**
  * The type of an array without its additional properties, or `T` when it is not an array.
  *
- * @protected
- *
  * @since v0.12.0
  */
 export type ArrayCopy<T> = T extends readonly (infer Element)[]

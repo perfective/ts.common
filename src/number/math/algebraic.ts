@@ -135,6 +135,12 @@ export function power(arg1: number | readonly [number, number], arg2?: number): 
 
     assertIsNotNaN('base', base);
 
+    /**
+     * Raises the validated `base` to the given `exponent`.
+     * Returns `1` for a base of `1` or `-1` and an infinite exponent.
+     *
+     * @throws {Exception} - if the `exponent` is `NaN`.
+     */
     // eslint-disable-next-line prefer-arrow/prefer-arrow-functions -- conflicts with func-style
     function raised(exponent: number): number {
         assertIsNotNaN('exponent', exponent);

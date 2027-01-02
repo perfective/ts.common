@@ -224,6 +224,7 @@ and an identity function as the first element.
 === Type guards
 
 The signatures in this section are simplified.
+The type parameter `V` is the type of the input, not of the content, and TSC infers it.
 The type guards accept a value of any type and do not check the content type.
 For a union, they narrow each type separately:
 they keep the content type of each `Result` type,
@@ -253,20 +254,24 @@ It narrows an `unknown` value to a `Result<unknown>`,
 and keeps the value `unknown` when it returns `false`.
 ====
 
-* `isResult<T>(value: Result<T>): value is Result<T>`
+* `isResult<V>(value: V): value is V & Result<unknown>`
 — returns `true` if a given `value` is a `Result`.
-** `isNotResult<T, U>(value: Result<T> | U): value is U`
+** `isNotResult<V>(value: V): value is Exclude<V, Result<unknown>>`
 — returns `true` if a given `value` is not a `Result`.
 +
-* `isSuccess<T>(value: Result<T>): value is Success<T>`
-— returns `true` if a given `value` is a `Success`.
-** `isNotSuccess<T>(value: Result<T>): value is Failure<T>`
-— returns `true` if a given `value` is not a `Success`.
+* `isSuccess<V>(value: V): value is V & Success<unknown>`
+— returns `true` if a given `value` is a `Success`,
+and narrows a `Result<T>` to a `Success<T>`.
+** `isNotSuccess<V>(value: V): value is Exclude<V, Success<unknown>>`
+— returns `true` if a given `value` is not a `Success`,
+and narrows a `Result<T>` to a `Failure<T>`.
 +
-* `isFailure<T>(value: Result<T>): value is Failure<T>`
-— returns `true` if a given `value` is a `Failure`.
-** `isNotFailure<T>(value: Result<T>): value is Success<T>`
-— returns `true` if a given `value` is not a `Failure`.
+* `isFailure<V>(value: V): value is V & Failure<unknown>`
+— returns `true` if a given `value` is a `Failure`,
+and narrows a `Result<T>` to a `Failure<T>`.
+** `isNotFailure<V>(value: V): value is Exclude<V, Failure<unknown>>`
+— returns `true` if a given `value` is not a `Failure`,
+and narrows a `Result<T>` to a `Success<T>`.
 
 
 === Errors thrown in callbacks

@@ -299,6 +299,7 @@ The created function throws a `TypeError` if the result is `null` or `undefined`
 === Type Guards
 
 The signatures in this section are simplified.
+The type parameter `V` is the type of the input, not of the content, and TSC infers it.
 The type guards accept a value of any type and do not check the content type.
 For a union, they narrow each type separately:
 they keep the content type of each `Maybe` type,
@@ -328,20 +329,20 @@ It narrows an `unknown` value to a `Maybe<unknown>`,
 and keeps the value `unknown` when it returns `false`.
 ====
 
-* `isMaybe<T>(value: Maybe<T>): value is Maybe<T>`
+* `isMaybe<V>(value: V): value is V & Maybe<unknown>`
 — returns `true` if a given value is a `Maybe`.
-** `isNotMaybe<T, U>(value: Maybe<T> | U): value is U`
+** `isNotMaybe<V>(value: V): value is Exclude<V, Maybe<unknown>>`
 — returns `true` if a given value is not a `Maybe`.
 +
-* `isJust<T>(value: Maybe<T>): value is Just<T>`
-— returns `true` if a given value is a `Just`.
-** `isNotJust<T>(value: Maybe<T>): value is Nothing<T>`
-— returns `true` if a given value is not a `Just`.
+* `isJust<V>(value: V): value is V & Just<unknown>`
+— returns `true` if a given value is a `Just`, and narrows a `Maybe<T>` to a `Just<T>`.
+** `isNotJust<V>(value: V): value is Exclude<V, Just<unknown>>`
+— returns `true` if a given value is not a `Just`, and narrows a `Maybe<T>` to a `Nothing<T>`.
 +
-* `isNothing<T>(value: Maybe<T>): value is Nothing<T>`
-— returns `true` if a given value is a `Nothing`.
-** `isNotNothing<T>(value: Maybe<T>): value is Just<T>`
-— returns `true` if a given value is not a `Nothing`.
+* `isNothing<V>(value: V): value is V & Nothing<unknown>`
+— returns `true` if a given value is a `Nothing`, and narrows a `Maybe<T>` to a `Nothing<T>`.
+** `isNotNothing<V>(value: V): value is Exclude<V, Nothing<unknown>>`
+— returns `true` if a given value is not a `Nothing`, and narrows a `Maybe<T>` to a `Just<T>`.
 
 
 === `Maybe.onto()`

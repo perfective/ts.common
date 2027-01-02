@@ -104,17 +104,18 @@ Thus, when the element type `T` is itself an array, pass an array of elements:
 
 == Type guards
 
-* `isArray<T>(value: T[]): value is T[]`
+* `isArray<V>(value: V): value is V & readonly unknown[]`
 — returns `true` if a given `value` is an array.
 Otherwise, returns `false`.
 Accepts a value of any type (the signature is simplified) and does not check the types of the elements.
+The type parameter `V` is the type of the input, not of the elements, and TSC infers it.
 For a union, keeps the type of the elements of each array type.
 The type of the elements is `unknown` for a type that does not declare it
 (for example, `unknown`, `object`, another object type, or a type parameter).
 If the other object types in a union are never an array, use `Array.isArray()`:
 it narrows a `User | User[]` to a `User[]`.
 +
-* `isNotArray<V>(value: unknown[] | V): value is V`
+* `isNotArray<V>(value: V): value is Exclude<V, readonly unknown[]>`
 — returns `true` if a given `value` is not an array.
 Otherwise, returns `false`.
 For an `unknown` or `any` value, TSC incorrectly narrows the type to `never` when the guard returns `false`.

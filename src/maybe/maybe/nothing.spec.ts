@@ -29,6 +29,16 @@ function onlyJust(input: object): unknown {
     return null;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- TSC can assign an `any` content to each type
+function nothingOfAny(input: Just<any> | Nothing<any>): Nothing<unknown> | null {
+    if (isNotNothing(input)) {
+        return null;
+    }
+    // @ts-expect-error -- TS2322: the input can be a `Nothing`.
+    const unreachable: never = input;
+    return unreachable;
+}
+
 describe(nothing, () => {
     it('can be assigned to Maybe<T>', () => {
         const output: Maybe<number> = nothing();
@@ -223,6 +233,15 @@ function taggedUnlessNotNothing(input: Maybe<string> | Tagged): Maybe<string> | 
 }
 
 describe(isNotNothing, () => {
+    describe('when the content type of the input is `any`', () => {
+        it('keeps the `Nothing` in the type when it returns `false`', () => {
+            const input = nothing();
+
+            expect(nothingOfAny(input)).toBe(input);
+            expect(nothingOfAny(just(0))).toBeNull();
+        });
+    });
+
     describe('when the input can still be a `Maybe`', () => {
         it('does not narrow the input to `never`', () => {
             const input = just(0);

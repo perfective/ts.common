@@ -4,6 +4,17 @@
 declare const without: unique symbol;
 
 /**
+ * Declares the marker property of {@linkcode WithoutMarker} as protected.
+ * Thus, a `keyof` and a spread of a marked type do not have the property,
+ * and TSC does not need to name its key in a generated declaration.
+ *
+ * The class is only a type declaration: it does not exist at runtime.
+ */
+declare abstract class Without<C extends string> {
+    protected readonly [without]: Readonly<Record<C, true>>;
+}
+
+/**
  * Marks an object type as a type of the values that are not any of the containers `C`.
  * The marker property exists only in the type, not in the value.
  *
@@ -21,6 +32,4 @@ declare const without: unique symbol;
  *
  * @since v0.12.0
  */
-export interface WithoutMarker<C extends string> {
-    readonly [without]: Readonly<Record<C, true>>;
-}
+export interface WithoutMarker<C extends string> extends Without<C> {}

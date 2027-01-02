@@ -221,6 +221,15 @@ export abstract class Maybe<T> {
  */
 export class Just<T> extends Maybe<T> {
     /**
+     * Distinguishes a {@linkcode Just} from a {@linkcode Nothing} for TSC.
+     *
+     * TSC compares types structurally, so without this property
+     * it can assign a `Nothing<any>` to a `Just<any>`.
+     * The property is only a type declaration: it does not exist at runtime.
+     */
+    protected declare readonly type: 'Just';
+
+    /**
      * Creates an instance of {@linkcode Just} from a given defined non-null `value`.
      *
      * @throws {TypeError} If the given `value` is null or undefined in runtime.

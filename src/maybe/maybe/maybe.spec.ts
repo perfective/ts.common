@@ -33,6 +33,18 @@ function nullOutput(_input: number): null {
     return null;
 }
 
+function keysOfTagged(input: Maybe<number> | Tagged): (keyof Tagged)[] {
+    return isNotMaybe(input) ? Object.keys(input) as (keyof typeof input)[] : [];
+}
+
+function keysOfTaggedCopy(input: Maybe<number> | Tagged): (keyof Tagged)[] {
+    if (isNotMaybe(input)) {
+        const copy = { ...input };
+        return Object.keys(copy) as (keyof typeof copy)[];
+    }
+    return [];
+}
+
 describe(maybe, () => {
     describe('when the value may be present or absent', () => {
         it('must be assigned to Maybe<T>', () => {
@@ -368,6 +380,18 @@ function taggedUnlessNotMaybe(input: Maybe<string> | Tagged): Maybe<string> | nu
 }
 
 describe(isNotMaybe, () => {
+    describe('when the narrowed type is an object type', () => {
+        it('does not add the marker to the keys of the type', () => {
+            expect(keysOfTagged({ tag: 'a' })).toStrictEqual(['tag']);
+            expect(keysOfTagged(just(0))).toStrictEqual([]);
+        });
+
+        it('does not add the marker to a copy of the value', () => {
+            expect(keysOfTaggedCopy({ tag: 'a' })).toStrictEqual(['tag']);
+            expect(keysOfTaggedCopy(just(0))).toStrictEqual([]);
+        });
+    });
+
     describe('when given a `Just`', () => {
         it('returns false', () => {
             expect(isNotMaybe(just(0))).toBe(false);

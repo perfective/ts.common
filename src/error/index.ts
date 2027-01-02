@@ -2,6 +2,8 @@
 export {
     error,
     errorOutput,
+    ExcludeError,
+    ExtractError,
     isError,
     isNotError,
     stack,

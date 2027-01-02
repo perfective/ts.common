@@ -166,8 +166,10 @@ export function copyOf<T>(record: NonNullable<T>, keys: readonly (string | symbo
  *
  * Distributes over a union `T`,
  * so it includes the value types of the properties that only some members of the union have.
+ *
+ * @since v0.12.0
  */
-type FilteredValue<T> = T extends unknown ? T[Exclude<keyof T, symbol>] : never;
+export type FilteredValue<T> = T extends unknown ? T[Exclude<keyof T, symbol>] : never;
 
 /**
  * Creates a copy of a given `record` only with properties that satisfy a given `condition`.

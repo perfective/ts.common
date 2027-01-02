@@ -1,7 +1,7 @@
 // eslint-disable-next-line max-classes-per-file -- Result, Success, and Failure are interdependent.
 import { Predicate } from '../../boolean/predicate/predicate';
 import { Proposition } from '../../boolean/proposition/proposition';
-import { isError, isNotError } from '../../error/error/error';
+import { ExcludeError, ExtractError, isError, isNotError } from '../../error/error/error';
 import { Recovery } from '../../error/error/recovery/recovery';
 import { caughtError, exception, valueOutput } from '../../error/exception/exception';
 import { Nullary, Value, valueOf } from '../../function/function/nullary';
@@ -678,32 +678,14 @@ export class Failure<T> extends Result<T> {
  *
  * TypeScript compares types structurally, so this object can be assigned to an {@linkcode Error}.
  * An {@linkcode Error} cannot be assigned to this type, because it declares the `stack` property as a `string`.
+ *
+ * @since v0.12.0
  */
-interface ErrorLike {
+export interface ErrorLike {
     readonly name: string;
     readonly message: string;
     readonly stack?: never;
 }
-
-/**
- * Excludes the {@linkcode Error} types from a given type `T`.
- *
- * Unlike `Exclude<T, Error>`, keeps the types that can be assigned to an {@linkcode Error},
- * but do not declare the `stack` property (for example, `{ name: string; message: string; }`).
- */
-type ExcludeError<T> = T extends Error
-    ? 'stack' extends keyof T ? never : T
-    : T;
-
-/**
- * Extracts the {@linkcode Error} types from a given type `T`.
- *
- * Unlike `Extract<T, Error>`, omits the types that can be assigned to an {@linkcode Error},
- * but do not declare the `stack` property (for example, `{ name: string; message: string; }`).
- */
-type ExtractError<T> = T extends Error
-    ? 'stack' extends keyof T ? T : never
-    : never;
 
 /**
  * Resolves to a {@linkcode Result} of the non-error types,
@@ -712,8 +694,8 @@ type ExtractError<T> = T extends Error
  * Resolves to a {@linkcode Result} of `T`, if `T` has only {@linkcode Error} types.
  * Otherwise, resolves to a {@linkcode Success} of `T`.
  *
- * An object type that has the `name` and `message` properties, but does not declare the `stack` property,
- * is a non-error type.
+ * An object type that has the `name` and `message` properties, but does not declare the `stack` property
+ * or declares that it is always absent (as {@linkcode ErrorLike}), is a non-error type.
  *
  * It is the return type of the {@linkcode result} function for a non-error value.
  *
@@ -733,6 +715,15 @@ export type ResultFor<T> = [Error | object] extends [T]
  * If the `value` is an {@linkcode Error} that was assigned to a type without the `stack` property,
  * creates a {@linkcode Failure}, but the return type is still a {@linkcode Success}.
  * Use a union with an {@linkcode Error} as the type of this `value` to get a {@linkcode Result}.
+ *
+ * @since v0.12.0
+ */
+export function result<T extends ErrorLike>(value: ErrorLike & T): ResultFor<T>;
+
+/**
+ * Creates a {@linkcode Success} from a given object that has the `name` and `message` properties,
+ * but is not an {@linkcode Error}, when a given type argument `T` also has other types
+ * (for example, `result<ErrorLike | number>({ name: 'Error', message: 'Error' })`).
  *
  * @since v0.12.0
  */

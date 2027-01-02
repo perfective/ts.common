@@ -22,6 +22,7 @@ export {
 
 // ./object
 export {
+    ArrayCopy,
     // eslint-disable-next-line @typescript-eslint/no-deprecated -- kept for compatibility until its removal.
     clone,
     // eslint-disable-next-line @typescript-eslint/no-deprecated -- kept for compatibility until its removal.
@@ -45,6 +46,7 @@ export {
     assigned,
     Entry,
     filter,
+    FilteredValue,
     omit,
     pick,
     recordFiltered,
@@ -55,7 +57,10 @@ export {
     recordWithPicked,
     toRecordFromEntries,
 } from './object/record';
-export { RecursivePartial } from './object/recursive-partial';
+export {
+    RecursivePartial,
+    RecursivePartialMember,
+} from './object/recursive-partial';
 
 // ./property
 export {

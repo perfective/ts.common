@@ -4,6 +4,7 @@ import { runInNewContext, Script } from 'node:vm';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 import {
+    ArrayCopy,
     classOf,
     clone,
     contentOfKind,
@@ -3701,5 +3702,27 @@ describe(hasNoMethod, () => {
             expect(hasNoMethod(0, 'toPrecision')).toBe(false);
             expect(hasNoMethod(new Date(), 'toLocaleString')).toBe(false);
         });
+    });
+});
+
+/**
+ * A return type that a consumer declares with the exported {@linkcode ArrayCopy} type.
+ */
+function declaredArrayCopy<T>(value: T): ArrayCopy<T> {
+    return fastShallowCopy(value);
+}
+
+describe('type ArrayCopy', () => {
+    it('is the type of an array without its additional properties', () => {
+        const input: RegExpExecArray = Object.assign(['a'] as [string], { index: 0, input: 'a' });
+        const output: string[] = declaredArrayCopy(input);
+
+        expect(output).toStrictEqual(['a']);
+    });
+
+    it('is the given type when it is not an array', () => {
+        const output: { a: number; } = declaredArrayCopy({ a: 1 });
+
+        expect(output).toStrictEqual({ a: 1 });
     });
 });

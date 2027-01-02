@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { RecursivePartial } from './recursive-partial';
+import { RecursivePartial, RecursivePartialMember } from './recursive-partial';
 
 interface Nested {
     first: string;
@@ -239,5 +239,26 @@ describe('RecursivePartial', () => {
         const output: RecursivePartial<Example> = { value: 'one' };
 
         expect(output).toStrictEqual({ value: 'one' });
+    });
+});
+
+/**
+ * A return type that a consumer declares with the exported {@linkcode RecursivePartialMember} type.
+ */
+function declaredMembers<T>(value: RecursivePartial<{ list: T[]; }>): RecursivePartialMember<T>[] | undefined {
+    return value.list;
+}
+
+describe('type RecursivePartialMember', () => {
+    it('is the type of the elements of an array property', () => {
+        const output: RecursivePartial<Nested>[] | undefined = declaredMembers<Nested>({ list: [{ first: 'one' }] });
+
+        expect(output).toStrictEqual([{ first: 'one' }]);
+    });
+
+    it('keeps the members of a union that are not objects with properties', () => {
+        const output: RecursivePartialMember<Nested | [number, number] | null>[] = [{ first: 'one' }, [1, 2], null];
+
+        expect(output).toStrictEqual([{ first: 'one' }, [1, 2], null]);
     });
 });

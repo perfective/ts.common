@@ -73,6 +73,12 @@ https://www.npmjs.com/package/@perfective/common[npm page].
 * Every type or function _must_ have a JSDoc description.
 JSDocs are visible in IDEs from a caller location,
 so a developer can understand the behavior of a function without reading its code.
+* Each type in the signature of a public function or method _must_ be exported from an `index.ts`,
+because consumers may need it to declare their own types (for example, the return type of a wrapper function).
+Also export a helper type of an exported type,
+when a consumer cannot generate the declaration of a generic function without it.
+TypeScript then reports the TS2883 error (for example, for `ExtractError` of `ResultFor`),
+or the TS7056 error for a recursive type (for example, for `RecursivePartialMember` of `RecursivePartial`).
 * Use the `@protected` JSDoc tag only for internal functions and types
 that are exported from their file (for example, for tests), but _must not_ be exported in `index.ts`.
 * Do not add the `@protected` tag to deprecated functions and types, even when `index.ts` does not export them.

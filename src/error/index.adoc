@@ -250,6 +250,16 @@ Returns `false` when the prototype of the value cannot be read (for example, for
 ** `isNotError<T>(value: Error | T): value is T`
 — returns `true` when the value is not an instance of `Error`.
 Returns `true` when the prototype of the value cannot be read (for example, for a revoked `Proxy`).
+** `ExcludeError<T>`
+— excludes the `Error` types from a given type `T`.
+Unlike `Exclude<T, Error>`, keeps the types that can be assigned to an `Error`,
+but do not declare the `stack` property (for example, `{ name: string; message: string; }`).
+TypeScript compares types structurally, while `isNotError()` checks the prototype of a value.
+Thus, this type also excludes an object type with the `name`, `message`, and `stack` properties
+(for example, a serialized error).
+** `ExtractError<T>`
+— extracts the `Error` types from a given type `T`.
+It is the opposite of `ExcludeError<T>`, and uses the same rule for the `stack` property.
 +
 * `link:{mdn-js-globals}/EvalError[EvalError]`:
 ** `evalError(message: string): EvalError`

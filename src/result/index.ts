@@ -1,3 +1,7 @@
+export {
+    ExcludeError,
+    ExtractError,
+} from '../error/error/error';
 export { WithoutMarker } from '../value/type-guard/without';
 export {
     BiFoldResult,
@@ -30,7 +34,6 @@ export {
     AsResult,
     AsSuccess,
     ErrorLike,
-    ExcludeError,
     Failure,
     failure,
     failureFrom,

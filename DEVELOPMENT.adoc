@@ -72,7 +72,8 @@ JSDocs are visible in IDEs from a caller location,
 so a developer can understand the behavior of a function without reading its code.
 * Each type in the signature of a public function or method _must_ be exported from an `index.ts`,
 because consumers may need it to declare their own types (for example, the return type of a wrapper function).
-A type that is used only in the definitions of other exported types does not have to be exported.
+Also export a helper type of an exported conditional type, when TypeScript can write it into an inferred type.
+Otherwise, a consumer that generates declarations gets the TS2883 error (for example, for `ExtractError` of `ResultFor`).
 * Use the `@protected` JSDoc tag only for internal functions and types
 that are exported from their file (for example, for tests), but _must not_ be exported in `index.ts`.
 * Do not add the `@protected` tag to deprecated functions and types, even when `index.ts` does not export them.

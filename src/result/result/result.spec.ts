@@ -923,11 +923,4 @@ describe('type ExcludeError', () => {
         expect(output).toStrictEqual(success(1));
         expect(declaredExcludeError(() => parsed(''))).toStrictEqual(failure(error('Empty')));
     });
-
-    it('keeps a type that does not declare the `stack` property', () => {
-        const value: NamedMessage = { name: 'Error', message: 'Error' };
-        const output: ExcludeError<NamedMessage | Error> = value;
-
-        expect(output).toBe(value);
-    });
 });

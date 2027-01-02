@@ -111,9 +111,13 @@ The `result()` function uses this type to tell such an object from an `Error`.
 +
 * `ExcludeError<T>`
 — excludes the `Error` types from a given type `T`.
-Unlike `Exclude<T, Error>`, keeps the types that can be assigned to an `Error`,
-but do not declare the `stack` property (for example, `{ name: string; message: string; }`).
+The `@perfective/common/error` package defines this type, and the `@perfective/common/result` package also exports it.
 It is the type of the `Success` value that the `resultOf()` and `resultFrom()` functions return.
++
+* `ExtractError<T>`
+— extracts the `Error` types from a given type `T`.
+The `@perfective/common/error` package defines this type, and the `@perfective/common/result` package also exports it.
+`ResultFor<T>` uses it to find out if `T` has an `Error` type.
 
 
 === Functions

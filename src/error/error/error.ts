@@ -35,6 +35,34 @@ export function isNotError<T>(value: Error | T): value is T {
 }
 
 /**
+ * Excludes the {@linkcode Error} types from a given type `T`.
+ *
+ * Unlike `Exclude<T, Error>`, keeps the types that can be assigned to an {@linkcode Error},
+ * but do not declare the `stack` property (for example, `{ name: string; message: string; }`).
+ *
+ * TypeScript compares types structurally, while {@linkcode isNotError} checks the prototype of a value.
+ * Thus, this type also excludes an object type with the `name`, `message`, and `stack` properties
+ * (for example, a serialized error), even though its values are not instances of an {@linkcode Error}.
+ *
+ * @since v0.12.0
+ */
+export type ExcludeError<T> = T extends Error
+    ? 'stack' extends keyof T ? never : T
+    : T;
+
+/**
+ * Extracts the {@linkcode Error} types from a given type `T`.
+ *
+ * Unlike `Extract<T, Error>`, omits the types that can be assigned to an {@linkcode Error},
+ * but do not declare the `stack` property (for example, `{ name: string; message: string; }`).
+ *
+ * @since v0.12.0
+ */
+export type ExtractError<T> = T extends Error
+    ? 'stack' extends keyof T ? T : never
+    : never;
+
+/**
  * A generic output for an {@linkcode Error}.
  * Omits an empty {@linkcode Error.name} or {@linkcode Error.message} and the ": " separator.
  *

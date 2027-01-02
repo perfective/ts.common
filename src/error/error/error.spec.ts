@@ -1,5 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
+import { ExcludeError, ExtractError } from '..';
+
 import { error, errorOutput, isError, isNotError, stack } from './error';
 
 describe(error, () => {
@@ -156,5 +158,61 @@ describe(stack, () => {
             expect(stack(error))
                 .toBe('No Stack\n    at <unknown>');
         });
+    });
+});
+
+/**
+ * Has the required properties of an `Error`, so TSC can assign it to an `Error`.
+ */
+interface NamedMessage {
+    name: string;
+    message: string;
+}
+
+/**
+ * A return type that a consumer declares with the exported {@linkcode ExcludeError} type.
+ */
+function declaredNotError<T>(value: T): ExcludeError<T> | null {
+    return isNotError(value) ? value as ExcludeError<T> : null;
+}
+
+describe('type ExcludeError', () => {
+    it('excludes the `Error` types from a union', () => {
+        const output: number | null = declaredNotError<number | Error | TypeError>(1);
+
+        expect(output).toBe(1);
+        expect(declaredNotError<number | Error>(error('Failure'))).toBeNull();
+    });
+
+    it('keeps a type that does not declare the `stack` property', () => {
+        const value: NamedMessage = { name: 'Error', message: 'Error' };
+        const output: ExcludeError<NamedMessage | Error> = value;
+
+        expect(output).toBe(value);
+    });
+
+    it('excludes an object type that has the properties of an `Error`', () => {
+        const value: NamedMessage & { stack: string; } = { name: 'Error', message: 'Error', stack: '' };
+        // @ts-expect-error -- TS2322: Type 'NamedMessage & { stack: string; }' is not assignable to type 'never'.
+        const output: ExcludeError<NamedMessage & { stack: string; }> = value;
+
+        expect(output).toBe(value);
+    });
+});
+
+describe('type ExtractError', () => {
+    it('extracts the `Error` types from a union', () => {
+        const value: TypeError = new TypeError('Failure');
+        const output: ExtractError<number | TypeError> = value;
+
+        expect(output).toBe(value);
+    });
+
+    it('omits a type that does not declare the `stack` property', () => {
+        const value: NamedMessage = { name: 'Error', message: 'Error' };
+        // @ts-expect-error -- TS2322: Type 'NamedMessage' is not assignable to type 'never'.
+        const output: ExtractError<NamedMessage | number> = value;
+
+        expect(output).toBe(value);
     });
 });

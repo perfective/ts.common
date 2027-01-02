@@ -1,7 +1,7 @@
 // eslint-disable-next-line max-classes-per-file -- Result, Success, and Failure are interdependent.
 import { Predicate } from '../../boolean/predicate/predicate';
 import { Proposition } from '../../boolean/proposition/proposition';
-import { isError, isNotError } from '../../error/error/error';
+import { ExcludeError, ExtractError, isError, isNotError } from '../../error/error/error';
 import { Recovery } from '../../error/error/recovery/recovery';
 import { caughtError, exception, valueOutput } from '../../error/exception/exception';
 import { Nullary, Value, valueOf } from '../../function/function/nullary';
@@ -686,28 +686,6 @@ export interface ErrorLike {
     readonly message: string;
     readonly stack?: never;
 }
-
-/**
- * Excludes the {@linkcode Error} types from a given type `T`.
- *
- * Unlike `Exclude<T, Error>`, keeps the types that can be assigned to an {@linkcode Error},
- * but do not declare the `stack` property (for example, `{ name: string; message: string; }`).
- *
- * @since v0.12.0
- */
-export type ExcludeError<T> = T extends Error
-    ? 'stack' extends keyof T ? never : T
-    : T;
-
-/**
- * Extracts the {@linkcode Error} types from a given type `T`.
- *
- * Unlike `Extract<T, Error>`, omits the types that can be assigned to an {@linkcode Error},
- * but do not declare the `stack` property (for example, `{ name: string; message: string; }`).
- */
-type ExtractError<T> = T extends Error
-    ? 'stack' extends keyof T ? T : never
-    : never;
 
 /**
  * Resolves to a {@linkcode Result} of the non-error types,

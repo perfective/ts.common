@@ -3422,6 +3422,38 @@ describe(deepCopy, () => {
             });
         });
 
+        describe('when the value is a Map or a Set with several entries', () => {
+            it('keeps the order of the entries', () => {
+                const map: Map<string, number> = new Map([['b', 1], ['a', 2], ['c', 3]]);
+                const set: Set<string> = new Set(['b', 'a', 'c']);
+
+                expect(Array.from(deepCopy(map).keys())).toStrictEqual(['b', 'a', 'c']);
+                expect(Array.from(deepCopy(set))).toStrictEqual(['b', 'a', 'c']);
+            });
+        });
+
+        describe('when a key of a Map has other references', () => {
+            it('copies the key once with its nested objects', () => {
+                const key: string[][] = [['a']];
+                const output = deepCopy({ key, map: new Map([[key, 'value']]) });
+                const copy: string[][] = Array.from(output.map.keys())[0];
+
+                expect(copy).toBe(output.key);
+                expect(copy).toStrictEqual(key);
+                expect(copy[0]).not.toBe(key[0]);
+            });
+        });
+
+        describe('when the function is a callback of an array method', () => {
+            it('ignores the index and the array', () => {
+                const input: string[][] = [['a'], ['b']];
+                const output: string[][] = input.map(deepCopy);
+
+                expect(output).toStrictEqual(input);
+                expect(output[1]).not.toBe(input[1]);
+            });
+        });
+
         describe('when the value has circular references', () => {
             it('keeps the references inside the copy', () => {
                 const input: Record<string, unknown> = {};

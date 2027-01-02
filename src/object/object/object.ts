@@ -744,10 +744,10 @@ export function withPrototype(target: object, prototype: unknown): unknown {
  * Copies any other value as {@link copy} does, with shared nested objects.
  *
  * Differs from {@link deepCopy}:
- * - returns an instance of a class and a null-prototype object as they are;
- * - shares the objects inside a `Map` and a `Set`;
- * - does not copy symbol keys and the additional properties of an array, and keeps the holes of a sparse array;
- * - copies an object several times when it has several references, and throws for a circular reference.
+ * - returns class instances and null-prototype objects unchanged;
+ * - shares the contents of maps and sets;
+ * - drops symbol keys and extra array properties, and keeps array holes;
+ * - duplicates repeated references, and throws for circular references.
  *
  * @since v0.3.0
  * @deprecated Since v0.12.0. Use {@link deepCopy} instead.
@@ -767,18 +767,16 @@ export function clone<T>(value: T): T {
 /* eslint-enable @typescript-eslint/no-deprecated */
 
 /**
- * Creates a deep copy of a given `value` and of each nested object that {@link shallowCopy} copies.
- * Shares other objects with the original, including functions, most other built-ins and tagged class instances.
+ * Creates a deep copy: copies a given `value` and its nested objects by the rules of {@link shallowCopy}.
+ * Objects that `shallowCopy()` returns unchanged, such as functions and errors, are shared with the original.
  *
- * Copies property values, array and set elements, and map keys and values.
- * Each copy follows the rules of `shallowCopy()` for prototypes, private fields, array holes and errors.
  * Repeated and circular references are preserved.
- * Map keys that are copied no longer match the original keys. Shared keys, such as functions, still do.
- *
- * See "Deep copying objects" in `index.adoc` for special cases and benchmarks.
+ * Object keys of a map are copied too, so the original keys do not find their entries, unless the keys are shared.
  *
  * Use `structuredClone()` for plain data: it is much faster,
  * but it throws for functions and drops class prototypes and symbol keys.
+ *
+ * See "Deep copying objects" in `index.adoc` for details and benchmarks.
  *
  * @since v0.12.0
  */

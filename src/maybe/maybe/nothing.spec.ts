@@ -114,7 +114,57 @@ function textIsNothing(input: Maybe<number>): Nothing<string> | null {
     return isNothing(input) ? input.to(String) : null;
 }
 
+function unknownNothing(input: unknown): Nothing<string> | null {
+    // @ts-expect-error -- The type of the content of an `unknown` value is unknown.
+    return isNothing(input) ? input : null;
+}
+
+function otherThanNothing(input: Nothing<number> | string): string | null {
+    return isNothing(input) ? null : input;
+}
+
+function eitherOfNothing<T, U>(input: Nothing<T> | Nothing<U>): Nothing<T> | Nothing<U> | null {
+    return isNothing(input) ? input : null;
+}
+
+function genericNothing<T>(input: Just<T> | Nothing<T>): Nothing<T> | null {
+    return isNothing(input) ? input : null;
+}
+
 describe(isNothing, () => {
+    describe('when the input is a union of a `Just` and a `Nothing` of a type parameter', () => {
+        it('narrows the input to a `Nothing`', () => {
+            const input = nothing();
+
+            expect(genericNothing(input)).toBe(input);
+            expect(genericNothing(just(1))).toBeNull();
+        });
+    });
+
+    describe('when the type of the input is `unknown`', () => {
+        it('does not claim the type of the content', () => {
+            const input = nothing();
+
+            expect(unknownNothing(input)).toBe(input);
+            expect(unknownNothing('other')).toBeNull();
+        });
+    });
+
+    describe('when the input is a union of a `Nothing` and a primitive', () => {
+        it('excludes the `Nothing` from the type when it returns `false`', () => {
+            expect(otherThanNothing('other')).toBe('other');
+            expect(otherThanNothing(nothing())).toBeNull();
+        });
+    });
+
+    describe('when the input is a union of `Nothing` types with different type parameters', () => {
+        it('keeps each type', () => {
+            const input = nothing();
+
+            expect(eitherOfNothing(input)).toBe(input);
+        });
+    });
+
     describe('when a method of the narrowed value is called', () => {
         it('returns a `Nothing`', () => {
             expect(textIsNothing(nothing())).toStrictEqual(nothing());
@@ -247,7 +297,76 @@ function textIsNotNothing(input: Maybe<number>): Just<string> | null {
     return isNotNothing(input) ? input.to(String) : null;
 }
 
+function neverUnlessNotNothing(input: unknown): null {
+    if (isNotNothing(input)) {
+        // @ts-expect-error -- TS2322: the input can have any type except a `Nothing`.
+        const unreachable: never = input;
+        return unreachable;
+    }
+    return null;
+}
+
+function primitiveNotNothing(input: Nothing<number> | string): string | null {
+    return isNotNothing(input) ? input : null;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
+function genericNotNothing<T>(input: T | string): string | null {
+    // @ts-expect-error -- TS2322: the input can have the type `T`.
+    return isNotNothing(input) ? input : null;
+}
+
+function tagOfNotNothing(input: Nothing<number> | Tagged): string | null {
+    return isNotNothing(input) ? input.tag : null;
+}
+
+function otherThanNotNothing<T, U>(input: Nothing<T> | Nothing<U>): Nothing<T> | Nothing<U> | null {
+    return isNotNothing(input) ? null : input;
+}
+
+function genericJust<T>(input: Just<T> | Nothing<T>): Just<T> | null {
+    return isNotNothing(input) ? input : null;
+}
+
 describe(isNotNothing, () => {
+    describe('when the input is a union of a `Just` and a `Nothing` of a type parameter', () => {
+        it('narrows the input to a `Just`', () => {
+            const input = just(1);
+
+            expect(genericJust(input)).toBe(input);
+            expect(genericJust(nothing())).toBeNull();
+        });
+    });
+
+    describe('when the type of the input is `unknown`', () => {
+        it('does not narrow the input to `never` when it returns `true`', () => {
+            expect(neverUnlessNotNothing('other')).toBe('other');
+            expect(neverUnlessNotNothing(nothing())).toBeNull();
+        });
+    });
+
+    describe('when the input is a union of a `Nothing` and another type', () => {
+        it('excludes only the `Nothing` from the type', () => {
+            expect(primitiveNotNothing('other')).toBe('other');
+            expect(primitiveNotNothing(nothing())).toBeNull();
+            expect(tagOfNotNothing({ tag: 'a' })).toBe('a');
+            expect(tagOfNotNothing(nothing())).toBeNull();
+        });
+
+        it('keeps a type parameter', () => {
+            expect(genericNotNothing(1)).toBe(1);
+            expect(genericNotNothing(nothing())).toBeNull();
+        });
+    });
+
+    describe('when the input is a union of `Nothing` types with different type parameters', () => {
+        it('keeps each type when it returns `false`', () => {
+            const input = nothing();
+
+            expect(otherThanNotNothing(input)).toBe(input);
+        });
+    });
+
     describe('when a method of the narrowed value is called', () => {
         it('returns a `Just`', () => {
             expect(textIsNotNothing(just(1))).toStrictEqual(just('1'));

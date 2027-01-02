@@ -186,7 +186,57 @@ function textIsJust(input: Maybe<number>): Just<string> | null {
     return isJust(input) ? input.to(String) : null;
 }
 
+function unknownJust(input: unknown): Just<string> | null {
+    // @ts-expect-error -- The type of the content of an `unknown` value is unknown.
+    return isJust(input) ? input : null;
+}
+
+function otherThanJust(input: Just<number> | string): string | null {
+    return isJust(input) ? null : input;
+}
+
+function eitherOfJust<T, U>(input: Just<T> | Just<U>): Just<T> | Just<U> | null {
+    return isJust(input) ? input : null;
+}
+
+function genericJust<T>(input: Just<T> | Nothing<T>): Just<T> | null {
+    return isJust(input) ? input : null;
+}
+
 describe(isJust, () => {
+    describe('when the input is a union of a `Just` and a `Nothing` of a type parameter', () => {
+        it('narrows the input to a `Just`', () => {
+            const input = just(1);
+
+            expect(genericJust(input)).toBe(input);
+            expect(genericJust(nothing())).toBeNull();
+        });
+    });
+
+    describe('when the type of the input is `unknown`', () => {
+        it('does not claim the type of the content', () => {
+            const input = just(1);
+
+            expect(unknownJust(input)).toBe(input);
+            expect(unknownJust('other')).toBeNull();
+        });
+    });
+
+    describe('when the input is a union of a `Just` and a primitive', () => {
+        it('excludes the `Just` from the type when it returns `false`', () => {
+            expect(otherThanJust('other')).toBe('other');
+            expect(otherThanJust(just(1))).toBeNull();
+        });
+    });
+
+    describe('when the input is a union of `Just` types with different type parameters', () => {
+        it('keeps each type', () => {
+            const input = just(1);
+
+            expect(eitherOfJust(input)).toBe(input);
+        });
+    });
+
     describe('when a method of the narrowed value is called', () => {
         it('returns a `Just`', () => {
             expect(textIsJust(just(1))).toStrictEqual(just('1'));
@@ -331,7 +381,76 @@ function textIsNotJust(input: Maybe<number>): Nothing<string> | null {
     return isNotJust(input) ? input.to(String) : null;
 }
 
+function neverUnlessNotJust(input: unknown): null {
+    if (isNotJust(input)) {
+        // @ts-expect-error -- TS2322: the input can have any type except a `Just`.
+        const unreachable: never = input;
+        return unreachable;
+    }
+    return null;
+}
+
+function primitiveNotJust(input: Just<number> | string): string | null {
+    return isNotJust(input) ? input : null;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
+function genericNotJust<T>(input: T | string): string | null {
+    // @ts-expect-error -- TS2322: the input can have the type `T`.
+    return isNotJust(input) ? input : null;
+}
+
+function tagOfNotJust(input: Just<number> | Tagged): string | null {
+    return isNotJust(input) ? input.tag : null;
+}
+
+function otherThanNotJust<T, U>(input: Just<T> | Just<U>): Just<T> | Just<U> | null {
+    return isNotJust(input) ? null : input;
+}
+
+function genericNothing<T>(input: Just<T> | Nothing<T>): Nothing<T> | null {
+    return isNotJust(input) ? input : null;
+}
+
 describe(isNotJust, () => {
+    describe('when the input is a union of a `Just` and a `Nothing` of a type parameter', () => {
+        it('narrows the input to a `Nothing`', () => {
+            const input = nothing();
+
+            expect(genericNothing(input)).toBe(input);
+            expect(genericNothing(just(1))).toBeNull();
+        });
+    });
+
+    describe('when the type of the input is `unknown`', () => {
+        it('does not narrow the input to `never` when it returns `true`', () => {
+            expect(neverUnlessNotJust('other')).toBe('other');
+            expect(neverUnlessNotJust(just(1))).toBeNull();
+        });
+    });
+
+    describe('when the input is a union of a `Just` and another type', () => {
+        it('excludes only the `Just` from the type', () => {
+            expect(primitiveNotJust('other')).toBe('other');
+            expect(primitiveNotJust(just(1))).toBeNull();
+            expect(tagOfNotJust({ tag: 'a' })).toBe('a');
+            expect(tagOfNotJust(just(1))).toBeNull();
+        });
+
+        it('keeps a type parameter', () => {
+            expect(genericNotJust(1)).toBe(1);
+            expect(genericNotJust(just(1))).toBeNull();
+        });
+    });
+
+    describe('when the input is a union of `Just` types with different type parameters', () => {
+        it('keeps each type when it returns `false`', () => {
+            const input = just(1);
+
+            expect(otherThanNotJust(input)).toBe(input);
+        });
+    });
+
     describe('when a method of the narrowed value is called', () => {
         it('returns a `Nothing`', () => {
             expect(textIsNotJust(nothing())).toStrictEqual(nothing());

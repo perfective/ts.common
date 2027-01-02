@@ -143,7 +143,44 @@ function textOfMatch<T>(input: Match<string> | T): string | null {
     return isMatch(input) ? input.value : null;
 }
 
+function unknownMatch(input: unknown): Match<string> | null {
+    // @ts-expect-error -- The type of the content of an `unknown` value is unknown.
+    return isMatch(input) ? input : null;
+}
+
+function otherThanMatch(input: Match<number> | string): string | null {
+    return isMatch(input) ? null : input;
+}
+
+function eitherOfMatch<T, U>(input: Match<T> | Match<U>): Match<T> | Match<U> | null {
+    return isMatch(input) ? input : null;
+}
+
 describe(isMatch, () => {
+    describe('when the type of the input is `unknown`', () => {
+        it('does not claim the type of the content', () => {
+            const input = match(1);
+
+            expect(unknownMatch(input)).toBe(input);
+            expect(unknownMatch('other')).toBeNull();
+        });
+    });
+
+    describe('when the input is a union of a `Match` and a primitive', () => {
+        it('excludes the `Match` from the type when it returns `false`', () => {
+            expect(otherThanMatch('other')).toBe('other');
+            expect(otherThanMatch(match(1))).toBeNull();
+        });
+    });
+
+    describe('when the input is a union of `Match` types with different type parameters', () => {
+        it('keeps each type', () => {
+            const input = match(1);
+
+            expect(eitherOfMatch(input)).toBe(input);
+        });
+    });
+
     describe('when given a `Match`', () => {
         it('returns true', () => {
             expect(isMatch(match(42))).toBe(true);
@@ -257,7 +294,63 @@ function taggedUnlessNotMatch(input: Match<string> | Tagged): Match<string> | nu
     return isNotMatch(input) ? null : input;
 }
 
+function neverUnlessNotMatch(input: unknown): null {
+    if (isNotMatch(input)) {
+        // @ts-expect-error -- TS2322: the input can have any type except a `Match`.
+        const unreachable: never = input;
+        return unreachable;
+    }
+    return null;
+}
+
+function primitiveNotMatch(input: Match<number> | string): string | null {
+    return isNotMatch(input) ? input : null;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
+function genericNotMatch<T>(input: T | string): string | null {
+    // @ts-expect-error -- TS2322: the input can have the type `T`.
+    return isNotMatch(input) ? input : null;
+}
+
+function tagOfNotMatch(input: Match<number> | Tagged): string | null {
+    return isNotMatch(input) ? input.tag : null;
+}
+
+function otherThanNotMatch<T, U>(input: Match<T> | Match<U>): Match<T> | Match<U> | null {
+    return isNotMatch(input) ? null : input;
+}
+
 describe(isNotMatch, () => {
+    describe('when the type of the input is `unknown`', () => {
+        it('does not narrow the input to `never` when it returns `true`', () => {
+            expect(neverUnlessNotMatch('other')).toBe('other');
+            expect(neverUnlessNotMatch(match(1))).toBeNull();
+        });
+    });
+
+    describe('when the input is a union of a `Match` and another type', () => {
+        it('excludes only the `Match` from the type', () => {
+            expect(primitiveNotMatch('other')).toBe('other');
+            expect(primitiveNotMatch(match(1))).toBeNull();
+            expect(tagOfNotMatch({ tag: 'a' })).toBe('a');
+            expect(tagOfNotMatch(match(1))).toBeNull();
+        });
+
+        it('keeps a type parameter', () => {
+            expect(genericNotMatch(1)).toBe(1);
+            expect(genericNotMatch(match(1))).toBeNull();
+        });
+    });
+
+    describe('when the input is a union of `Match` types with different type parameters', () => {
+        it('keeps each type when it returns `false`', () => {
+            const input = match(1);
+
+            expect(otherThanNotMatch(input)).toBe(input);
+        });
+    });
+
     describe('when given a `Match`', () => {
         it('returns false', () => {
             expect(isNotMatch(match(42))).toBe(false);

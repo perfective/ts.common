@@ -482,7 +482,44 @@ function textOfResult<T>(input: Result<string> | T): string | null {
     return isResult(input) ? input.value : null;
 }
 
+function unknownResult(input: unknown): Result<string> | null {
+    // @ts-expect-error -- The type of the content of an `unknown` value is unknown.
+    return isResult(input) ? input : null;
+}
+
+function otherThanResult(input: Failure<number> | Result<number> | Success<number> | string): string | null {
+    return isResult(input) ? null : input;
+}
+
+function eitherOfResult<T, U>(input: Result<T> | Result<U>): Result<T> | Result<U> | null {
+    return isResult(input) ? input : null;
+}
+
 describe(isResult, () => {
+    describe('when the type of the input is `unknown`', () => {
+        it('does not claim the type of the content', () => {
+            const input = success(1);
+
+            expect(unknownResult(input)).toBe(input);
+            expect(unknownResult('other')).toBeNull();
+        });
+    });
+
+    describe('when the input is a union of a `Result` and a primitive', () => {
+        it('excludes the `Result` from the type when it returns `false`', () => {
+            expect(otherThanResult('other')).toBe('other');
+            expect(otherThanResult(success(1))).toBeNull();
+        });
+    });
+
+    describe('when the input is a union of `Result` types with different type parameters', () => {
+        it('keeps each type', () => {
+            const input = success(1);
+
+            expect(eitherOfResult(input)).toBe(input);
+        });
+    });
+
     describe('when a given `value` is a `Result`', () => {
         it('returns true', () => {
             expect(isResult(result(0))).toBe(true);
@@ -603,7 +640,63 @@ function taggedUnlessNotResult(input: Result<string> | Tagged): Result<string> |
     return isNotResult(input) ? null : input;
 }
 
+function neverUnlessNotResult(input: unknown): null {
+    if (isNotResult(input)) {
+        // @ts-expect-error -- TS2322: the input can have any type except a `Result`.
+        const unreachable: never = input;
+        return unreachable;
+    }
+    return null;
+}
+
+function primitiveNotResult(input: Failure<number> | Result<number> | Success<number> | string): string | null {
+    return isNotResult(input) ? input : null;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
+function genericNotResult<T>(input: T | string): string | null {
+    // @ts-expect-error -- TS2322: the input can have the type `T`.
+    return isNotResult(input) ? input : null;
+}
+
+function tagOfNotResult(input: Result<number> | Tagged): string | null {
+    return isNotResult(input) ? input.tag : null;
+}
+
+function otherThanNotResult<T, U>(input: Result<T> | Result<U>): Result<T> | Result<U> | null {
+    return isNotResult(input) ? null : input;
+}
+
 describe(isNotResult, () => {
+    describe('when the type of the input is `unknown`', () => {
+        it('does not narrow the input to `never` when it returns `true`', () => {
+            expect(neverUnlessNotResult('other')).toBe('other');
+            expect(neverUnlessNotResult(success(1))).toBeNull();
+        });
+    });
+
+    describe('when the input is a union of a `Result` and another type', () => {
+        it('excludes only the `Result` from the type', () => {
+            expect(primitiveNotResult('other')).toBe('other');
+            expect(primitiveNotResult(success(1))).toBeNull();
+            expect(tagOfNotResult({ tag: 'a' })).toBe('a');
+            expect(tagOfNotResult(success(1))).toBeNull();
+        });
+
+        it('keeps a type parameter', () => {
+            expect(genericNotResult(1)).toBe(1);
+            expect(genericNotResult(success(1))).toBeNull();
+        });
+    });
+
+    describe('when the input is a union of `Result` types with different type parameters', () => {
+        it('keeps each type when it returns `false`', () => {
+            const input = success(1);
+
+            expect(otherThanNotResult(input)).toBe(input);
+        });
+    });
+
     describe('when a given `value` is not a `Result`', () => {
         it('returns true', () => {
             expect(isNotResult(0)).toBe(true);

@@ -91,7 +91,56 @@ function taggedWhen(input: When<string> | Tagged): When<string> | null {
     return isWhen(input) ? input : null;
 }
 
+function unknownWhen(input: unknown): When<string> | null {
+    // @ts-expect-error -- The type of the content of an `unknown` value is unknown.
+    return isWhen(input) ? input : null;
+}
+
+function otherThanWhen(input: When<number> | string): string | null {
+    return isWhen(input) ? null : input;
+}
+
+function eitherOfWhen<T, U>(input: When<T> | When<U>): When<T> | When<U> | null {
+    return isWhen(input) ? input : null;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
+function caseOfWhen<T>(input: T): unknown {
+    return isWhen(input) ? input.to('case') : null;
+}
+
 describe(isWhen, () => {
+    describe('when the type of the input is `unknown`', () => {
+        it('does not claim the type of the content', () => {
+            const input = when(1);
+
+            expect(unknownWhen(input)).toBe(input);
+            expect(unknownWhen('other')).toBeNull();
+        });
+    });
+
+    describe('when the input is a union of a `When` and a primitive', () => {
+        it('excludes the `When` from the type when it returns `false`', () => {
+            expect(otherThanWhen('other')).toBe('other');
+            expect(otherThanWhen(when(1))).toBeNull();
+        });
+    });
+
+    describe('when the input is a union of `When` types with different type parameters', () => {
+        it('keeps each type', () => {
+            const input = when(1);
+
+            expect(eitherOfWhen(input)).toBe(input);
+        });
+    });
+
+    describe('when the type of the input is a type parameter', () => {
+        it('gives access to the methods of the `When`', () => {
+            expect(caseOfWhen(when(1))).toBeDefined();
+            expect(caseOfWhen('other')).toBeNull();
+        });
+    });
+
     describe('when given a `When`', () => {
         it('returns true', () => {
             expect(isWhen(when(42))).toBe(true);
@@ -196,7 +245,63 @@ function taggedUnlessNotWhen(input: When<string> | Tagged): When<string> | null 
     return isNotWhen(input) ? null : input;
 }
 
+function neverUnlessNotWhen(input: unknown): null {
+    if (isNotWhen(input)) {
+        // @ts-expect-error -- TS2322: the input can have any type except a `When`.
+        const unreachable: never = input;
+        return unreachable;
+    }
+    return null;
+}
+
+function primitiveNotWhen(input: When<number> | string): string | null {
+    return isNotWhen(input) ? input : null;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
+function genericNotWhen<T>(input: T | string): string | null {
+    // @ts-expect-error -- TS2322: the input can have the type `T`.
+    return isNotWhen(input) ? input : null;
+}
+
+function tagOfNotWhen(input: When<number> | Tagged): string | null {
+    return isNotWhen(input) ? input.tag : null;
+}
+
+function otherThanNotWhen<T, U>(input: When<T> | When<U>): When<T> | When<U> | null {
+    return isNotWhen(input) ? null : input;
+}
+
 describe(isNotWhen, () => {
+    describe('when the type of the input is `unknown`', () => {
+        it('does not narrow the input to `never` when it returns `true`', () => {
+            expect(neverUnlessNotWhen('other')).toBe('other');
+            expect(neverUnlessNotWhen(when(1))).toBeNull();
+        });
+    });
+
+    describe('when the input is a union of a `When` and another type', () => {
+        it('excludes only the `When` from the type', () => {
+            expect(primitiveNotWhen('other')).toBe('other');
+            expect(primitiveNotWhen(when(1))).toBeNull();
+            expect(tagOfNotWhen({ tag: 'a' })).toBe('a');
+            expect(tagOfNotWhen(when(1))).toBeNull();
+        });
+
+        it('keeps a type parameter', () => {
+            expect(genericNotWhen(1)).toBe(1);
+            expect(genericNotWhen(when(1))).toBeNull();
+        });
+    });
+
+    describe('when the input is a union of `When` types with different type parameters', () => {
+        it('keeps each type when it returns `false`', () => {
+            const input = when(1);
+
+            expect(otherThanNotWhen(input)).toBe(input);
+        });
+    });
+
     describe('when given a `When`', () => {
         it('returns false', () => {
             expect(isNotWhen(when(42))).toBe(false);

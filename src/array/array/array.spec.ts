@@ -434,7 +434,44 @@ function textOfArray<T>(input: string[] | T): string | null {
     return isArray(input) ? input[0] : null;
 }
 
+function unknownArray(input: unknown): string[] | null {
+    // @ts-expect-error -- The type of the elements of an `unknown` value is unknown.
+    return isArray(input) ? input : null;
+}
+
+function otherThanArray(input: number[] | string): string | null {
+    return isArray(input) ? null : input;
+}
+
+function eitherOfArray<T, U>(input: T[] | U[]): T[] | U[] | null {
+    return isArray(input) ? input : null;
+}
+
 describe(isArray, () => {
+    describe('when the type of the input is `unknown`', () => {
+        it('does not claim the type of the elements', () => {
+            const input = [1];
+
+            expect(unknownArray(input)).toBe(input);
+            expect(unknownArray('other')).toBeNull();
+        });
+    });
+
+    describe('when the input is a union of an array and a primitive', () => {
+        it('excludes the array from the type when it returns `false`', () => {
+            expect(otherThanArray('other')).toBe('other');
+            expect(otherThanArray([1])).toBeNull();
+        });
+    });
+
+    describe('when the input is a union of array types with different type parameters', () => {
+        it('keeps each type', () => {
+            const input = [1];
+
+            expect(eitherOfArray(input)).toBe(input);
+        });
+    });
+
     describe('when given value is an array', () => {
         it('returns true', () => {
             expect(isArray(['0', 0]))
@@ -547,7 +584,63 @@ function taggedUnlessNotArray(input: string[] | Tagged): string[] | null {
     return isNotArray(input) ? null : input;
 }
 
+function neverUnlessNotArray(input: unknown): null {
+    if (isNotArray(input)) {
+        // @ts-expect-error -- TS2322: the input can have any type except an array.
+        const unreachable: never = input;
+        return unreachable;
+    }
+    return null;
+}
+
+function primitiveNotArray(input: number[] | string): string | null {
+    return isNotArray(input) ? input : null;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
+function genericNotArray<T>(input: T | string): string | null {
+    // @ts-expect-error -- TS2322: the input can have the type `T`.
+    return isNotArray(input) ? input : null;
+}
+
+function tagOfNotArray(input: number[] | Tagged): string | null {
+    return isNotArray(input) ? input.tag : null;
+}
+
+function otherThanNotArray<T, U>(input: T[] | U[]): T[] | U[] | null {
+    return isNotArray(input) ? null : input;
+}
+
 describe(isNotArray, () => {
+    describe('when the type of the input is `unknown`', () => {
+        it('does not narrow the input to `never` when it returns `true`', () => {
+            expect(neverUnlessNotArray('other')).toBe('other');
+            expect(neverUnlessNotArray([1])).toBeNull();
+        });
+    });
+
+    describe('when the input is a union of an array and another type', () => {
+        it('excludes only the array from the type', () => {
+            expect(primitiveNotArray('other')).toBe('other');
+            expect(primitiveNotArray([1])).toBeNull();
+            expect(tagOfNotArray({ tag: 'a' })).toBe('a');
+            expect(tagOfNotArray([1])).toBeNull();
+        });
+
+        it('keeps a type parameter', () => {
+            expect(genericNotArray(1)).toBe(1);
+            expect(genericNotArray([1])).toBeNull();
+        });
+    });
+
+    describe('when the input is a union of array types with different type parameters', () => {
+        it('keeps each type when it returns `false`', () => {
+            const input = [1];
+
+            expect(otherThanNotArray(input)).toBe(input);
+        });
+    });
+
     describe('when given value is not an array', () => {
         it('returns true', () => {
             expect(isNotArray('0'))

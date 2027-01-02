@@ -251,7 +251,59 @@ function textOfMaybe<T>(input: Maybe<string> | T): string | null {
     return isMaybe(input) ? input.value : null;
 }
 
+function unknownMaybe(input: unknown): Maybe<string> | null {
+    // @ts-expect-error -- The type of the content of an `unknown` value is unknown.
+    return isMaybe(input) ? input : null;
+}
+
+function otherThanMaybe(input: Just<number> | Maybe<number> | Nothing<number> | string): string | null {
+    return isMaybe(input) ? null : input;
+}
+
+function otherThanJust(input: Just<number> | string): string | null {
+    return isMaybe(input) ? null : input;
+}
+
+function otherThanNothing(input: Nothing<number> | string): string | null {
+    return isMaybe(input) ? null : input;
+}
+
+function eitherOfMaybe<T, U>(input: Maybe<T> | Maybe<U>): Maybe<T> | Maybe<U> | null {
+    return isMaybe(input) ? input : null;
+}
+
 describe(isMaybe, () => {
+    describe('when the type of the input is `unknown`', () => {
+        it('does not claim the type of the content', () => {
+            const input = just(1);
+
+            expect(unknownMaybe(input)).toBe(input);
+            expect(unknownMaybe('other')).toBeNull();
+        });
+    });
+
+    describe('when the input is a union of a `Maybe` and a primitive', () => {
+        it('excludes the `Maybe` from the type when it returns `false`', () => {
+            expect(otherThanMaybe('other')).toBe('other');
+            expect(otherThanMaybe(just(1))).toBeNull();
+        });
+
+        it('excludes a `Just` and a `Nothing` from the type when it returns `false`', () => {
+            expect(otherThanJust('other')).toBe('other');
+            expect(otherThanJust(just(1))).toBeNull();
+            expect(otherThanNothing('other')).toBe('other');
+            expect(otherThanNothing(nothing())).toBeNull();
+        });
+    });
+
+    describe('when the input is a union of `Maybe` types with different type parameters', () => {
+        it('keeps each type', () => {
+            const input: Maybe<number> = just(1);
+
+            expect(eitherOfMaybe(input)).toBe(input);
+        });
+    });
+
     describe('when given a `Just`', () => {
         it('returns true', () => {
             expect(isMaybe(just(0))).toBe(true);
@@ -379,7 +431,63 @@ function taggedUnlessNotMaybe(input: Maybe<string> | Tagged): Maybe<string> | nu
     return isNotMaybe(input) ? null : input;
 }
 
+function neverUnlessNotMaybe(input: unknown): null {
+    if (isNotMaybe(input)) {
+        // @ts-expect-error -- TS2322: the input can have any type except a `Maybe`.
+        const unreachable: never = input;
+        return unreachable;
+    }
+    return null;
+}
+
+function primitiveNotMaybe(input: Just<number> | Maybe<number> | Nothing<number> | string): string | null {
+    return isNotMaybe(input) ? input : null;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- tests a type parameter
+function genericNotMaybe<T>(input: T | string): string | null {
+    // @ts-expect-error -- TS2322: the input can have the type `T`.
+    return isNotMaybe(input) ? input : null;
+}
+
+function tagOfNotMaybe(input: Maybe<number> | Tagged): string | null {
+    return isNotMaybe(input) ? input.tag : null;
+}
+
+function otherThanNotMaybe<T, U>(input: Maybe<T> | Maybe<U>): Maybe<T> | Maybe<U> | null {
+    return isNotMaybe(input) ? null : input;
+}
+
 describe(isNotMaybe, () => {
+    describe('when the type of the input is `unknown`', () => {
+        it('does not narrow the input to `never` when it returns `true`', () => {
+            expect(neverUnlessNotMaybe('other')).toBe('other');
+            expect(neverUnlessNotMaybe(just(1))).toBeNull();
+        });
+    });
+
+    describe('when the input is a union of a `Maybe` and another type', () => {
+        it('excludes only the `Maybe` from the type', () => {
+            expect(primitiveNotMaybe('other')).toBe('other');
+            expect(primitiveNotMaybe(just(1))).toBeNull();
+            expect(tagOfNotMaybe({ tag: 'a' })).toBe('a');
+            expect(tagOfNotMaybe(just(1))).toBeNull();
+        });
+
+        it('keeps a type parameter', () => {
+            expect(genericNotMaybe(1)).toBe(1);
+            expect(genericNotMaybe(just(1))).toBeNull();
+        });
+    });
+
+    describe('when the input is a union of `Maybe` types with different type parameters', () => {
+        it('keeps each type when it returns `false`', () => {
+            const input: Maybe<number> = just(1);
+
+            expect(otherThanNotMaybe(input)).toBe(input);
+        });
+    });
+
     describe('when the narrowed type is an object type', () => {
         it('does not add the marker to the keys of the type', () => {
             expect(keysOfTagged({ tag: 'a' })).toStrictEqual(['tag']);

@@ -52,7 +52,7 @@ which contains the strict compiler settings.
 It sets the `src` root directory and the `es2017` target.
 IDEs pick it up, and Jest (`ts-jest`) uses it.
 * `tsconfig.build.json` extends `tsconfig.json` for the build,
-and excludes the specs and the mocks.
+and excludes the specs, the mocks, and the Jest helpers (`src/jest.ts`).
 The `@perfective/build` Gulp tasks (`esmBuild`, `cjsBuild`, and `tsDeclarations`) read it
 and override its settings for the ES modules, the CommonJS modules, and the declaration files.
 

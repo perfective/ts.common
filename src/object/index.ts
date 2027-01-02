@@ -22,10 +22,19 @@ export {
 
 // ./object
 export {
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- kept for compatibility until its removal.
     clone,
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- kept for compatibility until its removal.
     copy,
+    deepCopy,
+    fastShallowCopy,
     hasMethod,
     hasNoMethod,
+    ShallowCopy,
+    shallowCopy,
+    shallowCopyOf,
+    ShallowCopyOptions,
+    shallowCopyWith,
 } from './object/object';
 export {
     isEmpty,

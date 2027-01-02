@@ -8,7 +8,7 @@ export function syntaxError(message: string): SyntaxError {
 }
 
 /**
- * Returns `true` and narrows the type if a given `value` is an {@linkcode SyntaxError}.
+ * Returns `true` and narrows the type if a given `value` is a {@linkcode SyntaxError}.
  *
  * @since v0.1.0
  */
@@ -17,7 +17,7 @@ export function isSyntaxError(value: unknown): value is SyntaxError {
 }
 
 /**
- * Returns `true` and narrows the type if a given `value` is not an {@linkcode SyntaxError}.
+ * Returns `true` and narrows the type if a given `value` is not a {@linkcode SyntaxError}.
  *
  * @since v0.1.0
  */

@@ -87,7 +87,7 @@ export abstract class Maybe<T> {
     /**
      * If an instance is a {@linkcode Just},
      * applies a given `filter` callback to the {@linkcode Just.value}.
-     * Returns the original {@linkcode Just} when the `filter` returns true,
+     * Returns the original {@linkcode Just} when the `filter` returns `true`,
      * otherwise returns {@linkcode nothing}().
      *
      * If an instance is a {@linkcode Nothing},
@@ -101,7 +101,7 @@ export abstract class Maybe<T> {
      * If an instance is a {@linkcode Just},
      * applies a given `filter` type guard to the {@linkcode Just.value}.
      * Returns the original {@linkcode Just} with a narrowed down type of the {@linkcode Just.value},
-     * when the `filter` returns true,
+     * when the `filter` returns `true`,
      * otherwise returns {@linkcode nothing}().
      *
      * If an instance is a {@linkcode Nothing},
@@ -116,7 +116,7 @@ export abstract class Maybe<T> {
      * evaluates a given `condition` (a boolean or a nullary function that returns a boolean)
      * regardless of the {@linkcode Just.value}.
      *
-     * Returns the original {@linkcode Just} when the `condition` returns true,
+     * Returns the original {@linkcode Just} when the `condition` returns `true`,
      * otherwise returns {@linkcode nothing}().
      *
      * If an instance is a {@linkcode Nothing},
@@ -348,7 +348,7 @@ export class Just<T> extends Maybe<T> {
     /**
      * Applies a given `filter` callback to the {@linkcode Just.value}.
      *
-     * @returns The original {@linkcode Just} when the `filter` returns true,
+     * @returns The original {@linkcode Just} when the `filter` returns `true`,
      * otherwise returns {@linkcode nothing}().
      *
      * @since v0.1.0
@@ -364,7 +364,7 @@ export class Just<T> extends Maybe<T> {
      * Applies a given `filter` type guard to the {@linkcode Just.value}.
      *
      * @returns The original {@linkcode Just} with a narrowed down type of the {@linkcode Just.value},
-     * when the `filter` returns true.
+     * when the `filter` returns `true`.
      * Otherwise, returns {@linkcode nothing}().
      *
      * @since v0.5.0
@@ -382,7 +382,7 @@ export class Just<T> extends Maybe<T> {
      * Evaluates a given `condition` (a boolean or a nullary function that returns a boolean)
      * regardless of the {@linkcode Just.value}.
      *
-     * @returns The original {@linkcode Just} when the `condition` returns true,
+     * @returns The original {@linkcode Just} when the `condition` returns `true`,
      * otherwise returns {@linkcode nothing}().
      *
      * @since v0.3.0
@@ -820,7 +820,7 @@ export type AsMaybe<V> = (V extends unknown
     : never;
 
 /**
- * Returns true if a given value is a {@linkcode Maybe}.
+ * Returns `true` if a given value is a {@linkcode Maybe}.
  *
  * Does not check the content type: it is `unknown`, unless the type of the value declares it.
  *
@@ -848,7 +848,7 @@ export type AsNotMaybe<V> = V extends unknown
     : never;
 
 /**
- * Returns true if a given value is not a {@linkcode Maybe}.
+ * Returns `true` if a given value is not a {@linkcode Maybe}.
  *
  * For an `unknown` or `any` value, use {@linkcode isMaybe}:
  * TSC incorrectly narrows the value to `never` when this guard returns `false`.
@@ -886,7 +886,7 @@ export type AsJust<V> = (V extends unknown
     : never;
 
 /**
- * Returns true if a given value is a {@linkcode Just}.
+ * Returns `true` if a given value is a {@linkcode Just}.
  *
  * Does not check the content type: it is `unknown`, unless the type of the value declares it.
  *
@@ -918,7 +918,7 @@ export type AsNotJust<V> = V extends unknown
     : never;
 
 /**
- * Returns true if a given value is not a {@linkcode Just}.
+ * Returns `true` if a given value is not a {@linkcode Just}.
  *
  * For an `unknown` or `any` value, use {@linkcode isJust}:
  * TSC incorrectly narrows the value to `never` when this guard returns `false`.
@@ -956,7 +956,7 @@ export type AsNothing<V> = (V extends unknown
     : never;
 
 /**
- * Returns true if a given value is a {@linkcode Nothing}.
+ * Returns `true` if a given value is a {@linkcode Nothing}.
  *
  * Does not check the content type: it is `unknown`, unless the type of the value declares it.
  *
@@ -988,7 +988,7 @@ export type AsNotNothing<V> = V extends unknown
     : never;
 
 /**
- * Returns true if a given value is not a {@linkcode Nothing}.
+ * Returns `true` if a given value is not a {@linkcode Nothing}.
  *
  * For an `unknown` or `any` value, use {@linkcode isNothing}:
  * TSC incorrectly narrows the value to `never` when this guard returns `false`.

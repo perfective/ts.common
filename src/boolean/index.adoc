@@ -66,7 +66,7 @@ As with `===`, `NaN` does not equal `NaN`, and `0` equals `-0`.
 As with `!==`, `NaN` does not equal `NaN`, and `0` equals `-0`.
 +
 * `not<T>(predicate: Predicate<T>): Predicate<T>`
-— creates a `Predicate` that inverses the result of a given `Predicate`.
+— creates a `Predicate` that inverts the result of a given `Predicate`.
 +
 * `all<T>(...predicates: Predicate<T>[]): Predicate<T>`
 — creates a `Predicate` that is `true` when all given `predicates` are `true` (logical `AND`).

@@ -239,7 +239,7 @@ export function copyKind(value: object, prototype: unknown, options: ShallowCopy
 }
 
 /**
- * Returns true when a given `value` has an own property with a given `key` that is `false`.
+ * Returns `true` when a given `value` has an own property with a given `key` that is `false`.
  * Ignores an inherited property, as the `Object.prototype` can be changed.
  *
  * @protected
@@ -250,7 +250,7 @@ export function hasOwnFalse(value: object, key: string): boolean {
 }
 
 /**
- * Returns true when a given `prototype` is a given `base` prototype, or inherits from it.
+ * Returns `true` when a given `prototype` is a given `base` prototype, or inherits from it.
  *
  * @protected
  */
@@ -260,7 +260,7 @@ export function isPrototypeFrom(prototype: unknown, base: object): boolean {
 }
 
 /**
- * Returns true when a given `value` has the internal data of a `Date` (of any realm).
+ * Returns `true` when a given `value` has the internal data of a `Date` (of any realm).
  *
  * @protected
  */
@@ -269,7 +269,7 @@ export function isDateData(value: unknown): boolean {
 }
 
 /**
- * Returns true when a given `value` has the internal data of a `Map` (of any realm).
+ * Returns `true` when a given `value` has the internal data of a `Map` (of any realm).
  *
  * @protected
  */
@@ -278,7 +278,7 @@ export function isMapData(value: unknown): boolean {
 }
 
 /**
- * Returns true when a given `value` has the internal data of a `Set` (of any realm).
+ * Returns `true` when a given `value` has the internal data of a `Set` (of any realm).
  *
  * @protected
  */
@@ -287,7 +287,7 @@ export function isSetData(value: unknown): boolean {
 }
 
 /**
- * Returns true when a given `callback` does not throw.
+ * Returns `true` when a given `callback` does not throw.
  *
  * @protected
  */
@@ -302,10 +302,10 @@ export function isCompleted(callback: () => unknown): boolean {
 }
 
 /**
- * Returns true when a given `value` with a given `prototype` has all its data in its properties:
+ * Returns `true` when a given `value` with a given `prototype` has all its data in its properties:
  * a null-prototype object, a record, or an instance of a class that does not extend a built-in class.
  *
- * Returns false for an instance of a class with a `Symbol.toStringTag`,
+ * Returns `false` for an instance of a class with a `Symbol.toStringTag`,
  * and for an object with the `Symbol.toStringTag` of a built-in namespace (see {@link hasNamespaceTag}).
  * Does not read the `Symbol.toStringTag`, as it can be a getter.
  *
@@ -323,9 +323,9 @@ export function isOrdinaryObject(value: object, prototype: unknown): boolean {
 }
 
 /**
- * Returns true when a given `prototype` is the prototype of a record or `null`.
+ * Returns `true` when a given `prototype` is the prototype of a record or `null`.
  *
- * Returns false for the prototype of a class that extends `null`.
+ * Returns `false` for the prototype of a class that extends `null`.
  *
  * @protected
  */
@@ -337,7 +337,7 @@ export function isRecordPrototype(prototype: unknown): boolean {
 }
 
 /**
- * Returns true when a given `value` with a given `prototype` has an own or inherited `Symbol.toStringTag`.
+ * Returns `true` when a given `value` with a given `prototype` has an own or inherited `Symbol.toStringTag`.
  *
  * When a `Proxy` throws for the check, looks for the tag in the prototype and the own properties.
  * Does not read the tag, as it can be a getter.
@@ -355,7 +355,7 @@ export function hasTag(value: object, prototype: unknown): boolean {
 }
 
 /**
- * Returns true when a given `prototype` of a value has an own or inherited `Symbol.toStringTag`.
+ * Returns `true` when a given `prototype` of a value has an own or inherited `Symbol.toStringTag`.
  *
  * @protected
  */
@@ -364,9 +364,9 @@ export function hasInheritedTag(prototype: unknown): boolean {
 }
 
 /**
- * Returns true when `Object.prototype.toString()` does not show that a given `value` is a built-in object.
+ * Returns `true` when `Object.prototype.toString()` does not show that a given `value` is a built-in object.
  *
- * Also returns true for a `Proxy` that throws for an absent property,
+ * Also returns `true` for a `Proxy` that throws for an absent property,
  * as `toString()` does not show the type of a `Proxy` target.
  *
  * @protected
@@ -382,7 +382,7 @@ export function hasObjectTag(value: object): boolean {
 }
 
 /**
- * Returns true when a given `value` with a `Symbol.toStringTag` is a `Date` or the `arguments` of a function.
+ * Returns `true` when a given `value` with a `Symbol.toStringTag` is a `Date` or the `arguments` of a function.
  *
  * The `arguments` do not have internal data to check.
  * Thus, finds them by the non-enumerable properties that each `arguments` object has.
@@ -413,13 +413,13 @@ export function ownDescriptor(value: object, key: string | symbol): PropertyDesc
 }
 
 /**
- * Returns true when a given `value` with a given `prototype` has an own `Symbol.toStringTag` with the attributes
+ * Returns `true` when a given `value` with a given `prototype` has an own `Symbol.toStringTag` with the attributes
  * that only the built-in namespaces have by default:
  * a non-enumerable one on a null-prototype object (a module namespace),
  * or a non-enumerable, read-only, and configurable one on any other object (for example, `Math`).
  * The tag of a sealed (or frozen) namespace is not configurable.
  *
- * Also returns true for a `Proxy` that throws for the check of its properties, as it is not possible to copy them.
+ * Also returns `true` for a `Proxy` that throws for the check of its properties, as it is not possible to copy them.
  *
  * @protected
  */
@@ -434,7 +434,7 @@ export function hasNamespaceTag(value: object, prototype: unknown): boolean {
 }
 
 /**
- * Returns true when a given own `tag` of a given `value` with a given `prototype`
+ * Returns `true` when a given own `tag` of a given `value` with a given `prototype`
  * has the attributes of the tag of a built-in namespace.
  *
  * @protected
@@ -452,7 +452,7 @@ export function isNamespaceTag(value: object, prototype: unknown, tag: PropertyD
 }
 
 /**
- * Returns true when a given `value` with the tag of a namespace is a sealed (or frozen) built-in namespace.
+ * Returns `true` when a given `value` with the tag of a namespace is a sealed (or frozen) built-in namespace.
  *
  * A namespace has non-enumerable properties with string keys (its methods), and a sealed one has no configurable ones.
  * These properties also show a namespace when a `Proxy` throws for `Object.isExtensible()`,
@@ -466,7 +466,7 @@ export function isSealedNamespace(value: object): boolean {
 }
 
 /**
- * Returns true when given `properties` are not configurable,
+ * Returns `true` when given `properties` are not configurable,
  * and some of the properties with string keys are not enumerable.
  *
  * @protected
@@ -480,8 +480,8 @@ export function hasSealedMethods(properties: PropertyDescriptorMap): boolean {
 }
 
 /**
- * Returns true when a given `value` is extensible.
- * Returns false for a `Proxy` that throws when it is checked.
+ * Returns `true` when a given `value` is extensible.
+ * Returns `false` for a `Proxy` that throws when it is checked.
  *
  * @protected
  */
@@ -496,7 +496,7 @@ export function isExtensible(value: object): boolean {
 }
 
 /**
- * Returns true when a given `prototype` and all its prototypes (except the `Object.prototype`)
+ * Returns `true` when a given `prototype` and all its prototypes (except the `Object.prototype`)
  * are prototypes of classes that are not built-in.
  *
  * @protected
@@ -530,7 +530,7 @@ export function classOf(prototype: unknown): unknown {
 }
 
 /**
- * Returns true when a given `value` is a function without a source code in JavaScript.
+ * Returns `true` when a given `value` is a function without a source code in JavaScript.
  *
  * @protected
  */
@@ -591,7 +591,7 @@ export function storedElements(array: readonly unknown[], length: number): unkno
 }
 
 /**
- * Returns true when a given `prototype` is the `Array.prototype` (of any realm).
+ * Returns `true` when a given `prototype` is the `Array.prototype` (of any realm).
  *
  * @protected
  */
@@ -601,7 +601,7 @@ export function isArrayPrototype(prototype: unknown): boolean {
 }
 
 /**
- * Returns true when given own `keys` of an array of a given `length` show no holes and no additional properties
+ * Returns `true` when given own `keys` of an array of a given `length` show no holes and no additional properties
  * (also non-enumerable, as a getter of an element can make them enumerable).
  *
  * @protected
@@ -815,8 +815,8 @@ export function deepenElements(set: Set<unknown>, copies: Map<unknown, NestedCop
 /* eslint-disable @typescript-eslint/no-unsafe-member-access -- check if method is defined */
 
 /**
- * Returns true if a given `value` implements a given `method`.
- * Otherwise returns false.
+ * Returns `true` if a given `value` implements a given `method`.
+ * Otherwise returns `false`.
  *
  * @since v0.9.0
  */
@@ -826,8 +826,8 @@ export function hasMethod(value: unknown, method: string): boolean {
 }
 
 /**
- * Returns true if a given `value` does not implement a given `method`.
- * Otherwise returns false.
+ * Returns `true` if a given `value` does not implement a given `method`.
+ * Otherwise returns `false`.
  *
  * @since v0.9.0
  */

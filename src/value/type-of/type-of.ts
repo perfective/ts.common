@@ -39,7 +39,7 @@ export function ecmaType(type: EcmaType): EcmaType {
 }
 
 /**
- * Returns true and narrows the variable type, if the given input string is an EcmaType.
+ * Returns `true` and narrows the variable type, if the given input string is an EcmaType.
  *
  * @since v0.9.0
  */
@@ -84,7 +84,7 @@ export function tsType(type: TsType): TsType {
 }
 
 /**
- * Returns true and narrows the variable type, if the given input string is a TsType.
+ * Returns `true` and narrows the variable type, if the given input string is a TsType.
  *
  * @since v0.9.0
  */

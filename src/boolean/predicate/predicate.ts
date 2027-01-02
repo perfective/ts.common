@@ -2,7 +2,7 @@ import { Unary } from '../../function/function/unary';
 import { isTrue } from '../proposition/proposition';
 
 /**
- * A unary function that returns true or false for a given `value`.
+ * A unary function that returns `true` or `false` for a given `value`.
  *
  * @since v0.1.2
  */
@@ -29,7 +29,7 @@ export function isNotBoolean<T>(value: T | boolean): value is T {
 }
 
 /**
- * Returns true when the value is none of undefined, null, false, NaN, 0, -0, 0n (a `BigInt` zero),
+ * Returns `true` when the value is none of undefined, null, false, NaN, 0, -0, 0n (a `BigInt` zero),
  * "" (an empty string), or the `document.all` builtin.
  *
  * @see {@link https://developer.mozilla.org/en-US/docs/Glossary/Truthy}
@@ -41,7 +41,7 @@ export function isTruthy(value: unknown): boolean {
 }
 
 /**
- * Returns true when the value is undefined, null, false, NaN, 0, -0, 0n (a `BigInt` zero), "" (an empty string),
+ * Returns `true` when the value is undefined, null, false, NaN, 0, -0, 0n (a `BigInt` zero), "" (an empty string),
  * or the `document.all` builtin.
  *
  * @see {@link https://developer.mozilla.org/en-US/docs/Glossary/Falsy}

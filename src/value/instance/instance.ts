@@ -8,7 +8,7 @@
 export type Instance<T, U extends any[] = any[]> = abstract new(...args: U) => T;
 
 /**
- * Creates a type guard that returns true if a passed argument is an instance of a given `type`.
+ * Creates a type guard that returns `true` if a passed argument is an instance of a given `type`.
  *
  * @since v0.3.0
  */
@@ -19,7 +19,7 @@ export function isInstanceOf<T, U extends any[] = any[]>(
 }
 
 /**
- * Creates a type guard that returns true if a passed argument is not an instance of a given `type`.
+ * Creates a type guard that returns `true` if a passed argument is not an instance of a given `type`.
  * The type guard infers the other types from the passed argument.
  *
  * @since v0.3.0

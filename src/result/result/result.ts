@@ -869,7 +869,7 @@ export type AsResult<V> = (V extends unknown
     : never;
 
 /**
- * Returns true if a given value is a {@linkcode Result}.
+ * Returns `true` if a given value is a {@linkcode Result}.
  *
  * Does not check the content type: it is `unknown`, unless the type of the value declares it.
  *
@@ -897,7 +897,7 @@ export type AsNotResult<V> = V extends unknown
     : never;
 
 /**
- * Returns true if a given value is not a {@linkcode Result}.
+ * Returns `true` if a given value is not a {@linkcode Result}.
  *
  * For an `unknown` or `any` value, use {@linkcode isResult}:
  * TSC incorrectly narrows the value to `never` when this guard returns `false`.
@@ -933,7 +933,7 @@ export type AsSuccess<V> = (V extends unknown
     : never;
 
 /**
- * Returns true if a given value is a {@linkcode Success}.
+ * Returns `true` if a given value is a {@linkcode Success}.
  *
  * Does not check the content type: it is `unknown`, unless the type of the value declares it.
  *
@@ -965,7 +965,7 @@ export type AsNotSuccess<V> = V extends unknown
     : never;
 
 /**
- * Returns true if a given value is not a {@linkcode Success}.
+ * Returns `true` if a given value is not a {@linkcode Success}.
  *
  * For an `unknown` or `any` value, use {@linkcode isSuccess}:
  * TSC incorrectly narrows the value to `never` when this guard returns `false`.
@@ -1001,7 +1001,7 @@ export type AsFailure<V> = (V extends unknown
     : never;
 
 /**
- * Returns true if a given value is a {@linkcode Failure}.
+ * Returns `true` if a given value is a {@linkcode Failure}.
  *
  * Does not check the content type: it is `unknown`, unless the type of the value declares it.
  *
@@ -1033,7 +1033,7 @@ export type AsNotFailure<V> = V extends unknown
     : never;
 
 /**
- * Returns true if a given value is not a {@linkcode Failure}.
+ * Returns `true` if a given value is not a {@linkcode Failure}.
  *
  * For an `unknown` or `any` value, use {@linkcode isFailure}:
  * TSC incorrectly narrows the value to `never` when this guard returns `false`.

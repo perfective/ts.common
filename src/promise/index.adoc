@@ -27,8 +27,8 @@ function config(path: string): Promise<string> {
 <.> `settlement()` creates an error-first callback that rejects the promise with an error,
 or resolves it with a value.
 <.> `fulfilled()` creates a promise resolved with the default config when the file cannot be read.
-<.> `rejected()` creates a rejected promise.
-Its reason must be an `Error`.
+<.> `rejected()` creates a promise that is rejected with a given reason.
+The reason must be an `Error`.
 
 == Reference
 
@@ -80,7 +80,7 @@ and a TS compiler error: `TS2322: Type 'unknown' is not assignable to type 'T'`.
 ====
 +
 * `rejected<T = never>(reason: Error): Promise<Awaited<T>>`
-— creates a rejected `Promise`
+— creates a `Promise` that is rejected with a given `reason`
 (a shortcut for the `Promise.reject()` function).
 +
 [NOTE]
@@ -94,4 +94,6 @@ The first callback is `fulfilled()`, and the second callback is `rejected()`.
 +
 * `settlement<T, E extends Error = Error>(resolve: Resolve<T>, reject: Reject<E>): Callback<T, E>`
 — creates a `Callback` that uses given `resolve` and `reject` functions from an `executor` to settle a `Promise`.
+The `Callback` calls `reject` if its `error` is present.
+Otherwise, it calls `resolve` with its `value`.
 Use `settlement` to promisify functions written in the error-first callback style.

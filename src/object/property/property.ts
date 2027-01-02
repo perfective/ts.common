@@ -114,7 +114,7 @@ export type ObjectWithPropertiesThat<
 export function property<T, K extends keyof T>(property: K): Unary<T, T[K]>;
 
 /**
- * Creates a predicate that for a given value returns true
+ * Creates a predicate that for a given value returns `true`
  * if a given `property` satisfies a given `condition`.
  *
  * @since v0.2.0
@@ -144,7 +144,7 @@ export function by<T, K extends keyof T>(property: K, order: Compare<T[K]>): Com
 }
 
 /**
- * Returns a type guard that returns true if its argument has a defined value of each given property.
+ * Returns a type guard that returns `true` if its argument has a defined value of each given property.
  * A property with a union type narrows only to one of the keys of the union.
  *
  * @since v0.2.3
@@ -160,7 +160,7 @@ export function hasDefinedProperty<T, const Keys extends readonly [keyof T, ...(
 }
 
 /**
- * Returns a type guard that returns true if its argument has an undefined value of each given property.
+ * Returns a type guard that returns `true` if its argument has an undefined value of each given property.
  * A property with a union type narrows only to one of the keys of the union.
  *
  * @since v0.2.3
@@ -176,7 +176,7 @@ export function hasUndefinedProperty<T, const Keys extends readonly [keyof T, ..
 }
 
 /**
- * Returns a type guard that returns true if its argument has a non-null value of each given property.
+ * Returns a type guard that returns `true` if its argument has a non-null value of each given property.
  * A property with a union type narrows only to one of the keys of the union.
  *
  * @since v0.2.3
@@ -192,7 +192,7 @@ export function hasNotNullProperty<T, const Keys extends readonly [keyof T, ...(
 }
 
 /**
- * Returns a type guard that returns true if its argument has a `null` value of each given property.
+ * Returns a type guard that returns `true` if its argument has a `null` value of each given property.
  * A property with a union type narrows only to one of the keys of the union.
  *
  * @since v0.2.3
@@ -208,7 +208,7 @@ export function hasNullProperty<T, const Keys extends readonly [keyof T, ...(key
 }
 
 /**
- * Returns a type guard that returns true if its argument has a present value of each given property.
+ * Returns a type guard that returns `true` if its argument has a present value of each given property.
  * A property with a union type narrows only to one of the keys of the union.
  *
  * @since v0.2.3
@@ -224,7 +224,7 @@ export function hasPresentProperty<T, const Keys extends readonly [keyof T, ...(
 }
 
 /**
- * Returns a type guard that returns true if its argument has an absent value of each given property.
+ * Returns a type guard that returns `true` if its argument has an absent value of each given property.
  * A property with a union type narrows only to one of the keys of the union.
  *
  * @since v0.2.3
@@ -240,7 +240,7 @@ export function hasAbsentProperty<T, const Keys extends readonly [keyof T, ...(k
 }
 
 /**
- * Returns true if a given `value` has all its `properties` satisfy a given `condition`.
+ * Returns `true` if a given `value` has all its `properties` satisfy a given `condition`.
  *
  * @protected
  */

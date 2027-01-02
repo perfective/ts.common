@@ -74,7 +74,7 @@ The `condition` gets the value of each string-keyed property, so it must accept 
 — creates a function to `filter()` properties that satisfy a given `condition` from its argument.
 +
 ** `assigned<T, V = Partial<T>>(value: T, ...overrides: (V | Partial<T>)[]): T & V`
-— creates a shallow copy of the given value with the given overrides.
+— creates a shallow copy of a given `value` with given `overrides`.
 ** `recordWithAssigned<T, V = Partial<T>>(...overrides: (V | Partial<T>)[]): (value: T) => T & V`
 — creates a function to assign given `overrides` to its argument.
 +

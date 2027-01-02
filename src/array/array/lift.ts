@@ -91,7 +91,7 @@ export function find<T>(condition: Predicate<T>): Unary<readonly T[], T | undefi
  *
  * The `condition` gets only the element, without the index and the array.
  *
- * TODO(https://github.com/perfective/ts.common/issues/29): Return undefined instead of -1.
+ * TODO(https://github.com/perfective/ts.common/issues/29): Return `undefined` instead of -1.
  *
  * @since v0.2.0
  */
@@ -127,7 +127,7 @@ export function includes<T>(value: T, from?: number): Predicate<readonly T[]> {
  * (optionally, starting `from` a given index);
  * or returns `-1` if the `value` is not present.
  *
- * TODO(https://github.com/perfective/ts.common/issues/29): Return undefined instead of -1.
+ * TODO(https://github.com/perfective/ts.common/issues/29): Return `undefined` instead of -1.
  *
  * @since v0.2.0
  */
@@ -159,7 +159,7 @@ export function keys(array: readonly unknown[]): IterableIterator<number> {
  * (optionally, searching backwards `from` a given index);
  * or returns `-1` if the `value` is not present.
  *
- * TODO(https://github.com/perfective/ts.common/issues/29): Return undefined instead of -1.
+ * TODO(https://github.com/perfective/ts.common/issues/29): Return `undefined` instead of -1.
  *
  * @since v0.2.0
  */

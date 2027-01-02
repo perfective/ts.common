@@ -57,11 +57,12 @@ A token that is not an own key of the `tokens` stays as it is.
 === Constructors
 
 * `exception(message: string, tokens: ExceptionTokens = {}, context: ExceptionContext = {}): Exception`
-— creates an `Exception`.
+— creates an `Exception` with a given `message`, `tokens`, and `context`.
+The `Exception.previous` is `null`.
 * `chained(message: string, tokens: ExceptionTokens = {}, context: ExceptionContext = {}): (previous: Error) => Exception`
 — creates a function to wrap a previous `Error` into an `Exception`.
 * `causedBy(previous: Error, message: string, tokens: ExceptionTokens = {}, context: ExceptionContext = {}): Exception`
-— creates an `Exception` with a previous `Error`.
+— creates an `Exception` with a given `previous` `Error`.
 * `caughtError(value: unknown): Error | Exception`
 — wraps a non-`Error` `value` into an `Exception`.
 The `Exception.message` starts with `Caught` and contains the caught `value` coerced to a string.
@@ -243,7 +244,7 @@ Otherwise, the `chain` has only the given `error`.
 
 * `link:{mdn-js-globals}/Error[Error]`:
 ** `error(message: string): Error`
-— instantiates a new `Error`.
+— creates a new `Error` with a given `message`.
 ** `isError(value: unknown): value is Error`
 — returns `true` when the value is an instance of `Error`.
 Returns `false` when the prototype of the value cannot be read (for example, for a revoked `Proxy`).
@@ -264,7 +265,7 @@ It is the opposite of `ExcludeError<T>`, and uses the same rule for the `stack` 
 +
 * `link:{mdn-js-globals}/EvalError[EvalError]`:
 ** `evalError(message: string): EvalError`
-— instantiates a new `EvalError`.
+— creates a new `EvalError` with a given `message`.
 ** `isEvalError(value: unknown): value is EvalError`
 — returns `true` when the value is an instance of `EvalError`.
 ** `isNotEvalError<T>(value: EvalError | T): value is T`
@@ -272,7 +273,7 @@ It is the opposite of `ExcludeError<T>`, and uses the same rule for the `stack` 
 +
 * `link:{mdn-js-globals}/RangeError[RangeError]`:
 ** `rangeError(message: string): RangeError`
-— instantiates a new `RangeError`.
+— creates a new `RangeError` with a given `message`.
 ** `isRangeError(value: unknown): value is RangeError`
 — returns `true` when the value is an instance of `RangeError`.
 ** `isNotRangeError<T>(value: RangeError | T): value is T`
@@ -280,7 +281,7 @@ It is the opposite of `ExcludeError<T>`, and uses the same rule for the `stack` 
 +
 * `link:{mdn-js-globals}/ReferenceError[ReferenceError]`:
 ** `referenceError(message: string): ReferenceError`
-— instantiates a new `ReferenceError`.
+— creates a new `ReferenceError` with a given `message`.
 ** `isReferenceError(value: unknown): value is ReferenceError`
 — returns `true` when the value is an instance of `ReferenceError`.
 ** `isNotReferenceError<T>(value: ReferenceError | T): value is T`
@@ -288,7 +289,7 @@ It is the opposite of `ExcludeError<T>`, and uses the same rule for the `stack` 
 +
 * `link:{mdn-js-globals}/SyntaxError[SyntaxError]`:
 ** `syntaxError(message: string): SyntaxError`
-— instantiates a new `SyntaxError`.
+— creates a new `SyntaxError` with a given `message`.
 ** `isSyntaxError(value: unknown): value is SyntaxError`
 — returns `true` when the value is an instance of `SyntaxError`.
 ** `isNotSyntaxError<T>(value: SyntaxError | T): value is T`
@@ -296,7 +297,7 @@ It is the opposite of `ExcludeError<T>`, and uses the same rule for the `stack` 
 +
 * `link:{mdn-js-globals}/TypeError[TypeError]`:
 ** `typeError(message: string): TypeError`
-— instantiates a new `TypeError`.
+— creates a new `TypeError` with a given `message`.
 ** `isTypeError(value: unknown): value is TypeError`
 — returns `true` when the value is an instance of `TypeError`.
 ** `isNotTypeError<T>(value: TypeError | T): value is T`

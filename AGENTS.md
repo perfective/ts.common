@@ -107,6 +107,8 @@ In short:
   Do not add it to internal code, but keep it on deprecated code.
 - Each sub-package documents its API in its `index.adoc`.
   Update it in the same commit as the code.
+  Its signatures, descriptions, special cases, and errors must match the JSDocs.
+  It can also have examples and notes.
 
 ## Documentation
 

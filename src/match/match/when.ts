@@ -72,7 +72,7 @@ export type AsWhen<V> = (V extends unknown
     : never;
 
 /**
- * Returns true if a given value is a {@linkcode When}.
+ * Returns `true` if a given value is a {@linkcode When}.
  *
  * Does not check the content type: it is `never`, unless the type of the value declares it.
  *
@@ -100,7 +100,7 @@ export type AsNotWhen<V> = V extends unknown
     : never;
 
 /**
- * Returns true if a given value is not a {@linkcode When}.
+ * Returns `true` if a given value is not a {@linkcode When}.
  *
  * For an `unknown` or `any` value, use {@linkcode isWhen}:
  * TSC incorrectly narrows the value to `never` when this guard returns `false`.

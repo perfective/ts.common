@@ -12,6 +12,9 @@ export type Natural = number;
 /**
  * Returns `true` if a given number is a non-negative integer.
  *
+ * Does not narrow the type of the value:
+ * a `false` result can still be a number (for example, `1.5` or `-1`).
+ *
  * @since v0.5.0
  */
 export function isNatural(value: number): boolean {

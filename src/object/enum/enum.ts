@@ -19,7 +19,8 @@ export type Member<T extends number | string> = keyof Enum<T>;
 
 /**
  * Returns the list of enum keys.
- * Skips the reverse-mapping keys that TypeScript generates for the numeric members.
+ * Skips only the reverse-mapping keys that TypeScript generates for the numeric members,
+ * so it keeps the keys that start with a number (for example, `2FA`), and the `Infinity` and `NaN` keys.
  *
  * @since v0.6.0
  */

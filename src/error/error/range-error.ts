@@ -8,7 +8,7 @@ export function rangeError(message: string): RangeError {
 }
 
 /**
- * Returns `true` and narrows the type if a given `value` is an {@linkcode RangeError}.
+ * Returns `true` and narrows the type if a given `value` is a {@linkcode RangeError}.
  *
  * @since v0.1.0
  */
@@ -17,7 +17,7 @@ export function isRangeError(value: unknown): value is RangeError {
 }
 
 /**
- * Returns `true` and narrows the type if a given `value` is not an {@linkcode RangeError}.
+ * Returns `true` and narrows the type if a given `value` is not a {@linkcode RangeError}.
  *
  * @since v0.1.0
  */

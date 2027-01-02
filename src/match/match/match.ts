@@ -100,7 +100,7 @@ export type AsMatch<V> = (V extends unknown
     : never;
 
 /**
- * Returns true if a given value is a {@linkcode Match}.
+ * Returns `true` if a given value is a {@linkcode Match}.
  *
  * Does not check the content type: it is `unknown`, unless the type of the value declares it.
  *
@@ -128,7 +128,7 @@ export type AsNotMatch<V> = V extends unknown
     : never;
 
 /**
- * Returns true if a given value is not a {@linkcode Match}.
+ * Returns `true` if a given value is not a {@linkcode Match}.
  *
  * For an `unknown` or `any` value, use {@linkcode isMatch}:
  * TSC incorrectly narrows the value to `never` when this guard returns `false`.

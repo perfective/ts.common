@@ -8,7 +8,7 @@ export function typeError(message: string): TypeError {
 }
 
 /**
- * Returns `true` and narrows the type if a given `value` is an {@linkcode TypeError}.
+ * Returns `true` and narrows the type if a given `value` is a {@linkcode TypeError}.
  *
  * @since v0.1.0
  */
@@ -17,7 +17,7 @@ export function isTypeError(value: unknown): value is TypeError {
 }
 
 /**
- * Returns `true` and narrows the type if a given `value` is not an {@linkcode TypeError}.
+ * Returns `true` and narrows the type if a given `value` is not a {@linkcode TypeError}.
  *
  * @since v0.1.0
  */

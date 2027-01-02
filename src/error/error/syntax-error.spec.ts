@@ -11,14 +11,14 @@ describe(syntaxError, () => {
 });
 
 describe(isSyntaxError, () => {
-    describe('when a given value is an SyntaxError', () => {
+    describe('when a given value is a SyntaxError', () => {
         it('returns true', () => {
             expect(isSyntaxError(new SyntaxError('Error')))
                 .toBe(true);
         });
     });
 
-    describe('when a given value is not an SyntaxError', () => {
+    describe('when a given value is not a SyntaxError', () => {
         it('returns false', () => {
             expect(isSyntaxError('SyntaxError'))
                 .toBe(false);
@@ -31,7 +31,7 @@ describe(isSyntaxError, () => {
 });
 
 describe(isNotSyntaxError, () => {
-    describe('when a given value is not an SyntaxError', () => {
+    describe('when a given value is not a SyntaxError', () => {
         it('returns true', () => {
             expect(isNotSyntaxError('SyntaxError'))
                 .toBe(true);
@@ -42,7 +42,7 @@ describe(isNotSyntaxError, () => {
         });
     });
 
-    describe('when a given value is an SyntaxError', () => {
+    describe('when a given value is a SyntaxError', () => {
         it('returns false', () => {
             expect(isNotSyntaxError(new SyntaxError('Error')))
                 .toBe(false);

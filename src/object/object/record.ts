@@ -190,7 +190,7 @@ export function recordFiltered<T>(condition: Predicate<FilteredValue<T>>): Unary
 }
 
 /**
- * Creates a {@linkcode Record} from a given `value` with properties overridden by the `overrides`.
+ * Creates a shallow copy of a given `value` with given `overrides`.
  *
  * @see Object.assign()
  *

@@ -65,7 +65,7 @@ export function stackFrames(stack: string, message: string): string {
 }
 
 /**
- * A function that parses a trace `line`, or returns null when the `line` has a different format.
+ * A function that parses a trace `line`, or returns `null` when the `line` has a different format.
  */
 type Tracer = (line: string) => Trace | null;
 
@@ -120,7 +120,7 @@ const promiseTracePattern: RegExp = /^new (Promise) \((<anonymous>)\)$/u;
 /**
  * Parses a `new Promise (<anonymous>)` trace `line` into a {@linkcode Trace}
  * with the `Promise` class and the `<anonymous>` method.
- * Returns null for any other line.
+ * Returns `null` for any other line.
  *
  * @protected
  */
@@ -140,7 +140,7 @@ const constructorTracePattern: RegExp = /^new (.+?) \((.+)\)$/u;
 /**
  * Parses a `new Name (location)` trace `line` into a {@linkcode Trace}
  * with the `Name` class and the parsed location.
- * Returns null when the line is not a constructor trace.
+ * Returns `null` when the line is not a constructor trace.
  *
  * @protected
  */
@@ -162,7 +162,7 @@ const objectTracePattern: RegExp = /^([^\s().[\]]+)\.(.+?) \((.+)\)$/u;
  * with the class, the method, and the parsed location.
  * The class is the part before the first dot, and the method is the rest
  * (for example, `Object` and `.js` for `Object..js`, or `a` and `b.c` for `a.b.c`).
- * Returns null when the line is not an object trace.
+ * Returns `null` when the line is not an object trace.
  *
  * @protected
  */
@@ -185,7 +185,7 @@ const functionTracePattern: RegExp = /^(.+?) \((.+)\)$/u;
  * with the method and the parsed location.
  * The method can be any name, for example, `#method`, `get property`, or `[Symbol.iterator]`.
  * Constructor and object traces also match, so their tracers must run first.
- * Returns null when the line does not have a name and a location in parentheses.
+ * Returns `null` when the line does not have a name and a location in parentheses.
  *
  * @protected
  */
@@ -225,7 +225,7 @@ const positionPattern: RegExp = /^(.+):(\d+)$/u;
 
 /**
  * Parses a `filename:line:column` or a `filename:line` position.
- * Returns null when the input does not end with a line.
+ * Returns `null` when the input does not end with a line.
  *
  * @protected
  */
@@ -252,7 +252,7 @@ const traceLinePattern: RegExp = /^ {4}at (.*)$/u;
 
 /**
  * Returns the trace of a given stack `line` that starts with four spaces and `at `.
- * Returns null for any other line (for example, the error message).
+ * Returns `null` for any other line (for example, the error message).
  *
  * @protected
  */

@@ -3,7 +3,7 @@ import { BiMap } from '../../function/arguments/bi-map';
 import { same, Unary, UnaryVoid } from '../../function/function/unary';
 
 /**
- * A {@linkcode BiMap} type specific for the `Result` bifunctor.
+ * A pair of callbacks for the `Result.to()` bifunctor.
  *
  * @since v0.9.0
  */
@@ -32,7 +32,7 @@ export function failureWith<T>(map: Unary<Error, Error>): BiMapResult<T, T> {
 }
 
 /**
- * A {@linkcode BiFold} type specific to the `Result` type.
+ * A pair of callbacks for the `Result.into()` method.
  *
  * @since v0.9.0
  */

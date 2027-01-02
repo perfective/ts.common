@@ -11,14 +11,14 @@ describe(referenceError, () => {
 });
 
 describe(isReferenceError, () => {
-    describe('when a given value is an ReferenceError', () => {
+    describe('when a given value is a ReferenceError', () => {
         it('returns true', () => {
             expect(isReferenceError(new ReferenceError('Error')))
                 .toBe(true);
         });
     });
 
-    describe('when a given value is not an ReferenceError', () => {
+    describe('when a given value is not a ReferenceError', () => {
         it('returns false', () => {
             expect(isReferenceError('ReferenceError'))
                 .toBe(false);
@@ -31,7 +31,7 @@ describe(isReferenceError, () => {
 });
 
 describe(isNotReferenceError, () => {
-    describe('when a given value is not an ReferenceError', () => {
+    describe('when a given value is not a ReferenceError', () => {
         it('returns true', () => {
             expect(isNotReferenceError('ReferenceError'))
                 .toBe(true);
@@ -42,7 +42,7 @@ describe(isNotReferenceError, () => {
         });
     });
 
-    describe('when a given value is an ReferenceError', () => {
+    describe('when a given value is a ReferenceError', () => {
         it('returns false', () => {
             expect(isNotReferenceError(new ReferenceError('Error')))
                 .toBe(false);

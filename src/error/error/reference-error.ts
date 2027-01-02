@@ -8,7 +8,7 @@ export function referenceError(message: string): ReferenceError {
 }
 
 /**
- * Returns `true` and narrows the type if a given `value` is an {@linkcode ReferenceError}.
+ * Returns `true` and narrows the type if a given `value` is a {@linkcode ReferenceError}.
  *
  * @since v0.1.0
  */
@@ -17,7 +17,7 @@ export function isReferenceError(value: unknown): value is ReferenceError {
 }
 
 /**
- * Returns `true` and narrows the type if a given `value` is not an {@linkcode ReferenceError}.
+ * Returns `true` and narrows the type if a given `value` is not a {@linkcode ReferenceError}.
  *
  * @since v0.1.0
  */

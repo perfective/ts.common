@@ -400,9 +400,9 @@ a `false` result can still be a number (for example, `1.5` or `-1`).
 ** `Infinity`
 — either a `PositiveInfinity` or `NegativeInfinity`.
 ** `PositiveInfinity`
-— an alias for a `number` signifying `Number.POSITIVE_INFINITY`.
+— a nominal type for the `Number.POSITIVE_INFINITY`.
 ** `NegativeInfinity`
-— an alias for a `number` signifying `Number.NEGATIVE_INFINITY`.
+— a nominal type for the `Number.NEGATIVE_INFINITY`.
 ** `FiniteNumber`
 — a number that is not `Infinity`, nor `NaN`.
 +

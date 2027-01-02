@@ -11,14 +11,14 @@ describe(typeError, () => {
 });
 
 describe(isTypeError, () => {
-    describe('when a given value is an TypeError', () => {
+    describe('when a given value is a TypeError', () => {
         it('returns true', () => {
             expect(isTypeError(new TypeError('Error')))
                 .toBe(true);
         });
     });
 
-    describe('when a given value is not an TypeError', () => {
+    describe('when a given value is not a TypeError', () => {
         it('returns false', () => {
             expect(isTypeError('TypeError'))
                 .toBe(false);
@@ -31,7 +31,7 @@ describe(isTypeError, () => {
 });
 
 describe(isNotTypeError, () => {
-    describe('when a given value is not an TypeError', () => {
+    describe('when a given value is not a TypeError', () => {
         it('returns true', () => {
             expect(isNotTypeError('TypeError'))
                 .toBe(true);
@@ -42,7 +42,7 @@ describe(isNotTypeError, () => {
         });
     });
 
-    describe('when a given value is an TypeError', () => {
+    describe('when a given value is a TypeError', () => {
         it('returns false', () => {
             expect(isNotTypeError(new TypeError('Error')))
                 .toBe(false);

@@ -11,14 +11,14 @@ describe(rangeError, () => {
 });
 
 describe(isRangeError, () => {
-    describe('when a given value is an RangeError', () => {
+    describe('when a given value is a RangeError', () => {
         it('returns true', () => {
             expect(isRangeError(new RangeError('Error')))
                 .toBe(true);
         });
     });
 
-    describe('when a given value is not an RangeError', () => {
+    describe('when a given value is not a RangeError', () => {
         it('returns false', () => {
             expect(isRangeError('RangeError'))
                 .toBe(false);
@@ -31,7 +31,7 @@ describe(isRangeError, () => {
 });
 
 describe(isNotRangeError, () => {
-    describe('when a given value is not an RangeError', () => {
+    describe('when a given value is not a RangeError', () => {
         it('returns true', () => {
             expect(isNotRangeError('RangeError'))
                 .toBe(true);
@@ -42,7 +42,7 @@ describe(isNotRangeError, () => {
         });
     });
 
-    describe('when a given value is an RangeError', () => {
+    describe('when a given value is a RangeError', () => {
         it('returns false', () => {
             expect(isNotRangeError(new RangeError('Error')))
                 .toBe(false);

@@ -105,6 +105,18 @@ and `@rejects {Type} - if the condition is true.`
 Use the `@param` and `@returns` tags only when they add information to the description.
 ** Document each overload signature, and do not document the implementation signature of an overloaded function:
 consumers do not see it.
+* The `index.adoc` of a sub-package _must_ match the JSDocs:
+** It has an entry for each function and type that the `index.ts` of the sub-package exports,
+with the same signature as in the code.
+An entry can omit a part of the signature that only helps TypeScript to infer the types
+(for example, `NoInfer<AsArray<V>>` in `isArray()`).
+** The description of the entry says the same as the description of the JSDoc.
+It starts after the signature with an em dash and a lowercase letter.
+** The entry, or the text of its section, gives the special cases,
+the errors that the function throws (`@throws` in the JSDoc), and the deprecations (`@deprecated`).
+** The `index.adoc` can also have examples, notes, and comparisons that the JSDoc does not have.
+** Write the names and the literal values in backticks (for example, `true` and `null`) in both of them.
+* When you change a JSDoc, change the `index.adoc` in the same commit, and the other way around.
 * Each type in the signature of a public function or method _must_ be exported from an `index.ts`,
 because consumers may need it to declare their own types (for example, the return type of a wrapper function).
 Also export a helper type of an exported type,

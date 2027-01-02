@@ -230,7 +230,7 @@ Otherwise, `never`.
 +
 * Unit function:
 ** `input<T>(value: unknown): Input<T>`
-— type cast to `Input<T>`.
+— marks a given `value` as an `Input<T>`.
 +
 * Basic validation functions:
 ** `stringInput(input: unknown): string | undefined`
@@ -244,9 +244,11 @@ Returns `undefined` for `NaN`.
 — returns a given `input` if it is a boolean.
 Otherwise, returns `undefined`.
 ** `arrayInput<T>(input: unknown): Input<T>[] | undefined`
-— checks that the `input` is an array and returns it as an array of _unvalidated_ elements.
+— returns a given `input` as an array of _unvalidated_ elements if it is an array.
+Otherwise, returns `undefined`.
 ** `objectInput<T>(input: unknown): InputObject<T> | undefined`
-— checks that the `input` is a non-null, non-array object, and returns it as an object with _unvalidated_ properties.
+— returns a given `input` as an object with _unvalidated_ properties if it is a non-array object.
+Otherwise, returns `undefined`.
 ** `nullInput(input: unknown): null | undefined`
 — returns `null` if a given `input` is `null`.
 Otherwise, returns `undefined`.

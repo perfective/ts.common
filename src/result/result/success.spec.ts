@@ -8,9 +8,10 @@ import { constant } from '../../function/function/nullary';
 import { same } from '../../function/function/unary';
 import { isEqualTo, isGreaterThan } from '../../number/number/order';
 import { isNotNull, isNull } from '../../value/value';
-import { AsNotSuccess, AsSuccess } from '..';
 
 import {
+    AsNotSuccess,
+    AsSuccess,
     Failure,
     failure,
     isNotResult,

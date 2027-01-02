@@ -25,6 +25,9 @@ These functions have prefixes `is` and `isNot`.
 +
 * Declared interfaces and types may have other predicates
 with the `is`/`isNot` prefixes.
++
+* Within the package, always import directly from the file that declares the value or the type, also in the specs.
+Do not import from an `index.ts`: these files only export the public API to the consumers.
 
 
 == TypeScript configuration

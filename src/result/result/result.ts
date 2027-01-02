@@ -13,6 +13,11 @@ import { defined, isDefined } from '../../value/value';
 import { BiFoldResult, BiMapResult, BiVoidResult } from './arguments';
 
 /**
+ * A key of the property that distinguishes a {@linkcode Success} from a {@linkcode Failure} only in the types.
+ */
+declare const brand: unique symbol;
+
+/**
  * A monadic type that represents a result of a function. It can be a successful value or an error value.
  *
  * The methods do not catch errors thrown in the given callbacks.
@@ -225,8 +230,12 @@ export class Success<T> extends Result<T> {
      * TSC compares types structurally, so without this property
      * it can assign a `Failure<Error>` to a `Success<Error>`.
      * The property is only a type declaration: it does not exist at runtime.
+     *
+     * The key is a symbol, because an object type of a consumer can have a property with any name.
+     * For example, TSC reduces an intersection with a `{ type: 'circle' }` to `never`,
+     * when the class has a `type` property of a different literal type.
      */
-    protected declare readonly type: 'Success';
+    protected declare readonly [brand]: 'Success';
 
     /**
      * Constructs a {@linkcode Success} instance with a given `value`.

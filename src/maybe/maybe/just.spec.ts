@@ -170,7 +170,28 @@ function textOfJust<T>(input: Maybe<string> | T): string | null {
     return isJust(input) ? input.value : null;
 }
 
+interface Circle {
+    readonly type: 'circle';
+}
+
+/**
+ * TSC must not exclude a {@linkcode Circle}, because its `type` is a literal.
+ */
+function circleJust(input: Circle | Maybe<string>): Just<string> | null {
+    // @ts-expect-error -- TS2322: The content type of a `Circle` value is unknown.
+    return isJust(input) ? input : null;
+}
+
 describe(isJust, () => {
+    describe('when an object type of the input has a literal `type` property', () => {
+        it('keeps the object type', () => {
+            const input = Object.assign(just(1), { type: 'circle' as const });
+
+            expect(circleJust(input)).toBe(input);
+            expect(circleJust({ type: 'circle' })).toBeNull();
+        });
+    });
+
     describe('when the content type of the input is `any`', () => {
         it('keeps the `Nothing` in the type when it returns `false`', () => {
             const input = nothing();

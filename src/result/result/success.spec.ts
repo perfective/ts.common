@@ -145,7 +145,28 @@ function textOfSuccess<T>(input: Result<string> | T): string | null {
     return isSuccess(input) ? input.value : null;
 }
 
+interface Circle {
+    readonly type: 'circle';
+}
+
+/**
+ * TSC must not exclude a {@linkcode Circle}, because its `type` is a literal.
+ */
+function circleSuccess(input: Circle | Result<string>): Success<string> | null {
+    // @ts-expect-error -- TS2322: The content type of a `Circle` value is unknown.
+    return isSuccess(input) ? input : null;
+}
+
 describe(isSuccess, () => {
+    describe('when an object type of the input has a literal `type` property', () => {
+        it('keeps the object type', () => {
+            const input = Object.assign(success(1), { type: 'circle' as const });
+
+            expect(circleSuccess(input)).toBe(input);
+            expect(circleSuccess({ type: 'circle' })).toBeNull();
+        });
+    });
+
     describe('when a given `value` is a `Success`', () => {
         it('returns true', () => {
             expect(isSuccess(success(0))).toBe(true);
@@ -747,7 +768,7 @@ describe(Success, () => {
 
     it('cannot be assigned from a Failure of an Error', () => {
         const input: Failure<Error> = failure<Error>(error('Failure'));
-        // @ts-expect-error -- TS2741: Property 'type' is missing in type 'Failure<Error>'.
+        // @ts-expect-error -- TS2741: Property '[brand]' is missing in type 'Failure<Error>'.
         const output: Success<Error> = input;
 
         expect(output).toBe(input);

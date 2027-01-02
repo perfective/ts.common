@@ -9,6 +9,11 @@ import { WithoutMarker } from '../../value/type-guard/without';
 import { isAbsent, isDefined, isNull, isPresent, Present } from '../../value/value';
 
 /**
+ * A key of the property that distinguishes a {@linkcode Just} from a {@linkcode Nothing} only in the types.
+ */
+declare const brand: unique symbol;
+
+/**
  * Type {@linkcode Maybe} contains a defined and non-null value `T`
  * (as an instance of {@linkcode Just})
  * or a `null` or an `undefined` value
@@ -226,8 +231,12 @@ export class Just<T> extends Maybe<T> {
      * TSC compares types structurally, so without this property
      * it can assign a `Nothing<any>` to a `Just<any>`.
      * The property is only a type declaration: it does not exist at runtime.
+     *
+     * The key is a symbol, because an object type of a consumer can have a property with any name.
+     * For example, TSC reduces an intersection with a `{ type: 'circle' }` to `never`,
+     * when the class has a `type` property of a different literal type.
      */
-    protected declare readonly type: 'Just';
+    protected declare readonly [brand]: 'Just';
 
     /**
      * Creates an instance of {@linkcode Just} from a given defined non-null `value`.

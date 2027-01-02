@@ -7,7 +7,7 @@ interface Scores {
     id: number;
 }
 
-describe('IsDeclaredKey', () => {
+describe('type IsDeclaredKey', () => {
     describe('when the type declares the key', () => {
         it('resolves to true for a required property', () => {
             const output: IsDeclaredKey<{ id: number; }, 'id'> = true;

@@ -29,20 +29,24 @@ describe(isFirstOccurrence, () => {
             .toStrictEqual([0, 1, 2.71, Math.PI]);
     });
 
-    it('keeps the first occurrence of NaN', () => {
-        expect(isFirstOccurrence(Number.NaN, 0, [Number.NaN]))
-            .toBe(true);
-        expect([1, Number.NaN, 1, Number.NaN].filter(isFirstOccurrence))
-            .toStrictEqual([1, Number.NaN]);
+    describe('when the array has NaN', () => {
+        it('keeps the first occurrence of NaN', () => {
+            expect(isFirstOccurrence(Number.NaN, 0, [Number.NaN]))
+                .toBe(true);
+            expect([1, Number.NaN, 1, Number.NaN].filter(isFirstOccurrence))
+                .toStrictEqual([1, Number.NaN]);
+        });
     });
 
-    it('returns false for NaN after its first occurrence', () => {
-        expect(isFirstOccurrence(Number.NaN, 2, [1, Number.NaN, Number.NaN]))
-            .toBe(false);
+    describe('when the value is NaN after its first occurrence', () => {
+        it('returns false', () => {
+            expect(isFirstOccurrence(Number.NaN, 2, [1, Number.NaN, Number.NaN]))
+                .toBe(false);
+        });
     });
 
-    describe('when the array does not have the value', () => {
-        it('returns false for the index -1', () => {
+    describe('when the array does not have the value and the index is -1', () => {
+        it('returns false', () => {
             expect(isFirstOccurrence(2, -1, [1]))
                 .toBe(false);
             expect(isFirstOccurrence(Number.NaN, -1, [1]))
@@ -59,27 +63,31 @@ describe(isLastOccurrence, () => {
             .toStrictEqual([1, 0, Math.PI, 2.71]);
     });
 
-    it('keeps the last occurrence of NaN', () => {
-        expect(isLastOccurrence(Number.NaN, 0, [Number.NaN]))
-            .toBe(true);
-        expect([Number.NaN, 1, Number.NaN, 1].filter(isLastOccurrence))
-            .toStrictEqual([Number.NaN, 1]);
+    describe('when the array has NaN', () => {
+        it('keeps the last occurrence of NaN', () => {
+            expect(isLastOccurrence(Number.NaN, 0, [Number.NaN]))
+                .toBe(true);
+            expect([Number.NaN, 1, Number.NaN, 1].filter(isLastOccurrence))
+                .toStrictEqual([Number.NaN, 1]);
+        });
     });
 
-    it('returns false for NaN before its last occurrence', () => {
-        expect(isLastOccurrence(Number.NaN, 0, [Number.NaN, Number.NaN, 1]))
-            .toBe(false);
+    describe('when the value is NaN before its last occurrence', () => {
+        it('returns false', () => {
+            expect(isLastOccurrence(Number.NaN, 0, [Number.NaN, Number.NaN, 1]))
+                .toBe(false);
+        });
     });
 
-    describe('when the array has no NaN', () => {
-        it('returns false for NaN', () => {
+    describe('when the value is NaN and the array has no NaN', () => {
+        it('returns false', () => {
             expect(isLastOccurrence(Number.NaN, 0, [1, 2]))
                 .toBe(false);
         });
     });
 
-    describe('when the array does not have the value', () => {
-        it('returns false for the index -1', () => {
+    describe('when the array does not have the value and the index is -1', () => {
+        it('returns false', () => {
             expect(isLastOccurrence(2, -1, [1]))
                 .toBe(false);
             expect(isLastOccurrence(Number.NaN, -1, [1]))

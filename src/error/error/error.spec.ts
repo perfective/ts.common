@@ -46,11 +46,9 @@ describe(isError, () => {
 
 describe(isNotError, () => {
     describe('when a given value is not an Error', () => {
-        describe('when the value is not an Error', () => {
-            it('returns true', () => {
-                expect(isNotError('Error'))
-                    .toBe(true);
-            });
+        it('returns true', () => {
+            expect(isNotError('Error'))
+                .toBe(true);
         });
     });
 
@@ -62,13 +60,11 @@ describe(isNotError, () => {
     });
 
     describe('when a given value is an Error', () => {
-        describe('when the value is an Error', () => {
-            it('returns false', () => {
-                expect(isNotError(error('Error')))
-                    .toBe(false);
-                expect(isNotError(new TypeError('Error')))
-                    .toBe(false);
-            });
+        it('returns false', () => {
+            expect(isNotError(error('Error')))
+                .toBe(false);
+            expect(isNotError(new TypeError('Error')))
+                .toBe(false);
         });
     });
 });

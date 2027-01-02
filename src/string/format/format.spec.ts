@@ -60,23 +60,25 @@ describe(formatted, () => {
             .toBe('x, y, x');
     });
 
-    it('skips tokens that are not defined', () => {
-        expect(formatted({
-            template: 'Formatted values: {{first}}, {{second}}, {{third}}, and {{fourth}}',
-            tokens: {
-                first: '1st',
-                second: '2nd',
-                third: 'and 3rd',
-            },
-        })).toBe('Formatted values: 1st, 2nd, and 3rd, and {{fourth}}');
-        expect(formatted({
-            template: 'Formatted values: {{first}}, {{second}}',
-            tokens: {
-                first: '1st',
-                second: '2nd',
-                third: 'and 3rd',
-            },
-        })).toBe('Formatted values: 1st, 2nd');
+    describe('when a token is not defined', () => {
+        it('skips the token', () => {
+            expect(formatted({
+                template: 'Formatted values: {{first}}, {{second}}, {{third}}, and {{fourth}}',
+                tokens: {
+                    first: '1st',
+                    second: '2nd',
+                    third: 'and 3rd',
+                },
+            })).toBe('Formatted values: 1st, 2nd, and 3rd, and {{fourth}}');
+            expect(formatted({
+                template: 'Formatted values: {{first}}, {{second}}',
+                tokens: {
+                    first: '1st',
+                    second: '2nd',
+                    third: 'and 3rd',
+                },
+            })).toBe('Formatted values: 1st, 2nd');
+        });
     });
 
     it('outputs token values with replacement patterns as is', () => {

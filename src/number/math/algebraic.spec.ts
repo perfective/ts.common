@@ -309,33 +309,35 @@ describe(power, () => {
 });
 
 describe(powerOf, () => {
-    describe('when exponent is a valid number', () => {
-        it('returns a function that raises the base to the given exponent', () => {
-            expect(powerOf(2)(3)).toBe(9);
-            expect(powerOf(0)(3)).toBe(1);
-            expect(powerOf(-1)(2)).toBe(0.5);
+    describe('powerOf(exponent)', () => {
+        describe('when exponent is a valid number', () => {
+            it('returns a function that raises the base to the given exponent', () => {
+                expect(powerOf(2)(3)).toBe(9);
+                expect(powerOf(0)(3)).toBe(1);
+                expect(powerOf(-1)(2)).toBe(0.5);
+            });
         });
-    });
 
-    describe('when exponent is Infinity', () => {
-        it('returns a function that raises the base as IEEE 754 specifies', () => {
-            expect(powerOf(Number.POSITIVE_INFINITY)(-1)).toBe(1);
-            expect(powerOf(Number.NEGATIVE_INFINITY)(1)).toBe(1);
-            expect(powerOf(Number.NEGATIVE_INFINITY)(2)).toBe(0);
+        describe('when exponent is Infinity', () => {
+            it('returns a function that raises the base as IEEE 754 specifies', () => {
+                expect(powerOf(Number.POSITIVE_INFINITY)(-1)).toBe(1);
+                expect(powerOf(Number.NEGATIVE_INFINITY)(1)).toBe(1);
+                expect(powerOf(Number.NEGATIVE_INFINITY)(2)).toBe(0);
+            });
         });
-    });
 
-    describe('when base is NaN', () => {
-        it('throws an exception', () => {
-            expect(() => powerOf(2)(Number.NaN))
-                .toThrow('`base` must be `number`, but was `NaN`');
+        describe('when base is NaN', () => {
+            it('throws an exception', () => {
+                expect(() => powerOf(2)(Number.NaN))
+                    .toThrow('`base` must be `number`, but was `NaN`');
+            });
         });
-    });
 
-    describe('when exponent is NaN', () => {
-        it('throws an exception', () => {
-            expect(() => powerOf(Number.NaN))
-                .toThrow('`exponent` must be `number`, but was `NaN`');
+        describe('when exponent is NaN', () => {
+            it('throws an exception', () => {
+                expect(() => powerOf(Number.NaN))
+                    .toThrow('`exponent` must be `number`, but was `NaN`');
+            });
         });
     });
 });

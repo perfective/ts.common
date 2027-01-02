@@ -167,7 +167,7 @@ describe(isMatch, () => {
     });
 
     describe('when the input is a union of a `Match` and a primitive', () => {
-        it('excludes the `Match` from the type when it returns `false`', () => {
+        it('excludes the `Match` from the type in the false branch', () => {
             expect(otherThanMatch('other')).toBe('other');
             expect(otherThanMatch(match(1))).toBeNull();
         });
@@ -323,7 +323,7 @@ function otherThanNotMatch<T, U>(input: Match<T> | Match<U>): Match<T> | Match<U
 
 describe(isNotMatch, () => {
     describe('when the type of the input is `unknown`', () => {
-        it('does not narrow the input to `never` when it returns `true`', () => {
+        it('does not narrow the input to `never` in the true branch', () => {
             expect(neverUnlessNotMatch('other')).toBe('other');
             expect(neverUnlessNotMatch(match(1))).toBeNull();
         });
@@ -344,7 +344,7 @@ describe(isNotMatch, () => {
     });
 
     describe('when the input is a union of `Match` types with different type parameters', () => {
-        it('keeps each type when it returns `false`', () => {
+        it('keeps each type in the false branch', () => {
             const input = match(1);
 
             expect(otherThanNotMatch(input)).toBe(input);
@@ -368,7 +368,7 @@ describe(isNotMatch, () => {
     });
 
     describe('when given a union with a type that does not declare the content type', () => {
-        it('does not claim the content type when returns false', () => {
+        it('does not claim the content type in the false branch', () => {
             const input = match(0);
 
             expect(stringUnlessNotMatch(input)).toBe(input);
@@ -386,14 +386,14 @@ describe(isNotMatch, () => {
     });
 
     describe('when given a union with another object type', () => {
-        it('does not claim the content type when returns false', () => {
+        it('does not claim the content type in the false branch', () => {
             const input = Object.assign(match(0), { tag: 'id' });
 
             expect(taggedUnlessNotMatch(input)).toBe(input);
             expect(taggedUnlessNotMatch({ tag: 'id' })).toBeNull();
         });
 
-        it('excludes only the other types when returns true', () => {
+        it('excludes only the other types in the true branch', () => {
             const input: (Match<number> | Tagged)[] = [match(0), { tag: 'id' }];
             const output: Tagged[] = input.filter(value => isNotMatch(value));
 

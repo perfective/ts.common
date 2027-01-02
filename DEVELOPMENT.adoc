@@ -47,11 +47,23 @@ and override its settings for the ES modules, the CommonJS modules, and the decl
 == Testing
 
 * All functions and classes _must_ have 100% test coverage.
-* Top-level `describe()` blocks _must_ reference a function or a class directly, not as a string.
-* `it()` statements _must not_ have any conditions.
-* Conditions should be defined by using (nested) `describe()` blocks.
-* Group tests for each signature using second-level `describe()` blocks with the name of the arguments.
-For example, `describe('elements(Iterable)')` with tests for the `elements()` function.
+* Structure the tests as nested `describe()` blocks, in this order:
+. The function or the class.
+The top-level `describe()` _must_ reference it directly, not as a string.
+Only a test of a type uses a string, as a type does not exist at runtime:
+`describe('type ResultFor')`.
+In a `describe()` of a class, add a `describe()` for each method: `describe('onto')`.
+. The signature, with the names or the types of the arguments:
+`describe('insertInto(array, index)')` or `describe('elements(Iterable)')`.
+It is required for a function with different lists of arguments and for a function that returns a function.
+Other functions can omit it.
+. The input or the state, as a condition that starts with "when":
+`describe('when the index is negative')`.
+Nest these blocks when a condition depends on another condition.
+* Use `it()` blocks only for the assertions.
+The name of an `it()` block states the result (`returns null`) and _must not_ have any conditions:
+move the condition into a `describe()` block.
+When a type guard narrows a type, name the branch: `keeps the number type in the false branch`.
 * Higher-order functions should use second-level `describe()` to define used functions.
 
 

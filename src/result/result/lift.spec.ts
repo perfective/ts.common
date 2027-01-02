@@ -217,18 +217,22 @@ describe(when, () => {
 });
 
 describe(otherwise, () => {
-    it('applies a given `recovery` callback to the `Result.otherwise()` method', () => {
-        const output: Success<number | Error>[] = results.map(otherwise<number | Error>(constant(1)));
+    describe('otherwise(recovery)', () => {
+        it('applies a given `recovery` callback to the `Result.otherwise()` method', () => {
+            const output: Success<number | Error>[] = results.map(otherwise<number | Error>(constant(1)));
 
-        expect(output).toStrictEqual([successNumber, successError, success(1)]);
+            expect(output).toStrictEqual([successNumber, successError, success(1)]);
+        });
     });
 });
 
 describe(or, () => {
-    it('applies a given `recovery` callback to the `Result.or()` method', () => {
-        const output: (number | Error)[] = results.map(or<number | Error>(constant(-1)));
+    describe('or(recovery)', () => {
+        it('applies a given `recovery` callback to the `Result.or()` method', () => {
+            const output: (number | Error)[] = results.map(or<number | Error>(constant(-1)));
 
-        expect(output).toStrictEqual([0, error('Success'), -1]);
+            expect(output).toStrictEqual([0, error('Success'), -1]);
+        });
     });
 });
 

@@ -40,7 +40,7 @@ enum HighFlag {
     Positive = 2_147_483_648,
 }
 
-describe('Bitmask<T>', () => {
+describe('type Bitmask', () => {
     it('can be created without a generic type parameter', () => {
         const flags: Bitmask = 0b1001_0110;
 

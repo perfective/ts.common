@@ -59,37 +59,41 @@ describe(stackTrace, () => {
             ] as Trace[]);
     });
 
-    it('parses a stack with CRLF line endings', () => {
-        const example: Error = error('Failure');
-        example.stack = [
-            'Error: Failure',
-            '    at foo (/foo.js:1:2)',
-            '    at bar (/bar.js:3:4)',
-        ].join('\r\n');
+    describe('when the stack has CRLF line endings', () => {
+        it('parses the lines', () => {
+            const example: Error = error('Failure');
+            example.stack = [
+                'Error: Failure',
+                '    at foo (/foo.js:1:2)',
+                '    at bar (/bar.js:3:4)',
+            ].join('\r\n');
 
-        expect(stackTrace(example))
-            .toStrictEqual([
-                {
-                    method: 'foo',
-                    filename: '/foo.js',
-                    line: 1,
-                    column: 2,
-                },
-                {
-                    method: 'bar',
-                    filename: '/bar.js',
-                    line: 3,
-                    column: 4,
-                },
-            ]);
+            expect(stackTrace(example))
+                .toStrictEqual([
+                    {
+                        method: 'foo',
+                        filename: '/foo.js',
+                        line: 1,
+                        column: 2,
+                    },
+                    {
+                        method: 'bar',
+                        filename: '/bar.js',
+                        line: 3,
+                        column: 4,
+                    },
+                ]);
+        });
     });
 
-    it('returns the fallback line of an error without a stack', () => {
-        const example: Error = error('Failure');
-        delete example.stack;
+    describe('when the error does not have a stack', () => {
+        it('returns the fallback line', () => {
+            const example: Error = error('Failure');
+            delete example.stack;
 
-        expect(stackTrace(example))
-            .toStrictEqual([{ method: '<unknown>' }]);
+            expect(stackTrace(example))
+                .toStrictEqual([{ method: '<unknown>' }]);
+        });
     });
 
     it('does not parse the lines of the message', () => {
@@ -543,13 +547,15 @@ describe(traceFrame, () => {
             .toBe('Foo.bar (/foo.js:1:2)');
     });
 
-    it('returns a line without a prefix or an alias as is', () => {
-        expect(traceFrame('foo (/foo.js:1:2)'))
-            .toBe('foo (/foo.js:1:2)');
-        expect(traceFrame('asyncFoo (/foo.js:1:2)'))
-            .toBe('asyncFoo (/foo.js:1:2)');
-        expect(traceFrame('foo (/async files/foo.js:1:2)'))
-            .toBe('foo (/async files/foo.js:1:2)');
+    describe('when the line does not have a prefix or an alias', () => {
+        it('returns the line as is', () => {
+            expect(traceFrame('foo (/foo.js:1:2)'))
+                .toBe('foo (/foo.js:1:2)');
+            expect(traceFrame('asyncFoo (/foo.js:1:2)'))
+                .toBe('asyncFoo (/foo.js:1:2)');
+            expect(traceFrame('foo (/async files/foo.js:1:2)'))
+                .toBe('foo (/async files/foo.js:1:2)');
+        });
     });
 });
 
@@ -562,17 +568,19 @@ describe(promiseTrace, () => {
             });
     });
 
-    it('returns null for any other line', () => {
-        expect(promiseTrace('new Foo (<anonymous>)'))
-            .toBeNull();
-        expect(promiseTrace('new Promise (native)'))
-            .toBeNull();
-        expect(promiseTrace('new Promise (/foo.js:1:2)'))
-            .toBeNull();
-        expect(promiseTrace('at new Promise (<anonymous>)'))
-            .toBeNull();
-        expect(promiseTrace('new Promise (<anonymous>)/foo.js:1:2'))
-            .toBeNull();
+    describe('when given any other line', () => {
+        it('returns null', () => {
+            expect(promiseTrace('new Foo (<anonymous>)'))
+                .toBeNull();
+            expect(promiseTrace('new Promise (native)'))
+                .toBeNull();
+            expect(promiseTrace('new Promise (/foo.js:1:2)'))
+                .toBeNull();
+            expect(promiseTrace('at new Promise (<anonymous>)'))
+                .toBeNull();
+            expect(promiseTrace('new Promise (<anonymous>)/foo.js:1:2'))
+                .toBeNull();
+        });
     });
 });
 
@@ -682,23 +690,25 @@ describe(location, () => {
             .toStrictEqual({});
     });
 
-    it('returns a location without a line as a filename', () => {
-        expect(location('<anonymous>'))
-            .toStrictEqual({
-                filename: '<anonymous>',
-            });
-        expect(location('index'))
-            .toStrictEqual({
-                filename: 'index',
-            });
-        expect(location('/index 0'))
-            .toStrictEqual({
-                filename: '/index 0',
-            });
-        expect(location('index 0.js'))
-            .toStrictEqual({
-                filename: 'index 0.js',
-            });
+    describe('when the location does not have a line', () => {
+        it('returns the location as a filename', () => {
+            expect(location('<anonymous>'))
+                .toStrictEqual({
+                    filename: '<anonymous>',
+                });
+            expect(location('index'))
+                .toStrictEqual({
+                    filename: 'index',
+                });
+            expect(location('/index 0'))
+                .toStrictEqual({
+                    filename: '/index 0',
+                });
+            expect(location('index 0.js'))
+                .toStrictEqual({
+                    filename: 'index 0.js',
+                });
+        });
     });
 });
 
@@ -742,12 +752,14 @@ describe(traceLine, () => {
             .toBe('foo (/foo.js:1:2)');
     });
 
-    it('returns null for a line that is not a trace', () => {
-        expect(traceLine('Error: Failure'))
-            .toBeNull();
-        expect(traceLine('  at foo (/foo.js:1:2)'))
-            .toBeNull();
-        expect(traceLine('Error:    at foo (/foo.js:1:2)'))
-            .toBeNull();
+    describe('when given a line that is not a trace', () => {
+        it('returns null', () => {
+            expect(traceLine('Error: Failure'))
+                .toBeNull();
+            expect(traceLine('  at foo (/foo.js:1:2)'))
+                .toBeNull();
+            expect(traceLine('Error:    at foo (/foo.js:1:2)'))
+                .toBeNull();
+        });
     });
 });

@@ -88,12 +88,14 @@ describe(success, () => {
 });
 
 describe(successFrom, () => {
-    it('creates a function to pass a `value` into a given `map` callback and return the result as a `Success`', () => {
-        const outputNumber = successFrom(strictNumberOutput);
-        const outputError = successFrom(strictErrorOutput);
+    describe('successFrom(map)', () => {
+        it('creates a function that applies the `map` callback and returns the result as a `Success`', () => {
+            const outputNumber = successFrom(strictNumberOutput);
+            const outputError = successFrom(strictErrorOutput);
 
-        expect(outputNumber(0)).toStrictEqual(success('0'));
-        expect(outputError(error('Success'))).toStrictEqual(success('Success'));
+            expect(outputNumber(0)).toStrictEqual(success('0'));
+            expect(outputError(error('Success'))).toStrictEqual(success('Success'));
+        });
     });
 });
 
@@ -200,7 +202,7 @@ describe(isSuccess, () => {
     });
 
     describe('when the input is a union of a `Success` and a primitive', () => {
-        it('excludes the `Success` from the type when it returns `false`', () => {
+        it('excludes the `Success` from the type in the false branch', () => {
             expect(otherThanSuccess('other')).toBe('other');
             expect(otherThanSuccess(success(1))).toBeNull();
         });
@@ -419,7 +421,7 @@ describe(isNotSuccess, () => {
     });
 
     describe('when the type of the input is `unknown`', () => {
-        it('does not narrow the input to `never` when it returns `true`', () => {
+        it('does not narrow the input to `never` in the true branch', () => {
             expect(neverUnlessNotSuccess('other')).toBe('other');
             expect(neverUnlessNotSuccess(success(1))).toBeNull();
         });
@@ -440,7 +442,7 @@ describe(isNotSuccess, () => {
     });
 
     describe('when the input is a union of `Success` types with different type parameters', () => {
-        it('keeps each type when it returns `false`', () => {
+        it('keeps each type in the false branch', () => {
             const input = success(1);
 
             expect(otherThanNotSuccess(input)).toBe(input);
@@ -485,7 +487,7 @@ describe(isNotSuccess, () => {
             expect(output).toStrictEqual([failure<number>(error('Failure'))]);
         });
 
-        it('does not exclude a `Success` from a `Result` when returns false', () => {
+        it('does not exclude a `Success` from a `Result` in the false branch', () => {
             expect(incrementedSuccess(success(0))).toStrictEqual(success(0).to(number => number + 1));
             expect(incrementedSuccess(failure<number>(error('Failure')))).toBeNull();
         });
@@ -513,7 +515,7 @@ describe(isNotSuccess, () => {
     });
 
     describe('when given a union with another object type', () => {
-        it('does not claim the content type when returns false', () => {
+        it('does not claim the content type in the false branch', () => {
             const input = Object.assign(success(0), { tag: 'id' });
 
             expect(taggedUnlessNotSuccess(input)).toBe(input);

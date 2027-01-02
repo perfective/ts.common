@@ -324,35 +324,37 @@ describe(insert, () => {
 });
 
 describe(insertInto, () => {
-    const input: readonly number[] = [0, Math.PI];
-    const element: number = 2.71;
+    describe('insertInto(array, index)', () => {
+        const input: readonly number[] = [0, Math.PI];
+        const element: number = 2.71;
 
-    describe('insert element into the 0 index', () => {
-        it('inserts element into the beginning of the array and shifts the rest of the elements', () => {
-            expect(insertInto<number>([], 0)(element)).toStrictEqual([element]);
-            expect(insertInto(input, 0)(element)).toStrictEqual([element, input[0], input[1]]);
+        describe('when the `index` is 0', () => {
+            it('inserts element into the beginning of the array and shifts the rest of the elements', () => {
+                expect(insertInto<number>([], 0)(element)).toStrictEqual([element]);
+                expect(insertInto(input, 0)(element)).toStrictEqual([element, input[0], input[1]]);
+            });
         });
-    });
 
-    describe('insert element into the index in the middle of the array', () => {
-        it('inserts element into the given index between the existing elements', () => {
-            expect(insertInto(input, 1)(element)).toStrictEqual([input[0], element, input[1]]);
+        describe('when the `index` is in the middle of the array', () => {
+            it('inserts element into the given index between the existing elements', () => {
+                expect(insertInto(input, 1)(element)).toStrictEqual([input[0], element, input[1]]);
+            });
         });
-    });
 
-    describe('insert element into the index in end of the array', () => {
-        it('inserts element after the existing elements', () => {
-            expect(insertInto<number>([], 1)(element)).toStrictEqual([element]);
-            expect(insertInto(input, input.length)(element)).toStrictEqual([input[0], input[1], element]);
-            expect(insertInto(input, input.length + 1)(element)).toStrictEqual([input[0], input[1], element]);
+        describe('when the `index` is at the end of the array or after it', () => {
+            it('inserts element after the existing elements', () => {
+                expect(insertInto<number>([], 1)(element)).toStrictEqual([element]);
+                expect(insertInto(input, input.length)(element)).toStrictEqual([input[0], input[1], element]);
+                expect(insertInto(input, input.length + 1)(element)).toStrictEqual([input[0], input[1], element]);
+            });
         });
-    });
 
-    describe('insert element into a negative, non-integer, or NaN index', () => {
-        it('inserts element into the same index as `insert()`', () => {
-            expect(insertInto(input, -1)(element)).toStrictEqual([input[0], element, input[1]]);
-            expect(insertInto(input, 1.5)(element)).toStrictEqual([input[0], element, input[1]]);
-            expect(insertInto(input, Number.NaN)(element)).toStrictEqual([element, input[0], input[1]]);
+        describe('when the `index` is negative, not an integer, or NaN', () => {
+            it('inserts element into the same index as `insert()`', () => {
+                expect(insertInto(input, -1)(element)).toStrictEqual([input[0], element, input[1]]);
+                expect(insertInto(input, 1.5)(element)).toStrictEqual([input[0], element, input[1]]);
+                expect(insertInto(input, Number.NaN)(element)).toStrictEqual([element, input[0], input[1]]);
+            });
         });
     });
 });

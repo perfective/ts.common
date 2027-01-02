@@ -59,78 +59,94 @@ function parsed(value: string): number | Error {
     return value === '' ? error('Empty') : Number(value);
 }
 
-describe('ResultFor', () => {
-    it('resolves to a Result of the non-error types for a union with an Error type', () => {
-        const output: ResultFor<number | Error> = failure<number>(error('Failure'));
+describe('type ResultFor', () => {
+    describe('when the type is a union with an Error type', () => {
+        it('resolves to a Result of the non-error types', () => {
+            const output: ResultFor<number | Error> = failure<number>(error('Failure'));
 
-        expect(output).toStrictEqual(failure(error('Failure')));
+            expect(output).toStrictEqual(failure(error('Failure')));
+        });
+
+        it('cannot be a Success', () => {
+            const input: ResultFor<number | Error> = success(0);
+            // @ts-expect-error -- TS2322:
+            //  Type 'Result<number>' is not assignable to type 'Success<number | Error>'.
+            const output: Success<number | Error> = input;
+
+            expect(output).toStrictEqual(success(0));
+        });
     });
 
-    it('cannot be a Success of a union with an Error type', () => {
-        const input: ResultFor<number | Error> = success(0);
-        // @ts-expect-error -- TS2322:
-        //  Type 'Result<number>' is not assignable to type 'Success<number | Error>'.
-        const output: Success<number | Error> = input;
+    describe('when the type is a broad type that can hold an Error', () => {
+        it('resolves to a Result', () => {
+            const inputUnknown: ResultFor<unknown> = failure<unknown>(error('Failure'));
+            const inputNullable: ResultFor<AnyObject | null> = failure<AnyObject | null>(error('Failure'));
+            // @ts-expect-error -- TS2322: Type 'Result<unknown>' is not assignable to type 'Success<unknown>'.
+            const outputUnknown: Success<unknown> = inputUnknown;
+            // @ts-expect-error -- TS2322:
+            //  Type 'Result<AnyObject | null>' is not assignable to type 'Success<AnyObject | null>'.
+            const outputNullable: Success<AnyObject | null> = inputNullable;
 
-        expect(output).toStrictEqual(success(0));
+            expect(outputUnknown).toStrictEqual(failure(error('Failure')));
+            expect(outputNullable).toStrictEqual(failure(error('Failure')));
+        });
     });
 
-    it('resolves to a Result for a broad type that can hold an Error', () => {
-        const inputUnknown: ResultFor<unknown> = failure<unknown>(error('Failure'));
-        const inputNullable: ResultFor<AnyObject | null> = failure<AnyObject | null>(error('Failure'));
-        // @ts-expect-error -- TS2322: Type 'Result<unknown>' is not assignable to type 'Success<unknown>'.
-        const outputUnknown: Success<unknown> = inputUnknown;
-        // @ts-expect-error -- TS2322:
-        //  Type 'Result<AnyObject | null>' is not assignable to type 'Success<AnyObject | null>'.
-        const outputNullable: Success<AnyObject | null> = inputNullable;
+    describe('when the type is an object type that is not an Error', () => {
+        it('resolves to a Success', () => {
+            const input: ResultFor<{ status?: string; }> = success<{ status?: string; }>({});
+            const output: Success<{ status?: string; }> = input;
 
-        expect(outputUnknown).toStrictEqual(failure(error('Failure')));
-        expect(outputNullable).toStrictEqual(failure(error('Failure')));
+            expect(output).toStrictEqual(success({}));
+        });
     });
 
-    it('resolves to a Success for an object type that is not an Error', () => {
-        const input: ResultFor<{ status?: string; }> = success<{ status?: string; }>({});
-        const output: Success<{ status?: string; }> = input;
+    describe('when the type is an error-like type', () => {
+        it('resolves to a Success', () => {
+            const input: ResultFor<ErrorLike> = success<ErrorLike>({ name: 'Error', message: 'Error' });
+            const output: Success<ErrorLike> = input;
 
-        expect(output).toStrictEqual(success({}));
+            expect(output).toStrictEqual(success({ name: 'Error', message: 'Error' }));
+        });
     });
 
-    it('resolves to a Success for an error-like type', () => {
-        const input: ResultFor<ErrorLike> = success<ErrorLike>({ name: 'Error', message: 'Error' });
-        const output: Success<ErrorLike> = input;
+    describe('when the type is a union of an error-like type and an Error type', () => {
+        it('resolves to a Result of the error-like type', () => {
+            const input: ResultFor<ErrorLike | Error> = failure<ErrorLike>(error('Failure'));
+            // @ts-expect-error -- TS2322:
+            //  Type 'Result<ErrorLike>' is not assignable to type 'Success<ErrorLike | Error>'.
+            const output: Success<ErrorLike | Error> = input;
 
-        expect(output).toStrictEqual(success({ name: 'Error', message: 'Error' }));
+            expect(output).toStrictEqual(failure(error('Failure')));
+        });
     });
 
-    it('resolves to a Result of the error-like type for a union with an Error type', () => {
-        const input: ResultFor<ErrorLike | Error> = failure<ErrorLike>(error('Failure'));
-        // @ts-expect-error -- TS2322:
-        //  Type 'Result<ErrorLike>' is not assignable to type 'Success<ErrorLike | Error>'.
-        const output: Success<ErrorLike | Error> = input;
+    describe('when the type is an Error type', () => {
+        it('resolves to a Result', () => {
+            const input: ResultFor<Error> = failure<Error>(error('Failure'));
+            // @ts-expect-error -- TS2322: Type 'Result<Error>' is not assignable to type 'Success<Error>'.
+            const output: Success<Error> = input;
 
-        expect(output).toStrictEqual(failure(error('Failure')));
+            expect(output).toStrictEqual(failure(error('Failure')));
+        });
     });
 
-    it('resolves to a Result for an Error type', () => {
-        const input: ResultFor<Error> = failure<Error>(error('Failure'));
-        // @ts-expect-error -- TS2322: Type 'Result<Error>' is not assignable to type 'Success<Error>'.
-        const output: Success<Error> = input;
+    describe('when the type is a union without an Error type', () => {
+        it('resolves to a Success', () => {
+            const input: ResultFor<string | number> = success<string | number>(0);
+            const output: Success<string | number> = input;
 
-        expect(output).toStrictEqual(failure(error('Failure')));
+            expect(output).toStrictEqual(success(0));
+        });
     });
 
-    it('resolves to a Success for a union without an Error type', () => {
-        const input: ResultFor<string | number> = success<string | number>(0);
-        const output: Success<string | number> = input;
+    describe('when the type is not a union', () => {
+        it('resolves to a Success', () => {
+            const input: ResultFor<boolean> = success<boolean>(true);
+            const output: Success<boolean> = input;
 
-        expect(output).toStrictEqual(success(0));
-    });
-
-    it('resolves to a Success for a non-union type', () => {
-        const input: ResultFor<boolean> = success<boolean>(true);
-        const output: Success<boolean> = input;
-
-        expect(output).toStrictEqual(success(true));
+            expect(output).toStrictEqual(success(true));
+        });
     });
 });
 
@@ -302,7 +318,7 @@ describe(result, () => {
 });
 
 describe(resultOf, () => {
-    describe('given a callback that returns a value', () => {
+    describe('when given a callback that returns a value', () => {
         it('returns the result of the callback as a `Success`', () => {
             const output: Result<string> = resultOf(() => strictNumberOutput(0));
 
@@ -342,7 +358,7 @@ describe(resultOf, () => {
         });
     });
 
-    describe('given a callback that throws an error', () => {
+    describe('when given a callback that throws an error', () => {
         it('catches the error and returns it as a `Failure`', () => {
             const output: Result<unknown> = resultOf(panic('Failure'));
 
@@ -350,7 +366,7 @@ describe(resultOf, () => {
         });
     });
 
-    describe('given a callback that throws a value that cannot be coerced to a string', () => {
+    describe('when given a callback that throws a value that cannot be coerced to a string', () => {
         it('returns a `Failure` with an `Exception` that keeps the value in the context', () => {
             const reason: unknown = Object.create(null);
             const output: Result<unknown> = resultOf(() => {
@@ -363,7 +379,7 @@ describe(resultOf, () => {
         });
     });
 
-    describe('given a callback that throws a revoked Proxy', () => {
+    describe('when given a callback that throws a revoked Proxy', () => {
         it('returns a `Failure` with an `Exception` that keeps the Proxy in the context', () => {
             const reason = revokedProxy();
             const output: Result<unknown> = resultOf(() => {
@@ -378,66 +394,68 @@ describe(resultOf, () => {
 });
 
 describe(resultFrom, () => {
-    const output: Unary<string | null | undefined, Result<string>> = resultFrom(present);
+    describe('resultFrom(map)', () => {
+        const output: Unary<string | null | undefined, Result<string>> = resultFrom(present);
 
-    describe('when a given callback does not throw', () => {
-        it('returns a Success', () => {
-            expect(output('')).toStrictEqual(success(''));
+        describe('when a given callback does not throw', () => {
+            it('returns a Success', () => {
+                expect(output('')).toStrictEqual(success(''));
+            });
+
+            describe('when the callback returns an Error', () => {
+                it('returns a Failure', () => {
+                    const failed: Result<never> = resultFrom(typeError)('Returned');
+
+                    expect(failed).toStrictEqual(failure(typeError('Returned')));
+                });
+            });
+
+            describe('when the callback returns either a value or an Error', () => {
+                it('infers a Result of the non-error types', () => {
+                    const results: Result<number>[] = ['1', ''].map(resultFrom(parsed));
+
+                    expect(results).toStrictEqual([success(1), failure(error('Empty'))]);
+                });
+
+                it('can be passed to the `Result.onto()` method', () => {
+                    const chain: Result<number> = result('').onto(resultFrom(parsed));
+
+                    expect(chain).toStrictEqual(failure(error('Empty')));
+                });
+            });
         });
 
-        describe('when the callback returns an Error', () => {
+        describe('when a given callback throws an error', () => {
             it('returns a Failure', () => {
-                const failed: Result<never> = resultFrom(typeError)('Returned');
-
-                expect(failed).toStrictEqual(failure(typeError('Returned')));
+                expect(output(null)).toStrictEqual(failure(typeError('Value is null')));
+                expect(output(undefined)).toStrictEqual(failure(typeError('Value is undefined')));
             });
         });
 
-        describe('when the callback returns either a value or an Error', () => {
-            it('infers a Result of the non-error types', () => {
-                const results: Result<number>[] = ['1', ''].map(resultFrom(parsed));
+        describe('when a given callback throws a value that cannot be coerced to a string', () => {
+            it('returns a Failure with an Exception that keeps the value in the context', () => {
+                const reason: unknown = Object.create(null);
+                const output: Result<number> = resultFrom((): number => {
+                    // eslint-disable-next-line @typescript-eslint/only-throw-error -- tests a non-Error value
+                    throw reason;
+                })(123);
 
-                expect(results).toStrictEqual([success(1), failure(error('Empty'))]);
+                expect(output).toStrictEqual(failure(exception('Caught {{error}}', { error: '[object Object]' })));
+                expect((output.value as Exception).context).toStrictEqual({ error: reason });
             });
+        });
 
-            it('can be passed to the `Result.onto()` method', () => {
-                const chain: Result<number> = result('').onto(resultFrom(parsed));
+        describe('when a given callback throws a revoked Proxy', () => {
+            it('returns a Failure with an Exception that keeps the Proxy in the context', () => {
+                const reason = revokedProxy();
+                const output: Result<number> = resultFrom((): number => {
+                    // eslint-disable-next-line @typescript-eslint/only-throw-error -- tests a non-Error value
+                    throw reason;
+                })(123);
 
-                expect(chain).toStrictEqual(failure(error('Empty')));
+                expect(output.value).toBeInstanceOf(Exception);
+                expect((output.value as Exception).context['error']).toBe(reason);
             });
-        });
-    });
-
-    describe('when a given callback throws an error', () => {
-        it('returns a Failure', () => {
-            expect(output(null)).toStrictEqual(failure(typeError('Value is null')));
-            expect(output(undefined)).toStrictEqual(failure(typeError('Value is undefined')));
-        });
-    });
-
-    describe('when a given callback throws a value that cannot be coerced to a string', () => {
-        it('returns a Failure with an Exception that keeps the value in the context', () => {
-            const reason: unknown = Object.create(null);
-            const output: Result<number> = resultFrom((): number => {
-                // eslint-disable-next-line @typescript-eslint/only-throw-error -- tests a non-Error value
-                throw reason;
-            })(123);
-
-            expect(output).toStrictEqual(failure(exception('Caught {{error}}', { error: '[object Object]' })));
-            expect((output.value as Exception).context).toStrictEqual({ error: reason });
-        });
-    });
-
-    describe('when a given callback throws a revoked Proxy', () => {
-        it('returns a Failure with an Exception that keeps the Proxy in the context', () => {
-            const reason = revokedProxy();
-            const output: Result<number> = resultFrom((): number => {
-                // eslint-disable-next-line @typescript-eslint/only-throw-error -- tests a non-Error value
-                throw reason;
-            })(123);
-
-            expect(output.value).toBeInstanceOf(Exception);
-            expect((output.value as Exception).context['error']).toBe(reason);
         });
     });
 });
@@ -525,7 +543,7 @@ describe(isResult, () => {
     });
 
     describe('when the input is a union of a `Result` and a primitive', () => {
-        it('excludes the `Result` from the type when it returns `false`', () => {
+        it('excludes the `Result` from the type in the false branch', () => {
             expect(otherThanResult('other')).toBe('other');
             expect(otherThanResult(success(1))).toBeNull();
         });
@@ -688,7 +706,7 @@ function otherThanNotResult<T, U>(input: Result<T> | Result<U>): Result<T> | Res
 
 describe(isNotResult, () => {
     describe('when the type of the input is `unknown`', () => {
-        it('does not narrow the input to `never` when it returns `true`', () => {
+        it('does not narrow the input to `never` in the true branch', () => {
             expect(neverUnlessNotResult('other')).toBe('other');
             expect(neverUnlessNotResult(success(1))).toBeNull();
         });
@@ -709,7 +727,7 @@ describe(isNotResult, () => {
     });
 
     describe('when the input is a union of `Result` types with different type parameters', () => {
-        it('keeps each type when it returns `false`', () => {
+        it('keeps each type in the false branch', () => {
             const input = success(1);
 
             expect(otherThanNotResult(input)).toBe(input);
@@ -731,7 +749,7 @@ describe(isNotResult, () => {
     });
 
     describe('when given a union with a type that does not declare the content type', () => {
-        it('does not claim the content type when returns false', () => {
+        it('does not claim the content type in the false branch', () => {
             const input = success(0);
 
             expect(stringUnlessNotResult(input)).toBe(input);
@@ -749,14 +767,14 @@ describe(isNotResult, () => {
     });
 
     describe('when given a union with another object type', () => {
-        it('does not claim the content type when returns false', () => {
+        it('does not claim the content type in the false branch', () => {
             const input = Object.assign(success(0), { tag: 'id' });
 
             expect(taggedUnlessNotResult(input)).toBe(input);
             expect(taggedUnlessNotResult({ tag: 'id' })).toBeNull();
         });
 
-        it('excludes only the other types when returns true', () => {
+        it('excludes only the other types in the true branch', () => {
             const input: (Result<number> | Tagged)[] = [success(0), { tag: 'id' }];
             const output: Tagged[] = input.filter(value => isNotResult(value));
 

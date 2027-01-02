@@ -57,18 +57,20 @@ describe(failure, () => {
 });
 
 describe(failureFrom, () => {
-    it('creates a function to pass a `value` into a given `map` callback and return the result as a `Failure`', () => {
-        const output: Unary<string, Failure<string>> = failureFrom<string>(error);
+    describe('failureFrom(map)', () => {
+        it('creates a function that applies the `map` callback and returns the result as a `Failure`', () => {
+            const output: Unary<string, Failure<string>> = failureFrom<string>(error);
 
-        expect(output('Failure'))
-            .toStrictEqual(failure(error('Failure')));
-    });
+            expect(output('Failure'))
+                .toStrictEqual(failure(error('Failure')));
+        });
 
-    it('creates a function that returns a `Failure` with a type different from the input type', () => {
-        const output: Unary<string, Result<number>> = failureFrom(error);
+        it('creates a function that returns a `Failure` with a type different from the input type', () => {
+            const output: Unary<string, Result<number>> = failureFrom(error);
 
-        expect(output('Failure'))
-            .toStrictEqual(failure(error('Failure')));
+            expect(output('Failure'))
+                .toStrictEqual(failure(error('Failure')));
+        });
     });
 });
 
@@ -154,7 +156,7 @@ describe(isFailure, () => {
     });
 
     describe('when the input is a union of a `Failure` and a primitive', () => {
-        it('excludes the `Failure` from the type when it returns `false`', () => {
+        it('excludes the `Failure` from the type in the false branch', () => {
             expect(otherThanFailure('other')).toBe('other');
             expect(otherThanFailure(failure(new Error('Failure')))).toBeNull();
         });
@@ -352,7 +354,7 @@ describe(isNotFailure, () => {
     });
 
     describe('when the type of the input is `unknown`', () => {
-        it('does not narrow the input to `never` when it returns `true`', () => {
+        it('does not narrow the input to `never` in the true branch', () => {
             expect(neverUnlessNotFailure('other')).toBe('other');
             expect(neverUnlessNotFailure(failure(new Error('Failure')))).toBeNull();
         });
@@ -373,7 +375,7 @@ describe(isNotFailure, () => {
     });
 
     describe('when the input is a union of `Failure` types with different type parameters', () => {
-        it('keeps each type when it returns `false`', () => {
+        it('keeps each type in the false branch', () => {
             const input = failure(new Error('Failure'));
 
             expect(otherThanNotFailure(input)).toBe(input);
@@ -416,7 +418,7 @@ describe(isNotFailure, () => {
             expect(output).toStrictEqual([success(0)]);
         });
 
-        it('does not exclude a `Failure` from a `Result` when returns false', () => {
+        it('does not exclude a `Failure` from a `Result` in the false branch', () => {
             expect(incrementedFailure(failure<number>(error('Failure'))))
                 .toStrictEqual(failure<number>(error('Failure')));
             expect(incrementedFailure(success(0))).toBeNull();
@@ -445,7 +447,7 @@ describe(isNotFailure, () => {
     });
 
     describe('when given a union with another object type', () => {
-        it('does not claim the content type when returns false', () => {
+        it('does not claim the content type in the false branch', () => {
             const input = Object.assign(failure<number>(error('Failure')), { tag: 'id' });
 
             expect(taggedUnlessNotFailure(input)).toBe(input);

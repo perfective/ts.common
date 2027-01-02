@@ -15,7 +15,7 @@ function declaredMarker(input: Maybe<number> | Tagged): WithoutMarker<'Just' | '
     return isNotMaybe(input) ? input : null;
 }
 
-describe('WithoutMarker', () => {
+describe('type WithoutMarker', () => {
     it('marks an object type that passes the `isNotMaybe()` guard', () => {
         const input: Tagged = { tag: 'a' };
 

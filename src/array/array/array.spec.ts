@@ -66,9 +66,11 @@ describe(copy, () => {
             .not.toBe(alphabet);
     });
 
-    it('replaces the holes of a sparse array with `undefined`', () => {
-        expect(copy(withHole))
-            .toStrictEqual([undefined, 2, 1]);
+    describe('when the array is sparse', () => {
+        it('replaces the holes with `undefined`', () => {
+            expect(copy(withHole))
+                .toStrictEqual([undefined, 2, 1]);
+        });
     });
 });
 
@@ -243,7 +245,7 @@ describe(replicated, () => {
             });
         });
 
-        it('throws only when the callback is called', () => {
+        it('does not throw before the callback is called', () => {
             expect(() => replicated(-1))
                 .not.toThrow();
         });
@@ -258,9 +260,11 @@ describe(reversed, () => {
             .not.toBe(alphabet);
     });
 
-    it('replaces the holes of a sparse array with `undefined`', () => {
-        expect(reversed(withHole))
-            .toStrictEqual([1, 2, undefined]);
+    describe('when the array is sparse', () => {
+        it('replaces the holes with `undefined`', () => {
+            expect(reversed(withHole))
+                .toStrictEqual([1, 2, undefined]);
+        });
     });
 });
 
@@ -275,9 +279,11 @@ describe(sorted, () => {
                 .toStrictEqual([1, 10, 2, 20]);
         });
 
-        it('replaces the holes of a sparse array with `undefined`', () => {
-            expect(sorted(withHole))
-                .toStrictEqual([1, 2, undefined]);
+        describe('when the array is sparse', () => {
+            it('replaces the holes with `undefined`', () => {
+                expect(sorted(withHole))
+                    .toStrictEqual([1, 2, undefined]);
+            });
         });
     });
 
@@ -296,9 +302,11 @@ describe(sorted, () => {
                 .toStrictEqual([1, 10, 2, 20]);
         });
 
-        it('replaces the holes of a sparse array with `undefined`', () => {
-            expect(sorted()(withHole))
-                .toStrictEqual([1, 2, undefined]);
+        describe('when the array is sparse', () => {
+            it('replaces the holes with `undefined`', () => {
+                expect(sorted()(withHole))
+                    .toStrictEqual([1, 2, undefined]);
+            });
         });
     });
 
@@ -476,7 +484,7 @@ describe(isArray, () => {
     });
 
     describe('when the input is a union of an array and a primitive', () => {
-        it('excludes the array from the type when it returns `false`', () => {
+        it('excludes the array from the type in the false branch', () => {
             expect(otherThanArray('other')).toBe('other');
             expect(otherThanArray([1])).toBeNull();
         });
@@ -631,7 +639,7 @@ function otherThanNotArray<T, U>(input: T[] | U[]): T[] | U[] | null {
 
 describe(isNotArray, () => {
     describe('when the type of the input is `unknown`', () => {
-        it('does not narrow the input to `never` when it returns `true`', () => {
+        it('does not narrow the input to `never` in the true branch', () => {
             expect(neverUnlessNotArray('other')).toBe('other');
             expect(neverUnlessNotArray([1])).toBeNull();
         });
@@ -652,7 +660,7 @@ describe(isNotArray, () => {
     });
 
     describe('when the input is a union of array types with different type parameters', () => {
-        it('keeps each type when it returns `false`', () => {
+        it('keeps each type in the false branch', () => {
             const input = [1];
 
             expect(otherThanNotArray(input)).toBe(input);
@@ -674,7 +682,7 @@ describe(isNotArray, () => {
     });
 
     describe('when given a union with a type that does not declare the type of the elements', () => {
-        it('does not claim the type of the elements when returns false', () => {
+        it('does not claim the type of the elements in the false branch', () => {
             const input = [0];
 
             expect(stringUnlessNotArray(input)).toBe(input);
@@ -692,14 +700,14 @@ describe(isNotArray, () => {
     });
 
     describe('when given a union with another object type', () => {
-        it('does not claim the type of the elements when returns false', () => {
+        it('does not claim the type of the elements in the false branch', () => {
             const input = Object.assign([0], { tag: 'id' });
 
             expect(taggedUnlessNotArray(input)).toBe(input);
             expect(taggedUnlessNotArray({ tag: 'id' })).toBeNull();
         });
 
-        it('excludes only the other types when returns true', () => {
+        it('excludes only the other types in the true branch', () => {
             const input: (number[] | Tagged)[] = [[0], { tag: 'id' }];
             const output: Tagged[] = input.filter(value => isNotArray(value));
 

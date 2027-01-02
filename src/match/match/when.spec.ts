@@ -120,7 +120,7 @@ describe(isWhen, () => {
     });
 
     describe('when the input is a union of a `When` and a primitive', () => {
-        it('excludes the `When` from the type when it returns `false`', () => {
+        it('excludes the `When` from the type in the false branch', () => {
             expect(otherThanWhen('other')).toBe('other');
             expect(otherThanWhen(when(1))).toBeNull();
         });
@@ -274,7 +274,7 @@ function otherThanNotWhen<T, U>(input: When<T> | When<U>): When<T> | When<U> | n
 
 describe(isNotWhen, () => {
     describe('when the type of the input is `unknown`', () => {
-        it('does not narrow the input to `never` when it returns `true`', () => {
+        it('does not narrow the input to `never` in the true branch', () => {
             expect(neverUnlessNotWhen('other')).toBe('other');
             expect(neverUnlessNotWhen(when(1))).toBeNull();
         });
@@ -295,7 +295,7 @@ describe(isNotWhen, () => {
     });
 
     describe('when the input is a union of `When` types with different type parameters', () => {
-        it('keeps each type when it returns `false`', () => {
+        it('keeps each type in the false branch', () => {
             const input = when(1);
 
             expect(otherThanNotWhen(input)).toBe(input);
@@ -320,7 +320,7 @@ describe(isNotWhen, () => {
     });
 
     describe('when given a union with a type that does not declare the content type', () => {
-        it('does not claim the content type when returns false', () => {
+        it('does not claim the content type in the false branch', () => {
             const input = when(0);
 
             expect(stringUnlessNotWhen(input)).toBe(input);
@@ -338,14 +338,14 @@ describe(isNotWhen, () => {
     });
 
     describe('when given a union with another object type', () => {
-        it('does not claim the content type when returns false', () => {
+        it('does not claim the content type in the false branch', () => {
             const input = Object.assign(when(0), { tag: 'id' });
 
             expect(taggedUnlessNotWhen(input)).toBe(input);
             expect(taggedUnlessNotWhen({ tag: 'id' })).toBeNull();
         });
 
-        it('excludes only the other types when returns true', () => {
+        it('excludes only the other types in the true branch', () => {
             const input: (When<number> | Tagged)[] = [when(0), { tag: 'id' }];
             const output: Tagged[] = input.filter(value => isNotWhen(value));
 

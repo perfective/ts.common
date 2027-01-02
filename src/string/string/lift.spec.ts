@@ -134,7 +134,7 @@ describe(concatTo, () => {
             expect(concatTo('b')(input)).toHaveLength(200_001);
         });
 
-        it('concatenates input string when passed into the unary', async () => {
+        it('can be passed to the `Promise.then()` method', async () => {
             const output: string = await Promise.resolve([' ', 'World', '!']).then(concatTo('Hello'));
 
             expect(output).toBe('Hello World!');
@@ -472,19 +472,25 @@ describe(repeat, () => {
 
 describe(replace, () => {
     describe('replace(search, replacement)', () => {
-        it('replaces the first occurrence of a given substring', () => {
-            expect(replace('One', 'Uno')('One, two, three. One, two.'))
-                .toBe('Uno, two, three. One, two.');
+        describe('when the `search` is a string', () => {
+            it('replaces the first occurrence', () => {
+                expect(replace('One', 'Uno')('One, two, three. One, two.'))
+                    .toBe('Uno, two, three. One, two.');
+            });
         });
 
-        it('replaces the first occurrence of a given RegExp without a global flag', () => {
-            expect(replace(/One/u, 'Uno')('One, two, three. One, two.'))
-                .toBe('Uno, two, three. One, two.');
+        describe('when the `search` is a RegExp without a global flag', () => {
+            it('replaces the first occurrence', () => {
+                expect(replace(/One/u, 'Uno')('One, two, three. One, two.'))
+                    .toBe('Uno, two, three. One, two.');
+            });
         });
 
-        it('replaces all occurrences of a given RegExp with a global flag', () => {
-            expect(replace(/One/gu, 'Uno')('One, two, three. One, two.'))
-                .toBe('Uno, two, three. Uno, two.');
+        describe('when the `search` is a RegExp with a global flag', () => {
+            it('replaces all occurrences', () => {
+                expect(replace(/One/gu, 'Uno')('One, two, three. One, two.'))
+                    .toBe('Uno, two, three. Uno, two.');
+            });
         });
 
         it('expands the special replacement patterns', () => {
@@ -505,19 +511,25 @@ describe(replaceWith, () => {
                 .toBe('One, [$&], three.');
         });
 
-        it('replaces the first occurrence of a given substring', () => {
-            expect(replaceWith('One', match => match.toLowerCase())('One, two, three. One, two.'))
-                .toBe('one, two, three. One, two.');
+        describe('when the `search` is a string', () => {
+            it('replaces the first occurrence', () => {
+                expect(replaceWith('One', match => match.toLowerCase())('One, two, three. One, two.'))
+                    .toBe('one, two, three. One, two.');
+            });
         });
 
-        it('replaces the first occurrence of a given RegExp without a global flag', () => {
-            expect(replaceWith(/(\w{3}), (\w{3})/u, match => match.toLowerCase())('One, two, three. One, two.'))
-                .toBe('one, two, three. One, two.');
+        describe('when the `search` is a RegExp without a global flag', () => {
+            it('replaces the first occurrence', () => {
+                expect(replaceWith(/(\w{3}), (\w{3})/u, match => match.toLowerCase())('One, two, three. One, two.'))
+                    .toBe('one, two, three. One, two.');
+            });
         });
 
-        it('replaces all occurrences of a given RegExp with a global flag', () => {
-            expect(replaceWith(/(\w{3}), (\w{3})/gu, match => match.toLowerCase())('One, two, three. One, two.'))
-                .toBe('one, two, three. one, two.');
+        describe('when the `search` is a RegExp with a global flag', () => {
+            it('replaces all occurrences', () => {
+                expect(replaceWith(/(\w{3}), (\w{3})/gu, match => match.toLowerCase())('One, two, three. One, two.'))
+                    .toBe('one, two, three. one, two.');
+            });
         });
     });
 });
@@ -540,26 +552,34 @@ describe(search, () => {
 
 describe(slice, () => {
     describe('slice(start)', () => {
-        it('returns a substring of the given string from the positive "start" index', () => {
-            expect(slice(7)('Hello, World'))
-                .toBe('World');
+        describe('when the `start` is positive', () => {
+            it('returns a substring from the `start` index', () => {
+                expect(slice(7)('Hello, World'))
+                    .toBe('World');
+            });
         });
 
-        it('returns a substring of the given string from the negative "start" index', () => {
-            expect(slice(-5)('Hello, World'))
-                .toBe('World');
+        describe('when the `start` is negative', () => {
+            it('returns a substring from the `start` index', () => {
+                expect(slice(-5)('Hello, World'))
+                    .toBe('World');
+            });
         });
     });
 
     describe('slice(start, end)', () => {
-        it('returns a substring of the given string from the positive "start" and "end" indexes', () => {
-            expect(slice(17, 20)('One, two, three. One, two.'))
-                .toBe('One');
+        describe('when the `start` and `end` are positive', () => {
+            it('returns a substring from the `start` index to the `end` index', () => {
+                expect(slice(17, 20)('One, two, three. One, two.'))
+                    .toBe('One');
+            });
         });
 
-        it('returns a substring of the given string from the negative "start" and "end" indexes', () => {
-            expect(slice(-9, -6)('One, two, three. One, two.'))
-                .toBe('One');
+        describe('when the `start` and `end` are negative', () => {
+            it('returns a substring from the `start` index to the `end` index', () => {
+                expect(slice(-9, -6)('One, two, three. One, two.'))
+                    .toBe('One');
+            });
         });
     });
 });

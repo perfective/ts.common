@@ -2,7 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 
 import { IsUnion } from './union';
 
-describe('IsUnion', () => {
+describe('type IsUnion', () => {
     describe('when a given type is a union type', () => {
         it('resolves to true', () => {
             const output: IsUnion<string | number> = true;

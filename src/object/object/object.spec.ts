@@ -1966,30 +1966,32 @@ describe(shallowCopyOf, () => {
 });
 
 describe(shallowCopyWith, () => {
-    it('creates a function that copies a value with the options', () => {
-        const input: (string[] & { title: string; })[] = [Object.assign(['a'], { title: 'title' })];
+    describe('shallowCopyWith(options)', () => {
+        it('creates a function that copies a value with the options', () => {
+            const input: (string[] & { title: string; })[] = [Object.assign(['a'], { title: 'title' })];
 
-        expect(input.map(shallowCopyWith({ arrayProperties: false }))[0]).not.toHaveProperty('title');
-        expect(input.map(shallowCopyWith({}))[0].title).toBe('title');
-    });
+            expect(input.map(shallowCopyWith({ arrayProperties: false }))[0]).not.toHaveProperty('title');
+            expect(input.map(shallowCopyWith({}))[0].title).toBe('title');
+        });
 
-    it('applies `replacedPrototypes` independently of `arrayProperties`', () => {
-        const input = Object.setPrototypeOf(new Map([['a', 1]]), null) as Map<string, number>;
-        const withEntries = shallowCopyWith({ arrayProperties: false })(input);
-        const withoutEntries = shallowCopyWith({ replacedPrototypes: false })(input);
+        it('applies `replacedPrototypes` independently of `arrayProperties`', () => {
+            const input = Object.setPrototypeOf(new Map([['a', 1]]), null) as Map<string, number>;
+            const withEntries = shallowCopyWith({ arrayProperties: false })(input);
+            const withoutEntries = shallowCopyWith({ replacedPrototypes: false })(input);
 
-        expect(Map.prototype.get.call(withEntries, 'a')).toBe(1);
-        expect(isMapData(withoutEntries)).toBe(false);
-    });
+            expect(Map.prototype.get.call(withEntries, 'a')).toBe(1);
+            expect(isMapData(withoutEntries)).toBe(false);
+        });
 
-    it('creates a function that returns an array type without the additional properties', () => {
-        const input: Titled = Object.assign(['a'], { title: 'title' });
-        // @ts-expect-error -- TS2322: Type 'string[]' is not assignable to type 'Titled'.
-        const inexact: Titled = shallowCopyWith({ arrayProperties: false })(input);
-        const exact: Titled = shallowCopyWith({ arrayProperties: true, replacedPrototypes: false })(input);
+        it('creates a function that returns an array type without the additional properties', () => {
+            const input: Titled = Object.assign(['a'], { title: 'title' });
+            // @ts-expect-error -- TS2322: Type 'string[]' is not assignable to type 'Titled'.
+            const inexact: Titled = shallowCopyWith({ arrayProperties: false })(input);
+            const exact: Titled = shallowCopyWith({ arrayProperties: true, replacedPrototypes: false })(input);
 
-        expect(inexact).not.toHaveProperty('title');
-        expect(exact).toHaveProperty('title', 'title');
+            expect(inexact).not.toHaveProperty('title');
+            expect(exact).toHaveProperty('title', 'title');
+        });
     });
 });
 
@@ -2500,9 +2502,11 @@ describe(storedElements, () => {
         expect(get.mock.calls.map(([, key]) => key)).toStrictEqual(['0', '1']);
     });
 
-    it('returns `undefined` for a hole', () => {
-        // eslint-disable-next-line no-sparse-arrays -- the input
-        expect(storedElements([1, , 3], 3)).toStrictEqual([1, undefined, 3]);
+    describe('when the array has a hole', () => {
+        it('returns `undefined` as the element', () => {
+            // eslint-disable-next-line no-sparse-arrays -- the input
+            expect(storedElements([1, , 3], 3)).toStrictEqual([1, undefined, 3]);
+        });
     });
 });
 
@@ -3720,9 +3724,11 @@ describe('type ArrayCopy', () => {
         expect(output).toStrictEqual(['a']);
     });
 
-    it('is the given type when it is not an array', () => {
-        const output: { a: number; } = declaredArrayCopy({ a: 1 });
+    describe('when the given type is not an array', () => {
+        it('is the given type', () => {
+            const output: { a: number; } = declaredArrayCopy({ a: 1 });
 
-        expect(output).toStrictEqual({ a: 1 });
+            expect(output).toStrictEqual({ a: 1 });
+        });
     });
 });

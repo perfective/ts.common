@@ -149,74 +149,76 @@ describe(maybe, () => {
 });
 
 describe(maybeFrom, () => {
-    describe('when the "map" function returns an unknown output', () => {
-        it('creates an unary function that returns Maybe', () => {
-            const input: Unary<number, unknown> = nullOutput;
-            // @ts-expect-error -- TS2322: Type 'Maybe<unknown>' is not assignable to type 'Just<unknown>'.
-            const output: Unary<number, Just<unknown>> = maybeFrom(input);
+    describe('maybeFrom(map)', () => {
+        describe('when the "map" function returns an unknown output', () => {
+            it('creates an unary function that returns Maybe', () => {
+                const input: Unary<number, unknown> = nullOutput;
+                // @ts-expect-error -- TS2322: Type 'Maybe<unknown>' is not assignable to type 'Just<unknown>'.
+                const output: Unary<number, Just<unknown>> = maybeFrom(input);
 
-            expect(output(0)).toBe(nil());
-        });
-    });
-
-    describe('when the "map" function requires present input and returns present output', () => {
-        it('returns an unary function that returns Just', () => {
-            const output: Unary<number, Just<string>> = maybeFrom(strictDecimalOutput);
-
-            expect(output(Math.PI)).toStrictEqual(just('3.141592653589793'));
-        });
-    });
-
-    describe('when the "map" function accepts present or absent value and returns present output', () => {
-        it('creates an unary function that returns Just', () => {
-            const output: Unary<number | null | undefined, Just<string>> = maybeFrom(safeDecimalOutput);
-
-            expect(output(Math.PI)).toStrictEqual(just('3.141592653589793'));
-            expect(output(null)).toStrictEqual(just('null'));
-            expect(output(undefined)).toStrictEqual(just('undefined'));
-        });
-    });
-
-    describe('when the "map" function accepts present or absent value and returns absent output', () => {
-        it('creates an unary function that returns Nothing', () => {
-            const output: Unary<number | null | undefined, Nothing<number>> = maybeFrom(absentNumber);
-
-            expect(output(Math.PI)).toBe(nil());
-            expect(output(null)).toBe(nil());
-            expect(output(undefined)).toBe(nothing());
-        });
-    });
-
-    describe('when the "map" function accepts present or absent value and returns present or absent output', () => {
-        it('creates an unary function that returns Maybe', () => {
-            const output: Unary<number | null | undefined, Maybe<number>> = maybeFrom(unsafeNumber);
-
-            expect(output(0)).toStrictEqual(just(0));
-            expect(output(null)).toBe(nil());
-            expect(output(undefined)).toBe(nothing());
-        });
-    });
-
-    describe('when the "map" function requires present input and returns absent output', () => {
-        it('creates an unary function that returns Nothing', () => {
-            const output: Unary<number, Nothing<string>> = maybeFrom(nullOutput);
-
-            expect(output(0)).toBe(nil());
-        });
-    });
-
-    describe('when the "map" function requires present input and returns present or absent output', () => {
-        it('creates an unary function that returns Maybe', () => {
-            const output: Unary<number, Maybe<string>> = maybeFrom(unsafeDecimalOutput);
-
-            expect(output(0)).toStrictEqual(just('0'));
+                expect(output(0)).toBe(nil());
+            });
         });
 
-        it('does not accept absent input', () => {
-            const output = maybeFrom(unsafeDecimalOutput);
+        describe('when the "map" function requires present input and returns present output', () => {
+            it('returns an unary function that returns Just', () => {
+                const output: Unary<number, Just<string>> = maybeFrom(strictDecimalOutput);
 
-            // @ts-expect-error -- TS2345: Argument of type 'null' is not assignable to parameter of type 'number'.
-            expect(() => output(null)).toThrow(TypeError);
+                expect(output(Math.PI)).toStrictEqual(just('3.141592653589793'));
+            });
+        });
+
+        describe('when the "map" function accepts present or absent value and returns present output', () => {
+            it('creates an unary function that returns Just', () => {
+                const output: Unary<number | null | undefined, Just<string>> = maybeFrom(safeDecimalOutput);
+
+                expect(output(Math.PI)).toStrictEqual(just('3.141592653589793'));
+                expect(output(null)).toStrictEqual(just('null'));
+                expect(output(undefined)).toStrictEqual(just('undefined'));
+            });
+        });
+
+        describe('when the "map" function accepts present or absent value and returns absent output', () => {
+            it('creates an unary function that returns Nothing', () => {
+                const output: Unary<number | null | undefined, Nothing<number>> = maybeFrom(absentNumber);
+
+                expect(output(Math.PI)).toBe(nil());
+                expect(output(null)).toBe(nil());
+                expect(output(undefined)).toBe(nothing());
+            });
+        });
+
+        describe('when the "map" function accepts present or absent value and returns present or absent output', () => {
+            it('creates an unary function that returns Maybe', () => {
+                const output: Unary<number | null | undefined, Maybe<number>> = maybeFrom(unsafeNumber);
+
+                expect(output(0)).toStrictEqual(just(0));
+                expect(output(null)).toBe(nil());
+                expect(output(undefined)).toBe(nothing());
+            });
+        });
+
+        describe('when the "map" function requires present input and returns absent output', () => {
+            it('creates an unary function that returns Nothing', () => {
+                const output: Unary<number, Nothing<string>> = maybeFrom(nullOutput);
+
+                expect(output(0)).toBe(nil());
+            });
+        });
+
+        describe('when the "map" function requires present input and returns present or absent output', () => {
+            it('creates an unary function that returns Maybe', () => {
+                const output: Unary<number, Maybe<string>> = maybeFrom(unsafeDecimalOutput);
+
+                expect(output(0)).toStrictEqual(just('0'));
+            });
+
+            it('does not accept absent input', () => {
+                const output = maybeFrom(unsafeDecimalOutput);
+
+                // @ts-expect-error -- TS2345: Argument of type 'null' is not assignable to parameter of type 'number'.
+                expect(() => output(null)).toThrow(TypeError);
+            });
         });
     });
 });
@@ -312,12 +314,12 @@ describe(isMaybe, () => {
     });
 
     describe('when the input is a union of a `Maybe` and a primitive', () => {
-        it('excludes the `Maybe` from the type when it returns `false`', () => {
+        it('excludes the `Maybe` from the type in the false branch', () => {
             expect(otherThanMaybe('other')).toBe('other');
             expect(otherThanMaybe(just(1))).toBeNull();
         });
 
-        it('excludes a `Just` and a `Nothing` from the type when it returns `false`', () => {
+        it('excludes a `Just` and a `Nothing` from the type in the false branch', () => {
             expect(otherThanJust('other')).toBe('other');
             expect(otherThanJust(just(1))).toBeNull();
             expect(otherThanNothing('other')).toBe('other');
@@ -489,7 +491,7 @@ function otherThanNotMaybe<T, U>(input: Maybe<T> | Maybe<U>): Maybe<T> | Maybe<U
 
 describe(isNotMaybe, () => {
     describe('when the type of the input is `unknown`', () => {
-        it('does not narrow the input to `never` when it returns `true`', () => {
+        it('does not narrow the input to `never` in the true branch', () => {
             expect(neverUnlessNotMaybe('other')).toBe('other');
             expect(neverUnlessNotMaybe(just(1))).toBeNull();
         });
@@ -510,7 +512,7 @@ describe(isNotMaybe, () => {
     });
 
     describe('when the input is a union of `Maybe` types with different type parameters', () => {
-        it('keeps each type when it returns `false`', () => {
+        it('keeps each type in the false branch', () => {
             const input: Maybe<number> = just(1);
 
             expect(otherThanNotMaybe(input)).toBe(input);
@@ -551,7 +553,7 @@ describe(isNotMaybe, () => {
     });
 
     describe('when given a union with a type that does not declare the content type', () => {
-        it('does not claim the content type when returns false', () => {
+        it('does not claim the content type in the false branch', () => {
             const input = just(0);
 
             expect(stringUnlessNotMaybe(input)).toBe(input);
@@ -569,14 +571,14 @@ describe(isNotMaybe, () => {
     });
 
     describe('when given a union with another object type', () => {
-        it('does not claim the content type when returns false', () => {
+        it('does not claim the content type in the false branch', () => {
             const input = Object.assign(just(0), { tag: 'id' });
 
             expect(taggedUnlessNotMaybe(input)).toBe(input);
             expect(taggedUnlessNotMaybe({ tag: 'id' })).toBeNull();
         });
 
-        it('excludes only the other types when returns true', () => {
+        it('excludes only the other types in the true branch', () => {
             const input: (Maybe<number> | Tagged)[] = [just(0), { tag: 'id' }];
             const output: Tagged[] = input.filter(value => isNotMaybe(value));
 

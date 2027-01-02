@@ -115,7 +115,7 @@ describe(toLongest, () => {
         ].reduce(toLongest)).toBe('Hello, World');
     });
 
-    it('includes the initial value when determining the longest array', () => {
+    it('includes the initial value in the comparison', () => {
         expect([
             [0, 1, 2],
             [0, 1],
@@ -165,7 +165,7 @@ describe(toShortest, () => {
         ].reduce(toShortest)).toBe('Hi');
     });
 
-    it('includes the initial value when determining the shortest array', () => {
+    it('includes the initial value in the comparison', () => {
         expect([
             [0, 1, 2],
             [0, 1],

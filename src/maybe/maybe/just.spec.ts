@@ -112,31 +112,33 @@ describe(just, () => {
 });
 
 describe(justFrom, () => {
-    it('creates a function to pass a `value` into a given `map` callback and return the result as a `Just`', () => {
-        const justIsPresent = justFrom(isPresent);
-        const output: Just<boolean> = justIsPresent(null);
+    describe('justFrom(map)', () => {
+        it('creates a function to pass a `value` into a given `map` callback and return the result as a `Just`', () => {
+            const justIsPresent = justFrom(isPresent);
+            const output: Just<boolean> = justIsPresent(null);
 
-        expect(output).toStrictEqual(just(false));
-        expect(justIsPresent(0)).toStrictEqual(just(true));
-    });
-
-    describe('when the `map` returns an absent value in runtime', () => {
-        it('creates a function that throws an error', () => {
-            // @ts-expect-error -- TS2769: No overload matches this call.
-            const output = justFrom(absentNumber);
-
-            expect(() => output(null)).toThrow(new TypeError('The value of `Just` must not be `null`'));
-            expect(() => output(undefined)).toThrow(new TypeError('The value of `Just` must not be `undefined`'));
+            expect(output).toStrictEqual(just(false));
+            expect(justIsPresent(0)).toStrictEqual(just(true));
         });
-    });
 
-    describe('when the "map" function requires present input', () => {
-        it('returns an unary function that requires present input and returns Just', () => {
-            const output: Unary<number, Just<string>> = justFrom(strictDecimalOutput);
+        describe('when the `map` returns an absent value in runtime', () => {
+            it('creates a function that throws an error', () => {
+                // @ts-expect-error -- TS2769: No overload matches this call.
+                const output = justFrom(absentNumber);
 
-            expect(output(0)).toStrictEqual(just('0'));
-            // @ts-expect-error -- TS2345: Argument of type 'null' is not assignable to parameter of type 'number'.
-            expect(() => output(null)).toThrow(TypeError);
+                expect(() => output(null)).toThrow(new TypeError('The value of `Just` must not be `null`'));
+                expect(() => output(undefined)).toThrow(new TypeError('The value of `Just` must not be `undefined`'));
+            });
+        });
+
+        describe('when the `map` requires present input', () => {
+            it('returns an unary function that requires present input and returns Just', () => {
+                const output: Unary<number, Just<string>> = justFrom(strictDecimalOutput);
+
+                expect(output(0)).toStrictEqual(just('0'));
+                // @ts-expect-error -- TS2345: Argument of type 'null' is not assignable to parameter of type 'number'.
+                expect(() => output(null)).toThrow(TypeError);
+            });
         });
     });
 });
@@ -237,7 +239,7 @@ describe(isJust, () => {
     });
 
     describe('when the input is a union of a `Just` and a primitive', () => {
-        it('excludes the `Just` from the type when it returns `false`', () => {
+        it('excludes the `Just` from the type in the false branch', () => {
             expect(otherThanJust('other')).toBe('other');
             expect(otherThanJust(just(1))).toBeNull();
         });
@@ -268,7 +270,7 @@ describe(isJust, () => {
     });
 
     describe('when the content type of the input is `any`', () => {
-        it('keeps the `Nothing` in the type when it returns `false`', () => {
+        it('keeps the `Nothing` in the type in the false branch', () => {
             const input = nothing();
 
             expect(nothingOfAny(input)).toBe(input);
@@ -437,7 +439,7 @@ describe(isNotJust, () => {
     });
 
     describe('when the type of the input is `unknown`', () => {
-        it('does not narrow the input to `never` when it returns `true`', () => {
+        it('does not narrow the input to `never` in the true branch', () => {
             expect(neverUnlessNotJust('other')).toBe('other');
             expect(neverUnlessNotJust(just(1))).toBeNull();
         });
@@ -458,7 +460,7 @@ describe(isNotJust, () => {
     });
 
     describe('when the input is a union of `Just` types with different type parameters', () => {
-        it('keeps each type when it returns `false`', () => {
+        it('keeps each type in the false branch', () => {
             const input = just(1);
 
             expect(otherThanNotJust(input)).toBe(input);
@@ -509,7 +511,7 @@ describe(isNotJust, () => {
             expect(output).toStrictEqual([nothing<number>()]);
         });
 
-        it('does not exclude a `Just` from a `Maybe` when returns false', () => {
+        it('does not exclude a `Just` from a `Maybe` in the false branch', () => {
             expect(incrementedJust(just(0))).toStrictEqual(just(0).to(number => number + 1));
             expect(incrementedJust(nothing<number>())).toBeNull();
         });
@@ -523,7 +525,7 @@ describe(isNotJust, () => {
     });
 
     describe('when given a union with another object type', () => {
-        it('does not claim the content type when returns false', () => {
+        it('does not claim the content type in the false branch', () => {
             const input = Object.assign(just(0), { tag: 'id' });
 
             expect(taggedUnlessNotJust(input)).toBe(input);

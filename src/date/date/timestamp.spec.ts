@@ -33,8 +33,10 @@ describe(timestamp, () => {
                 expect(timestamp('1970-01-02')).toBe(24 * 60 * 60 * 1000);
             });
 
-            it('returns a negative Timestamp for a date/time before the epoch', () => {
-                expect(timestamp('1969-12-31T23:59:59.999Z')).toBe(-1);
+            describe('when the date/time is before the epoch', () => {
+                it('returns a negative Timestamp', () => {
+                    expect(timestamp('1969-12-31T23:59:59.999Z')).toBe(-1);
+                });
             });
 
             it('applies the UTC offset', () => {
@@ -42,10 +44,12 @@ describe(timestamp, () => {
                 expect(timestamp('1970-01-01T00:00:00-05:30')).toBe(5.5 * 60 * 60 * 1000);
             });
 
-            it('reads a date/time without an offset as local time', () => {
-                const local = new Date(2026, 0, 2, 3, 4, 5);
+            describe('when the date/time does not have an offset', () => {
+                it('reads the date/time as local time', () => {
+                    const local = new Date(2026, 0, 2, 3, 4, 5);
 
-                expect(timestamp('2026-01-02T03:04:05')).toBe(local.getTime());
+                    expect(timestamp('2026-01-02T03:04:05')).toBe(local.getTime());
+                });
             });
         });
 

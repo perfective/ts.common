@@ -19,12 +19,16 @@ describe(ecmaType, () => {
         expect(ecmaTypes.map(type => ecmaType(type))).toStrictEqual(ecmaTypes);
     });
 
-    it('does not compile and throws a runtime error with a non-EcmaType value', () => {
-        // @ts-expect-error --TS2345: Argument of type '"null"' is not assignable to parameter of type 'EcmaType'.
-        expect(() => ecmaType('null')).toThrow(new TypeError('Input "null" is not an EcmaType'));
+    describe('when given a value that is not an `EcmaType`', () => {
+        it('does not compile and throws a runtime error', () => {
+            // @ts-expect-error -- TS2345:
+            //  Argument of type '"null"' is not assignable to parameter of type 'EcmaType'.
+            expect(() => ecmaType('null')).toThrow(new TypeError('Input "null" is not an EcmaType'));
 
-        // @ts-expect-error -- TS2345: Argument of type 'undefined' is not assignable to parameter of type 'EcmaType'.
-        expect(() => ecmaType(undefined)).toThrow(new TypeError('Input "undefined" is not an EcmaType'));
+            // @ts-expect-error -- TS2345:
+            //  Argument of type 'undefined' is not assignable to parameter of type 'EcmaType'.
+            expect(() => ecmaType(undefined)).toThrow(new TypeError('Input "undefined" is not an EcmaType'));
+        });
     });
 });
 
@@ -50,12 +54,14 @@ describe(tsType, () => {
         expect(tsTypes.map(type => tsType(type))).toStrictEqual(tsTypes);
     });
 
-    it('does not compile and throws a runtime error with a non-TsType value', () => {
-        // @ts-expect-error -- TS2345: Argument of type '"any"' is not assignable to parameter of type 'TsType'.
-        expect(() => tsType('any')).toThrow(new TypeError('Input "any" is not a TsType'));
+    describe('when given a value that is not a `TsType`', () => {
+        it('does not compile and throws a runtime error', () => {
+            // @ts-expect-error -- TS2345: Argument of type '"any"' is not assignable to parameter of type 'TsType'.
+            expect(() => tsType('any')).toThrow(new TypeError('Input "any" is not a TsType'));
 
-        // @ts-expect-error -- TS2345: Argument of type 'undefined' is not assignable to parameter of type 'TsType'.
-        expect(() => tsType(undefined)).toThrow(new TypeError('Input "undefined" is not a TsType'));
+            // @ts-expect-error -- TS2345: Argument of type 'undefined' is not assignable to parameter of type 'TsType'.
+            expect(() => tsType(undefined)).toThrow(new TypeError('Input "undefined" is not a TsType'));
+        });
     });
 });
 

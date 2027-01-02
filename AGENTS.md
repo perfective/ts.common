@@ -94,6 +94,8 @@ In short:
   `src/index.ts` exports the public API.
 - The tests are Jest specs (`*.spec.ts`) in `src/`, next to the code that they test.
   Do not add other test runners or test directories.
+- Structure each spec as nested `describe()` blocks: the function or class, its signature, and its input ("when ...").
+  Use `it()` blocks only for the assertions, without conditions in their names.
 - All functions and classes must have 100% test coverage.
 - Each type and each function must have a JSDoc description.
 - Use the `@protected` JSDoc tag only for internal functions and types that `index.ts` must not export.

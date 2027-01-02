@@ -44,9 +44,11 @@ describe(fixed, () => {
             expect(fixed(1)(Number.NEGATIVE_INFINITY)).toBe('-Infinity');
         });
 
-        it('returns exponential notation for an absolute value of 1e21 or greater', () => {
-            expect(fixed(2)(1e21)).toBe('1e+21');
-            expect(fixed(2)(-1e21)).toBe('-1e+21');
+        describe('when the absolute value is 1e21 or greater', () => {
+            it('returns exponential notation', () => {
+                expect(fixed(2)(1e21)).toBe('1e+21');
+                expect(fixed(2)(-1e21)).toBe('-1e+21');
+            });
         });
 
         it('returns a string representation of a number in fixed-point notation', () => {

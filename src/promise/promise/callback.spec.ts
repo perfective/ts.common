@@ -18,35 +18,37 @@ async function isErrorPromise<T>(data: T | Error): Promise<T> {
 }
 
 describe(settlement, () => {
-    describe('when `error` is null', () => {
-        it('resolves a Promise', async () => {
-            await expect(isErrorPromise('example')).resolves.toBe('example');
-        });
-    });
-
-    describe('when `error` is undefined', () => {
-        it('resolves a Promise', async () => {
-            const output = promise<string>((resolve, reject) => {
-                settlement(resolve, reject)(undefined, 'example');
+    describe('settlement(resolve, reject)', () => {
+        describe('when `error` is null', () => {
+            it('resolves a Promise', async () => {
+                await expect(isErrorPromise('example')).resolves.toBe('example');
             });
-
-            await expect(output).resolves.toBe('example');
         });
-    });
 
-    describe('when `error` is defined', () => {
-        it('rejects a Promise', async () => {
-            await expect(isErrorPromise(new Error('Fail'))).rejects.toThrow(new Error('Fail'));
-        });
-    });
+        describe('when `error` is undefined', () => {
+            it('resolves a Promise', async () => {
+                const output = promise<string>((resolve, reject) => {
+                    settlement(resolve, reject)(undefined, 'example');
+                });
 
-    describe('when both `error` and a value are defined', () => {
-        it('rejects a Promise', async () => {
-            const output = promise<string>((resolve, reject) => {
-                settlement(resolve, reject)(new Error('Fail'), 'example');
+                await expect(output).resolves.toBe('example');
             });
+        });
 
-            await expect(output).rejects.toThrow(new Error('Fail'));
+        describe('when `error` is defined', () => {
+            it('rejects a Promise', async () => {
+                await expect(isErrorPromise(new Error('Fail'))).rejects.toThrow(new Error('Fail'));
+            });
+        });
+
+        describe('when both `error` and a value are defined', () => {
+            it('rejects a Promise', async () => {
+                const output = promise<string>((resolve, reject) => {
+                    settlement(resolve, reject)(new Error('Fail'), 'example');
+                });
+
+                await expect(output).rejects.toThrow(new Error('Fail'));
+            });
         });
     });
 });

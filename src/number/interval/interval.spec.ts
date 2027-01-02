@@ -138,61 +138,57 @@ describe(intervalFromValues, () => {
 });
 
 describe(intervalFromNullable, () => {
-    describe('intervalFromNullable(null, number)', () => {
+    describe('when `min` is null', () => {
         it('returns left-unbounded interval with min of negative infinity', () => {
             expect(intervalFromNullable(null, 0))
                 .toStrictEqual(interval(Number.NEGATIVE_INFINITY, 0));
         });
     });
 
-    describe('intervalFromNullable(NaN, number)', () => {
+    describe('when `min` is NaN', () => {
         it('returns left-unbounded interval with min of negative infinity', () => {
             expect(intervalFromNullable(Number.NaN, 0))
                 .toStrictEqual(interval(Number.NEGATIVE_INFINITY, 0));
         });
     });
 
-    describe('intervalFromNullable(number, null)', () => {
+    describe('when `max` is null', () => {
         it('returns right-unbounded interval with max of positive infinity', () => {
             expect(intervalFromNullable(0, null))
                 .toStrictEqual(interval(0, Number.POSITIVE_INFINITY));
         });
     });
 
-    describe('intervalFromNullable(number, NaN)', () => {
+    describe('when `max` is NaN', () => {
         it('returns a right-unbounded interval with max of positive infinity', () => {
             expect(intervalFromNullable(0, Number.NaN))
                 .toStrictEqual(interval(0, Number.POSITIVE_INFINITY));
         });
     });
 
-    describe('intervalFromNullable(null, null)', () => {
-        describe('when min is negative infinity and max is positive infinity', () => {
-            it('returns unbounded interval', () => {
-                expect(intervalFromNullable(null, null))
-                    .toStrictEqual(interval(Number.NEGATIVE_INFINITY, Number.POSITIVE_INFINITY));
-            });
+    describe('when `min` and `max` are null', () => {
+        it('returns unbounded interval', () => {
+            expect(intervalFromNullable(null, null))
+                .toStrictEqual(interval(Number.NEGATIVE_INFINITY, Number.POSITIVE_INFINITY));
         });
     });
 
-    describe('intervalFromNullable(NaN, NaN)', () => {
-        describe('when min is negative infinity and max is positive infinity', () => {
-            it('returns unbounded interval', () => {
-                expect(intervalFromNullable(Number.NaN, Number.NaN))
-                    .toStrictEqual(interval(Number.NEGATIVE_INFINITY, Number.POSITIVE_INFINITY));
-            });
+    describe('when `min` and `max` are NaN', () => {
+        it('returns unbounded interval', () => {
+            expect(intervalFromNullable(Number.NaN, Number.NaN))
+                .toStrictEqual(interval(Number.NEGATIVE_INFINITY, Number.POSITIVE_INFINITY));
         });
     });
 
-    describe('intervalFromNullable(number, number)', () => {
-        describe('when min is greater than max', () => {
+    describe('when `min` and `max` are numbers', () => {
+        describe('when `min` is greater than `max`', () => {
             it('returns null', () => {
                 expect(intervalFromNullable(Math.PI, 2.71))
                     .toBeNull();
             });
         });
 
-        describe('min is less or equal to max', () => {
+        describe('when `min` is less than or equal to `max`', () => {
             it('returns a bounded interval', () => {
                 expect(intervalFromNullable(2.71, Math.PI))
                     .toStrictEqual(interval(2.71, Math.PI));

@@ -33,7 +33,7 @@ interface Example {
     value: number;
 }
 
-describe('RecursivePartial', () => {
+describe('type RecursivePartial', () => {
     it('marks the properties of a required nested object as optional', () => {
         const output: RecursivePartial<Example> = { required: { first: 'one' } };
 

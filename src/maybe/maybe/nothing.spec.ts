@@ -164,7 +164,7 @@ describe(isNothing, () => {
     });
 
     describe('when the input is a union of a `Nothing` and a primitive', () => {
-        it('excludes the `Nothing` from the type when it returns `false`', () => {
+        it('excludes the `Nothing` from the type in the false branch', () => {
             expect(otherThanNothing('other')).toBe('other');
             expect(otherThanNothing(nothing())).toBeNull();
         });
@@ -352,7 +352,7 @@ describe(isNotNothing, () => {
     });
 
     describe('when the type of the input is `unknown`', () => {
-        it('does not narrow the input to `never` when it returns `true`', () => {
+        it('does not narrow the input to `never` in the true branch', () => {
             expect(neverUnlessNotNothing('other')).toBe('other');
             expect(neverUnlessNotNothing(nothing())).toBeNull();
         });
@@ -373,7 +373,7 @@ describe(isNotNothing, () => {
     });
 
     describe('when the input is a union of `Nothing` types with different type parameters', () => {
-        it('keeps each type when it returns `false`', () => {
+        it('keeps each type in the false branch', () => {
             const input = nothing();
 
             expect(otherThanNotNothing(input)).toBe(input);
@@ -388,7 +388,7 @@ describe(isNotNothing, () => {
     });
 
     describe('when the content type of the input is `any`', () => {
-        it('keeps the `Nothing` in the type when it returns `false`', () => {
+        it('keeps the `Nothing` in the type in the false branch', () => {
             const input = nothing();
 
             expect(nothingOfAny(input)).toBe(input);
@@ -433,7 +433,7 @@ describe(isNotNothing, () => {
             expect(output).toStrictEqual([just(0)]);
         });
 
-        it('does not exclude a `Nothing` from a `Maybe` when returns false', () => {
+        it('does not exclude a `Nothing` from a `Maybe` in the false branch', () => {
             expect(incrementedNothing(nothing<number>())).toStrictEqual(nothing<number>().to(number => number + 1));
             expect(incrementedNothing(just(0))).toBeNull();
         });
@@ -447,7 +447,7 @@ describe(isNotNothing, () => {
     });
 
     describe('when given a union with another object type', () => {
-        it('does not claim the content type when returns false', () => {
+        it('does not claim the content type in the false branch', () => {
             const input = Object.assign(new Nothing<number>(null), { tag: 'id' });
 
             expect(taggedUnlessNotNothing(input)).toBe(input);

@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { dateNowMock, testCase } from './jest';
 
 describe(testCase, () => {
-    describe('when called with an input and an output', () => {
+    describe('testCase(input, output)', () => {
         it('derives the name from the input', () => {
             expect(testCase(123, 'output')).toStrictEqual({
                 name: '123',
@@ -21,7 +21,7 @@ describe(testCase, () => {
         });
     });
 
-    describe('when called with a name, an input, and an output', () => {
+    describe('testCase(name, input, output)', () => {
         it('uses the given name', () => {
             expect(testCase('name', 123, 'output')).toStrictEqual({
                 name: 'name',

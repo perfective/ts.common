@@ -218,7 +218,7 @@ and return a new `Maybe` instance.
 [source,typescript]
 ----
 import { isAbsent } from '@perfective/common';
-import { just, maybe, maybeFrom } from '@perfective/common/maybe';
+import { maybe, maybeFrom } from '@perfective/common/maybe';
 
 function decimal(value: number | null | undefined): string {
     if (isAbsent(value)) {
@@ -227,11 +227,11 @@ function decimal(value: number | null | undefined): string {
     return value.toString(10);
 }
 
-maybe<number>(null).onto(x => maybe(decimal(x))) != just(decimal(null)); // <.>
-maybe<number>(null).to(decimal) != just(decimal(null)); // <.>
+maybe<number>(null).onto(x => maybe(decimal(x))).value; // null <.>
+maybe<number>(null).to(decimal).value; // null <.>
 
-maybe<number>(null).into(x => maybe(decimal(x))) == just(decimal(null)); // <.>
-maybe<number>(null).into(maybeFrom(decimal)) == just(decimal(null)); // <.>
+maybe<number>(null).into(x => maybe(decimal(x))).value; // '0' <.>
+maybe<number>(null).into(maybeFrom(decimal)).value; // '0' <.>
 ----
 <.> The `decimal()` function returns a default value for the absent values
 instead of returning another absent value
@@ -763,7 +763,8 @@ and `ifPresent` method in `java.util.Optional`.
 Each method has a corresponding lifting function to be used in the `Array.prototype.map`
 (or any other mapping method or operator).
 
-[source,typescript]
+.Lifting `or()` over an array (`===` denotes mathematical equivalence)
+[source,text]
 ----
 import { Maybe, just, nil, nothing, or } from '@perfective/common/maybe';
 
@@ -795,6 +796,10 @@ numbers.map(or(0)) === [2.71, 3.14, 0, 0];
 
 == Type classes
 
+In the laws below, `===` denotes mathematical equivalence.
+Both expressions produce the same kind of result with equivalent contents.
+The laws assume pure callbacks.
+
 === Monad
 
 The `Maybe<T>` type is a monad that provides:
@@ -806,7 +811,7 @@ It satisfies the three https://wiki.haskell.org/Monad_laws[monad laws] for defin
 
 1. _unit_ is a left _identity_ for _bind_:
 +
-[source,typescript]
+[source,text]
 ----
 let x: T;
 let f: (value: T) => Maybe<U>;
@@ -816,7 +821,7 @@ just(x).onto(f) === f(x);
 +
 2. _unit_ is a right _identity_ for _bind_:
 +
-[source,typescript]
+[source,text]
 ----
 let ma: Maybe<T>;
 
@@ -825,7 +830,7 @@ ma.onto(just) === ma;
 +
 3. _bind_ is associative:
 +
-[source,typescript]
+[source,text]
 ----
 let ma: Maybe<T>;
 let f: (value: T) => Maybe<U>;
@@ -854,8 +859,8 @@ function decimal(value: number | null): Just<string> { // <.>
     return just(value.toString(10));
 }
 
-just(3.14).onto(decimal) == decimal(3.14); // <.>
-nil<number>().onto(decimal) != decimal(null); // <.>
+just(3.14).onto(decimal).value; // '3.14' <.>
+nil<number>().onto(decimal).value; // null <.>
 ----
 <.> `Maybe<number>.onto()` expects a function of type `Unary<number, Maybe<string>>`.
 The `decimal` function also accepts `null`, so it can be passed to `onto()`,
@@ -881,14 +886,14 @@ function decimal(value: number | null | undefined): Just<string> {
     return just(value.toString(10));
 }
 
-just(3.14).onto(decimal) == decimal(3.14); // === just('3.14')
-just(3.14).into(decimal) == decimal(3.14); // === just('3.14')
+just(3.14).onto(decimal); // === just('3.14')
+just(3.14).into(decimal); // === just('3.14')
 
-nothing<number>().onto(decimal) == nothing(); // != decimal(undefined);
-nothing<number>().into(decimal) == decimal(undefined); // === just('0')
+nothing<number>().onto(decimal); // === nothing()
+nothing<number>().into(decimal); // === just('0')
 
-nil<number>().onto(decimal) == nil(); // != decimal(null);
-nil<number>().into(decimal) == decimal(null); // === just('0')
+nil<number>().onto(decimal); // === nil()
+nil<number>().into(decimal); // === just('0')
 ----
 
 
@@ -908,7 +913,7 @@ It satisfies https://wiki.haskell.org/Functor[functor laws] for defined non-null
 
 1. `Maybe.to()` preserves identity morphisms:
 +
-[source,typescript]
+[source,text]
 ----
 let id = (value: T) => value;
 let value: T;
@@ -918,7 +923,7 @@ maybe(value).to(id) === maybe(id(value));
 +
 2. `Maybe.to()` preserves composition of morphisms:
 +
-[source,typescript]
+[source,text]
 ----
 let f: (value: U) => V;
 let g: (value: T) => U;

@@ -316,6 +316,8 @@ Use spread for plain records or when you only need the values an array yields.
 
 [source,typescript]
 ----
+import { fastShallowCopy, shallowCopy } from '@perfective/common/object';
+
 const match = /b/u.exec('abc')!;
 shallowCopy(match).index; // 1
 fastShallowCopy(match);   // ['b'] (string[])
@@ -417,6 +419,8 @@ Map lookups require the copied object key unless the key is shared.
 
 [source,typescript]
 ----
+import { deepCopy } from '@perfective/common/object';
+
 const key = { id: 1 };
 const copy = deepCopy({ key, map: new Map([[key, 'value']]) });
 copy.map.has(key);      // false

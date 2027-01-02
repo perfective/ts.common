@@ -332,17 +332,17 @@ function apiResponse(request: Request): Result<Response> {
 validInput('abc')
     .onto(apiRequest('GET'))
     .onto(apiResponse)
-    .value == { status: '200 OK' }; // <.>
+    .value; // { status: '200 OK' } <.>
 
 validInput('abc')
     .onto(apiRequest('HEAD'))
     .onto(apiResponse)
-    .value == error('Not implemented'); // <.>
+    .value; // error('Not implemented') <.>
 
 validInput('')
     .onto(apiRequest('HEAD'))
     .onto(apiResponse)
-    .value == typeError('Input id is empty'); // <.>
+    .value; // typeError('Input id is empty') <.>
 ----
 <.> When we have a valid `id` and "send" a `GET` request,
 then the whole chain succeeds.
@@ -389,7 +389,7 @@ and return the result.
 
 [source,typescript]
 ----
-import { error, typeError } from '@perfective/common/error';
+import { typeError } from '@perfective/common/error';
 import { Unary } from '@perfective/common/function';
 import { Result, failure, success } from '@perfective/common/result';
 import { isEmpty } from '@perfective/common/string';
@@ -428,12 +428,12 @@ function apiResponse(request: Request): Response {
 validInput('abc')
     .to(apiRequest('GET'))
     .to(apiResponse) // <.>
-    .value == { status: '200 OK', url: '/entity/abc' }; // <.>
+    .value; // { status: '200 OK', url: '/entity/abc' } <.>
 
 validInput('')
     .to(apiRequest('GET'))
     .to(apiResponse)
-    .value == typeError('Input id is empty'); // <.>
+    .value; // typeError('Input id is empty') <.>
 ----
 <.> Both `apiRequest` and `apiResponse` transform a given value into a new one.
 `Result.to` wraps them into the next `Success`.
@@ -457,6 +457,15 @@ function validInput(id: string): Result<string> {
     return success(id);
 }
 
+interface Request {
+    method: string;
+    url: string;
+}
+
+function apiRequest(method: string): (id: string) => Request {
+    return id => ({ method, url: `/entity/${id}` });
+}
+
 function entityByIdRequest(id: string): Result<Request> { // <.>
     return validInput(id)
         .to(failureWith<string>(chained('Entity ID {{id}} is invalid', { // <.>
@@ -472,8 +481,8 @@ You can also combine both callbacks into one `Result.to(apiRequest(...), chained
 
 [NOTE]
 ====
-[source,typescript]
-.The following calls are equivalent
+[source,text]
+.Equivalent calls (`===` denotes mathematical equivalence)
 ----
 let result: Result<T>;
 let mapValue: (value: T) => U;
@@ -890,6 +899,15 @@ function validInput(id: string): Result<string> {
     return success(id);
 }
 
+interface Request {
+    method: string;
+    url: string;
+}
+
+function apiRequest(method: string): (id: string) => Request {
+    return id => ({ method, url: `/entity/${id}` });
+}
+
 function entityByIdRequest(id: string): Result<Request> { // <.>
     return validInput(id)
         .to(apiRequest('GET'))
@@ -904,6 +922,10 @@ Either way, the `Result` is the same.
 
 == Type classes
 
+In the laws below, `===` denotes mathematical equivalence.
+Both expressions produce the same kind of result with equivalent contents.
+The laws assume pure callbacks.
+
 === Monad
 
 The `Result<T>` type is a monad that provides:
@@ -915,7 +937,7 @@ It satisfies the https://wiki.haskell.org/Monad_laws[monad laws]:
 
 1. _unit_ is a left _identity_ for _bind_:
 +
-[source,typescript]
+[source,text]
 ----
 let x: T;
 let f: (value: T) => Result<U>;
@@ -925,7 +947,7 @@ success(x).onto(f) === f(x);
 +
 2. _unit_ is a right _identity_ for _bind_:
 +
-[source,typescript]
+[source,text]
 ----
 let ma: Result<T>;
 
@@ -934,7 +956,7 @@ ma.onto(success) === ma;
 +
 3. _bind_ is associative:
 +
-[source,typescript]
+[source,text]
 ----
 let ma: Result<T>;
 let f: (value: T) => Result<U>;
@@ -954,19 +976,19 @@ It satisfies the https://wiki.haskell.org/Functor[functor laws]:
 
 1. `Result.to()` preserves identity morphisms:
 +
-[source,typescript]
+[source,text]
 ----
-let id = (value: T) => value;
+let id = <A>(value: A) => value;
 let value: T;
 let error: Error;
 
 success(value).to(id) === success(id(value));
-failure(error).to(id) === failure(id(error));
+failure(error).to(id) === failure(error);
 ----
 +
 2. `Result.to()` preserves composition of morphisms:
 +
-[source,typescript]
+[source,text]
 ----
 let f: (value: U) => V;
 let g: (value: T) => U;
@@ -991,9 +1013,9 @@ Which ensures that:
 
 1. `Result.to(maps)` preserves identity morphisms
 +
-[source,typescript]
+[source,text]
 ----
-let id = (value: T) => value;
+let id = <A>(value: A) => value;
 let value: T;
 let error: Error;
 
@@ -1007,7 +1029,7 @@ failure(error).to([id, id]) === failure(id(error));
 +
 4. Applying the `bimap` function is the same as applying the `first` and `second` functions.
 +
-[source,typescript]
+[source,text]
 ----
 let f: (value: Error) => Error;
 let s: (value: T) => U;

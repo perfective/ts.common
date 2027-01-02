@@ -473,7 +473,8 @@ When any of these functions is passed as a parameter to a generic function or me
 TypeScript infers only the last overload signature, `(string): number | null`.
 To use the `(number): string` signature, pass the `string` as a type parameter explicitly.
 
-[source,typescript]
+.Overloads of `decimal()` (`===` denotes mathematical equivalence)
+[source,text]
 ----
 import { just } from '@perfective/common/maybe';
 import { decimal } from '@perfective/common/number';

@@ -129,6 +129,10 @@ It starts after the signature with an em dash and a lowercase letter.
 ** The entry, or the text of its section, gives the special cases,
 the errors that the function throws (`@throws` in the JSDoc), and the deprecations (`@deprecated`).
 ** The `index.adoc` can also have examples, notes, and comparisons that the JSDoc does not have.
+** Use `===` for mathematical equivalence in laws and equations.
+Explain the notation where it first appears.
+In executable TypeScript examples, put mathematical equivalences in comments
+so JavaScript does not compare objects by reference.
 ** Write the names and the literal values in backticks (for example, `true` and `null`) in both of them.
 * When the public API changes, update its JSDoc and the corresponding `index.adoc` in the same commit.
 For a documentation correction, check both descriptions against the code.

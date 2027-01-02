@@ -298,14 +298,9 @@ The created function throws a `TypeError` if the result is `null` or `undefined`
 
 === Type Guards
 
-The type guards do not check the content type.
-They narrow each type of a union separately, and keep the content type that it declares.
-The content type is `unknown` for a type that does not declare it
-(`unknown`, another object type, or a type parameter).
-
-The signatures are simplified: TSC infers `V`, the type of the whole input.
-Each type guard has an exported type of the narrowed value:
-for example, `AsMaybe<V>` for `isMaybe()`, and `AsNotMaybe<V>` for `isNotMaybe()`.
+The type guards narrow each type of a union separately and do not check the content type:
+it is `unknown`, unless the type declares it.
+For a type parameter `T`, the narrowed value has only `value`, `onto()`, `to()`, `into()`, and `or()`.
 
 [NOTE]
 ====
@@ -321,22 +316,22 @@ When an `isNot*()` guard returns `false`, TSC incorrectly narrows such a value t
 which can be assigned to any type.
 ====
 
-* `isMaybe<V>(value: V): value is V & Maybe<unknown>`
+* `isMaybe<V>(value: V): value is AsMaybe<V>`
 — returns `true` if a given value is a `Maybe`.
-** `isNotMaybe<V>(value: V): value is Exclude<V, Maybe<unknown>>`
+** `isNotMaybe<V>(value: V): value is AsNotMaybe<V>`
 — returns `true` if a given value is not a `Maybe`.
 +
-* `isJust<V>(value: V): value is V & Just<unknown>`
+* `isJust<V>(value: V): value is AsJust<V>`
 — returns `true` if a given value is a `Just`.
 Narrows a `Maybe<T>` to a `Just<T>`.
-** `isNotJust<V>(value: V): value is Exclude<V, Just<unknown>>`
+** `isNotJust<V>(value: V): value is AsNotJust<V>`
 — returns `true` if a given value is not a `Just`.
 Narrows a `Maybe<T>` to a `Nothing<T>`.
 +
-* `isNothing<V>(value: V): value is V & Nothing<unknown>`
+* `isNothing<V>(value: V): value is AsNothing<V>`
 — returns `true` if a given value is a `Nothing`.
 Narrows a `Maybe<T>` to a `Nothing<T>`.
-** `isNotNothing<V>(value: V): value is Exclude<V, Nothing<unknown>>`
+** `isNotNothing<V>(value: V): value is AsNotNothing<V>`
 — returns `true` if a given value is not a `Nothing`.
 Narrows a `Maybe<T>` to a `Just<T>`.
 

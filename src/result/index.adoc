@@ -223,14 +223,8 @@ and an identity function as the first element.
 
 === Type guards
 
-The type guards do not check the content type.
-They narrow each type of a union separately, and keep the content type that it declares.
-The content type is `unknown` for a type that does not declare it
-(`unknown`, another object type, or a type parameter).
-
-The signatures are simplified: TSC infers `V`, the type of the whole input.
-Each type guard has an exported type of the narrowed value:
-for example, `AsResult<V>` for `isResult()`, and `AsNotResult<V>` for `isNotResult()`.
+The type guards narrow each type of a union separately and do not check the content type:
+it is `unknown`, unless the type declares it.
 
 [NOTE]
 ====
@@ -246,22 +240,22 @@ When an `isNot*()` guard returns `false`, TSC incorrectly narrows such a value t
 which can be assigned to any type.
 ====
 
-* `isResult<V>(value: V): value is V & Result<unknown>`
+* `isResult<V>(value: V): value is AsResult<V>`
 — returns `true` if a given `value` is a `Result`.
-** `isNotResult<V>(value: V): value is Exclude<V, Result<unknown>>`
+** `isNotResult<V>(value: V): value is AsNotResult<V>`
 — returns `true` if a given `value` is not a `Result`.
 +
-* `isSuccess<V>(value: V): value is V & Success<unknown>`
+* `isSuccess<V>(value: V): value is AsSuccess<V>`
 — returns `true` if a given `value` is a `Success`.
 Narrows a `Result<T>` to a `Success<T>`.
-** `isNotSuccess<V>(value: V): value is Exclude<V, Success<unknown>>`
+** `isNotSuccess<V>(value: V): value is AsNotSuccess<V>`
 — returns `true` if a given `value` is not a `Success`.
 Narrows a `Result<T>` to a `Failure<T>`.
 +
-* `isFailure<V>(value: V): value is V & Failure<unknown>`
+* `isFailure<V>(value: V): value is AsFailure<V>`
 — returns `true` if a given `value` is a `Failure`.
 Narrows a `Result<T>` to a `Failure<T>`.
-** `isNotFailure<V>(value: V): value is Exclude<V, Failure<unknown>>`
+** `isNotFailure<V>(value: V): value is AsNotFailure<V>`
 — returns `true` if a given `value` is not a `Failure`.
 Narrows a `Result<T>` to a `Success<T>`.
 

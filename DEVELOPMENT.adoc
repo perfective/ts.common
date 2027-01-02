@@ -157,6 +157,7 @@ When a returned callback throws, describe the error in the paragraph about the c
 * Use `@protected` only for internal functions and types exported from their file for use elsewhere in the package.
 For example, a spec can import a helper that must stay out of `index.ts`.
 Omit `@protected` on deprecated declarations.
+Omit it on the test helpers too (`src/jest.ts` and the `*.mock.ts` files): they are not in the build.
 * Use `@since vX.Y.Z` for each function and type that an `index.ts` exports
 and for the public methods of exported classes.
 Give the version that first exposed the declaration to consumers.

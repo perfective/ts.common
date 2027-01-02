@@ -27,7 +27,7 @@ const ecmaTypes: Set<EcmaType> = new Set<EcmaType>([
  * Also checks the `type` in compile time
  * (unlike the `as` operator which allows to type cast any string as EcmaType).
  *
- * @throws {TypeError} - when the value in runtime is not an EcmaType.
+ * @throws {TypeError} - if the value in runtime is not an EcmaType.
  *
  * @since v0.9.0
  */
@@ -72,7 +72,7 @@ const tsTypes: Set<TsType> = new Set<TsType>([
  * Also checks the `type` in compile time
  * (unlike the `as` operator which allows to type cast any string as TsType).
  *
- * @throws {TypeError} - when the value in runtime is not a TsType.
+ * @throws {TypeError} - if the value in runtime is not a TsType.
  *
  * @since v0.9.0
  */

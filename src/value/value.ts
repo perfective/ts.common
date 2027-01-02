@@ -10,7 +10,7 @@ export type Defined<T> = T extends undefined ? never : unknown extends T ? T & (
 /**
  * Returns a given `value`, if it is defined.
  *
- * @throws {TypeError} If the `value` is undefined.
+ * @throws {TypeError} - if the `value` is undefined.
  *
  * @since v0.9.0
  */
@@ -62,7 +62,7 @@ export type NotNull<T> = T extends null ? never : unknown extends T ? T & ({} | 
 /**
  * Returns a given `value`, if it is not null.
  *
- * @throws {TypeError} If the `value` is null.
+ * @throws {TypeError} - if the `value` is null.
  *
  * @since v0.9.0
  */
@@ -117,7 +117,7 @@ export type Present<T> = T extends {} ? T : T extends null | undefined ? never :
 /**
  * Returns a given `value`, if it is defined and is not null.
  *
- * @throws {TypeError} If the `value` is null or undefined.
+ * @throws {TypeError} - if the `value` is null or undefined.
  *
  * @since v0.9.0
  */

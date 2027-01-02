@@ -91,6 +91,20 @@ Only a URL or a function signature that cannot wrap can be longer.
 * Every type or function _must_ have a JSDoc description.
 JSDocs are visible in IDEs from a caller location,
 so a developer can understand the behavior of a function without reading its code.
+Each property of an interface that an `index.ts` exports _must_ also have a description.
+* Structure each JSDoc in the same way:
+** Start with a description that is a full sentence and says what the function returns or does, or what the type is.
+Put the details and the special cases into the next paragraphs.
+** Put the tags after the description, in this order:
+`@final`, `@param`, `@returns`, `@throws`, `@protected`, `@see`, `@example`, `@since`, `@deprecated`, `@rejects`.
+The `jsdoc/sort-tags` ESLint rule checks the order.
+** Put a blank line between the description and the tags, and between different tags.
+Do not put a blank line between the same tags, or between `@since` and `@deprecated`.
+** Write `@param name - Description.`, `@returns Description.`, `@throws {Type} - if the condition is true.`,
+and `@rejects {Type} - if the condition is true.`
+Use the `@param` and `@returns` tags only when they add information to the description.
+** Document each overload signature, and do not document the implementation signature of an overloaded function:
+consumers do not see it.
 * Each type in the signature of a public function or method _must_ be exported from an `index.ts`,
 because consumers may need it to declare their own types (for example, the return type of a wrapper function).
 Also export a helper type of an exported type,

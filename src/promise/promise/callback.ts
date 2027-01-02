@@ -13,9 +13,12 @@ export type Callback<T, E extends Error = Error> = (error: E | null | undefined,
  * Returns an error-first {@linkcode Callback} to promisify a function
  * with given `resolve` and `reject` callbacks from an executor.
  *
+ * The {@linkcode Callback} calls `reject` if its `error` is present.
+ * Otherwise, it calls `resolve` with its `value`.
+ *
  * @since v0.9.0
  *
- * @rejects {Error} - the promise of the given `reject` callback, when the callback error is present.
+ * @rejects {Error} - if the `error` of the callback is present.
  */
 export function settlement<T, E extends Error = Error>(
     resolve: Resolve<T>,

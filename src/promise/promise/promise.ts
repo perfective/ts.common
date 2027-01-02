@@ -79,7 +79,7 @@ export async function fulfilled<T>(value: Resolvable<T>): Promise<Awaited<T>> {
 }
 
 /**
- * Creates a rejected {@linkcode Promise}.
+ * Creates a {@linkcode Promise} that is rejected with a given `reason`.
  * A shortcut for the {@linkcode Promise.reject} function.
  *
  * Passing `Promise.reject` as a callback causes the `@typescript-eslint/unbound-method` linting error.

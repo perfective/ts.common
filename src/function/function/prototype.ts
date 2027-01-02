@@ -4,6 +4,9 @@
  * @since v0.12.0
  */
 export interface Prototype<T = unknown> {
+    /**
+     * The prototype of the instances that the constructor creates.
+     */
     readonly prototype: T;
 }
 

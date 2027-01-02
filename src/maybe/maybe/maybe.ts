@@ -237,7 +237,7 @@ export class Just<T> extends Maybe<T> {
     /**
      * Creates an instance of {@linkcode Just} from a given defined non-null `value`.
      *
-     * @throws {TypeError} If the given `value` is null or undefined in runtime.
+     * @throws {TypeError} - if the given `value` is null or undefined in runtime.
      */
     public constructor(
         public readonly value: Present<T>,
@@ -281,13 +281,6 @@ export class Just<T> extends Maybe<T> {
      */
     public onto<U>(flatMap: (value: T) => Maybe<Present<U>>): Maybe<Present<U>>;
 
-    /**
-     * Applies a given `flatMap` callback to the {@linkcode Just.value}.
-     *
-     * @returns The result of the `flatMap`.
-     *
-     * @since v0.3.2
-     */
     public onto<U>(
         flatMap: (value: T) => Maybe<Present<U>>,
     ): Maybe<Present<U>> {
@@ -322,13 +315,6 @@ export class Just<T> extends Maybe<T> {
      */
     public to<U>(map: (value: T) => U | null | undefined): Maybe<U>;
 
-    /**
-     * Applies a given `map` callback to the {@linkcode Just.value}.
-     *
-     * @returns The result of the `map` wrapped into a {@linkcode Maybe}.
-     *
-     * @since v0.3.2
-     */
     public to<U>(map: (value: T) => U | null | undefined): Maybe<U> {
         return maybe<U>(map(this.value));
     }
@@ -355,11 +341,6 @@ export class Just<T> extends Maybe<T> {
      */
     public pick<K extends keyof T>(property: Value<K>): JustPicked<T, K>;
 
-    /**
-     * Returns a value of a given {@linkcode Just.value} `property` wrapped into a {@linkcode Maybe}.
-     *
-     * @since v0.1.0
-     */
     public pick<K extends keyof T>(property: Value<K>): Just<T[K]> | Maybe<Present<T[K]>> {
         return this.to(value => value[valueOf(property)]) as unknown as Maybe<Present<T[K]>>;
     }
@@ -471,7 +452,7 @@ export class Nothing<T> extends Maybe<T> {
     /**
      * Creates an instance of {@linkcode Nothing} from a given undefined or null `value`.
      *
-     * @throws {TypeError} If the given `value` is defined and non-null in runtime.
+     * @throws {TypeError} - if the given `value` is defined and non-null in runtime.
      */
     public constructor(
         public readonly value: null | undefined,
@@ -747,7 +728,7 @@ export function maybeFrom<T, U>(
  *
  * A unit (return) function for the {@linkcode Maybe} monad.
  *
- * @throws {TypeError} If the given `value` is null or undefined in runtime.
+ * @throws {TypeError} - if the given `value` is null or undefined in runtime.
  *
  * @since v0.1.0
  */
@@ -785,6 +766,9 @@ export function justFrom<T, U>(
     return (value: T | null | undefined): Just<U> => just(map(value));
 }
 
+/**
+ * The {@linkcode Nothing} instances that the {@linkcode nothing} and {@linkcode nil} functions return.
+ */
 interface Memo {
     nothing: Nothing<unknown>;
     nil: Nothing<unknown>;

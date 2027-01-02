@@ -4,6 +4,9 @@
  * @since v0.6.0
  */
 export interface Length {
+    /**
+     * The number of elements, characters, or arguments.
+     */
     length: number;
 }
 

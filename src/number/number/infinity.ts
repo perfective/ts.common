@@ -48,7 +48,7 @@ export function isFinite(value: number): boolean {
 }
 
 /**
- * Asserts if a given value is a finite number.
+ * Asserts that a given value is a finite number.
  *
  * @throws {Exception} - if the given value is `NaN` or is positive or negative infinity.
  *
@@ -57,7 +57,7 @@ export function isFinite(value: number): boolean {
 export function assertIsFinite(value: number): asserts value is FiniteNumber;
 
 /**
- * Asserts if a given value is a finite number.
+ * Asserts that a given value is a finite number.
  *
  * @throws {Exception} - if the given value is `NaN` or is positive or negative infinity.
  *

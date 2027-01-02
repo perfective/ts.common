@@ -136,7 +136,7 @@ export abstract class Result<T> {
     /**
      * When the instance is a {@linkcode Success},
      * returns itself with the type narrowed down by the `typeGuard`,
-     * if the {@linkcode Success.value|value} satisfies a given `typeGuard`
+     * if the {@linkcode Success.value|value} satisfies a given `typeGuard`.
      * Otherwise, returns a {@linkcode Failure} with an {@linkcode Exception} created with a given `message`
      * and the {@linkcode Success.value} as a message `{{value}}` token and context property.
      *
@@ -272,13 +272,6 @@ export class Success<T> extends Result<T> {
      */
     public override onto<U>(flatMap: (value: T) => Result<U>): Result<U>;
 
-    /**
-     * Applies a given `flatMap` callback to the {@linkcode Success.value|value}.
-     *
-     * @returns The result of the `flatMap`.
-     *
-     * @since v0.9.0
-     */
     public override onto<U>(flatMap: (value: T) => Result<U>): Result<U> {
         return flatMap(this.value);
     }
@@ -483,7 +476,7 @@ export class Failure<T> extends Result<T> {
     /**
      * Constructs a {@linkcode Failure} instance.
      *
-     * @throws {TypeError} If a passed {@linkcode Failure.value|value} is not an instance of an {@linkcode Error}.
+     * @throws {TypeError} - if a passed {@linkcode Failure.value|value} is not an instance of an {@linkcode Error}.
      *
      * @since v0.9.0
      */
@@ -505,11 +498,6 @@ export class Failure<T> extends Result<T> {
      */
     public override onto<U>(flatMap: (value: T) => Result<U>): Failure<U>;
 
-    /**
-     * Returns itself.
-     *
-     * @since v0.9.0
-     */
     public override onto<U>(): Result<U> {
         return this as unknown as Failure<U>;
     }
@@ -683,8 +671,19 @@ export class Failure<T> extends Result<T> {
  * @since v0.12.0
  */
 export interface ErrorLike {
+    /**
+     * The name of the error type.
+     */
     readonly name: string;
+
+    /**
+     * The description of the error.
+     */
     readonly message: string;
+
+    /**
+     * The property is always absent, which distinguishes the object from an {@linkcode Error}.
+     */
     readonly stack?: never;
 }
 
@@ -762,12 +761,6 @@ export function result<T>(value: T): ResultFor<T>;
  */
 export function result<T>(value: T | Error): Result<ExcludeError<T>>;
 
-/**
- * Creates a {@linkcode Failure} if the `value` is an {@linkcode Error}
- * or a {@linkcode Success} for non-error values.
- *
- * @since v0.9.0
- */
 export function result<T>(value: T | Error): Result<T> {
     if (isNotError<T>(value)) {
         return success<T>(value);
@@ -834,7 +827,7 @@ export function successFrom<T, U>(map: (value: T) => U): Unary<T, Success<U>> {
 /**
  * Creates a {@linkcode Failure} from a given {@linkcode Error} value.
  *
- * @throws {TypeError} If a non-{@linkcode Error} value passed in runtime.
+ * @throws {TypeError} - if a non-{@linkcode Error} value passed in runtime.
  *
  * @since v0.9.0
  */

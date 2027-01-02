@@ -10,7 +10,14 @@ import { isNumber } from '../number/number';
  * @since v0.2.0
  */
 export interface Interval {
+    /**
+     * The left (lower) endpoint.
+     */
     readonly min: number;
+
+    /**
+     * The right (upper) endpoint.
+     */
     readonly max: number;
 }
 

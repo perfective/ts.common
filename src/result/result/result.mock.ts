@@ -97,7 +97,7 @@ export function safeNumberOutput(input: number | Error): string {
 /**
  * Parses a given string as a decimal number.
  *
- * @throws {Error} If a decimal number cannot be parsed.
+ * @throws {Error} - if a decimal number cannot be parsed.
  */
 export function unsafeNumberOutput(input: string): number {
     const output = decimal(input);

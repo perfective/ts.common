@@ -10,7 +10,14 @@ import { Unary } from '../../function/function/unary';
  * @since v0.9.0
  */
 export interface Case<T, U> {
+    /**
+     * A predicate that a value must satisfy to use the {@linkcode Case.statement}.
+     */
     readonly condition: Predicate<T>;
+
+    /**
+     * A callback that returns the result for a value that satisfies the {@linkcode Case.condition}.
+     */
     readonly statement: Unary<T, U>;
 }
 

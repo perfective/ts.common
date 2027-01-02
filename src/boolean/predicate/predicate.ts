@@ -75,7 +75,7 @@ export function isNot<T>(input: T): Predicate<T> {
 }
 
 /**
- * Creates a {@linkcode Predicate} that inverses the result of a given {@linkcode Predicate}.
+ * Creates a {@linkcode Predicate} that inverts the result of a given {@linkcode Predicate}.
  *
  * @since v0.2.0
  */

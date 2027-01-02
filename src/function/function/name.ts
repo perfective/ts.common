@@ -4,6 +4,9 @@
  * @since v0.12.0
  */
 export interface Name {
+    /**
+     * The name of the object (for example, of a function, a class, or an error).
+     */
     readonly name: string;
 }
 

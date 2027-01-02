@@ -133,8 +133,6 @@ export function causedBy(
  *
  * Returns a given {@linkcode Error} `value` as is.
  *
- * Since v0.2.1 as `unknownError`.
- *
  * @see {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String#string_coercion}
  *
  * @since v0.10.0

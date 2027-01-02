@@ -36,9 +36,6 @@ export function date(timestamp: Timestamp): Date | null;
  */
 export function date(input: string): Date | null;
 
-/**
- * Returns a {@link Date} or null if the date is invalid.
- */
 export function date(value: Date | Timestamp | string): Date | null {
     const date = new Date(value);
     if (isInvalid(date)) {

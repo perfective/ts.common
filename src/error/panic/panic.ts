@@ -34,11 +34,6 @@ export function throws(message: string, tokens?: ExceptionTokens, context?: Exce
  */
 export function throws<E extends Error>(error: Value<E>): never;
 
-/**
- * Throws a given error, or an {@linkcode Exception} with a given message.
- *
- * @throws {Error} - given, returned by the callback, or created with given parameters.
- */
 // eslint-disable-next-line complexity -- complexity is 2.
 export function throws<E extends Error>(
     first: Value<E> | string,

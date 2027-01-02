@@ -6,7 +6,14 @@ import { replacedTokens, Tokens, tokens as prepared } from './tokens';
  * @since v0.3.0
  */
 export interface Format {
+    /**
+     * A string with tokens wrapped in double curly braces.
+     */
     readonly template: string;
+
+    /**
+     * A map of the tokens of the {@linkcode Format.template} and their values.
+     */
     readonly tokens: Tokens;
 }
 

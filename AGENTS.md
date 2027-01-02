@@ -98,6 +98,9 @@ In short:
   Use `it()` blocks only for the assertions, without conditions in their names.
 - All functions and classes must have 100% test coverage.
 - Each type and each function must have a JSDoc description.
+  Put the details after it, and then the tags,
+  in the order and the format that [DEVELOPMENT.adoc](DEVELOPMENT.adoc) gives.
+  Document each overload signature, and not the implementation signature.
 - Use the `@protected` JSDoc tag only for internal functions and types that `index.ts` must not export.
   Do not add it to deprecated code: the `@deprecated` tag is sufficient.
 - Use the `@since` JSDoc tag only for the functions and types that an `index.ts` exports.

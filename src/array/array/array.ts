@@ -82,7 +82,7 @@ export function intersection<T>(array1: readonly T[], array2: readonly T[]): T[]
  * @param value - A value to repeat.
  * @param count - An integer length of a new array, from 0 to 2^32 - 1.
  *
- * @throws {RangeError} - An error when the given `count` is negative, is not an integer, or is greater than 2^32 - 1.
+ * @throws {RangeError} - if the given `count` is negative, is not an integer, or is greater than 2^32 - 1.
  *
  * @since v0.2.1
  */
@@ -100,9 +100,6 @@ export function replicated<T>(value: T, count: number): T[];
  */
 export function replicated<T>(count: number): Unary<T, T[]>;
 
-/**
- * Creates an array or a callback.
- */
 export function replicated<T>(first: T | number, second?: number): T[] | Unary<T, T[]> {
     // See https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/fill#using_fill_to_populate_an_empty_array
     /* eslint-disable unicorn/new-for-builtins -- populate an empty array */

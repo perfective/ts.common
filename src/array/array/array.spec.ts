@@ -447,7 +447,23 @@ function eitherOfArray<T, U>(input: T[] | U[]): T[] | U[] | null {
     return isArray(input) ? input : null;
 }
 
+/**
+ * The documented alternative to {@linkcode isArray} for an object type that is never an array.
+ */
+function exactArray(input: Tagged | Tagged[]): Tagged[] | null {
+    return Array.isArray(input) ? input : null;
+}
+
 describe(isArray, () => {
+    describe('when `Array.isArray()` is used instead for a union with another object type', () => {
+        it('excludes the other object type', () => {
+            const input = [{ tag: 'a' }];
+
+            expect(exactArray(input)).toBe(input);
+            expect(exactArray({ tag: 'a' })).toBeNull();
+        });
+    });
+
     describe('when the type of the input is `unknown`', () => {
         it('does not claim the type of the elements', () => {
             const input = [1];
@@ -498,8 +514,8 @@ describe(isArray, () => {
         });
     });
 
-    describe('when given a value of an unknown type', () => {
-        it('does not claim the type of the elements', () => {
+    describe('when the type of the elements is given as a type argument', () => {
+        it('does not accept an `unknown` value', () => {
             const input: unknown = [0];
 
             // @ts-expect-error -- TS2345: Argument of type 'unknown' is not assignable.

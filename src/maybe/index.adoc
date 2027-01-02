@@ -298,35 +298,25 @@ The created function throws a `TypeError` if the result is `null` or `undefined`
 
 === Type Guards
 
-The signatures in this section are simplified.
-The type parameter `V` is the type of the input, not of the content, and TSC infers it.
-The type guards accept a value of any type and do not check the content type.
-For a union, they narrow each type separately:
-they keep the content type of each `Maybe` type,
-and the content type is `unknown` for a type that does not declare it
-(for example, `unknown`, `object`, another object type, or a type parameter).
+The type guards do not check the content type.
+They narrow each type of a union separately, and keep the content type that it declares.
+The content type is `unknown` for a type that does not declare it
+(`unknown`, another object type, or a type parameter).
+
+The signatures are simplified: TSC infers `V`, the type of the whole input.
 
 [NOTE]
 ====
-TSC allows a value to have more properties than its type declares,
-so a value of any object type can also be a `Maybe`.
-For example, `isMaybe()` narrows a `Maybe<number> | User` to a `Maybe<number> | (User & Maybe<unknown>)`,
-and `isNotMaybe()` keeps the `User` in the type when it returns `false`.
-
-If a `User` is never a `Maybe`, use `value instanceof Maybe`:
-it narrows the type to a `Maybe<number>`.
+A value of any object type can also be a `Maybe`, because TSC allows more properties than the type declares.
+Thus, `isMaybe()` narrows a `Maybe<number> | User` to a `Maybe<number> | (User & Maybe<unknown>)`.
+If a `User` is never a `Maybe`, use `value instanceof Maybe`.
 ====
 
 [WARNING]
 ====
-For an `unknown` or `any` value, TSC narrows the type to `never` when an `isNot*()` guard returns `false`.
-The `never` type is incorrect: the code in this branch still runs,
-and TSC allows to assign a `never` value to any type.
-
-Use the opposite guard for such a value:
-`isMaybe(value)` instead of `!isNotMaybe(value)`.
-It narrows an `unknown` value to a `Maybe<unknown>`,
-and keeps the value `unknown` when it returns `false`.
+For an `unknown` or `any` value, use `isMaybe(value)`, not `!isNotMaybe(value)`.
+When an `isNot*()` guard returns `false`, TSC incorrectly narrows such a value to `never`,
+which can be assigned to any type.
 ====
 
 * `isMaybe<V>(value: V): value is V & Maybe<unknown>`
@@ -335,14 +325,18 @@ and keeps the value `unknown` when it returns `false`.
 — returns `true` if a given value is not a `Maybe`.
 +
 * `isJust<V>(value: V): value is V & Just<unknown>`
-— returns `true` if a given value is a `Just`, and narrows a `Maybe<T>` to a `Just<T>`.
+— returns `true` if a given value is a `Just`.
+Narrows a `Maybe<T>` to a `Just<T>`.
 ** `isNotJust<V>(value: V): value is Exclude<V, Just<unknown>>`
-— returns `true` if a given value is not a `Just`, and narrows a `Maybe<T>` to a `Nothing<T>`.
+— returns `true` if a given value is not a `Just`.
+Narrows a `Maybe<T>` to a `Nothing<T>`.
 +
 * `isNothing<V>(value: V): value is V & Nothing<unknown>`
-— returns `true` if a given value is a `Nothing`, and narrows a `Maybe<T>` to a `Nothing<T>`.
+— returns `true` if a given value is a `Nothing`.
+Narrows a `Maybe<T>` to a `Nothing<T>`.
 ** `isNotNothing<V>(value: V): value is Exclude<V, Nothing<unknown>>`
-— returns `true` if a given value is not a `Nothing`, and narrows a `Maybe<T>` to a `Just<T>`.
+— returns `true` if a given value is not a `Nothing`.
+Narrows a `Maybe<T>` to a `Just<T>`.
 
 
 === `Maybe.onto()`

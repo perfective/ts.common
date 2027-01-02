@@ -9,7 +9,7 @@ import { WithoutMarker } from '../../value/type-guard/without';
 import { isAbsent, isDefined, isNull, isPresent, Present } from '../../value/value';
 
 /**
- * A key of the property that distinguishes a {@linkcode Just} from a {@linkcode Nothing} only in the types.
+ * The key of the type-only property that distinguishes a {@linkcode Just} from a {@linkcode Nothing}.
  */
 declare const brand: unique symbol;
 
@@ -228,13 +228,9 @@ export class Just<T> extends Maybe<T> {
     /**
      * Distinguishes a {@linkcode Just} from a {@linkcode Nothing} for TSC.
      *
-     * TSC compares types structurally, so without this property
-     * it can assign a `Nothing<any>` to a `Just<any>`.
-     * The property is only a type declaration: it does not exist at runtime.
-     *
-     * The key is a symbol, because an object type of a consumer can have a property with any name.
-     * For example, TSC reduces an intersection with a `{ type: 'circle' }` to `never`,
-     * when the class has a `type` property of a different literal type.
+     * Without this property, TSC can assign a `Nothing<any>` to a `Just<any>`.
+     * The property does not exist at runtime.
+     * Its key is a symbol, so it cannot conflict with a property of another type (for example, `{ type: 'circle' }`).
      */
     protected declare readonly [brand]: 'Just';
 
@@ -819,13 +815,9 @@ export function nil<T>(): Nothing<Present<T>> {
 
 /**
  * Narrows each type of a union `V` to a {@linkcode Maybe}.
+ * The content type is `unknown` for a type that does not declare it.
  *
- * Keeps the content type only for the types that declare it.
- * An object type or a type parameter can also hold a {@linkcode Maybe},
- * and then the content type is `unknown`.
- *
- * The last condition does not change the type of a known input.
- * It gives access to the members of the container when `V` is a type parameter.
+ * The last condition gives access to the members when `V` is a type parameter.
  */
 type AsMaybe<V> = (V extends unknown
     ? unknown extends V ? Maybe<unknown>
@@ -842,8 +834,7 @@ type AsMaybe<V> = (V extends unknown
 /**
  * Returns true if a given value is a {@linkcode Maybe}.
  *
- * The content type is inferred from the type of a given value and is not checked:
- * for an `unknown` value, the content type is `unknown`.
+ * Does not check the content type: it is `unknown`, unless the type of the value declares it.
  *
  * @since v0.9.0
  */
@@ -867,8 +858,8 @@ type AsNotMaybe<V> = V extends unknown
 /**
  * Returns true if a given value is not a {@linkcode Maybe}.
  *
- * For an `unknown` or `any` value, TSC narrows the type to `never` when the guard returns `false`.
- * Use the {@linkcode isMaybe} guard for such a value.
+ * For an `unknown` or `any` value, use {@linkcode isMaybe}:
+ * TSC incorrectly narrows the value to `never` when this guard returns `false`.
  *
  * @since v0.9.0
  */
@@ -878,13 +869,9 @@ export function isNotMaybe<V>(value: V): value is AsNotMaybe<V> {
 
 /**
  * Narrows each type of a union `V` to a {@linkcode Just}.
+ * The content type is `unknown` for a type that does not declare it.
  *
- * Keeps the content type only for the types that declare it.
- * An object type or a type parameter can also hold a {@linkcode Just},
- * and then the content type is `unknown`.
- *
- * The last condition does not change the type of a known input.
- * It gives access to the members of the container when `V` is a type parameter.
+ * The last condition gives access to the members when `V` is a type parameter.
  */
 type AsJust<V> = (V extends unknown
     ? unknown extends V ? Just<unknown>
@@ -905,8 +892,7 @@ type AsJust<V> = (V extends unknown
 /**
  * Returns true if a given value is a {@linkcode Just}.
  *
- * The content type is inferred from the type of a given value and is not checked:
- * for an `unknown` value, the content type is `unknown`.
+ * Does not check the content type: it is `unknown`, unless the type of the value declares it.
  *
  * @since v0.9.0
  */
@@ -934,8 +920,8 @@ type AsNotJust<V> = V extends unknown
 /**
  * Returns true if a given value is not a {@linkcode Just}.
  *
- * For an `unknown` or `any` value, TSC narrows the type to `never` when the guard returns `false`.
- * Use the {@linkcode isJust} guard for such a value.
+ * For an `unknown` or `any` value, use {@linkcode isJust}:
+ * TSC incorrectly narrows the value to `never` when this guard returns `false`.
  *
  * @since v0.9.0
  */
@@ -945,13 +931,9 @@ export function isNotJust<V>(value: V | NoInfer<AsNotJust<V>>): value is AsNotJu
 
 /**
  * Narrows each type of a union `V` to a {@linkcode Nothing}.
+ * The content type is `unknown` for a type that does not declare it.
  *
- * Keeps the content type only for the types that declare it.
- * An object type or a type parameter can also hold a {@linkcode Nothing},
- * and then the content type is `unknown`.
- *
- * The last condition does not change the type of a known input.
- * It gives access to the members of the container when `V` is a type parameter.
+ * The last condition gives access to the members when `V` is a type parameter.
  */
 type AsNothing<V> = (V extends unknown
     ? unknown extends V ? Nothing<unknown>
@@ -972,8 +954,7 @@ type AsNothing<V> = (V extends unknown
 /**
  * Returns true if a given value is a {@linkcode Nothing}.
  *
- * The content type is inferred from the type of a given value and is not checked:
- * for an `unknown` value, the content type is `unknown`.
+ * Does not check the content type: it is `unknown`, unless the type of the value declares it.
  *
  * @since v0.9.0
  */
@@ -1001,8 +982,8 @@ type AsNotNothing<V> = V extends unknown
 /**
  * Returns true if a given value is not a {@linkcode Nothing}.
  *
- * For an `unknown` or `any` value, TSC narrows the type to `never` when the guard returns `false`.
- * Use the {@linkcode isNothing} guard for such a value.
+ * For an `unknown` or `any` value, use {@linkcode isNothing}:
+ * TSC incorrectly narrows the value to `never` when this guard returns `false`.
  *
  * @since v0.9.0
  */

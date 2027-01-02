@@ -107,19 +107,16 @@ Thus, when the element type `T` is itself an array, pass an array of elements:
 * `isArray<V>(value: V): value is V & readonly unknown[]`
 — returns `true` if a given `value` is an array.
 Otherwise, returns `false`.
-Accepts a value of any type (the signature is simplified) and does not check the types of the elements.
-The type parameter `V` is the type of the input, not of the elements, and TSC infers it.
-For a union, keeps the type of the elements of each array type.
-The type of the elements is `unknown` for a type that does not declare it
-(for example, `unknown`, `object`, another object type, or a type parameter).
-If the other object types in a union are never an array, use `Array.isArray()`:
-it narrows a `User | User[]` to a `User[]`.
+The signature is simplified: TSC infers `V`, the type of the whole input.
+Does not check the type of the elements: it is `unknown`, unless the type of the input declares it.
+Thus, a `User | User[]` narrows to a `(User & unknown[]) | User[]`.
+If a `User` is never an array, use `Array.isArray()`.
 +
 * `isNotArray<V>(value: V): value is Exclude<V, readonly unknown[]>`
 — returns `true` if a given `value` is not an array.
 Otherwise, returns `false`.
-For an `unknown` or `any` value, TSC incorrectly narrows the type to `never` when the guard returns `false`.
-Use `isArray()` for such a value.
+For an `unknown` or `any` value, use `isArray()`:
+TSC incorrectly narrows the value to `never` when `isNotArray()` returns `false`.
 
 
 == Predicates

@@ -185,13 +185,9 @@ export function wrapped<T>(value: T | T[]): T[] {
 
 /**
  * Narrows each type of a union `V` to an array.
+ * The type of the elements is `unknown` for a type that does not declare it.
  *
- * Keeps the type of the elements only for the types that declare it.
- * An object type or a type parameter can also hold an array,
- * and then the type of the elements is `unknown`.
- *
- * The last condition does not change the type of a known input.
- * It gives access to the elements when `V` is a type parameter.
+ * The last condition gives access to the elements when `V` is a type parameter.
  */
 type AsArray<V> = (V extends unknown
     ? unknown extends V ? unknown[]
@@ -207,7 +203,7 @@ type AsArray<V> = (V extends unknown
  *
  * Otherwise, returns `false`.
  *
- * The types of the elements are not checked: for an `unknown` value, the type of the elements is `unknown`.
+ * Does not check the type of the elements: it is `unknown`, unless the type of the value declares it.
  *
  * @since v0.2.0
  */
@@ -232,8 +228,8 @@ type AsNotArray<V> = V extends unknown
  *
  * Otherwise, returns `false`.
  *
- * For an `unknown` or `any` value, TSC narrows the type to `never` when the guard returns `false`.
- * Use the {@linkcode isArray} guard for such a value.
+ * For an `unknown` or `any` value, use {@linkcode isArray}:
+ * TSC incorrectly narrows the value to `never` when this guard returns `false`.
  *
  * @since v0.2.0
  */

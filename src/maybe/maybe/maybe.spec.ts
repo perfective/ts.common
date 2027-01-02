@@ -272,7 +272,23 @@ function eitherOfMaybe<T, U>(input: Maybe<T> | Maybe<U>): Maybe<T> | Maybe<U> | 
     return isMaybe(input) ? input : null;
 }
 
+/**
+ * The documented alternative to {@linkcode isMaybe} for an object type that is never a {@linkcode Maybe}.
+ */
+function exactMaybe(input: Maybe<number> | Tagged): Maybe<number> | null {
+    return input instanceof Maybe ? input : null;
+}
+
 describe(isMaybe, () => {
+    describe('when `instanceof` is used instead for a union with another object type', () => {
+        it('excludes the other object type', () => {
+            const input = just(1);
+
+            expect(exactMaybe(input)).toBe(input);
+            expect(exactMaybe({ tag: 'a' })).toBeNull();
+        });
+    });
+
     describe('when the type of the input is `unknown`', () => {
         it('does not claim the type of the content', () => {
             const input = just(1);
@@ -345,8 +361,8 @@ describe(isMaybe, () => {
         });
     });
 
-    describe('when given a value of an unknown type', () => {
-        it('does not claim the content type', () => {
+    describe('when the content type is given as a type argument', () => {
+        it('does not accept an `unknown` value', () => {
             const input: unknown = just(0);
 
             // @ts-expect-error -- TS2345: Argument of type 'unknown' is not assignable.

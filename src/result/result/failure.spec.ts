@@ -207,8 +207,8 @@ describe(isFailure, () => {
         });
     });
 
-    describe('when given a value of an unknown type', () => {
-        it('does not claim the content type', () => {
+    describe('when the content type is given as a type argument', () => {
+        it('does not accept an `unknown` value', () => {
             const input: unknown = failure<number>(error('Failure'));
 
             // @ts-expect-error -- TS2345: Argument of type 'unknown' is not assignable.

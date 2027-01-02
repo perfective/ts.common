@@ -13,7 +13,7 @@ import { defined, isDefined } from '../../value/value';
 import { BiFoldResult, BiMapResult, BiVoidResult } from './arguments';
 
 /**
- * A key of the property that distinguishes a {@linkcode Success} from a {@linkcode Failure} only in the types.
+ * The key of the type-only property that distinguishes a {@linkcode Success} from a {@linkcode Failure}.
  */
 declare const brand: unique symbol;
 
@@ -227,13 +227,9 @@ export class Success<T> extends Result<T> {
     /**
      * Distinguishes a {@linkcode Success} from a {@linkcode Failure} for TSC.
      *
-     * TSC compares types structurally, so without this property
-     * it can assign a `Failure<Error>` to a `Success<Error>`.
-     * The property is only a type declaration: it does not exist at runtime.
-     *
-     * The key is a symbol, because an object type of a consumer can have a property with any name.
-     * For example, TSC reduces an intersection with a `{ type: 'circle' }` to `never`,
-     * when the class has a `type` property of a different literal type.
+     * Without this property, TSC can assign a `Failure<Error>` to a `Success<Error>`.
+     * The property does not exist at runtime.
+     * Its key is a symbol, so it cannot conflict with a property of another type (for example, `{ type: 'circle' }`).
      */
     protected declare readonly [brand]: 'Success';
 
@@ -869,13 +865,9 @@ export function failureFrom<T, U = T>(map: (value: T) => Error): Unary<T, Failur
 
 /**
  * Narrows each type of a union `V` to a {@linkcode Result}.
+ * The content type is `unknown` for a type that does not declare it.
  *
- * Keeps the content type only for the types that declare it.
- * An object type or a type parameter can also hold a {@linkcode Result},
- * and then the content type is `unknown`.
- *
- * The last condition does not change the type of a known input.
- * It gives access to the members of the container when `V` is a type parameter.
+ * The last condition gives access to the members when `V` is a type parameter.
  */
 type AsResult<V> = (V extends unknown
     ? unknown extends V ? Result<unknown>
@@ -890,8 +882,7 @@ type AsResult<V> = (V extends unknown
 /**
  * Returns true if a given value is a {@linkcode Result}.
  *
- * The content type is inferred from the type of a given value and is not checked:
- * for an `unknown` value, the content type is `unknown`.
+ * Does not check the content type: it is `unknown`, unless the type of the value declares it.
  *
  * @since v0.9.0
  */
@@ -915,8 +906,8 @@ type AsNotResult<V> = V extends unknown
 /**
  * Returns true if a given value is not a {@linkcode Result}.
  *
- * For an `unknown` or `any` value, TSC narrows the type to `never` when the guard returns `false`.
- * Use the {@linkcode isResult} guard for such a value.
+ * For an `unknown` or `any` value, use {@linkcode isResult}:
+ * TSC incorrectly narrows the value to `never` when this guard returns `false`.
  *
  * @since v0.9.0
  */
@@ -926,13 +917,9 @@ export function isNotResult<V>(value: V): value is AsNotResult<V> {
 
 /**
  * Narrows each type of a union `V` to a {@linkcode Success}.
+ * The content type is `unknown` for a type that does not declare it.
  *
- * Keeps the content type only for the types that declare it.
- * An object type or a type parameter can also hold a {@linkcode Success},
- * and then the content type is `unknown`.
- *
- * The last condition does not change the type of a known input.
- * It gives access to the members of the container when `V` is a type parameter.
+ * The last condition gives access to the members when `V` is a type parameter.
  */
 type AsSuccess<V> = (V extends unknown
     ? unknown extends V ? Success<unknown>
@@ -951,8 +938,7 @@ type AsSuccess<V> = (V extends unknown
 /**
  * Returns true if a given value is a {@linkcode Success}.
  *
- * The content type is inferred from the type of a given value and is not checked:
- * for an `unknown` value, the content type is `unknown`.
+ * Does not check the content type: it is `unknown`, unless the type of the value declares it.
  *
  * @since v0.9.0
  */
@@ -980,8 +966,8 @@ type AsNotSuccess<V> = V extends unknown
 /**
  * Returns true if a given value is not a {@linkcode Success}.
  *
- * For an `unknown` or `any` value, TSC narrows the type to `never` when the guard returns `false`.
- * Use the {@linkcode isSuccess} guard for such a value.
+ * For an `unknown` or `any` value, use {@linkcode isSuccess}:
+ * TSC incorrectly narrows the value to `never` when this guard returns `false`.
  *
  * @since v0.9.0
  */
@@ -991,13 +977,9 @@ export function isNotSuccess<V>(value: V | NoInfer<AsNotSuccess<V>>): value is A
 
 /**
  * Narrows each type of a union `V` to a {@linkcode Failure}.
+ * The content type is `unknown` for a type that does not declare it.
  *
- * Keeps the content type only for the types that declare it.
- * An object type or a type parameter can also hold a {@linkcode Failure},
- * and then the content type is `unknown`.
- *
- * The last condition does not change the type of a known input.
- * It gives access to the members of the container when `V` is a type parameter.
+ * The last condition gives access to the members when `V` is a type parameter.
  */
 type AsFailure<V> = (V extends unknown
     ? unknown extends V ? Failure<unknown>
@@ -1016,8 +998,7 @@ type AsFailure<V> = (V extends unknown
 /**
  * Returns true if a given value is a {@linkcode Failure}.
  *
- * The content type is inferred from the type of a given value and is not checked:
- * for an `unknown` value, the content type is `unknown`.
+ * Does not check the content type: it is `unknown`, unless the type of the value declares it.
  *
  * @since v0.9.0
  */
@@ -1045,8 +1026,8 @@ type AsNotFailure<V> = V extends unknown
 /**
  * Returns true if a given value is not a {@linkcode Failure}.
  *
- * For an `unknown` or `any` value, TSC narrows the type to `never` when the guard returns `false`.
- * Use the {@linkcode isFailure} guard for such a value.
+ * For an `unknown` or `any` value, use {@linkcode isFailure}:
+ * TSC incorrectly narrows the value to `never` when this guard returns `false`.
  *
  * @since v0.9.0
  */

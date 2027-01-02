@@ -53,14 +53,10 @@ export function when<T>(condition: T | Predicate<T>): When<T> {
 
 /**
  * Narrows each type of a union `V` to a {@linkcode When}.
+ * The content type is `never` for a type that does not declare it.
+ * It is not `unknown`, because TSC can assign a `When<unknown>` to a {@linkcode When} of any type.
  *
- * Keeps the content type only for the types that declare it.
- * An object type or a type parameter can also hold a {@linkcode When},
- * and then the content type is `never`, because the condition is a predicate of an unknown type,
- * and TSC can assign a `When<unknown>` to a {@linkcode When} of any type.
- *
- * The last condition does not change the type of a known input.
- * It gives access to the members of the container when `V` is a type parameter.
+ * The last condition gives access to the members when `V` is a type parameter.
  */
 type AsWhen<V> = (V extends unknown
     ? unknown extends V ? When<never>
@@ -74,8 +70,7 @@ type AsWhen<V> = (V extends unknown
 /**
  * Returns true if a given value is a {@linkcode When}.
  *
- * The content type is inferred from the type of a given value and is not checked:
- * for an `unknown` value, the content type is `never`.
+ * Does not check the content type: it is `never`, unless the type of the value declares it.
  *
  * @since v0.12.0
  */
@@ -99,8 +94,8 @@ type AsNotWhen<V> = V extends unknown
 /**
  * Returns true if a given value is not a {@linkcode When}.
  *
- * For an `unknown` or `any` value, TSC narrows the type to `never` when the guard returns `false`.
- * Use the {@linkcode isWhen} guard for such a value.
+ * For an `unknown` or `any` value, use {@linkcode isWhen}:
+ * TSC incorrectly narrows the value to `never` when this guard returns `false`.
  *
  * @since v0.12.0
  */

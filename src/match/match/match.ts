@@ -83,13 +83,9 @@ export function match<T>(value: T | Nullary<T>): Match<T> {
 
 /**
  * Narrows each type of a union `V` to a {@linkcode Match}.
+ * The content type is `unknown` for a type that does not declare it.
  *
- * Keeps the content type only for the types that declare it.
- * An object type or a type parameter can also hold a {@linkcode Match},
- * and then the content type is `unknown`.
- *
- * The last condition does not change the type of a known input.
- * It gives access to the members of the container when `V` is a type parameter.
+ * The last condition gives access to the members when `V` is a type parameter.
  */
 type AsMatch<V> = (V extends unknown
     ? unknown extends V ? Match<unknown>
@@ -104,8 +100,7 @@ type AsMatch<V> = (V extends unknown
 /**
  * Returns true if a given value is a {@linkcode Match}.
  *
- * The content type is inferred from the type of a given value and is not checked:
- * for an `unknown` value, the content type is `unknown`.
+ * Does not check the content type: it is `unknown`, unless the type of the value declares it.
  *
  * @since v0.12.0
  */
@@ -129,8 +124,8 @@ type AsNotMatch<V> = V extends unknown
 /**
  * Returns true if a given value is not a {@linkcode Match}.
  *
- * For an `unknown` or `any` value, TSC narrows the type to `never` when the guard returns `false`.
- * Use the {@linkcode isMatch} guard for such a value.
+ * For an `unknown` or `any` value, use {@linkcode isMatch}:
+ * TSC incorrectly narrows the value to `never` when this guard returns `false`.
  *
  * @since v0.12.0
  */

@@ -13,15 +13,12 @@ when a match is not found, or the statement of the first matching case returns `
 returns `Nothing`.
 ** `isMatch<V>(value: V): value is V & Match<unknown>`
 — returns `true` if a given value is a `Match`.
-Accepts a value of any type (the signature is simplified) and does not check the content type.
-The type parameter `V` is the type of the input, not of the content, and TSC infers it.
-For a union, keeps the content type of each `Match` type.
-The content type is `unknown` for a type that does not declare it
-(for example, `unknown`, `object`, another object type, or a type parameter).
+The signature is simplified: TSC infers `V`, the type of the whole input.
+Does not check the content type: it is `unknown`, unless the type of the input declares it.
 ** `isNotMatch<V>(value: V): value is Exclude<V, Match<unknown>>`
 — returns `true` if a given value is not a `Match`.
-For an `unknown` or `any` value, TSC incorrectly narrows the type to `never` when the guard returns `false`.
-Use `isMatch()` for such a value.
+For an `unknown` or `any` value, use `isMatch()`:
+TSC incorrectly narrows the value to `never` when `isNotMatch()` returns `false`.
 +
 * `Case<T, U>`
 — a named pair of a `condition: Predicate<T>` and a corresponding `statement: Unary<T, U>`.
@@ -35,15 +32,12 @@ A function `condition` is always a predicate: to match a function `f` as a value
 A function `value` is always a callback: to return a function `f` as a value, use `to(constant(f))`.
 ** `isWhen<V>(value: V): value is V & When<never>`
 — returns `true` if a given value is a `When`.
-Accepts a value of any type (the signature is simplified) and does not check the content type.
-The type parameter `V` is the type of the input, not of the content, and TSC infers it.
-For a union, keeps the content type of each `When` type.
-The content type is `never` for a type that does not declare it
-(for example, `unknown`, `object`, another object type, or a type parameter).
+The signature is simplified: TSC infers `V`, the type of the whole input.
+Does not check the content type: it is `never`, unless the type of the input declares it.
 ** `isNotWhen<V>(value: V): value is Exclude<V, When<never>>`
 — returns `true` if a given value is not a `When`.
-For an `unknown` or `any` value, TSC incorrectly narrows the type to `never` when the guard returns `false`.
-Use `isWhen()` for such a value.
+For an `unknown` or `any` value, use `isWhen()`:
+TSC incorrectly narrows the value to `never` when `isNotWhen()` returns `false`.
 +
 * `type CaseEntry<T, U> = [Predicate<T> | Proposition, Unary<T, U> | Value<U>]`
 — a pair of a condition and a corresponding statement.

@@ -16,9 +16,22 @@ import {
     ObjectWithPresent,
 } from '../../object/property/property';
 import { isPresent, Present } from '../../value/value';
-import { AsJust, AsNotJust } from '..';
 
-import { isJust, isNotJust, isNotMaybe, Just, just, justFrom, JustPicked, Maybe, nil, Nothing, nothing } from './maybe';
+import {
+    AsJust,
+    AsNotJust,
+    isJust,
+    isNotJust,
+    isNotMaybe,
+    Just,
+    just,
+    justFrom,
+    JustPicked,
+    Maybe,
+    nil,
+    Nothing,
+    nothing,
+} from './maybe';
 import {
     absentNumber,
     Boxed,

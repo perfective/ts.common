@@ -3,11 +3,10 @@ import { describe, expect, it } from '@jest/globals';
 import { is } from '../../boolean/predicate/predicate';
 import { constant, Nullary } from '../../function/function/nullary';
 import { isPositiveInteger } from '../../number/number/integer';
-import { AsNotWhen, AsWhen } from '..';
 
 import { Case } from './case';
 import { match } from './match';
-import { isNotWhen, isWhen, When, when } from './when';
+import { AsNotWhen, AsWhen, isNotWhen, isWhen, When, when } from './when';
 
 const zero: Nullary<number> = constant(0);
 

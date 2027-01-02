@@ -95,15 +95,18 @@ In short:
 - The tests are Jest specs (`*.spec.ts`) in `src/`, next to the code that they test.
   Do not add other test runners or test directories.
 - Structure each spec as nested `describe()` blocks: the function or class, its signature, and its input ("when ...").
+  A function with one argument list that does not return a function can omit the signature block.
   Use `it()` blocks only for the assertions, without conditions in their names.
 - All functions and classes must have 100% test coverage.
 - Each type and each function must have a JSDoc description.
+  See [DEVELOPMENT.adoc](DEVELOPMENT.adoc) for local test fixtures.
   Put the details after it, and then the tags,
   in the order and the format that [DEVELOPMENT.adoc](DEVELOPMENT.adoc) gives.
   Document each overload signature, and not the implementation signature.
 - Use the `@protected` JSDoc tag only for internal functions and types that `index.ts` must not export.
   Do not add it to deprecated code: the `@deprecated` tag is sufficient.
-- Use the `@since` JSDoc tag only for the functions and types that an `index.ts` exports.
+- Use the `@since` JSDoc tag for the functions and types that an `index.ts` exports,
+  including the public methods of exported classes.
   Do not add it to internal code, but keep it on deprecated code.
 - Each sub-package documents its API in its `index.adoc`.
   Update it in the same commit as the code.

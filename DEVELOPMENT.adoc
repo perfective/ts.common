@@ -2,26 +2,32 @@
 
 == Common patterns
 
-* While JavaScript supports the object-oriented paradigm,
-the functional programming style allows writing more readable code in JS.
-Hence, all provided data types (interfaces) are immutable,
-and classes are used only to build fluent method chains
-(considering methods as infix operators).
+* Declare the properties and index signatures of package interfaces as `readonly`.
+This is a shallow guarantee in TypeScript.
+For example, `tokens()` can return the caller's own record.
+The caller can still change it through a mutable reference.
 +
-* One of the base patterns used is to provide a constructor function named after each class
-to discourage the use of the `new` operator
-(for readability and consistency with the method chains).
-Classes should only be used in type declarations.
-All non-abstract classes should be considered final, even though TypeScript does not provide a `final` keyword.
+* Use classes for fluent method chains.
+`Exception` also needs a class so that it extends `Error` and supports `instanceof`.
+Treat each concrete public class as final and mark it with `@final`.
 +
-* For each declared `interface` or `class`,
-there is at least one unit function to instantiate it.
-This function has the same name as the interface/class but in camelCase.
+* Give each public class a constructor function with the class name in camelCase.
+For an abstract class, the function selects a concrete instance.
+Use these functions to create instances.
+Use `new` in the factories, to initialize the memoized `Nothing` values,
+and in specs that test a constructor or need a fresh instance instead of a shared one.
 +
-* For each declared class,
-there are two https://www.typescriptlang.org/docs/handbook/2/narrowing.html[type guards] to check
-if a given value is an instance of that class or not.
-These functions have prefixes `is` and `isNot`.
+* Give a public interface that the package constructs a function with its name in camelCase.
+For `Case`, use `caseFromEntry()` or `when().to()`, as `case` is a reserved word.
+Interfaces that describe existing values (`Length`, `Name`, `Prototype`, and `ErrorLike`),
+caller-supplied options or records (`ShallowCopyOptions`, `ExceptionContext`, and `ExceptionTokens`),
+and type-only markers (`WithoutMarker`) need no constructor function.
++
+* For each public class,
+provide two https://www.typescriptlang.org/docs/handbook/2/narrowing.html[type guards] to check
+whether a given value is an instance of that class.
+The guards have the prefixes `is` and `isNot`.
+The ambient `Without` class only declares a protected marker and has no runtime instances.
 +
 * Declared interfaces and types may have other predicates
 with the `is`/`isNot` prefixes.
@@ -57,6 +63,8 @@ In a `describe()` of a class, add a `describe()` for each method: `describe('ont
 `describe('insertInto(array, index)')` or `describe('elements(Iterable)')`.
 It is required for a function with different lists of arguments and for a function that returns a function.
 Other functions can omit it.
+Overloads that only refine the type of the same argument list can share one group.
+For example, `maybe(value)` has a single argument list for present and absent values.
 . The input or the state, as a condition that starts with "when":
 `describe('when the index is negative')`.
 Nest these blocks when a condition depends on another condition.
@@ -64,6 +72,9 @@ Nest these blocks when a condition depends on another condition.
 The name of an `it()` block states the result (`returns null`) and _must not_ have any conditions:
 move the condition into a `describe()` block.
 When a type guard narrows a type, name the branch: `keeps the number type in the false branch`.
+* Test a type where it affects a caller.
+An assignment, an inferred return type or a callback argument in a function spec can test the type.
+Use a separate type suite for behavior independent of a function call.
 * Higher-order functions should use second-level `describe()` to define used functions.
 
 
@@ -71,8 +82,8 @@ When a type guard narrows a type, name the branch: `keeps the number type in the
 
 This project uses the https://asciidoctor.org[AsciiDoc] format for its documentation.
 Each sub-package has an `index.adoc` file that is included in the package `src/index.adoc`.
-It is automatically compiled into the `dist/docs.html` file
-and is published with all other package files.
+The root entry point `src/index.ts` exports the value utilities documented in `src/value/index.adoc`.
+The build compiles `src/index.adoc` into `dist/docs.html` and includes it in the published package.
 
 [NOTE]
 ====
@@ -87,8 +98,11 @@ for the https://www.npmjs.com/package/@perfective/common[npm page].
 also in a list item, a table cell, and a JSDoc tag (for example, after `@deprecated Since v0.12.0.`).
 ** Break a long sentence between its clauses or phrases, not between an article and its noun.
 ** Keep each line at 120 characters or less.
-Only a URL or a function signature that cannot wrap can be longer.
+Only a URL, a function signature or a table cell that cannot wrap can be longer.
 * Every type or function _must_ have a JSDoc description.
+This includes internal helpers and overload signatures.
+In a spec, a local fixture can rely on the surrounding test for its description.
+Document a fixture separately when its purpose is unclear, especially for a compiler check.
 JSDocs are visible in IDEs from a caller location,
 so a developer can understand the behavior of a function without reading its code.
 Each property of an interface that an `index.ts` exports _must_ also have a description.
@@ -116,7 +130,10 @@ It starts after the signature with an em dash and a lowercase letter.
 the errors that the function throws (`@throws` in the JSDoc), and the deprecations (`@deprecated`).
 ** The `index.adoc` can also have examples, notes, and comparisons that the JSDoc does not have.
 ** Write the names and the literal values in backticks (for example, `true` and `null`) in both of them.
-* When you change a JSDoc, change the `index.adoc` in the same commit, and the other way around.
+* When the public API changes, update its JSDoc and the corresponding `index.adoc` in the same commit.
+For a documentation correction, check both descriptions against the code.
+If one already matches, correct only the other.
+Examples unique to the guide and links in a JSDoc can change independently.
 * Each type in the signature of a public function or method _must_ be exported from an `index.ts`,
 because consumers may need it to declare their own types (for example, the return type of a wrapper function).
 Also export a helper type of an exported type,
@@ -129,6 +146,8 @@ that are exported from their file (for example, for tests), but _must not_ be ex
 The `@deprecated` tag is sufficient.
 * Each function and type that an `index.ts` exports _must_ have a `@since` tag with the version that added it.
 It tells consumers which version of the package they need.
+Include the public methods of an exported class.
+The constructor shares the version of its class.
 * Do not add the `@since` tag to functions and types that no `index.ts` exports
 (for example, with the `@protected` tag).
 * Keep the `@since` tag on deprecated functions and types, even when no `index.ts` exports them.
